@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meleka Games</title>
+<meta name="theme-color" content="#090f1e">
+<meta name="apple-mobile-web-app-title" content="Gummy Hub">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./img/pwa/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./img/pwa/apple-touch-icon.png">
+<script src="./install-hub.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800;900&family=Exo+2:ital,wght@1,900&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -70,6 +76,14 @@ dialog label{display:grid;gap:6px;margin:0 0 14px}
 header>div{min-width:0}
 header .brand-subtitle{margin-top:4px}
 #appearance{flex:none}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+.header-actions .control{min-height:44px;white-space:nowrap}
+#install-hub{border-color:var(--b);color:var(--b);font-weight:800}
+#install-hub img{display:inline-block;vertical-align:middle;width:21px;height:21px;border-radius:5px;margin-inline-end:5px}
+#install-guide p,#hub-offline{color:var(--muted);line-height:1.5}
+#hub-offline{margin:0 0 12px}
+@media(max-width:520px){.header-actions{flex-direction:column;align-items:stretch;gap:6px}.header-actions .control{padding-inline:9px;font-size:14px}}
+@media(display-mode:standalone){#install-hub{display:none}}
 </style>
 <script>
 try{
@@ -82,7 +96,8 @@ try{
 </head>
 <body>
 <div class="shell">
-<header><div><h1 class="meleka-brand"><img src="img/meleka-games.webp" width="840" height="280" alt="Meleka Games" fetchpriority="high"></h1><p class="brand-subtitle">Escolha seu jogo</p></div><button id="appearance" class="control" type="button" aria-label="Configurar aparência">⚙ Temas</button></header>
+<header><div><h1 class="meleka-brand"><img src="img/meleka-games.webp" width="840" height="280" alt="Meleka Games" fetchpriority="high"></h1><p class="brand-subtitle">Escolha seu jogo</p></div><div class="header-actions"><button id="install-hub" class="control" type="button" hidden><img src="./img/pwa/icon-192.png" alt="">Instalar Hub</button><button id="appearance" class="control" type="button" aria-label="Configurar aparência">⚙ Temas</button></div></header>
+<p id="hub-offline" role="status" hidden>Você está sem internet. Conecte-se para abrir os jogos.</p>
 <label class="search"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Buscar jogo" placeholder="Buscar jogo"></label>
 <nav id="filters" aria-label="Filtrar por gênero"></nav>
 <main id="catalog">
@@ -269,6 +284,12 @@ try{
 <p id="empty" role="status" hidden>Nenhum jogo encontrado.</p>
 <footer>© 2026 Meleka Games · EdsonCSF · <a style="color:inherit" href="mailto:edsony1@gmail.com">Contato</a></footer>
 </div>
+<dialog id="install-guide" aria-labelledby="install-title">
+<h2 id="install-title">Instalar Gummy Hub</h2>
+<p>Adicione o ícone do Hub à tela inicial para voltar aos seus jogos direto por ele.</p>
+<p id="install-steps"></p>
+<form method="dialog"><button class="control">Entendi</button></form>
+</dialog>
 <dialog id="settings"><h2>Aparência</h2>
 <label>Tema<select id="theme"><option value="neon">Neon Meleka Games</option><option value="tech">Sci-Fi Tech</option><option value="fantasy">Fantasy RPG</option><option value="minimal">Moderno Minimalista</option><option value="arcade">Arcade Retro</option></select></label>
 <label>Modo<select id="mode"><option value="dark">Escuro</option><option value="light">Claro</option></select></label>
