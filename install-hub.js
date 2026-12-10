@@ -41,7 +41,7 @@
     steps.textContent = apple
       ? 'No Safari, toque em Compartilhar → Adicionar à Tela de Início. Se aparecer “Abrir como App”, deixe ativado e toque em Adicionar.'
       : /Android/i.test(navigator.userAgent)
-        ? 'No Chrome, abra o menu ⋮ e toque em Instalar app ou Adicionar à tela inicial. Se abriu o Hub dentro de outro app, abra esta página no Chrome primeiro.'
+        ? 'No Chrome, abra o menu ⋮ e toque em Instalar app ou Adicionar à tela inicial. Se abriu o launcher dentro de outro app, abra esta página no Chrome primeiro.'
         : 'No Chrome ou Edge, procure “Instalar” na barra de endereço ou no menu do navegador. No Safari do Mac, use Arquivo → Adicionar ao Dock.';
     if (!dialog.open) dialog.showModal();
   });
