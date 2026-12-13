@@ -1,3 +1,6 @@
+import { paintPhases } from './phase-ui.js';
+import { drawControlPreviews, drawDogBadge } from './art.js';
+import { audioEnabled, toggleAudio, unlockAudio } from './sound.js';
 // js/main.js
 import { PHASES, SHOP_DB } from './data.js';
 import { loadPlayer, getPlayer, earnGold, hasUpgrade, addOwned, addUpgrade, savePlayer } from './player.js';
@@ -18,7 +21,7 @@ function resize() {
     h = vw / ratio;
   } else {
     h = vh;
-    w = vh * ratio;
+    w = vw > vh ? Math.min(vw, Math.max(380, vh * .90)) : Math.min(vw, vh * ratio);
   }
 
   w = Math.floor(w);
@@ -50,6 +53,7 @@ export function showScreen(id) {
     animMenuDog();
   }
   if (id === 'phaseScreen') buildPhaseGrid();
+  if (id === 'gameScreen') drawControlPreviews();
   if (id === 'shopScreen') buildShop();
 }
 
@@ -92,7 +96,7 @@ function animMenuDog() {
     ctx.font = (sz * 0.72) + 'px serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🐕', sz / 2, sz / 2 + bounce);
+    drawDogBadge(ctx, sz*.03, sz*.49+bounce, sz*.94);
 
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.beginPath();
@@ -107,31 +111,9 @@ function animMenuDog() {
 
 // --- PHASE GRID ---
 function buildPhaseGrid() {
-  const g = document.getElementById('phGrid');
-  if (!g) return;
-
-  g.innerHTML = '';
-  const pd = getPlayer();
-
-  PHASES.forEach(p => {
-    const st = pd.stars[p.id] || 0;
-    const ul = p.reqXP === 0 || (pd.stats.done >= (p.id - 1));
-
-    const c = document.createElement('div');
-    c.className = `ph-card ${!ul ? 'locked' : ''} ${st > 0 ? 'done' : ''}`;
-    c.innerHTML = `
-      <div class="ph-icon">${p.icon}</div>
-      <div class="ph-name">${p.name}</div>
-      <div class="ph-stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
-      <div class="ph-num">Fase ${p.id}</div>
-      ${!ul ? `<div style="font-size:8px;color:#FFD700">🔒${p.reqXP}XP</div>` : ''}
-    `;
-
-    if (ul) c.onclick = () => startGame(p.id);
-    g.appendChild(c);
-  });
+ const g=document.getElementById('phGrid');
+ if(g) paintPhases(g,PHASES,getPlayer(),startGame);
 }
-
 // --- SHOP ---
 let shopTab = 'prevention';
 
@@ -143,10 +125,10 @@ function buildShop() {
 
   tabs.innerHTML = '';
   const tn = {
-    prevention: '🛡️Prev.',
+    prevention: 'Proteção',
     control: '🎮Ctrl',
-    recovery: '💊Recup.',
-    cosmetics: '🎨Cosm.'
+    recovery: 'Cuidados',
+    cosmetics: 'Visuais'
   };
 
   Object.keys(tn).forEach(k => {
@@ -172,7 +154,7 @@ function buildShop() {
     const d = document.createElement('div');
     d.className = `sh-item ${owned ? 'owned' : ''}`;
     d.innerHTML = `
-      <div class="si-icon">${item.icon}</div>
+      <div class="si-icon">${({prevention:"PRO",control:"CMD",recovery:"KIT",cosmetics:"VIS"})[shopTab]}</div>
       <div class="si-name">${item.name}</div>
       <div class="si-desc">${item.desc}</div>
       ${
@@ -216,35 +198,17 @@ function buyItem(id, cat, cost) {
   updateMenuUI();
 }
 
-// --- CLOUDS ---
-function initClouds() {
-  const c = document.getElementById('menuClouds');
-  if (!c) return;
-
-  for (let i = 0; i < 5; i++) {
-    const e = document.createElement('div');
-    e.className = 'cloud';
-
-    const s = 28 + Math.random() * 48;
-    e.style.cssText = `
-      width:${s * 2}px;
-      height:${s}px;
-      top:${4 + Math.random() * 38}%;
-      animation-duration:${13 + Math.random() * 17}s;
-      animation-delay:${-Math.random() * 18}s;
-      opacity:${0.32 + Math.random() * 0.42}
-    `;
-
-    c.appendChild(e);
-  }
-}
-
 // --- INICIALIZAÇÃO ---
 function init() {
   loadPlayer();
   resize();
   updateMenuUI();
-  initClouds();
+  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});
+  document.addEventListener('keydown',unlockAudio,{capture:true});
+  document.addEventListener('click',unlockAudio,{capture:true});
+  const menuAudio=document.getElementById('menuAudio');
+  const refreshAudio=()=>{menuAudio.textContent=audioEnabled()?'Som ligado':'Som desligado';menuAudio.setAttribute('aria-pressed',String(audioEnabled()));};
+  menuAudio.onclick=()=>{toggleAudio();refreshAudio();};refreshAudio();
   setShowScreen(showScreen);
   showScreen('menuScreen');
 

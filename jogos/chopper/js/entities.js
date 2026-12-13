@@ -1,3 +1,5 @@
+import { sound } from './sound.js';
+import { addEffect } from './effects.js';
 // js/entities.js
 import { HDEF, NPC_DEF, NPC_ROUTES_MORNING, NPC_ROUTES_AFTERNOON, NPC_ROOM_ACTIONS, POI } from './data.js';
 import { accessibleRooms, randomPosInRoom, getRoomId, moveWithWall, getDoorBetween, getDoorCenter } from './map.js';
@@ -60,15 +62,16 @@ function npcDrop(G, npc) {
   const drops = G.phase.hz.filter(id => npc.def.drops.includes(id));
   if (!drops.length) return;
   const id = drops[Math.floor(Math.random() * drops.length)];
+  sound("drop");
   const def = HDEF[id];
   if (!def) return;
   G.items.push({
-    id: "dr_" + Date.now(), def, roomId: npc.roomId,
+    id: "dr_" + Date.now(), kind:id, def, roomId: npc.roomId,
     x: npc.x + (Math.random() - 0.5) * 18,
     y: npc.y + (Math.random() - 0.5) * 18,
     age: 0, maxAge: 22, collected: false, eaten: false, scale: 0, pulse: 0
   });
-  addFloat("💥 " + npc.def.emoji + " derrubou!", npc.x, npc.y - 24, "#FF9800");
+  addFloat(npc.def.name + " derrubou!", npc.x, npc.y - 24, "#FF9800");
 }
 
 function npcNextRoute(G, npc) {
@@ -133,12 +136,12 @@ export function updateNPCs(G, dt) {
           const def = HDEF[id];
           if (def) {
             G.items.push({
-              id: "bird_" + Date.now(), def, roomId: "backyard",
+              id: "bird_" + Date.now(), kind:id, def, roomId: "backyard",
               x: npc.x + (Math.random() - 0.5) * 20,
               y: npc.y + npc.sz,
               age: 0, maxAge: 20, collected: false, eaten: false, scale: 0, pulse: 0
             });
-            addFloat("🐦 Largou algo!", npc.x, npc.y - npc.sz - 8, "#27AE60");
+            addFloat("Pássaro largou algo!", npc.x, npc.y - npc.sz - 8, "#27AE60");
           }
         }
       }
@@ -248,7 +251,7 @@ export function spawnItem(G, roomId = null) {
   const room = roomId ? G.rooms.find(r => r.id === roomId) || G.rooms[0] : G.rooms[Math.floor(Math.random() * G.rooms.length)];
   const pos = randomPosInRoom(room, G.margin + 10);
   G.items.push({
-    id: "it_" + Date.now() + "_" + Math.random(), def, roomId: room.id,
+    id: "it_" + Date.now() + "_" + Math.random(), kind:id, def, roomId: room.id,
     x: pos.x, y: pos.y, age: 0, maxAge: 25,
     collected: false, eaten: false, scale: 0, pulse: Math.random() * Math.PI * 2
   });
@@ -265,7 +268,7 @@ export function triggerEvent(G) {
       const def = HDEF[id];
       if (def) {
         G.items.push({
-          id: "ev_" + Date.now(), def, roomId: npc.roomId,
+          id: "ev_" + Date.now(), kind:id, def, roomId: npc.roomId,
           x: npc.x + (Math.random() - 0.5) * 18,
           y: npc.y + (Math.random() - 0.5) * 18,
           age: 0, maxAge: 20, collected: false, eaten: false, scale: 0, pulse: 0
@@ -279,9 +282,10 @@ export function triggerEvent(G) {
 export function collectItem(G, item) {
   if (item.collected || item.eaten) return;
   item.collected = true;
+  sound("collect");addEffect(G,"collect",item.x,item.y);
   G.saved++;
   G.gold += 2;
-  addFloat("✓+2🪙", item.x, item.y - 16, "#4CAF50");
+  addFloat("+2 moedas", item.x, item.y - 16, "#4CAF50");
 }
 
 // --- AÇÕES DO JOGADOR ---
@@ -290,6 +294,7 @@ export function useAction(G, k) {
   const a = G.actions[k];
   if (!a || a.cd > 0 || a.count === 0) return;
   const c = G.chopper;
+  sound(k);addEffect(G,k,c.x,c.y);
   if (k === 'distract') {
     if (a.count <= 0) { notify("Sem distrações!"); return; }
     a.count--;
@@ -302,17 +307,16 @@ export function useAction(G, k) {
     c.distractT = dur;
     if (poi) {
       c.distractDest = { x: poi.x + (Math.random() - 0.5) * 20, y: poi.y + (Math.random() - 0.5) * 20 };
-      const icon = chosenPOI === 'toys' ? '🎾' : '🍖';
+      const icon = "";
       addFloat(icon + " Distraído!", c.x, c.y - 30, "#FFD700");
       notify(icon + " Chopper foi " + (chosenPOI === 'toys' ? "brincar!" : "comer petisco!"));
-      const iconEl = document.getElementById('distractIcon');
-      if (iconEl) iconEl.textContent = chosenPOI === 'toys' ? '🎾' : '🍖';
+
     } else {
       const acc = accessibleRooms(c.roomId, G.doors, G.rooms);
       const room = acc[Math.floor(Math.random() * acc.length)] || G.rooms[0];
       c.distractDest = { x: room.x + room.w/2 + (Math.random() - 0.5) * 30, y: room.y + room.h/2 + (Math.random() - 0.5) * 30 };
-      addFloat("🎾 Distraído!", c.x, c.y - 30, "#FFD700");
-      notify("🎾 Chopper distraído!");
+      addFloat("Distraído!", c.x, c.y - 30, "#FFD700");
+      notify("Chopper distraído!");
     }
     c.state = "distracted";
   } else if (k === 'call') {
@@ -322,8 +326,8 @@ export function useAction(G, k) {
     c.calledT = 4;
     c.calledDest = bed ? { x: bed.x, y: bed.y } : { x: G.rooms.find(r => r.id === 'living').x + G.CW * 0.08, y: G.CH * 0.38 };
     c.state = "called";
-    addFloat("🏠 Caminha!", c.x, c.y - 30, "#4CAF50");
-    notify("🏠 Chopper foi para a caminha!");
+    addFloat("Caminha!", c.x, c.y - 30, "#4CAF50");
+    notify("Chopper foi para a caminha!");
   } else if (k === 'clean') {
     a.cd = a.maxCD;
     let best = null, bd = 9999;
@@ -334,7 +338,7 @@ export function useAction(G, k) {
     });
     if (best && bd < 140 * (G.CW / 480)) {
       collectItem(G, best);
-      addFloat("🧹+3🪙", best.x, best.y - 16, "#4CAF50");
+      addFloat("+3 moedas", best.x, best.y - 16, "#4CAF50");
       G.gold += 1;
     } else {
       notify("Nenhum item próximo!");
@@ -345,8 +349,8 @@ export function useAction(G, k) {
     a.cd = a.maxCD;
     const red = hasUpgrade('red_30') ? 30 : 20;
     G.contam = Math.max(0, G.contam - red);
-    addFloat("💊-" + red + "%", c.x, c.y - 30, "#E91E63");
-    notify("💊 Contaminação -" + red + "%!");
+    addFloat("-" + red + "%", c.x, c.y - 30, "#E91E63");
+    notify(" Contaminação -" + red + "%!");
   }
 }
 

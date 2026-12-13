@@ -1,5 +1,51 @@
+import { drawActor, drawDogBadge, drawHazard, poiArt, ready } from './art.js';
+import { audioEnabled, toggleAudio } from './sound.js';
 import { MAP, POI } from './data.js';
 import { rrect } from './utils.js';
+
+const art = (name) => {
+  const img = new Image();
+  img.src = new URL('../arte/' + name, import.meta.url).href;
+  return img;
+};
+const houseArt = art('casa.webp');
+const dogWalk = art('chopper-passos.webp');
+const loaded = img => img.complete && img.naturalWidth > 0;
+
+export function drawHouse(ctx, rooms, doors, W, H) {
+  if (!loaded(houseArt)) { drawRooms(ctx, rooms, W, H); return; }
+  ctx.drawImage(houseArt, 0, 0, W, H);
+  const vertical = doors.filter(d => d.cx === W/2).sort((a,b) => a.y-b.y);
+  const horizontal = doors.filter(d => d.cy === H/2).sort((a,b) => a.x-b.x);
+  ctx.save();
+  for (const [ver, mid, total, gaps] of [[true,W/2,H,vertical],[false,H/2,W,horizontal]]) {
+    for (const [color, width] of [['#394638',9],['#e7d3b4',4]]) {
+      ctx.strokeStyle=color; ctx.lineWidth=width;
+      let last=0;
+      const segment=(start,end) => {
+        ctx.beginPath();
+        if (ver) { ctx.moveTo(mid,start); ctx.lineTo(mid,end); }
+        else { ctx.moveTo(start,mid); ctx.lineTo(end,mid); }
+        ctx.stroke();
+      };
+      for (const d of gaps) {
+        const pos=ver?d.y:d.x; segment(last,pos); last=pos+(ver?d.h:d.w);
+      }
+      segment(last,total);
+    }
+  }
+  ctx.strokeStyle='#394638'; ctx.lineWidth=6; ctx.strokeRect(3,3,W-6,H-6);
+  for (const [i,room] of rooms.entries()) {
+    const title=MAP.rooms[i].name;
+    ctx.font='bold 13px system-ui';
+    const x=room.x+11, y=room.y+room.h-31;
+    rrect(ctx,x,y,ctx.measureText(title).width+18,22,8);
+    ctx.fillStyle='rgba(26,38,31,.87)'; ctx.fill();
+    ctx.fillStyle='#fff5e4'; ctx.textBaseline='middle'; ctx.textAlign='left';
+    ctx.fillText(title,x+9,y+11);
+  }
+  ctx.restore();
+}
 
 export function drawRooms(ctx, rooms, W, H) {
   MAP.rooms.forEach((mr, idx) => {
@@ -83,9 +129,16 @@ export function drawDoors(ctx, doors) {
     ctx.fill();
     ctx.strokeStyle = d.blocked ? '#FF6B6B' : '#FFD700';
     ctx.lineWidth = 2; ctx.stroke();
-    ctx.font = Math.min(w, h) * 0.52 + 'px serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(d.blocked ? '🔒' : '🚪', x + w / 2, y + h / 2);
+    const dx=x+w/2,dy=y+h/2;
+    ctx.save();ctx.translate(dx,dy);ctx.strokeStyle='#fff1ce';ctx.fillStyle='#f8dc9c';ctx.lineWidth=2;
+    if(d.blocked){
+      ctx.beginPath();ctx.arc(0,-5,4,Math.PI,0);ctx.stroke();
+      rrect(ctx,-6,-5,12,9,2);ctx.fill();
+    }else{
+      ctx.strokeRect(-6,-9,12,18);
+      ctx.beginPath();ctx.moveTo(-6,-9);ctx.lineTo(1,-6);ctx.lineTo(1,6);ctx.lineTo(-6,9);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();ctx.textAlign='center';ctx.textBaseline='middle';
     if (d.blocked && d.timer > 0) {
       ctx.fillStyle = 'white';
       ctx.font = `bold ${Math.min(w, h) * 0.32}px Arial`;
@@ -107,7 +160,8 @@ export function drawPOIs(ctx, W, H) {
     ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.font = r * 1.4 + 'px serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(p.emoji, x, y);
+    const art=poiArt[key];
+    if(art && ready(art))ctx.drawImage(art,x-r,y-r,2*r,2*r);
     ctx.globalAlpha = 1;
     ctx.restore();
   });
@@ -127,7 +181,8 @@ export function drawItems(ctx, items, W, H) {
     ctx.fillStyle = item.def.color; ctx.fill();
     ctx.font = Math.max(9, r * 1.1) + 'px serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(item.def.emoji, 0, 0);
+    const side=r*2.45;
+    if(!drawHazard(ctx,item.kind,-side/2,-side/2,side))ctx.fillText(item.def.name.slice(0,1),0,0);
     ctx.beginPath(); ctx.arc(r * 0.68, -r * 0.68, r * 0.36, 0, Math.PI * 2);
     ctx.fillStyle = '#FF4500'; ctx.fill();
     ctx.fillStyle = 'white'; ctx.font = `bold ${r * 0.38}px Arial`;
@@ -142,6 +197,7 @@ export function drawItems(ctx, items, W, H) {
 
 export function drawNPCs(ctx, npcs) {
   npcs.forEach(npc => {
+    if(drawActor(ctx,npc))return;
     ctx.save(); ctx.translate(npc.x, npc.y);
     const r = npc.sz;
     if (npc.type === 'bird') {
@@ -203,23 +259,23 @@ export function drawChopper(ctx, c, contam) {
     ctx.save(); ctx.shadowBlur = 10; ctx.shadowColor = '#FF9800';
     ctx.beginPath(); ctx.arc(c.x, c.y + bounce, sz * 0.105, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,152,0,0.10)'; ctx.fill(); ctx.restore();
   }
-  drawSpitz(ctx, c.x, c.y + bounce, c.sz, c.animT, c.contamLv);
-  let st = '';
-  if (c.state === 'hunting') st = '👃';
-  else if (c.distracted) st = '🎾';
-  else if (c.state === 'eating') st = '😋';
-  else if (c.called) st = '🏠';
-  else if (c.paralyzed) st = '😵';
-  else if (c.state === 'sleeping') st = '😴';
-  else if (c.state === 'npc_follow') st = '👀';
-  else if (c.routine && c.routine.currentAction === 'pee') st = '💦';
-  else if (c.routine && c.routine.currentAction === 'drink') st = '💧';
-  if (st) {
-    ctx.save();
-    ctx.font = c.sz * 0.9 + 'px serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(st, c.x, c.y - c.sz * 1.1 + bounce);
+  if (loaded(dogWalk)) {
+    const fw=dogWalk.naturalWidth/4, fh=dogWalk.naturalHeight;
+    const w=c.sz*2.55, h=w*fh/fw;
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.angle || 0);
+    if (c.contamLv !== 'normal') ctx.filter=c.contamLv === 'severe' ? 'sepia(.65) hue-rotate(260deg) saturate(1.7)' : 'sepia(.43) saturate(1.25)';
+    ctx.drawImage(dogWalk,(c.walkFrame ?? 0)*fw,0,fw,fh,-w/2,-h/2,w,h);
     ctx.restore();
+  } else {
+    drawSpitz(ctx, c.x, c.y + bounce, c.sz, c.animT, c.contamLv);
+  }
+  const label=c.state==='hunting'?'Farejando':c.distracted?'Distraído':c.state==='eating'?'Comeu!':c.called?'Caminha':c.paralyzed?'Atordoado':c.state==='sleeping'?'Dormindo':'';
+  if(label){
+    const y=c.y-c.sz*1.17;
+    ctx.save();ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    const w=ctx.measureText(label).width+10;
+    rrect(ctx,c.x-w/2,y-8,w,15,5);ctx.fillStyle='#1e3529e8';ctx.fill();
+    ctx.fillStyle='#fff1d7';ctx.fillText(label,c.x,y);ctx.restore();
   }
   if (c.state === 'hunting') {
     ctx.save(); ctx.globalAlpha = 0.05 + Math.sin(c.animT * 3) * 0.02;
@@ -315,49 +371,28 @@ export function drawFloats(ctx, floats) {
   });
 }
 
+const hudFields=new WeakMap();
 export function renderHudTop(G) {
-  const h = document.getElementById('hudTop');
-  if (!G.running) { h.innerHTML = ''; return; }
-  const c = G.chopper;
-  const contamPct = Math.min(100, Math.floor(G.contam));
-  const mins = Math.floor(G.timeLeft / 60);
-  const secs = Math.floor(G.timeLeft % 60);
-  const timerStr = mins + ':' + String(secs).padStart(2, '0');
-  const barColor = contamPct < 31 ? '#4CAF50' : contamPct < 61 ? '#FF9800' : '#F44336';
-  const urgentTimer = G.timeLeft < 30;
-  const portraitBorder = contamPct < 31 ? '#FFD700' : contamPct < 61 ? '#FF9800' : '#E91E63';
-  h.innerHTML = `
-    <canvas id="portCv" width="38" height="38" style="border-radius:50%;border:2.5px solid ${portraitBorder};flex-shrink:0;margin-left:4px;"></canvas>
-    <div style="flex:1;display:flex;flex-direction:column;gap:3px;padding:0 6px;">
-      <div style="display:flex;align-items:center;gap:4px;">
-        <span style="font-size:8px;color:rgba(255,255,255,0.6);">☣️ CONTAM.</span>
-        <div style="flex:1;background:rgba(255,255,255,0.1);border-radius:5px;height:9px;overflow:hidden;">
-          <div style="width:${contamPct}%;height:100%;background:${barColor};border-radius:5px;transition:width .3s;"></div>
-        </div>
-        <span style="font-size:9px;color:${barColor};font-weight:bold;min-width:28px;">${contamPct}%</span>
-      </div>
-      <div style="display:flex;gap:10px;">
-        <span style="font-size:9px;color:#4CAF50;font-weight:bold;">🛡️${G.saved}</span>
-        <span style="font-size:9px;color:#FF4500;font-weight:bold;">💀${G.eaten}</span>
-        <span style="font-size:9px;color:#FFD700;font-weight:bold;">🪙${G.gold}</span>
-      </div>
-    </div>
-    <div style="background:${urgentTimer ? 'rgba(160,20,20,0.9)' : 'rgba(10,50,20,0.9)'};border:1.5px solid ${urgentTimer ? '#FF4500' : '#FFD700'};border-radius:8px;padding:3px 8px;margin-right:4px;flex-shrink:0;">
-      <div style="font-size:clamp(14px,4vw,18px);color:${urgentTimer ? '#FF6666' : '#FFD700'};font-weight:bold;font-family:monospace;text-align:center;">${timerStr}</div>
-      <div style="font-size:7px;color:rgba(255,255,255,0.4);text-align:center;">TEMPO</div>
-    </div>
-    <button id="btnExitGame" style="margin-left:6px;margin-right:4px;padding:5px 10px;background:rgba(20,20,20,0.82);border:1px solid rgba(255,255,255,0.22);border-radius:8px;color:#fff;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;"> Sair</button>`;
-  const portCv = document.getElementById('portCv');
-  if (portCv) {
-    const pCtx = portCv.getContext('2d');
-    pCtx.clearRect(0, 0, 38, 38);
-    pCtx.fillStyle = 'rgba(10,20,10,0.8)';
-    pCtx.beginPath(); pCtx.arc(19, 19, 19, 0, Math.PI * 2); pCtx.fill();
-    pCtx.font = '24px serif'; pCtx.textAlign = 'center'; pCtx.textBaseline = 'middle';
-    pCtx.fillText(c.contamLv === 'severe' ? '' : c.contamLv === 'mild' ? '' : '', 19, 19);
-  }
-  const btnExit = document.getElementById('btnExitGame');
-  if (btnExit && window._exitGameHandler) {
-    btnExit.addEventListener('click', window._exitGameHandler);
-  }
+ const h=document.getElementById('hudTop');
+ if(!G.running)return;
+ let f=hudFields.get(h);
+ if(!f){
+   h.innerHTML='<canvas id="hudPortrait" width="48" height="48" aria-hidden="true"></canvas><div class="hud-main"><div class="hud-meter"><span>Contam.</span><div class="hud-fill-track"><div id="hudFill"></div></div><b id="hudPercent">0%</b></div><div class="hud-counts"><span id="hudSaved"></span><span id="hudEaten"></span><span id="hudGold"></span></div></div><time id="hudClock"></time><button class="hud-option" id="hudAudio" type="button">Som</button><button class="hud-option" id="btnExitGame" type="button">Sair</button>';
+   const find=id=>h.querySelector('#'+id);
+   f={fill:find('hudFill'),percent:find('hudPercent'),saved:find('hudSaved'),eaten:find('hudEaten'),gold:find('hudGold'),clock:find('hudClock'),audio:find('hudAudio'),portrait:find('hudPortrait')};
+   const audio=()=>{const on=audioEnabled();f.audio.textContent=on?'Som':'Mudo';f.audio.setAttribute('aria-pressed',String(on));f.audio.setAttribute('aria-label',on?'Desligar som':'Ligar som');};
+   f.audio.onclick=()=>{toggleAudio();audio();};audio();f.updateAudio=audio;
+   find('btnExitGame').onclick=()=>window._exitGameHandler?.();
+   hudFields.set(h,f);
+ }
+ const found=Math.floor(G.contam),sec=Math.ceil(G.timeLeft);
+ const key=[found,sec,G.saved,G.eaten,G.gold,audioEnabled()].join('/');
+ if(f.last===key)return;
+ f.last=key;f.updateAudio();
+ const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+ txt(f.percent,found+'%');txt(f.saved,'Salvos '+G.saved);txt(f.eaten,'Comeu '+G.eaten);txt(f.gold,'Moedas '+G.gold);
+ txt(f.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
+ f.clock.style.color=sec<30?'#ff997f':'#ffe9b4';
+ f.fill.style.width=found+'%';f.fill.style.background=found>=60?'#ff806e':found>=30?'#efbc74':'#86e9a6';
+ const c=f.portrait.getContext('2d');c.clearRect(0,0,48,48);drawDogBadge(c,3,24,42);
 }

@@ -1,10 +1,13 @@
+import { addEffect, updateEffects, drawEffects } from './effects.js';
+import { sound } from './sound.js';
+import { drawDogBadge, drawHazard } from './art.js';
 // js/game.js
 import { PHASES, POI, CHOPPER_ROUTINE, MAP } from './data.js';
 import { buildRoomRects, buildDoorRects, getRoomId, accessibleRooms, randomPosInRoom, moveWithWall } from './map.js';
 import { spawnNPCs, spawnItem, triggerEvent, collectItem, updateNPCs, useAction } from './entities.js';
 import { addFloat, updateFloats, floats, notify } from './utils.js';
 import { hasUpgrade, getPlayer, earnGold, earnXP, updateStats, setStars } from './player.js';
-import { drawRooms, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js';
+import { drawHouse, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js';
 
 // Expose addFloat globally so helpers inside game.js can call it
 window._addFloat = (...args) => addFloat(...args);
@@ -13,7 +16,7 @@ let G = null;
 let animationId = null;
 let tapHandlers = null;
 
-// --- EXPORTAO PARA MAIN ---
+// --- EXPORTAO PARA MAIN ---
 export function startGame(phaseId) {
   const phase = PHASES.find(p => p.id === phaseId);
   if (!phase) return;
@@ -47,46 +50,12 @@ export function exitGame() {
   G = null;
 }
 
-// --- INICIALIZAO DO JOGO ---
+// --- INICIALIZAO DO JOGO ---
 function initGame(phase) {
-  const hudTop = document.getElementById('hudTop');
-  const hudBot = document.getElementById('hudBot');
-  const cvWrap = document.getElementById('cvWrap');
   const cv = document.getElementById('gCv');
-
-  const appH = window.innerHeight;
-  const hudTopH = Math.max(56, Math.floor(appH * 0.09));
-  const hudBotH = Math.max(54, Math.floor(appH * 0.10));
-
-  if (hudTop) {
-    hudTop.style.height = hudTopH + 'px';
-    hudTop.style.display = 'flex';
-    hudTop.style.alignItems = 'center';
-    hudTop.style.justifyContent = 'space-between';
-    hudTop.style.padding = '8px 10px';
-    hudTop.style.position = 'relative';
-    hudTop.style.zIndex = '30';
-    hudTop.style.background = 'linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.15))';
-    hudTop.style.boxSizing = 'border-box';
-
-
-  }
-
-  if (hudBot) hudBot.style.height = hudBotH + 'px';
-  if (cvWrap) {
-    cvWrap.style.height = (appH - hudTopH - hudBotH) + 'px';
-    cvWrap.style.position = 'relative';
-    cvWrap.style.zIndex = '1';
-  }
-
-  const CW = window.innerWidth;
-  const CH = appH - hudTopH - hudBotH;
-
-  cv.width = CW;
-  cv.height = CH;
-  cv.style.width = CW + 'px';
-  cv.style.height = CH + 'px';
-  cv.style.display = 'block';
+  // Um único espaço lógico, com escala visual independente da janela.
+  const CW = 420, CH = 630;
+  cv.width = CW; cv.height = CH;
 
   const rooms = buildRoomRects(CW, CH);
   const doors = buildDoorRects(MAP.connections, rooms, CW, CH, hasUpgrade('door_boost'));
@@ -112,6 +81,7 @@ function initGame(phase) {
     items: [],
     npcs: [],
     floats: [],
+    vfx: [],
     lastTime: null,
     frame: 0,
     pendingTap: null,
@@ -237,16 +207,17 @@ function toggleDoor(d) {
   d.blocked = !d.blocked;
   d.timer = d.blocked ? d.maxTime : 0;
 
+  sound(d.blocked?'block':'open');addEffect(G,d.blocked?'block':'open',d.cx,d.cy);
   if (d.blocked) {
-    notify(` Porta bloqueada por ${d.maxTime}s!`);
+    notify(`Porta bloqueada por ${d.maxTime}s!`);
     addDoorBlockedFloat(d);
   } else {
-    notify(' Porta aberta!');
+    notify('Porta aberta!');
   }
 }
 
 function addDoorBlockedFloat(d) {
-  if (window._addFloat) window._addFloat('', d.cx, d.cy - 18, '#FF9800');
+  if (window._addFloat) window._addFloat('Bloqueada', d.cx, d.cy - 18, '#FF9800');
 }
 
 function updateDoors(dt) {
@@ -257,7 +228,7 @@ function updateDoors(dt) {
       if (d.timer <= 0) {
         d.blocked = false;
         d.timer = 0;
-        notify(' Porta abriu automaticamente!');
+        notify('Porta abriu automaticamente!');
 
         G.npcs.forEach(npc => {
           if (npc.waypoint) {
@@ -283,9 +254,9 @@ function updateActions(dt) {
     const cd = document.getElementById('cd' + K);
     const cn = document.getElementById('cn' + K);
 
-    if (btn) btn.classList.toggle('oncd', a.cd > 0 || a.count === 0);
+    if (btn) {const off=a.cd>0||a.count===0;if(btn.disabled!==off)btn.disabled=off;btn.classList.toggle('oncd',off);}
     if (cd) cd.style.width = (a.cd > 0 ? (a.cd / a.maxCD) * 100 : 0) + '%';
-    if (cn) cn.textContent = a.count === -1 ? '' : a.count;
+    if (cn) cn.textContent = a.count === -1 ? '∞' : a.count;
   });
 }
 
@@ -600,23 +571,24 @@ function chopperEat(item, c) {
   if (item.eaten || item.collected) return;
 
   item.eaten = true;
+  sound('eat');addEffect(G,'eat',item.x,item.y);
 
   const mult = G.contam > 60 ? 1.3 : 1;
   G.contam = Math.min(100, G.contam + item.def.contam * mult);
   G.eaten++;
-  G.ateList.push(item.def);
+  G.ateList.push({ ...item.def, id:item.kind });
 
   const rid = item.roomId;
   if (rid && !c.memRooms.includes(rid)) c.memRooms.push(rid);
 
-  addFloat(item.def.emoji + '! +' + item.def.contam + '%', item.x, item.y - 24, '#FF4444');
-  notify(' Chopper comeu ' + item.def.name + '!');
+  addFloat(item.def.name + ' +' + item.def.contam + '%', item.x, item.y - 24, '#FF4444');
+  notify(' Chopper comeu ' + item.def.name + '!');
   c.state = 'eating';
   c.eatAnim = 0.6;
 
   setTimeout(() => {
-    if (G && G.chopper && G.chopper.state === 'eating') {
-      G.chopper.state = 'wandering';
+    if (G?.chopper === c && c.state === 'eating') {
+      c.state = 'wandering';
     }
   }, 900);
 }
@@ -670,10 +642,30 @@ function update(dt) {
   updateActions(dt);
   updateDoors(dt);
   updateSpawn(dt);
+  for(const n of G.npcs){n.oldX=n.x;n.oldY=n.y;}
   updateNPCs(G, dt);
+  for(const n of G.npcs){
+    const dx=n.x-(n.oldX??n.x),dy=n.y-(n.oldY??n.y),d=Math.hypot(dx,dy);
+    if(d>.08){
+      n.face=Math.atan2(dy,dx)-Math.PI/2;
+      n.walkDist=(n.walkDist||0)+d;n.walkFrame=Math.floor(n.walkDist/(n.type==='bird'?10:7))%2;
+    } else n.walkFrame=0;
+  }
+  const dog=G.chopper, x0=dog.x, y0=dog.y;
   updateChopper(dt);
+  const dx=dog.x-x0, dy=dog.y-y0, moved=Math.hypot(dx,dy);
+  if (moved > .1 && moved < dog.sz*1.3) {
+    dog.angle=Math.atan2(dy,dx);
+    dog.walkDistance=(dog.walkDistance || 0)+moved;
+    dog.walkFrame=Math.floor(dog.walkDistance/5.5)%4;
+    dog.stillFor=0;
+  } else {
+    dog.stillFor=(dog.stillFor || 0)+dt;
+    if (dog.stillFor > .14) dog.walkFrame=0;
+  }
   updateItems(dt);
   updateFloats(dt);
+  updateEffects(G,dt);
   processTap();
 }
 
@@ -686,12 +678,13 @@ function render() {
   ctx.fillStyle = '#2a1a0a';
   ctx.fillRect(0, 0, W, H);
 
-  drawRooms(ctx, G.rooms, W, H);
+  drawHouse(ctx, G.rooms, G.doors, W, H);
   drawDoors(ctx, G.doors);
   drawPOIs(ctx, W, H);
   drawItems(ctx, G.items, W, H);
   drawNPCs(ctx, G.npcs);
   drawChopper(ctx, G.chopper, G.contam);
+  drawEffects(ctx,G);
   drawFloats(ctx, floats);
   renderHudTop(G);
 }
@@ -741,7 +734,9 @@ function endPhase(victory) {
     setStars(ph.id, stars);
   }
 
-  setTimeout(() => showEndScreen(victory, stars, goldReward, xpReward), 500);
+  const finishedGame=G;
+  sound(victory?"win":"lose");
+  setTimeout(() => {if(G===finishedGame)showEndScreen(victory, stars, goldReward, xpReward);},500);
 }
 
 function showEndScreen(victory, stars, gold, xp) {
@@ -749,7 +744,7 @@ function showEndScreen(victory, stars, gold, xp) {
 
   const es = document.getElementById('endScreen');
   const titleEl = es.querySelector('.end-title');
-  titleEl.textContent = victory ? ' FASE COMPLETA!' : ' CHOPPER PASSOU MAL!';
+  titleEl.textContent = victory ? ' FASE COMPLETA!' : ' CHOPPER PASSOU MAL!';
   titleEl.className = 'end-title ' + (victory ? 'end-win' : 'end-lose');
 
   const ec = document.getElementById('endCv');
@@ -771,33 +766,34 @@ function showEndScreen(victory, stars, gold, xp) {
     ectx.font = (asz * 0.72) + 'px serif';
     ectx.textAlign = 'center';
     ectx.textBaseline = 'middle';
-    ectx.fillText(victory ? '' : '', asz / 2, asz / 2 + bounce);
+    drawDogBadge(ectx,0,asz/2+bounce,asz);
 
     requestAnimationFrame(ea);
   }
   requestAnimationFrame(ea);
 
-  document.getElementById('starsRow').innerHTML = ''.repeat(stars) + ''.repeat(3 - stars);
+  document.getElementById('starsRow').textContent = stars+' de 3 estrelas';
 
   document.getElementById('endStats').innerHTML = `
-    <div class="esr"><span> Itens salvos</span><span class="esv">${G.saved}</span></div>
-    <div class="esr"><span> Itens comidos</span><span class="esv">${G.eaten}</span></div>
-    <div class="esr"><span> Contaminao</span><span class="esv">${Math.floor(G.contam)}%</span></div>
-    <div class="esr"><span> Durao</span><span class="esv">${G.phase.dur}s</span></div>
+    <div class="esr"><span> Itens salvos</span><span class="esv">${G.saved}</span></div>
+    <div class="esr"><span> Itens comidos</span><span class="esv">${G.eaten}</span></div>
+    <div class="esr"><span> Contaminação</span><span class="esv">${Math.floor(G.contam)}%</span></div>
+    <div class="esr"><span> Duração</span><span class="esv">${G.phase.dur}s</span></div>
   `;
 
   document.getElementById('endRew').innerHTML = `
-    <div class="ri"><div class="ri-icon"></div><div class="ri-amt">+${gold}</div><div class="ri-lbl">Gold</div></div>
-    <div class="ri"><div class="ri-icon"></div><div class="ri-amt">+${xp}</div><div class="ri-lbl">XP</div></div>
+    <div class="ri"><div class="ri-icon"></div><div class="ri-amt">+${gold}</div><div class="ri-lbl">Gold</div></div>
+    <div class="ri"><div class="ri-icon"></div><div class="ri-amt">+${xp}</div><div class="ri-lbl">XP</div></div>
   `;
 
   const ab = document.getElementById('ateBox');
   if (G.ateList.length > 0) {
     ab.style.display = 'block';
     ab.innerHTML = `
-      <div class="ate-t"> Chopper comeu:</div>
-      <div class="ate-w">${G.ateList.map(i => `<div class="ate-b">${i.emoji || '?'} ${i.name}</div>`).join('')}</div>
+      <div class="ate-t"> Chopper comeu:</div>
+      <div class="ate-w">${G.ateList.map(i => `<div class="ate-b"><canvas data-hazard="${i.id}" width="32" height="32" aria-hidden="true"></canvas>${i.name}</div>`).join('')}</div>
     `;
+    for(const c of ab.querySelectorAll('canvas'))drawHazard(c.getContext('2d'),c.dataset.hazard,0,0,32);
   } else {
     ab.style.display = 'none';
   }
@@ -805,9 +801,9 @@ function showEndScreen(victory, stars, gold, xp) {
   const next = PHASES.find(p => p.id === G.phase.id + 1);
   const btns = document.getElementById('endBtns');
   btns.innerHTML = `
-    <button class="eb eb-m" id="endMenuBtn"> Menu</button>
-    <button class="eb eb-r" id="endRetryBtn"> Tentar</button>
-    ${victory && next ? `<button class="eb eb-n" id="endNextBtn"> Prxima</button>` : ''}
+    <button class="eb eb-m" id="endMenuBtn"> Menu</button>
+    <button class="eb eb-r" id="endRetryBtn"> Tentar</button>
+    ${victory && next ? `<button class="eb eb-n" id="endNextBtn"> Próxima</button>` : ''}
   `;
 
   document.getElementById('endMenuBtn').onclick = () => {
@@ -822,7 +818,7 @@ function showEndScreen(victory, stars, gold, xp) {
   }
 }
 
-// --- UTILITRIOS ---
+// --- UTILITRIOS ---
 function getPOICoords(poiKey) {
   const p = POI[poiKey];
   if (!p) return null;
@@ -834,17 +830,17 @@ function showTutorial(cb) {
   ov.className = 'tut-ov';
   ov.innerHTML = `
     <div class="tut-box">
-      <div class="tut-icon"></div>
-      <div class="tut-title">Como Jogar</div>
+      <div class="tut-icon"><span class="tutorial-dog"></span></div>
+      <div class="tut-title">Como jogar</div>
       <div class="tut-txt">
-         Chopper anda sozinho e tenta comer tudo!<br><br>
-         <b>Toque nos itens</b> para remov-los<br>
-         <b>Toque nas portas</b> para bloquear  Chopper no passa!<br>
-         <b>Distrair</b> desvia o Chopper<br>
-         <b>Chamar</b> traz o Chopper<br>
-         No deixe a contaminao encher!
+        Chopper anda sozinho e tenta comer tudo!<br><br>
+        <b>Toque nos itens</b> para removê-los.<br>
+        <b>Toque nas portas</b> para bloquear a passagem.<br>
+        <b>Distrair</b> desvia o Chopper.<br>
+        <b>Chamar</b> manda o Chopper para a caminha.<br>
+        Não deixe a contaminação chegar a 100%!
       </div>
-      <button class="tut-btn" id="tutBtn">Vamos l! </button>
+      <button class="tut-btn" id="tutBtn">Vamos lá!</button>
     </div>
   `;
 

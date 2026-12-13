@@ -2,52 +2,53 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chopper: Não Come Isso!</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3.2.0">
 </head>
 <body>
 <div id="app">
   <!-- MENU -->
   <div id="menuScreen" class="screen active">
-    <div class="menu-clouds" id="menuClouds"></div>
+    <button class="sound-option" id="menuAudio" type="button" aria-pressed="true">Som ligado</button>
     <div class="menu-content">
-      <div class="game-title"><h1>🐾 CHOPPER</h1><h2>Não Come Isso!</h2></div>
+      <div class="game-title"><h1>CHOPPER</h1><h2>Não Come Isso!</h2></div>
       <canvas id="menuCv"></canvas>
       <div class="stats-bar">
-        <div class="stat-i">🪙<span id="mGold">0</span></div>
+        <div class="stat-i"><span class="stat-label">Moedas</span><span id="mGold">0</span></div>
         <div class="sdiv"></div>
-        <div class="stat-i">⭐<span id="mXP">0</span>XP</div>
+        <div class="stat-i"><span class="stat-label">XP</span><span id="mXP">0</span></div>
         <div class="sdiv"></div>
-        <div class="stat-i">🏆Nv.<span id="mLv">1</span></div>
+        <div class="stat-i"><span class="stat-label">Nível</span><span id="mLv">1</span></div>
       </div>
       <div class="xp-wrap">
         <div class="xp-lbl">XP para próximo nível</div>
         <div class="xp-bg"><div class="xp-fill" id="mXpBar" style="width:0%"></div></div>
       </div>
-      <button class="mbtn btn-play" id="btnPlay">▶ JOGAR</button>
-      <button class="mbtn btn-shop" id="btnShop">🛒 LOJA</button>
-      <div class="ver-tag">Chopper v3.0 - Modular</div>
+      <button class="mbtn btn-play" id="btnPlay">Jogar</button>
+      <button class="mbtn btn-shop" id="btnShop">Loja</button>
+      <div class="ver-tag">Chopper v3.2.0</div>
     </div>
   </div>
 
   <!-- FASES -->
   <div id="phaseScreen" class="screen">
-    <div style="background:linear-gradient(180deg,#2d5a27,#1a3a1a);padding:13px;display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;overflow-y:auto;">
-      <div class="ph-title">🗺️ Selecione a Fase</div>
-      <div class="ph-grid" id="phGrid"></div>
-      <button class="btn-back" id="backFromPhases">← Voltar</button>
-    </div>
+    <section class="phase-shell" aria-labelledby="trailTitle">
+      <header class="phase-head"><button class="trail-back" id="backFromPhases" type="button">Voltar</button><span>CHOPPER</span></header>
+      <h2 id="trailTitle">Escolha a fase</h2>
+      <p>Complete um desafio para liberar o próximo.</p>
+      <div class="trail-grid" id="phGrid"></div>
+    </section>
   </div>
 
   <!-- LOJA -->
   <div id="shopScreen" class="screen">
     <div style="background:linear-gradient(180deg,#1a0533,#2d0a5c);padding:13px;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;overflow-y:auto;">
-      <div class="sh-title">🛒 Loja</div>
-      <div class="sh-gold">🪙 <span id="shGold">0</span> Gold</div>
+      <div class="sh-title">Loja</div>
+      <div class="sh-gold"><span id="shGold">0</span> moedas</div>
       <div class="sh-tabs" id="shTabs"></div>
       <div class="sh-grid" id="shGrid"></div>
-      <button class="btn-back" id="backFromShop">← Voltar</button>
+      <button class="btn-back" id="backFromShop">Voltar</button>
     </div>
   </div>
 
@@ -60,37 +61,37 @@
   </div>
 
   <div id="hudBot">
-    <div class="ab" data-action="distract">
-      <div class="ab-icon" id="distractIcon">🧸</div><div class="ab-lbl">Distrair</div>
+    <button type="button" class="ab" data-action="distract" id="abDistract">
+      <canvas class="ab-icon" width="64" height="64" data-art-action="distract" aria-hidden="true"></canvas><div class="ab-lbl">Distrair</div>
       <div class="ab-cnt" id="cnDistract">3</div>
       <div class="cd-bar" id="cdDistract" style="width:0%"></div>
-    </div>
+    </button>
 
-    <div class="ab" data-action="call">
-      <div class="ab-icon">🏠</div><div class="ab-lbl">Chamar</div>
+    <button type="button" class="ab" data-action="call" id="abCall">
+      <canvas class="ab-icon" width="64" height="64" data-art-action="call" aria-hidden="true"></canvas><div class="ab-lbl">Chamar</div>
       <div class="ab-cnt" id="cnCall">∞</div>
       <div class="cd-bar" id="cdCall" style="width:0%"></div>
-    </div>
+    </button>
 
-    <div class="ab" data-action="clean">
-      <div class="ab-icon">🧹</div><div class="ab-lbl">Limpar</div>
+    <button type="button" class="ab" data-action="clean" id="abClean">
+      <canvas class="ab-icon" width="64" height="64" data-art-action="clean" aria-hidden="true"></canvas><div class="ab-lbl">Limpar</div>
       <div class="ab-cnt" id="cnClean">∞</div>
       <div class="cd-bar" id="cdClean" style="width:0%"></div>
-    </div>
+    </button>
 
-    <div class="ab" data-action="medicine">
-      <div class="ab-icon">💊</div><div class="ab-lbl">Remédio</div>
+    <button type="button" class="ab" data-action="medicine" id="abMedicine">
+      <canvas class="ab-icon" width="64" height="64" data-art-action="medicine" aria-hidden="true"></canvas><div class="ab-lbl">Remédio</div>
       <div class="ab-cnt" id="cnMedicine">1</div>
       <div class="cd-bar" id="cdMedicine" style="width:0%"></div>
-    </div>
+    </button>
   </div>
 </div>
 
   <!-- FIM -->
   <div id="endScreen" class="screen">
-    <div class="end-title" id="endTitle">🎉 FASE COMPLETA!</div>
+    <div class="end-title" id="endTitle">Fase concluída</div>
     <canvas id="endCv"></canvas>
-    <div class="stars-row" id="starsRow">⭐⭐⭐</div>
+    <div class="stars-row" id="starsRow"></div>
     <div class="end-stats" id="endStats"></div>
     <div class="end-rew" id="endRew"></div>
     <div class="ate-box" id="ateBox" style="display:none"></div>
@@ -100,6 +101,6 @@
   <div id="notif"></div>
 </div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=3.2.0"></script>
 </body>
 </html>
