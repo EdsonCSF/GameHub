@@ -60,7 +60,14 @@ main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .game-card:hover .play-btn,.game-card:focus-visible .play-btn,.featured .play-btn{opacity:1}
 .card-status{position:absolute;top:7px;left:7px;z-index:2;background:#1c1707;color:#ffe776;border:1px solid #f8d966;border-radius:24px;padding:3px 8px;font-size:10px;font-weight:800;text-transform:uppercase}
 .card-info{display:grid;align-content:start;gap:5px;padding:10px 11px 12px}
-.card-tag{color:var(--a);text-transform:uppercase;font-size:10px;font-weight:800}
+.card-info{flex:1}
+.card-foot{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding:8px 10px 9px;display:grid;gap:6px;background:color-mix(in srgb,var(--bg) 18%,var(--panel))}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px}
+.card-tag,.release-tag{padding:2px 5px;line-height:1.2;border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:5px;color:var(--a);font-size:10px;font-weight:700;overflow-wrap:anywhere}
+.release-tag{color:var(--c)}.release-tag.is-test{color:var(--b)}
+.card-version{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:11px}
+.card-version strong{color:var(--text);font:750 11px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+@media(max-width:365px){.card-foot{padding-inline:7px}.card-tag,.release-tag{font-size:9px}}
 .card-title{font-size:clamp(14px,3vw,18px);font-weight:800;overflow-wrap:anywhere}
 .card-desc,footer,#empty{color:var(--muted);font-size:12px}
 .stripe{display:none}
@@ -99,23 +106,26 @@ try{
 <header><div><h1 class="meleka-brand"><img src="img/meleka-games.webp" width="840" height="280" alt="Meleka Games" fetchpriority="high"></h1><p class="brand-subtitle">Escolha seu jogo</p></div><div class="header-actions"><button id="install-hub" class="control" type="button" hidden aria-label="Instalar Meleka Games"><img src="./img/pwa/icon-192.png" alt="">Instalar</button><button id="appearance" class="control" type="button" aria-label="Configurar aparência">⚙ Temas</button></div></header>
 <p id="hub-offline" role="status" hidden>Você está sem internet. Conecte-se para abrir os jogos.</p>
 <label class="search"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Buscar jogo" placeholder="Buscar jogo"></label>
-<nav id="filters" aria-label="Filtrar por gênero"></nav>
+<nav id="filters" aria-label="Filtrar por gênero ou estágio"></nav>
 <main id="catalog">
-<a class="game-card featured" href="https://combatsector09-test.combatsector09.workers.dev/">
+<a class="game-card featured" href="https://combatsector09-test.combatsector09.workers.dev/" data-game="combat">
 <div class="card-thumb"><img src="img/combat-sector-09.webp" alt="" width="880" height="557"><span class="play-btn">▶ Jogar</span></div>
-<span class="card-status">FPS</span><div class="card-info"><div class="card-tag">Ação / FPS</div><div class="card-title">Combat Sector 09</div><div class="card-desc">FPS militar com salas online</div></div></a>
-<a class="game-card" href="https://ultimo-refugio-td-testes-0352.combatsector09.workers.dev/">
+<div class="card-info"><div class="card-title">Combat Sector 09</div><div class="card-desc">FPS militar com salas online</div></div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">FPS</span><span class="card-tag">Ação</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.52.5</strong></div></div>
+</a>
+<a class="game-card" href="https://ultimo-refugio-td-testes-0352.combatsector09.workers.dev/" data-game="refugio">
   <div class="card-thumb">
     <img src="jogos/ultimo-refugio/capas/ultimo-refugio.webp" alt="" width="880" height="557">
     <span class="play-btn" aria-hidden="true">▶ Jogar</span>
   </div>
   <div class="card-info">
-    <div class="card-tag">Estratégia / Tower Defense</div>
+    
     <div class="card-title">Último Refúgio</div>
     <div class="card-desc">Defenda o refúgio contra ondas de zumbis.</div>
   </div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tower Defense</span><span class="card-tag">Estratégia</span><span class="card-tag">Idle</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.37.0</strong></div></div>
 </a>
-<a class="game-card" href="jogos/totem/index.html">
+<a class="game-card" href="jogos/totem/index.html" data-game="totem" data-version-rule="totem">
     <div class="stripe" style="background:#e63946;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/totem/img/referencia-2.jpg" alt="torre"
@@ -123,14 +133,15 @@ try{
       <div class="no-img" style="display:none">🚘</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-soon">Beta</span>
+    
     <div class="card-info">
-      <div class="card-tag">Ação / Puzzle</div>
+      
       <div class="card-title">Totem Ascensão</div>
       <div class="card-desc">Jogo original </div>
     </div>
-  </a>
-<a class="game-card" href="jogos/chopper/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Ação</span><span class="card-tag">Puzzle</span><span class="release-tag ">Beta</span></div><div class="card-version"><span>Versão</span> <strong data-version>v10.3.16</strong></div></div>
+</a>
+<a class="game-card" href="jogos/chopper/index.html" data-game="chopper" data-version-rule="chopper">
     <div class="stripe" style="background:#ff6b35;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/chopper/capas/chopper.png" alt="Chopper"
@@ -138,40 +149,43 @@ try{
       <div class="no-img" style="display:none">🐕</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-test">Teste</span>
+    
     <div class="card-info">
-      <div class="card-tag">Ação</div>
+      
       <div class="card-title">Chopper</div>
       <div class="card-desc">Proteja o cachorro para não se contaminar.</div>
     </div>
-  </a>
-<a class="game-card" href="jogos/genesis-colony/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Ação</span><span class="card-tag">Casual</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.3.0</strong></div></div>
+</a>
+<a class="game-card" href="jogos/genesis-colony/index.html" data-game="genesis" data-version-rule="genesis">
     <div class="stripe" style="background:#00c8a8;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/genesis-colony/capa.svg" alt="Genesis Colony"/>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-test">Teste</span>
+    
     <div class="card-info">
-      <div class="card-tag">Simulação / Estratégia</div>
+      
       <div class="card-title">Genesis Colony</div>
       <div class="card-desc">Observe e influencie civilizações alienígenas como uma IA orbital.</div>
     </div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Simulação</span><span class="card-tag">Estratégia</span><span class="card-tag">Idle</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v2.9.0</strong></div></div>
 </a>
-<a class="game-card" href="jogos/elemental-collision-lab/index.html">
+<a class="game-card" href="jogos/elemental-collision-lab/index.html" data-game="elemental" data-version-rule="elemental">
     <div class="stripe" style="background:#e8862e;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="img/capa-elemental-collision-lab.webp" width="960" height="608" alt="Elemental Collision Lab"/>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-test">Teste</span>
+    
     <div class="card-info">
-      <div class="card-tag">Simulação / Estratégia</div>
+      
       <div class="card-title">Elemental Collision Lab</div>
       <div class="card-desc">Combine elementos, descubra novos materiais e explore o espaço com seu laboratório orbital.</div>
     </div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Puzzle</span><span class="card-tag">Simulação</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.15.5</strong></div></div>
 </a>
-<a class="game-card" href="jogos/o-ultimo-mundo/o-ultimo-mundo-final5_5.html">
+<a class="game-card" href="jogos/o-ultimo-mundo/o-ultimo-mundo-final5_5.html" data-game="mundo" data-version-rule="title">
     <div class="stripe" style="background:#4361ee;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/o-ultimo-mundo/mapbg.png" alt="O Último Mundo"
@@ -179,14 +193,15 @@ try{
       <div class="no-img" style="display:none">🕷️🧬</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-beta">Beta</span>
+    
     <div class="card-info">
-      <div class="card-tag">Estratégia / RPG</div>
+      
       <div class="card-title">O Último Mundo</div>
       <div class="card-desc">Progressão.</div>
     </div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Estratégia</span><span class="card-tag">RPG</span><span class="release-tag ">Beta</span></div><div class="card-version"><span>Versão</span> <strong data-version>v5.4</strong></div></div>
 </a>
-<a class="game-card" href="jogos/spider-merge/index.html">
+<a class="game-card" href="jogos/spider-merge/index.html" data-game="spider" data-version-rule="title">
     <div class="stripe" style="background:#4361ee;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/spider-merge/capas/backgroundSM.png" alt="SpiderMergeTycoon"
@@ -194,14 +209,15 @@ try{
       <div class="no-img" style="display:none">🕷️🧬</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-beta">Beta</span>
+    
     <div class="card-info">
-      <div class="card-tag">Estratégia</div>
+      
       <div class="card-title">SpiderMergeTycoon</div>
       <div class="card-desc">Complete a coleção assimilando todas aranhas.</div>
     </div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Merge</span><span class="card-tag">Estratégia</span><span class="release-tag ">Beta</span></div><div class="card-version"><span>Versão</span> <strong data-version>v19</strong></div></div>
 </a>
-<a class="game-card" href="jogos/aranhas-tycoon/index.html">
+<a class="game-card" href="jogos/aranhas-tycoon/index.html" data-game="aranhas" data-version-rule="title">
     <div class="stripe" style="background:#06d6a0;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/aranhas-tycoon/capas/AranhaTycoon.png" alt="Aranhas"
@@ -209,14 +225,15 @@ try{
       <div class="no-img" style="display:none">🎮</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-soon">Beta</span>
+    
     <div class="card-info">
-      <div class="card-tag">Estratégia / Puzzle</div>
+      
       <div class="card-title">AranhaTycoon</div>
       <div class="card-desc">Tenha uma coleção incrível e infinita de mutações de aranhas.</div>
     </div>
-  </a>
-<a class="game-card" href="jogos/stellar-runner/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Simulação</span><span class="card-tag">Puzzle</span><span class="release-tag ">Beta</span></div><div class="card-version"><span>Versão</span> <strong data-version>v7.2</strong></div></div>
+</a>
+<a class="game-card" href="jogos/stellar-runner/index.html" data-game="runner" data-version-rule="labeled">
     <div class="stripe" style="background:#7b2d8b;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/stellar-runner/capas/StellarRunner.png" alt="Stellar"
@@ -224,14 +241,15 @@ try{
       <div class="no-img" style="display:none">🚀</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-        <span class="card-status status-soon">teste</span>
+        
     <div class="card-info">
-      <div class="card-tag">Ação / Arcade</div>
+      
       <div class="card-title">StellaRunner.</div>
       <div class="card-desc">Game de naves.</div>
     </div>
-  </a>
-<a class="game-card" href="jogos/the-kings-tcg/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Arcade</span><span class="card-tag">Ação</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v1.9</strong></div></div>
+</a>
+<a class="game-card" href="jogos/the-kings-tcg/index.html" data-game="tcg" data-version-rule="tcg">
     <div class="stripe" style="background:#4361ee;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/the-kings-tcg/capas/thekings.png" alt="TheKings TCG"
@@ -239,14 +257,15 @@ try{
       <div class="no-img" style="display:none">👑</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-beta">Beta</span>
+    
     <div class="card-info">
-      <div class="card-tag">Cartas / Estratégia</div>
+      
       <div class="card-title">TheKings TCG</div>
       <div class="card-desc">Domine os reinos com suas cartas. A ascensão de um único rei.</div>
     </div>
-    </a>
-<a class="game-card" href="jogos/stellar-miner/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Cartas</span><span class="card-tag">Estratégia</span><span class="release-tag ">Alpha</span></div><div class="card-version"><span>Versão</span> <strong data-version>v2.0.14-alpha</strong></div></div>
+</a>
+<a class="game-card" href="jogos/stellar-miner/index.html" data-game="miner" data-version-rule="versionTag">
     <div class="stripe" style="background:#7b2d8b;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/stellar-miner/capas/Stellaminer.png" alt="Stellar miner"
@@ -254,14 +273,15 @@ try{
       <div class="no-img" style="display:none">👾</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-        <span class="card-status status-soon">teste</span>
+        
     <div class="card-info">
-      <div class="card-tag">Estratégia / Arcade</div>
+      
       <div class="card-title">Stellar Miner</div>
       <div class="card-desc">Jogo de naves retro.</div>
     </div>
-  </a>
-<a class="game-card" href="jogos/the-kings-dungeon/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Arcade</span><span class="card-tag">Estratégia</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v4.0.2</strong></div></div>
+</a>
+<a class="game-card" href="jogos/the-kings-dungeon/index.html" data-game="dungeon" data-version-rule="labeled">
     <div class="stripe" style="background:#7b2d8b;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/the-kings-dungeon/capas/Thekingsdungeonrpg.png" alt="TKDRPG"
@@ -269,14 +289,15 @@ try{
       <div class="no-img" style="display:none">🃏</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-        <span class="card-status status-soon">teste</span>
+        
     <div class="card-info">
-      <div class="card-tag">RPG / Cartas</div>
+      
       <div class="card-title">The kings Dungeon RPG.</div>
       <div class="card-desc">Game de cartas RPG.</div>
     </div>
-  </a>
-<a class="game-card" href="jogos/border-shooter/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">RPG</span><span class="card-tag">Cartas</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v2.6</strong></div></div>
+</a>
+<a class="game-card" href="jogos/border-shooter/index.html" data-game="border" data-version-rule="title">
     <div class="stripe" style="background:#ffd93d;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/border-shooter/capas/BorderIO.png" alt="Border IO"
@@ -284,14 +305,15 @@ try{
       <div class="no-img" style="display:none">🕹️</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-soon">teste</span>
+    
     <div class="card-info">
-      <div class="card-tag">Ação / Arcade</div>
+      
       <div class="card-title">Border Shoter IO</div>
       <div class="card-desc">Jogo de tiros IO</div>
     </div>
-    </a>
-<a class="game-card" href="jogos/enduro-retro/index.html">
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tiro</span><span class="card-tag">Arcade</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>Não informada</strong></div></div>
+</a>
+<a class="game-card" href="jogos/enduro-retro/index.html" data-game="enduro" data-version-rule="labeled">
     <div class="stripe" style="background:#e63946;"></div>
     <div class="card-thumb">
       <img loading="lazy" src="jogos/enduro-retro/capas/Enduroretro.png" alt="Enduro"
@@ -299,13 +321,14 @@ try{
       <div class="no-img" style="display:none">🚘</div>
       <div class="play-btn"><div class="play-circle">▶</div></div>
     </div>
-    <span class="card-status status-soon">teste</span>
+    
     <div class="card-info">
-      <div class="card-tag">Corrida / Arcade</div>
+      
       <div class="card-title">Enduro Retro</div>
       <div class="card-desc">Copia enduro .</div>
     </div>
-  </a>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Corrida</span><span class="card-tag">Arcade</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.5</strong></div></div>
+</a>
 </main>
 <p id="empty" role="status" hidden>Nenhum jogo encontrado.</p>
 <footer>© 2026 Meleka Games · EdsonCSF · <a style="color:inherit" href="mailto:edsony1@gmail.com">Contato</a></footer>
@@ -324,13 +347,16 @@ try{
 const $=id=>document.getElementById(id);
 const normalize=text=>text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
 const cards=[...document.querySelectorAll('.game-card')];
-const filters=['Todos','Ação','Estratégia','RPG','Cartas','FPS','Puzzle','Arcade','Corrida'];
+const readTags=card=>[...card.querySelectorAll('.card-tag,.release-tag')].map(t=>t.textContent.trim());
+const preferred=['FPS','Tower Defense','Puzzle','Estratégia','RPG','Cartas','Arcade','Corrida','Simulação','Ação','Idle','Em teste','Beta','Alpha'];
+const represented=new Set(cards.flatMap(readTags));
+const filters=['Todos',...preferred.filter(t=>represented.has(t)),...[...represented].filter(t=>!preferred.includes(t))];
 let genre='Todos';
 function filterGames(){
  const term=normalize($('query').value.trim());
  let results=0;
  for(const card of cards){
-  const tags=card.querySelector('.card-tag').textContent.split(' / ');
+  const tags=readTags(card);
   card.hidden=!(normalize(card.textContent).includes(term)&&(genre==='Todos'||tags.includes(genre)));
   if(!card.hidden)results++;
  }
@@ -358,6 +384,43 @@ for(const key of ['theme','mode']){
  });
 }
 $('appearance').addEventListener('click',()=>$('settings').showModal());
+
+const versionToken=/(?:^|[^\w])v?\s*(\d{1,4}(?:\.\d{1,4}){0,3}(?:-(?:alpha|beta|rc)(?:[.-]?\d+)?)?)(?![\w.])/i;
+function publishedVersion(html,rule) {
+  const header=html.match(/<meta\s+name=["']game-version["']\s+content=["']([^"']+)["'][^>]*>/i)?.[1];
+  const sources={
+    totem:/<[^>]+id=["']menu-version["'][^>]*>([^<]+)/i,
+    chopper:/<[^>]+class=["']ver-tag["'][^>]*>([^<]+)/i,
+    genesis:/<[^>]+class=["']hud-footer-note["'][^>]*>([^<]+)/i,
+    elemental:/<[^>]+class=["']menu-version["'][^>]*>([^<]+)/i,
+    tcg:/<[^>]+id=["']game-version["'][^>]*>([^<]+)/i,
+    title:/<title[^>]*>([^<]*\bv\s*\d[^<]*)<\/title>/i,
+    versionTag:/<[^>]+class=["']version-tag["'][^>]*>([^<]+)/i,
+    labeled:/Vers[aã]o\s*:\s*(v?\s*\d+(?:\.\d+){1,3})\b/i
+  };
+  const line=header||html.match(sources[rule])?.[1]||'';
+  // Prefira o v explícito: o texto "NEXUS-7" ou "Combat Sector 09" não é versão.
+  const explicit=line.match(/\bv\s*(\d{1,4}(?:\.\d{1,4}){0,3}(?:-(?:alpha|beta|rc)(?:[.-]?\d+)?)?)(?![\w.])/i)?.[1];
+  const value=explicit||(header||rule==='labeled'?line.match(versionToken)?.[1]:null);
+  return value?'v'+value.toLowerCase():null;
+}
+async function refreshCardVersion(card) {
+  const rule=card.dataset.versionRule;
+  if(!rule || card.origin!==window.location.origin) return;
+  try {
+    const response=await fetch(card.href,{cache:'no-cache',credentials:'same-origin',signal:AbortSignal.timeout(6500)});
+    if(!response.ok) return;
+    const revision=publishedVersion(await response.text(),rule);
+    if(revision) card.querySelector('[data-version]').textContent=revision;
+  }catch{} // O valor publicado no HTML segue disponível quando a consulta falha.
+}
+async function refreshPublishedVersions(){
+  const queue=cards.filter(c=>c.dataset.versionRule);
+  await Promise.all(Array.from({length:3},async()=>{while(queue.length) await refreshCardVersion(queue.shift());}));
+  if($('query').value.trim()) filterGames();
+}
+if('requestIdleCallback' in window) window.requestIdleCallback(refreshPublishedVersions,{timeout:1600});
+else setTimeout(refreshPublishedVersions,120);
 </script>
 </body>
 </html>
