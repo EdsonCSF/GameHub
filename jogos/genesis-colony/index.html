@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style>
+</style><link rel="stylesheet" href="orbital.css"><script src="orbital.js"></script>
 </head>
 <body>
 <div id="app">
@@ -1871,7 +1871,7 @@
     <div class="hud-topbar">
       <div class="hud-status"><span class="status-dot"></span> NÚCLEO NEXUS-7 · ONLINE</div>
       <div class="hud-clock" id="hudClock">00:00:00</div>
-      <button class="hud-audio-btn" id="btnMenuAudio" title="Ativar/desativar áudio">🔊</button>
+      <button class="hud-audio-btn" id="btnMenuAudio" title="Ativar/desativar áudio">♫</button>
     </div>
 
     <div class="menu-content">
@@ -1880,16 +1880,16 @@
       <div class="hud-corner bl"></div>
       <div class="hud-corner br"></div>
 
-      <div class="ai-tag">◈Observação Orbital◈</div>
+      <div class="ai-tag">NEXUS-7</div>
 
       <div class="title-wrap">
         <div class="title">GENESIS COLONY</div>
         <div class="title-glow"></div>
       </div>
-      <div class="subtitle">⚡ Civilization Simulator⚡</div>
+      <div class="subtitle">Simulação e expansão espacial</div><canvas width="660" height="320" id="heroWorld"></canvas>
 
       <div class="size-select" id="sizeSelect">
-        <div class="size-label">◢Selecionar escala de varredura◣</div>
+        <div class="size-label">Escala da simulação</div>
         <div class="size-options">
           <button class="sizeBtn" data-size="30"><span class="sz-name">Pequeno</span><span>30 colônias</span></button>
           <button class="sizeBtn active" data-size="50"><span class="sz-name">Médio</span><span>50 colônias</span></button>
@@ -1897,17 +1897,17 @@
         </div>
       </div>
 
-      <button class="btn primary" id="btnNewGame">🚀 Iniciar Simulação</button>
-      <button class="btn" id="btnContinue" style="display:none;">▶️ Continuar Simulação</button>
-      <button class="btn" id="btnSlotManager">🗂️ Gerenciar Saves (3 slots)</button>
-      <button class="btn" id="btnHow">📖 Como Operar</button>
+      <button class="btn primary" id="btnNewGame">Iniciar Simulação</button>
+      <button class="btn" id="btnContinue" style="display:none;">Continuar Simulação</button>
+      <button class="btn" id="btnSlotManager">Partidas salvas</button>
+      <button class="btn" id="btnHow">Como Operar</button>
 
       <div class="highscores" id="highscoresBox">
-        <div class="hs-head">🏆 Maior ciclo já alcançado</div>
+        <div class="hs-head">Maior ciclo já alcançado</div>
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v2.9.1 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v3.0.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1960,7 +1960,7 @@
       </div>
     </div>
     <div id="topBar">
-      <div class="nexus-hud-brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>NEXUS-7<small>Comando orbital</small></span></div>
+      <div class="nexus-hud-brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>GENESIS COLONY<small>NEXUS-7 • Comando orbital</small></span></div>
       <div class="stat"><span class="label">Turno</span><span class="value" id="statTurn">0</span></div>
       <div class="stat success"><span class="label">Colônias</span><span class="value" id="statColonies">0</span></div>
       <div class="stat"><span class="label">Pop.</span><span class="value" id="statPop">0</span></div>
@@ -1969,8 +1969,8 @@
         <button class="speedBtn active" data-speed="1">1x</button>
         <button class="speedBtn" data-speed="2">2x</button>
         <button class="speedBtn" data-speed="3">3x</button>
-        <button class="speedBtn" id="btnMusic" title="Ligar/desligar música" style="margin-left:4px;">🎵</button>
-        <button class="speedBtn" id="btnQuitGame" title="Sair do jogo (salvar/continuar/cancelar)" style="margin-left:4px;">🚪</button>
+        <button class="speedBtn" id="btnMusic" title="Ligar/desligar música" style="margin-left:4px;">♫</button>
+        <button class="speedBtn" id="btnQuitGame" title="Sair do jogo (salvar/continuar/cancelar)" style="margin-left:4px;">⇥</button>
       </div>
     </div>
 
@@ -2074,7 +2074,7 @@
     </div>
 
     <div class="footer">
-      <span>v2.9.1 · Genesis Colony</span>
+      <span>v3.0.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2085,10 +2085,10 @@
 
   <!-- PAUSE INDICATOR — pequeno indicador discreto no canto, sem botões.
        O botão ⏸ apenas pausa o jogo; não abre menu nem força saída.
-       Para sair, use o botão "🚪 Sair" na barra superior. -->
+       Para sair, use o botão "Sair" na barra superior. -->
   <div id="pauseOverlay">
     <h2>⏸ PAUSADO</h2>
-    <p style="color:var(--dim);font-size:12px;margin-top:-8px;">Clique em ▶️ 1x para retomar · 🚪 Sair para salvar/sair</p>
+    <p style="color:var(--dim);font-size:12px;margin-top:-8px;">Clique em 1x para retomar · Sair para salvar/sair</p>
   </div>
 
   <!-- EXIT CONFIRM MODAL — Salvar/Continuar/Cancelar -->
@@ -2099,11 +2099,11 @@
       <div class="hud-corner tr"></div>
       <div class="hud-corner bl"></div>
       <div class="hud-corner br"></div>
-      <div class="confirm-head">🚪 SAIR DO JOGO</div>
+      <div class="confirm-head">SAIR DO JOGO</div>
       <p class="confirm-msg">Deseja sair da simulação?<br><br>Você pode <b style="color:var(--success)">salvar e voltar ao menu</b>, <b style="color:var(--accent)">continuar jogando</b> ou <b style="color:var(--danger)">cancelar</b> (volta ao menu sem salvar).</p>
       <div class="confirm-actions">
-        <button class="btn small primary" id="btnExitSave">💾 Salvar e Sair</button>
-        <button class="btn small" id="btnExitContinue">▶️ Continuar Jogando</button>
+        <button class="btn small primary" id="btnExitSave">Salvar e Sair</button>
+        <button class="btn small" id="btnExitContinue">Continuar Jogando</button>
         <button class="btn small confirm-cancel" id="btnExitCancel">✕ Cancelar (sem salvar)</button>
       </div>
     </div>
@@ -2115,8 +2115,8 @@
     <p style="color:var(--dim);max-width:400px;">Todas as colônias desapareceram. A história termina aqui... ou recomeça.</p>
     <div class="final-score" id="finalScore">0</div>
     <div class="final-stats" id="finalStats"></div>
-    <button class="btn primary" id="btnRestart">🔄 Nova Simulação</button>
-    <button class="btn" id="btnMenu">🏠 Menu</button>
+    <button class="btn primary" id="btnRestart">Nova Simulação</button>
+    <button class="btn" id="btnMenu">Menu</button>
   </div>
 
   <!-- DOMINANT VICTORY MODAL — player chooses: continue playing or start new simulation -->
@@ -2131,9 +2131,9 @@
         Você decide o próximo passo:
       </div>
       <div class="dv-actions">
-        <button class="btn primary" id="btnDvContinue">▶️ Continuar Jogando</button>
-        <button class="btn" id="btnDvRestart">🔄 Nova Simulação</button>
-        <button class="btn" id="btnDvMenu">🏠 Menu</button>
+        <button class="btn primary" id="btnDvContinue">Continuar Jogando</button>
+        <button class="btn" id="btnDvRestart">Nova Simulação</button>
+        <button class="btn" id="btnDvMenu">Menu</button>
       </div>
     </div>
   </div>
@@ -2652,7 +2652,7 @@ function saveToActiveSlot(showFeedback) {
     localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
     state.lastSave = state.turn;
     saveFavorites();
-    if (showFeedback) showToast(`💾 Jogo salvo (slot ${activeSlot})`, 'success');
+    if (showFeedback) showToast(`Jogo salvo (slot ${activeSlot})`, 'success');
   } catch (e) { console.warn('Save failed', e); }
 }
 
@@ -3300,138 +3300,8 @@ function drawMenuBg() {
   const rect = menuBgCanvas.getBoundingClientRect();
   if (rect.width === 0) return;
   const t = performance.now() / 1000;
-  if (!menuPlanets) initMenuPlanets(rect);
-  menuBgCtx.clearRect(0, 0, rect.width, rect.height);
-
-  // 1) Nebulae — drifting colored clouds
-  for (const n of menuPlanets.nebulae) {
-    const pulse = 1 + Math.sin(t * 0.2 + n.phase) * 0.1;
-    const r = n.r * pulse;
-    const grad = menuBgCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
-    grad.addColorStop(0, `rgba(${n.color[0]}, ${n.color[1]}, ${n.color[2]}, 0.18)`);
-    grad.addColorStop(0.5, `rgba(${n.color[0]}, ${n.color[1]}, ${n.color[2]}, 0.08)`);
-    grad.addColorStop(1, `rgba(${n.color[0]}, ${n.color[1]}, ${n.color[2]}, 0)`);
-    menuBgCtx.fillStyle = grad;
-    menuBgCtx.beginPath();
-    menuBgCtx.arc(n.x, n.y, r, 0, TAU);
-    menuBgCtx.fill();
-  }
-
-  // 2) Main planet — large sphere with atmosphere glow and surface bands
-  const p = menuPlanets.mainPlanet;
-  p.rotation += 0.002;
-  // Atmosphere glow (outer halo)
-  const atmR = p.r * 1.15;
-  const atmGrad = menuBgCtx.createRadialGradient(p.x, p.y, p.r * 0.95, p.x, p.y, atmR);
-  atmGrad.addColorStop(0, `hsla(${p.atmosphereHue}, 80%, 60%, 0.4)`);
-  atmGrad.addColorStop(1, `hsla(${p.atmosphereHue}, 80%, 60%, 0)`);
-  menuBgCtx.fillStyle = atmGrad;
-  menuBgCtx.beginPath();
-  menuBgCtx.arc(p.x, p.y, atmR, 0, TAU);
-  menuBgCtx.fill();
-  // Planet body — gradient (lit from upper-left)
-  const planetGrad = menuBgCtx.createRadialGradient(p.x - p.r * 0.4, p.y - p.r * 0.4, 0, p.x, p.y, p.r);
-  planetGrad.addColorStop(0, `hsl(${p.hue}, 65%, 45%)`);
-  planetGrad.addColorStop(0.5, `hsl(${p.hue}, 70%, 25%)`);
-  planetGrad.addColorStop(1, `hsl(${p.hue}, 80%, 10%)`);
-  menuBgCtx.fillStyle = planetGrad;
-  menuBgCtx.beginPath();
-  menuBgCtx.arc(p.x, p.y, p.r, 0, TAU);
-  menuBgCtx.fill();
-  // Surface bands (clipped to planet)
-  menuBgCtx.save();
-  menuBgCtx.beginPath();
-  menuBgCtx.arc(p.x, p.y, p.r, 0, TAU);
-  menuBgCtx.clip();
-  for (let band = 0; band < 5; band++) {
-    const bandY = p.y - p.r + (p.r * 2 * (band + 0.5) / 5) + Math.sin(p.rotation + band) * 8;
-    menuBgCtx.strokeStyle = `hsla(${p.hue + band * 10}, 70%, ${30 + band * 5}%, 0.4)`;
-    menuBgCtx.lineWidth = 4 + Math.sin(band) * 2;
-    menuBgCtx.beginPath();
-    menuBgCtx.moveTo(p.x - p.r, bandY);
-    menuBgCtx.lineTo(p.x + p.r, bandY);
-    menuBgCtx.stroke();
-  }
-  menuBgCtx.restore();
-  // Ring system around the planet (Saturn-like)
-  menuBgCtx.save();
-  menuBgCtx.translate(p.x, p.y);
-  menuBgCtx.rotate(-0.4);
-  menuBgCtx.strokeStyle = `hsla(${p.atmosphereHue}, 60%, 70%, 0.35)`;
-  menuBgCtx.lineWidth = 4;
-  menuBgCtx.beginPath();
-  menuBgCtx.ellipse(0, 0, p.r * 1.4, p.r * 0.25, 0, 0, TAU);
-  menuBgCtx.stroke();
-  menuBgCtx.strokeStyle = `hsla(${p.atmosphereHue + 20}, 60%, 75%, 0.25)`;
-  menuBgCtx.lineWidth = 2;
-  menuBgCtx.beginPath();
-  menuBgCtx.ellipse(0, 0, p.r * 1.55, p.r * 0.28, 0, 0, TAU);
-  menuBgCtx.stroke();
-  menuBgCtx.restore();
-
-  // 3) Moon orbiting the planet
-  const moon = menuPlanets.moon;
-  moon.phase += moon.orbitSpeed * 0.01;
-  const mx = p.x + Math.cos(moon.phase) * moon.orbitR;
-  const my = p.y + Math.sin(moon.phase) * moon.orbitR * 0.5;
-  // Only draw if in front (sin > 0 means in front of planet)
-  if (Math.sin(moon.phase) > -0.3) {
-    const moonGrad = menuBgCtx.createRadialGradient(mx - moon.r * 0.3, my - moon.r * 0.3, 0, mx, my, moon.r);
-    moonGrad.addColorStop(0, `hsl(${moon.hue}, 50%, 60%)`);
-    moonGrad.addColorStop(1, `hsl(${moon.hue}, 60%, 25%)`);
-    menuBgCtx.fillStyle = moonGrad;
-    menuBgCtx.beginPath();
-    menuBgCtx.arc(mx, my, moon.r, 0, TAU);
-    menuBgCtx.fill();
-  }
-
-  // 4) Shooting stars — spawn periodically, streak across
-  menuPlanets.nextShootingStar -= 1;
-  if (menuPlanets.nextShootingStar <= 0) {
-    // Spawn a new shooting star
-    const startSide = Math.random();
-    const ss = {
-      x: startSide < 0.5 ? -50 : rect.width + 50,
-      y: Math.random() * rect.height * 0.6,
-      vx: (startSide < 0.5 ? 1 : -1) * (4 + Math.random() * 3),
-      vy: 1 + Math.random() * 2,
-      life: 1,
-      trail: []
-    };
-    menuPlanets.shootingStars.push(ss);
-    menuPlanets.nextShootingStar = 80 + Math.random() * 120;
-  }
-  for (let i = menuPlanets.shootingStars.length - 1; i >= 0; i--) {
-    const ss = menuPlanets.shootingStars[i];
-    ss.trail.push({ x: ss.x, y: ss.y });
-    if (ss.trail.length > 12) ss.trail.shift();
-    ss.x += ss.vx;
-    ss.y += ss.vy;
-    ss.life -= 0.012;
-    if (ss.life <= 0 || ss.x < -100 || ss.x > rect.width + 100 || ss.y > rect.height + 50) {
-      menuPlanets.shootingStars.splice(i, 1);
-      continue;
-    }
-    // Draw trail
-    for (let j = 0; j < ss.trail.length; j++) {
-      const tp = ss.trail[j];
-      const ta = (j / ss.trail.length) * ss.life * 0.8;
-      menuBgCtx.fillStyle = `rgba(255, 255, 255, ${ta})`;
-      menuBgCtx.beginPath();
-      menuBgCtx.arc(tp.x, tp.y, 1.5 * (j / ss.trail.length), 0, TAU);
-      menuBgCtx.fill();
-    }
-    // Head
-    menuBgCtx.fillStyle = `rgba(255, 255, 255, ${ss.life})`;
-    menuBgCtx.beginPath();
-    menuBgCtx.arc(ss.x, ss.y, 2, 0, TAU);
-    menuBgCtx.fill();
-    // Glow
-    menuBgCtx.fillStyle = `rgba(0, 255, 204, ${ss.life * 0.4})`;
-    menuBgCtx.beginPath();
-    menuBgCtx.arc(ss.x, ss.y, 5, 0, TAU);
-    menuBgCtx.fill();
-  }
+  menuBgCtx.clearRect(0,0,rect.width,rect.height);
+  cargo(menuBgCtx, (t*22)%(rect.width+70)-33,rect.height*.32+Math.sin(t*.55)*14,-.12,1);
 }
 
 function worldToScreen(x, y) {
@@ -3534,7 +3404,7 @@ function hexA(color, a) {
 
 // ===== SCI-FI BACKGROUND HELPERS =====
 
-// Imagem de fundo do mapCanvas ("fundocanvas.png", na raiz do HTML). Carregada uma única vez;
+// Imagem de fundo do mapCanvas ("sky.webp", na raiz do HTML). Carregada uma única vez;
 // enquanto não estiver pronta (ou se falhar), o gradiente de nebulosa profunda serve de fallback.
 let bgImage = null;
 let bgImageLoaded = false;
@@ -3542,8 +3412,8 @@ let bgImageOffset = { x: 0, y: 0 };
 function loadBgImage() {
   bgImage = new Image();
   bgImage.onload = () => { bgImageLoaded = true; };
-  bgImage.onerror = () => { bgImageLoaded = false; console.warn('fundocanvas.png não encontrado na raiz — usando gradiente padrão como fundo.'); };
-  bgImage.src = 'fundocanvas.png';
+  bgImage.onerror = () => { bgImageLoaded = false; console.warn('sky.webp não encontrado na raiz — usando gradiente padrão como fundo.'); };
+  bgImage.src = 'sky.webp';
 }
 loadBgImage();
 
@@ -4076,7 +3946,7 @@ function drawComets(rect, t) {
   }
 }
 
-// 🚀 Naves gigantes — cruzam raramente ao fundo, como silhuetas distantes com luzes de cabine
+// Naves gigantes — cruzam raramente ao fundo, como silhuetas distantes com luzes de cabine
 // e um brilho de motor, reforçando a escala do cenário sem chamar atenção demais.
 let bgShips = [];
 let nextShipAt = 8;
@@ -4517,1346 +4387,6 @@ function drawDistantGalaxy(rect, t) {
   mapCtx.restore();
 }
 
-// ===== Stage-specific surface structures & orbiting craft =====
-// Draws evolving visuals on top of the planet sphere based on colony stage:
-//   village      → 🛖 single hut
-//   city         → 🏘️ cluster of 3 houses
-//   fortress     → 🏰 castle + small houses
-//   metropolis   → continent with glowing skyscrapers + 2 orbiting planes
-//   empire       → 🏯 🏰 two castles + planes + satellites
-//   federation   → 🏯 🏯 🏯 three castles + satellites + drones
-//   megastruct   → giant structure + rockets + planes orbiting
-//   ancestral    → crystal spires + drones + satellites
-//   ascension    → ascending light beam + everything
-// The veins/energy network animations underneath are NOT touched.
-function drawStageStructures(c, stage, p, r, t) {
-  const stageIdx = STAGES.findIndex(s => s.id === c.stage);
-  const seed = (c.x * 12.9898 + c.y * 78.233) % 1000;
-  // Scale structures proportionally to planet radius — bigger planets get bigger structures.
-  // r/8 means: at r=8 (min), scale=1.0; at r=30 (empire), scale=3.75; at r=60 (ascension), scale=7.5.
-  // This keeps structures visually prominent and growing with the planet.
-  const scale = Math.max(1.0, r / 12);
-  // Only draw structures when the colony is big enough on screen
-  if (r < 5) return;
-
-  mapCtx.save();
-  mapCtx.translate(p.x, p.y);
-  // Slight wobble so structures feel alive
-  const wobble = Math.sin(t * 1.2 + seed) * 0.5 * scale;
-  mapCtx.translate(0, wobble);
-
-  // Helper: fumacinha subindo de uma chaminé/telhado — pequenos círculos que sobem
-  // em loop e desaparecem, dando sinal de atividade contínua (fogo/energia interna).
-  function drawSmoke(x, y, localSeed) {
-    for (let i = 0; i < 3; i++) {
-      const cycle = (t * 0.4 + i * 0.34 + localSeed * 0.013) % 1;
-      const sy = y - cycle * 5.5;
-      const sx = x + Math.sin(cycle * TAU * 0.6 + i + localSeed) * 0.7;
-      const alpha = (1 - cycle) * 0.32;
-      if (alpha <= 0.01) continue;
-      mapCtx.fillStyle = `rgba(225, 225, 232, ${alpha})`;
-      mapCtx.beginPath();
-      mapCtx.arc(sx, sy, 0.45 + cycle * 1.15, 0, TAU);
-      mapCtx.fill();
-    }
-  }
-
-  // Cabana indígena pontuda (Teepee)🛖
-function drawHut(x, y, sz, seed) {
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-mapCtx.scale(0.6, 0.6);
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0, 4.8, 3.8, 1.1, 0, 0, Math.PI * 2);
-    mapCtx.fill();
-
-    // Troncos superiores
-    mapCtx.strokeStyle = "#5b3b1b";
-    mapCtx.lineWidth = 0.45;
-    mapCtx.lineCap = "round";
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-0.7, -4.8);
-    mapCtx.lineTo(-2.0, -2.5);
-    mapCtx.stroke();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0, -5.2);
-    mapCtx.lineTo(0, -2.2);
-    mapCtx.stroke();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0.7, -4.8);
-    mapCtx.lineTo(2.0, -2.5);
-    mapCtx.stroke();
-
-    // Corpo da cabana
-    mapCtx.fillStyle = "#C89B58";
-    mapCtx.beginPath();
-    mapCtx.moveTo(0, -4);
-    mapCtx.lineTo(-3.2, 4);
-    mapCtx.lineTo(3.2, 4);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Contorno
-    mapCtx.strokeStyle = "#8B5A2B";
-    mapCtx.lineWidth = 0.25;
-    mapCtx.stroke();
-
-    // Textura da lona/palha
-    mapCtx.strokeStyle = "#E5C98A";
-    mapCtx.lineWidth = 0.12;
-
-    for (let i = -2.4; i <= 2.4; i += 0.7) {
-        mapCtx.beginPath();
-        mapCtx.moveTo(i, 3.6);
-        mapCtx.lineTo(i * 0.25, -3.2);
-        mapCtx.stroke();
-    }
-
-    // Entrada
-    mapCtx.fillStyle = "#2A1608";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-0.6, 4);
-    mapCtx.quadraticCurveTo(0, 1.2, 0.6, 4);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Luz da fogueira
-    const flicker =
-        0.75 +
-        0.2 * Math.sin(t * 3 + seed) +
-        0.1 * Math.sin(t * 8 + seed);
-
-    mapCtx.fillStyle = hexA("#FFD34D", Math.min(1, flicker));
-    mapCtx.beginPath();
-    mapCtx.arc(0, 3.3, 0.35 + flicker * 0.12, 0, Math.PI * 2);
-    mapCtx.fill();
-
-    // Fumaça
-    drawSmoke(0, -5.2, seed);
-
-    mapCtx.restore();
-}
-
-// Módulo Habitacional Lunar 🌕
-function drawHouse(x, y, sz, seed) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-mapCtx.scale(0.6, 0.6);
-    // sombra
-    mapCtx.fillStyle="rgba(0,0,0,.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,4.8,5,1.3,0,0,TAU);
-    mapCtx.fill();
-
-    // Painéis solares
-    mapCtx.fillStyle="#345fa8";
-    mapCtx.fillRect(-5.2,0.5,1.8,2.2);
-    mapCtx.fillRect(3.4,0.5,1.8,2.2);
-
-    mapCtx.strokeStyle="#7bb7ff";
-    mapCtx.lineWidth=.08;
-
-    for(let i=0;i<4;i++){
-        mapCtx.beginPath();
-        mapCtx.moveTo(-5.2+i*.45,0.5);
-        mapCtx.lineTo(-5.2+i*.45,2.7);
-        mapCtx.stroke();
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(3.4+i*.45,0.5);
-        mapCtx.lineTo(3.4+i*.45,2.7);
-        mapCtx.stroke();
-    }
-
-    // Corpo principal
-    mapCtx.fillStyle="#cfd6df";
-
-    mapCtx.beginPath();
-    mapCtx.roundRect(-3.4,-1.2,6.8,5.5,1.8);
-    mapCtx.fill();
-
-    // Cúpula superior
-    mapCtx.fillStyle="#e9edf5";
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,-1.2,3.4,Math.PI,0);
-    mapCtx.fill();
-
-    // Reflexo
-    mapCtx.fillStyle="rgba(255,255,255,.18)";
-    mapCtx.beginPath();
-    mapCtx.arc(-1.2,-1.8,1.8,0,TAU);
-    mapCtx.fill();
-
-    // Porta pressurizada
-    mapCtx.fillStyle="#666f7c";
-    mapCtx.beginPath();
-    mapCtx.roundRect(-0.8,1.1,1.6,3,0.5);
-    mapCtx.fill();
-
-    // Janelas redondas
-    const wins=[-1.9,1.9];
-
-    wins.forEach((wx,i)=>{
-
-        const flick=.65+
-            .35*Math.sin(t*2+seed+i);
-
-        mapCtx.fillStyle=hexA("#8de8ff",flick);
-
-        mapCtx.beginPath();
-        mapCtx.arc(wx,0.5,.55,0,TAU);
-        mapCtx.fill();
-
-        mapCtx.strokeStyle="#ffffff";
-        mapCtx.lineWidth=.08;
-        mapCtx.stroke();
-
-    });
-
-    // Antena
-    mapCtx.strokeStyle="#cccccc";
-    mapCtx.lineWidth=.12;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(2.6,-3);
-    mapCtx.lineTo(2.6,-5);
-    mapCtx.stroke();
-
-    mapCtx.fillStyle="#ff5555";
-    mapCtx.beginPath();
-    mapCtx.arc(2.6,-5,.25,0,TAU);
-    mapCtx.fill();
-
-    // Luz da entrada
-    const pulse=.6+.4*Math.sin(t*4+seed);
-
-    mapCtx.fillStyle=hexA("#ffd85a",pulse);
-    mapCtx.beginPath();
-    mapCtx.arc(0,1,.28,0,TAU);
-    mapCtx.fill();
-
-    mapCtx.restore();
-}
-
-// Fortaleza Alienígena 👽
-function drawCastle(x, y, sz, seed) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-mapCtx.scale(0.6, 0.6);
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.20)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0, 5.5, 7, 1.6, 0, 0, TAU);
-    mapCtx.fill();
-
-    // Plataforma
-    mapCtx.fillStyle = "#59647A";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-6, 2);
-    mapCtx.lineTo(-3, -2);
-    mapCtx.lineTo(3, -2);
-    mapCtx.lineTo(6, 2);
-    mapCtx.lineTo(3, 5);
-    mapCtx.lineTo(-3, 5);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.strokeStyle = "#99BBFF";
-    mapCtx.lineWidth = 0.2;
-    mapCtx.stroke();
-
-    // Torres
-    const towers = [
-        [-4, -1.5, 6],
-        [0, -3.5, 8],
-        [4, -1.5, 6]
-    ];
-
-    towers.forEach(([tx, ty, h], i) => {
-
-        mapCtx.fillStyle = "#A8B8D8";
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(tx - 0.8, 3);
-        mapCtx.lineTo(tx - 1.1, ty);
-        mapCtx.lineTo(tx, ty - h);
-        mapCtx.lineTo(tx + 1.1, ty);
-        mapCtx.lineTo(tx + 0.8, 3);
-        mapCtx.closePath();
-        mapCtx.fill();
-
-        mapCtx.strokeStyle = "#EAF6FF";
-        mapCtx.lineWidth = 0.12;
-        mapCtx.stroke();
-
-        // Cristal
-        const pulse = 0.6 + 0.4 * Math.sin(t * 3 + i);
-
-        mapCtx.fillStyle = hexA("#7DFFF8", pulse);
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(tx, ty - h - 0.6);
-        mapCtx.lineTo(tx - 0.35, ty - h + 0.1);
-        mapCtx.lineTo(tx, ty - h + 0.7);
-        mapCtx.lineTo(tx + 0.35, ty - h + 0.1);
-        mapCtx.closePath();
-        mapCtx.fill();
-    });
-
-    // Núcleo central
-    const pulse = 0.5 + 0.5 * Math.sin(t * 4);
-
-    mapCtx.fillStyle = hexA("#7DFFF8", 0.35 + pulse * 0.5);
-    mapCtx.beginPath();
-    mapCtx.arc(0, 0.2, 2, 0, TAU);
-    mapCtx.fill();
-
-    mapCtx.fillStyle = "#FFFFFF";
-    mapCtx.beginPath();
-    mapCtx.arc(0, 0.2, 0.7, 0, TAU);
-    mapCtx.fill();
-
-    // Raios
-    mapCtx.strokeStyle = hexA("#7DFFF8", 0.35);
-    mapCtx.lineWidth = 0.12;
-
-    towers.forEach(([tx, ty]) => {
-        mapCtx.beginPath();
-        mapCtx.moveTo(tx, ty);
-        mapCtx.lineTo(0, 0);
-        mapCtx.stroke();
-    });
-
-    // Luzes
-    for (let i = -4; i <= 4; i += 2) {
-        mapCtx.fillStyle = hexA("#69D9FF", 0.5 + 0.5 * Math.sin(t * 2 + i));
-        mapCtx.beginPath();
-        mapCtx.arc(i, 2.6, 0.22, 0, TAU);
-        mapCtx.fill();
-    }
-
-    mapCtx.restore();
-}
-
-  // Helper: draw a sleek futuristic spire (for Império) — tapered tower with glowing energy rings🗼
-  function drawSpireTower(x, y, sz, color) {
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-    // Tapered metallic body
-    const bodyGrad = mapCtx.createLinearGradient(0, -11, 0, 2);
-    bodyGrad.addColorStop(0, '#eef3ff');
-    bodyGrad.addColorStop(0.5, hexA(color, 0.9));
-    bodyGrad.addColorStop(1, '#3a4560');
-    mapCtx.fillStyle = bodyGrad;
-    mapCtx.beginPath();
-    mapCtx.moveTo(-2.4, 2); mapCtx.lineTo(-0.7, -11); mapCtx.lineTo(0.7, -11); mapCtx.lineTo(2.4, 2);
-    mapCtx.closePath(); mapCtx.fill();
-    // Glowing energy rings climbing the spire
-    for (let i = 0; i < 3; i++) {
-      const ry = -1.5 - i * 3.2;
-      const pulse = 0.5 + 0.5 * Math.sin(t * 2 + i * 1.3 + seed);
-      mapCtx.strokeStyle = hexA(color, 0.5 + pulse * 0.5);
-      mapCtx.lineWidth = 0.7;
-      mapCtx.beginPath();
-      mapCtx.ellipse(0, ry, 2.6 - i * 0.5, 0.7, 0, 0, TAU);
-      mapCtx.stroke();
-    }
-    // Blinking beacon top
-    const blink = Math.sin(t * 3 + seed) > 0;
-    mapCtx.fillStyle = blink ? '#ffffff' : hexA(color, 0.6);
-    mapCtx.beginPath(); mapCtx.arc(0, -11.4, 0.6, 0, TAU); mapCtx.fill();
-    mapCtx.restore();
-  }
-
-  // Cidade Suprema com Escudo Energético🏛️
-function drawDomeCity(x, y, sz, color) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-mapCtx.scale(0.7, 0.7); // 70%
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,2,8.5,2,0,0,TAU);
-    mapCtx.fill();
-
-    // Escudo
-    const breathe = 0.82 + 0.18 * Math.sin(t * 1.2);
-
-    const grad = mapCtx.createRadialGradient(0,1,0,0,1,8);
-
-    grad.addColorStop(0,hexA(color,0.45*breathe));
-    grad.addColorStop(.75,hexA(color,.18*breathe));
-    grad.addColorStop(1,hexA(color,.02));
-
-    mapCtx.fillStyle=grad;
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,1,8,Math.PI,0);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.strokeStyle=hexA(color,.7);
-    mapCtx.lineWidth=.35;
-    mapCtx.stroke();
-
-    // Cidade interna
-    const buildings=[
-        [-5,1,1.2,2.4],
-        [-3,1,1.5,3.6],
-        [-1,1,1.4,4.6],
-        [1,1,1.6,5.2],
-        [3,1,1.5,3.5],
-        [5,1,1.1,2.2]
-    ];
-
-    buildings.forEach(([bx,by,bw,bh],i)=>{
-
-        mapCtx.fillStyle=i===3 ? "#e8edf7" : "#aeb9cc";
-        mapCtx.fillRect(bx-bw/2,by-bh,bw,bh);
-
-        const light=.55+.45*Math.sin(t*2+i);
-
-        mapCtx.fillStyle=hexA("#ffd85a",light);
-
-        for(let y=0;y<bh-1;y+=0.9){
-            mapCtx.fillRect(bx-0.2,by-bh+y+0.3,.4,.25);
-        }
-
-    });
-
-    // Torre principal
-    mapCtx.fillStyle="#ffffff";
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-1.2,-4);
-    mapCtx.lineTo(0,-8);
-    mapCtx.lineTo(1.2,-4);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Núcleo
-    const pulse=.6+.4*Math.sin(t*4);
-
-    mapCtx.fillStyle=hexA(color,pulse);
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,-8.3,.7,0,TAU);
-    mapCtx.fill();
-
-    // Feixe
-    mapCtx.strokeStyle=hexA("#ffffff",.25+.2*Math.sin(t*6));
-    mapCtx.lineWidth=.25;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-8.3);
-    mapCtx.lineTo(0,-11);
-    mapCtx.stroke();
-
-    // Linhas do domo
-    mapCtx.strokeStyle=hexA("#ffffff",0.22);
-
-    for(let i=-6;i<=6;i+=2){
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(i,1);
-        mapCtx.quadraticCurveTo(0,-7,-i,1);
-        mapCtx.stroke();
-
-    }
-
-    // Pulso percorrendo a base
-    const p=(t*0.25)%1;
-
-    const px=-8+p*16;
-
-    mapCtx.fillStyle=hexA("#ffffff",.9);
-
-    mapCtx.beginPath();
-    mapCtx.arc(px,1,.45,0,TAU);
-    mapCtx.fill();
-
-    mapCtx.restore();
-}
-
-// Federação Planetária - Estação Orbital🪩
-
-function drawFederationRing(x, y, sz, color) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-mapCtx.scale(0.7, 0.7); // 70%
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,3,9,2,0,0,TAU);
-    mapCtx.fill();
-
-    // Anel externo
-    mapCtx.strokeStyle = color;
-    mapCtx.lineWidth = 1.2;
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,0,8,3.2,0,0,TAU);
-    mapCtx.stroke();
-
-    // Anel interno
-    mapCtx.strokeStyle = hexA("#ffffff",0.35);
-    mapCtx.lineWidth = .35;
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,0,6.7,2.4,0,0,TAU);
-    mapCtx.stroke();
-
-    // Raios estruturais
-    mapCtx.strokeStyle = hexA(color,.55);
-    mapCtx.lineWidth = .25;
-
-    for(let i=0;i<8;i++){
-
-        const a=i*TAU/8;
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(0,0);
-        mapCtx.lineTo(Math.cos(a)*6.7,Math.sin(a)*2.4);
-        mapCtx.stroke();
-
-    }
-
-    // Núcleo
-    const pulse=.65+.35*Math.sin(t*4);
-
-    mapCtx.fillStyle="#dfe8ff";
-    mapCtx.beginPath();
-    mapCtx.arc(0,0,1.8,0,TAU);
-    mapCtx.fill();
-
-    mapCtx.fillStyle=hexA(color,pulse);
-    mapCtx.beginPath();
-    mapCtx.arc(0,0,.8,0,TAU);
-    mapCtx.fill();
-
-    // Módulos da estação
-    for(let i=0;i<8;i++){
-
-        const a=i*TAU/8;
-
-        const mx=Math.cos(a)*8;
-        const my=Math.sin(a)*3.2;
-
-        mapCtx.fillStyle="#bfc8da";
-
-        mapCtx.beginPath();
-        mapCtx.roundRect(mx-.45,my-.45,.9,.9,.2);
-        mapCtx.fill();
-
-        if(Math.sin(t*3+i)>0){
-
-            mapCtx.fillStyle="#ffffff";
-
-            mapCtx.beginPath();
-            mapCtx.arc(mx,my,.18,0,TAU);
-            mapCtx.fill();
-
-        }
-
-    }
-
-    // Torre central
-    mapCtx.fillStyle="#eef4ff";
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-.8,0);
-    mapCtx.lineTo(0,-6);
-    mapCtx.lineTo(.8,0);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Antena
-    mapCtx.strokeStyle="#ffffff";
-    mapCtx.lineWidth=.18;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-6);
-    mapCtx.lineTo(0,-8);
-    mapCtx.stroke();
-
-    mapCtx.fillStyle=hexA(color,.9);
-    mapCtx.beginPath();
-    mapCtx.arc(0,-8,.45,0,TAU);
-    mapCtx.fill();
-
-    // Pulso energético no anel
-    const p=(t*.25)%1;
-
-    const a=p*TAU;
-
-    mapCtx.fillStyle="#ffffff";
-    mapCtx.beginPath();
-    mapCtx.arc(
-        Math.cos(a)*8,
-        Math.sin(a)*3.2,
-        .35,
-        0,
-        TAU
-    );
-    mapCtx.fill();
-
-    mapCtx.restore();
-}
-
-  // Artefato de Ascensão🏛️
-function drawAscensionHalo(x, y, sz, ch) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-
-    // Halo externo
-    const glow = mapCtx.createRadialGradient(0,0,0,0,0,ch);
-
-    glow.addColorStop(0,"rgba(255,255,255,.45)");
-    glow.addColorStop(.45,"rgba(120,255,235,.22)");
-    glow.addColorStop(1,"rgba(120,255,235,0)");
-
-    mapCtx.fillStyle = glow;
-    mapCtx.beginPath();
-    mapCtx.arc(0,0,ch,0,TAU);
-    mapCtx.fill();
-
-    // Feixe vertical
-    mapCtx.strokeStyle = hexA("#9dfff2",0.28+0.12*Math.sin(t*3));
-    mapCtx.lineWidth = 0.35;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-ch*1.3);
-    mapCtx.lineTo(0,ch*1.3);
-    mapCtx.stroke();
-
-    // Anéis
-    for(let i=0;i<4;i++){
-
-        mapCtx.save();
-
-        mapCtx.rotate(
-            t*(0.5+i*0.25)*
-            (i%2?1:-1)
-        );
-
-        mapCtx.rotate(i*0.45);
-
-        mapCtx.strokeStyle=hexA("#ffffff",0.75-i*0.12);
-        mapCtx.lineWidth=.35;
-
-        mapCtx.beginPath();
-        mapCtx.ellipse(
-            0,
-            0,
-            ch*(0.35+i*0.18),
-            ch*(0.12+i*0.03),
-            i*0.3,
-            0,
-            TAU
-        );
-        mapCtx.stroke();
-
-        mapCtx.restore();
-
-    }
-
-    // Partículas orbitando
-    for(let i=0;i<8;i++){
-
-        const a=t+i*TAU/8;
-
-        const r=ch*.75;
-
-        mapCtx.fillStyle="#ffffff";
-
-        mapCtx.beginPath();
-        mapCtx.arc(
-            Math.cos(a)*r,
-            Math.sin(a)*r*.45,
-            .18,
-            0,
-            TAU
-        );
-        mapCtx.fill();
-
-    }
-
-    // Núcleo
-    const pulse=.8+.2*Math.sin(t*5);
-
-    mapCtx.fillStyle=hexA("#ffffff",pulse);
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,0,ch*.22,0,TAU);
-    mapCtx.fill();
-
-    // Aura do núcleo
-    mapCtx.strokeStyle=hexA("#7dfff8",0.6);
-    mapCtx.lineWidth=.25;
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,0,ch*.32,0,TAU);
-    mapCtx.stroke();
-
-    mapCtx.restore();
-}
-
-// Arranha-céu futurista🏯
-function drawSkyscraper(x, y, sz, h, color) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0,1.5,2.8,.8,0,0,TAU);
-    mapCtx.fill();
-
-    // Gradiente
-    const grad = mapCtx.createLinearGradient(0,-h,0,0);
-    grad.addColorStop(0, hexA(color,.95));
-    grad.addColorStop(.55, hexA(color,.75));
-    grad.addColorStop(1, hexA(color,.45));
-
-    // Corpo principal
-    mapCtx.fillStyle = grad;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-1.8,0);
-    mapCtx.lineTo(-1.2,-h);
-    mapCtx.lineTo(1.2,-h);
-    mapCtx.lineTo(1.8,0);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Face iluminada
-    mapCtx.fillStyle = hexA("#ffffff",0.12);
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-h);
-    mapCtx.lineTo(1.2,-h);
-    mapCtx.lineTo(1.8,0);
-    mapCtx.lineTo(0,0);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Janelas
-    for(let y=-h+1; y<-1; y+=1.2){
-
-        const alpha=.35+.65*Math.max(0,Math.sin(t*2+y));
-
-        mapCtx.fillStyle=hexA("#FFD85A",alpha);
-
-        mapCtx.fillRect(-.8,y,.45,.35);
-        mapCtx.fillRect(.35,y,.45,.35);
-
-    }
-
-    // Faixas horizontais
-    mapCtx.strokeStyle = hexA("#ffffff",0.08);
-    mapCtx.lineWidth = .08;
-
-    for(let y=-h+2; y<0; y+=2){
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(-1.15,y);
-        mapCtx.lineTo(1.15,y);
-        mapCtx.stroke();
-
-    }
-
-    // Antena
-    mapCtx.strokeStyle="#dddddd";
-    mapCtx.lineWidth=.12;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-h);
-    mapCtx.lineTo(0,-h-2);
-    mapCtx.stroke();
-
-    // Luz da antena
-    if(Math.sin(t*5)>0){
-
-        mapCtx.fillStyle="#ff4040";
-
-        mapCtx.beginPath();
-        mapCtx.arc(0,-h-2,.28,0,TAU);
-        mapCtx.fill();
-
-    }
-
-    // Núcleo energético
-    mapCtx.fillStyle = hexA("#7DFFF8",0.55);
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,-h*.45,.28,0,TAU);
-    mapCtx.fill();
-
-    mapCtx.restore();
-}
-
-// Megaestrutura Tecnológica⏏️
-function drawTechPyramid(x, y, sz, color) {
-
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-    mapCtx.scale(0.7, 0.7);
-    // Sombra
-    mapCtx.fillStyle = "rgba(0,0,0,0.25)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(0, 2, 9, 2, 0, 0, TAU);
-    mapCtx.fill();
-
-    // Face esquerda
-    mapCtx.fillStyle = hexA(color, 0.95);
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-18);
-    mapCtx.lineTo(-9,2);
-    mapCtx.lineTo(0,5);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Face direita
-    mapCtx.fillStyle = hexA("#ff6a6a",0.95);
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-18);
-    mapCtx.lineTo(9,2);
-    mapCtx.lineTo(0,5);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Contorno
-    mapCtx.strokeStyle = hexA("#ffffff",0.25);
-    mapCtx.lineWidth = 0.25;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-18);
-    mapCtx.lineTo(-9,2);
-    mapCtx.lineTo(0,5);
-    mapCtx.lineTo(9,2);
-    mapCtx.closePath();
-    mapCtx.stroke();
-
-    // Linhas de energia
-    for(let i=0;i<5;i++){
-
-        const y=-14+i*4;
-
-        const glow=.35+.35*Math.sin(t*3+i);
-
-        mapCtx.strokeStyle=hexA("#ffffff",glow);
-
-        mapCtx.beginPath();
-        mapCtx.moveTo(-(7-i),y);
-        mapCtx.lineTo((7-i),y);
-        mapCtx.stroke();
-    }
-
-    // Linha vertical
-    mapCtx.strokeStyle=hexA("#9dfcff",0.7);
-    mapCtx.lineWidth=.3;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-17);
-    mapCtx.lineTo(0,4);
-    mapCtx.stroke();
-
-    // Núcleo
-    const pulse=.7+.3*Math.sin(t*4);
-
-    mapCtx.fillStyle=hexA("#ffffff",pulse);
-
-    mapCtx.beginPath();
-    mapCtx.arc(0,-6,1.2,0,TAU);
-    mapCtx.fill();
-
-    // Feixe de energia
-    mapCtx.strokeStyle=hexA("#9dfcff",0.25+.2*Math.sin(t*5));
-    mapCtx.lineWidth=.6;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(0,-18);
-    mapCtx.lineTo(0,-24);
-    mapCtx.stroke();
-
-    // Beacon
-    mapCtx.fillStyle="#ffffff";
-    mapCtx.beginPath();
-    mapCtx.arc(0,-24,0.8+0.2*Math.sin(t*6),0,TAU);
-    mapCtx.fill();
-
-    mapCtx.restore();
-}
-
-  // ===== ORBITING CRAFTS =====
-function drawOrbiterCraft(angle, orbitR, sz, type) {
-
-    const cx = Math.cos(angle) * orbitR;
-    const cy = Math.sin(angle) * orbitR * 0.4;
-    const ang = Math.atan2(cy * 2, cx);
-
-    mapCtx.save();
-    mapCtx.translate(cx, cy);
-    mapCtx.rotate(ang);
-    mapCtx.scale(sz, sz);
-
-    switch (type) {
-
-        // ==========================
-        // AVIÃO
-        // ==========================
-        case "plane":
-
-    // Rastro
-    mapCtx.fillStyle = hexA("#7fd8ff", 0.25);
-    mapCtx.beginPath();
-    mapCtx.ellipse(-4.5, 0, 2.5, 0.8, 0, 0, TAU);
-    mapCtx.fill();
-
-    // Corpo do avião (silhueta estilo ✈️)
-    mapCtx.fillStyle = "#f4f6fa";
-
-    mapCtx.beginPath();
-
-    // Nariz
-    mapCtx.moveTo(4.8, 0);
-
-    // Parte superior
-    mapCtx.lineTo(2.2, -0.35);
-
-    // Asa superior
-    mapCtx.lineTo(0.6, -2.8);
-    mapCtx.lineTo(-0.2, -2.8);
-    mapCtx.lineTo(0.6, -0.55);
-
-    // Fuselagem
-    mapCtx.lineTo(-2.8, -0.45);
-
-    // Cauda superior
-    mapCtx.lineTo(-4.3, -1.5);
-    mapCtx.lineTo(-4.8, -1.1);
-    mapCtx.lineTo(-4.1, -0.2);
-
-    // Fundo
-    mapCtx.lineTo(-4.1, 0.2);
-
-    // Cauda inferior
-    mapCtx.lineTo(-4.8, 1.1);
-    mapCtx.lineTo(-4.3, 1.5);
-    mapCtx.lineTo(-2.8, 0.45);
-
-    // Asa inferior
-    mapCtx.lineTo(0.6, 0.55);
-    mapCtx.lineTo(-0.2, 2.8);
-    mapCtx.lineTo(0.6, 2.8);
-    mapCtx.lineTo(2.2, 0.35);
-
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // Contorno
-    mapCtx.strokeStyle = "#9aa6b6";
-    mapCtx.lineWidth = 0.15;
-    mapCtx.stroke();
-
-    // Cabine
-    mapCtx.fillStyle = "#69d9ff";
-    mapCtx.beginPath();
-    mapCtx.arc(2.9, 0, 0.28, 0, TAU);
-    mapCtx.fill();
-
-    // Luz esquerda
-    mapCtx.fillStyle = "#ff4040";
-    mapCtx.beginPath();
-    mapCtx.arc(0.4, -2.6, 0.15, 0, TAU);
-    mapCtx.fill();
-
-    // Luz direita
-    mapCtx.fillStyle = "#40ff70";
-    mapCtx.beginPath();
-    mapCtx.arc(0.4, 2.6, 0.15, 0, TAU);
-    mapCtx.fill();
-
-break;
-
-
-        // ==========================
-        // SATÉLITE
-        // ==========================
-        case "satellite":
-
-            // painéis
-            mapCtx.fillStyle="#2d55d8";
-            mapCtx.fillRect(-4,-1,2.4,2);
-            mapCtx.fillRect(1.6,-1,2.4,2);
-
-            // linhas painéis
-            mapCtx.strokeStyle="#6aa8ff";
-            mapCtx.lineWidth=.08;
-
-            for(let i=-3.6;i<-1.8;i+=.4){
-                mapCtx.beginPath();
-                mapCtx.moveTo(i,-1);
-                mapCtx.lineTo(i,1);
-                mapCtx.stroke();
-            }
-
-            for(let i=2;i<3.8;i+=.4){
-                mapCtx.beginPath();
-                mapCtx.moveTo(i,-1);
-                mapCtx.lineTo(i,1);
-                mapCtx.stroke();
-            }
-
-            // corpo
-            mapCtx.fillStyle="#c9b55f";
-            mapCtx.fillRect(-1.1,-1.1,2.2,2.2);
-
-            // antena
-            mapCtx.strokeStyle="#bbbbbb";
-            mapCtx.lineWidth=.12;
-            mapCtx.beginPath();
-            mapCtx.moveTo(.8,-.8);
-            mapCtx.lineTo(2.2,-2);
-            mapCtx.stroke();
-
-            mapCtx.beginPath();
-            mapCtx.arc(2.6,-2.3,.55,0,TAU);
-            mapCtx.stroke();
-
-            // led
-            if(Math.sin(t*7)>0){
-                mapCtx.fillStyle="#ff4444";
-                mapCtx.beginPath();
-                mapCtx.arc(0,0,.28,0,TAU);
-                mapCtx.fill();
-            }
-
-        break;
-
-
-        // ==========================
-        // DRONE
-        // ==========================
-        case "drone":
-
-            // braços
-            mapCtx.strokeStyle="#777";
-            mapCtx.lineWidth=.22;
-
-            [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,y])=>{
-                mapCtx.beginPath();
-                mapCtx.moveTo(0,0);
-                mapCtx.lineTo(x,y);
-                mapCtx.stroke();
-            });
-
-            // corpo
-            mapCtx.fillStyle="#8a8f98";
-            mapCtx.beginPath();
-            mapCtx.arc(0,0,1.2,0,TAU);
-            mapCtx.fill();
-
-            // hélices
-            [[-2,-2],[2,-2],[-2,2],[2,2]].forEach(([x,y],i)=>{
-
-                mapCtx.save();
-                mapCtx.translate(x,y);
-                mapCtx.rotate(t*20+i);
-
-                mapCtx.strokeStyle="rgba(170,220,255,.55)";
-                mapCtx.lineWidth=.18;
-
-                mapCtx.beginPath();
-                mapCtx.arc(0,0,.95,0,TAU);
-                mapCtx.stroke();
-
-                mapCtx.beginPath();
-                mapCtx.moveTo(-.8,0);
-                mapCtx.lineTo(.8,0);
-                mapCtx.moveTo(0,-.8);
-                mapCtx.lineTo(0,.8);
-                mapCtx.stroke();
-
-                mapCtx.restore();
-
-            });
-
-            mapCtx.fillStyle="#44ddff";
-            mapCtx.beginPath();
-            mapCtx.arc(0,0,.28,0,TAU);
-            mapCtx.fill();
-
-        break;
-
-
-        // ==========================
-        // FOGUETE
-        // ==========================
-        case "rocket":
-
-            // chama
-            mapCtx.fillStyle="rgba(255,170,40,.65)";
-            mapCtx.beginPath();
-            mapCtx.ellipse(-4,0,2.3,.9,0,0,TAU);
-            mapCtx.fill();
-
-            // corpo
-            mapCtx.fillStyle="#f2f3f6";
-            mapCtx.beginPath();
-            mapCtx.moveTo(3,0);
-            mapCtx.quadraticCurveTo(0,-1.5,-2.8,-1);
-            mapCtx.lineTo(-2.8,1);
-            mapCtx.quadraticCurveTo(0,1.5,3,0);
-            mapCtx.fill();
-
-            // janela
-            mapCtx.fillStyle="#55d6ff";
-            mapCtx.beginPath();
-            mapCtx.arc(.7,0,.45,0,TAU);
-            mapCtx.fill();
-
-            // aletas
-            mapCtx.fillStyle="#ff4d6d";
-
-            mapCtx.beginPath();
-            mapCtx.moveTo(-1.5,-1);
-            mapCtx.lineTo(-3,-2);
-            mapCtx.lineTo(-2,-.5);
-            mapCtx.fill();
-
-            mapCtx.beginPath();
-            mapCtx.moveTo(-1.5,1);
-            mapCtx.lineTo(-3,2);
-            mapCtx.lineTo(-2,.5);
-            mapCtx.fill();
-
-        break;
-
-    }
-
-    mapCtx.restore();
-}
-  // Helper: draw a single luminous crystal shard (used for the Ancestral belt building🪅)
-  function drawCrystalShard(x, y, sz, ch, color) {
-    mapCtx.save();
-    mapCtx.translate(x, y);
-    mapCtx.scale(sz, sz);
-    const cg = mapCtx.createRadialGradient(0, 0, 0, 0, 0, ch * 0.5);
-    cg.addColorStop(0, hexA(color, 0.6));
-    cg.addColorStop(1, hexA(color, 0));
-    mapCtx.fillStyle = cg;
-    mapCtx.beginPath(); mapCtx.arc(0, 0, ch * 0.5, 0, TAU); mapCtx.fill();
-    mapCtx.fillStyle = color;
-    mapCtx.beginPath();
-    mapCtx.moveTo(0, -ch); mapCtx.lineTo(-1.5, -ch * 0.3); mapCtx.lineTo(-1, ch); mapCtx.lineTo(1, ch); mapCtx.lineTo(1.5, -ch * 0.3); mapCtx.closePath();
-    mapCtx.fill();
-    mapCtx.fillStyle = hexA('#ffffff', 0.6);
-    mapCtx.beginPath();
-    mapCtx.moveTo(0, -ch); mapCtx.lineTo(-0.5, -ch * 0.3); mapCtx.lineTo(0, ch); mapCtx.closePath();
-    mapCtx.fill();
-    mapCtx.restore();
-  }
-
-  // ===== Cinturão de construções na borda do círculo (estilo "cidades ao redor do planeta") =====
-  // Cada ESTÁGIO ocupa uma única posição no cinturão (bem espaçada das outras), e dentro
-  // dessa posição as construções daquele estágio ficam bem próximas/coladas entre si —
-  // igual à referência enviada. Aldeia entra com 2 cabanas coladas; metrópole com 3
-  // arranha-céus colados; os demais estágios, com sua construção única.
-  const s = scale;
-
-  function clusterVillage(sz) {
-    drawHut(-2.3 * sz, 0, sz, '#ffd23f');
-    drawHut(2.3 * sz, 0, sz, '#ffd23f');
-  }
-  function clusterCity(sz) {
-    drawHouse(0, 0, sz, '#5eff9d');
-  }
-  function clusterFortress(sz) {
-    drawCastle(0, 0, sz, '#ffd23f');
-  }
-  function clusterMetropolis(sz) {
-    // 3 arranha-céus bem próximos, quase encostados — cor preta original de volta
-    drawSkyscraper(-2.1 * sz, 0, sz * 0.85, 9, '#1c2438');
-    drawSkyscraper(0, 0, sz, 13, '#1c2438');
-    drawSkyscraper(2.1 * sz, 0, sz * 0.85, 9, '#1c2438');
-  }
-  function clusterEmpire(sz) {
-    drawSpireTower(0, 0, sz, '#00ffcc');
-  }
-  function clusterSupreme(sz) {
-    drawDomeCity(0, 0, sz, '#b57bff');
-  }
-  function clusterFederation(sz) {
-    drawFederationRing(0, 0, sz, '#7fd8ff');
-  }
-  function clusterMegastruct(sz) {
-    // Pirâmide tecnológica — maior que todas as construções anteriores, em vermelho
-    drawTechPyramid(0, 0, sz * 0.8, '#ff4d4d');
-  }
-  function clusterAncestral(sz) {
-    drawCrystalShard(0, 0, sz, 9, '#ff66cc');
-  }
-  function clusterAscension(sz) {
-    drawSpireTower(0, 0, sz, '#ffffff');
-  }
-  function clusterMegaAscended(sz) {
-    drawSpireTower(0, 0, sz, '#ffe066');
-  }
-
-  const STAGE_CLUSTERS = [
-    clusterVillage, clusterCity, clusterFortress, clusterMetropolis, clusterEmpire,
-    clusterSupreme, clusterFederation, clusterMegastruct, clusterAncestral,
-    clusterAscension, clusterMegaAscended
-  ];
-
-  // Acumula uma posição no cinturão por estágio já alcançado (nunca substitui,
-  // sempre soma as anteriores).
-  const n = stageIdx + 1;
-  // Cada posição cresce um pouco em relação à anterior, mas encolhe levemente
-  // conforme o cinturão acumula mais estágios, para tudo continuar cabendo.
-  const crowd = clamp(6 / n, 0.5, 1.15);
-  // Fortaleza para baixo mantém a distância aprovada; a partir de Metrópole o
-  // cinturão fica bem mais colado ao contorno do planeta (estava exagerado).
-  const beltR = (stageIdx <= 2) ? (r * 1.28 + 3 * s) : (r * 1.15);
-  for (let i = 0; i < n; i++) {
-    const angle = (i / n) * TAU + seed * 0.0021;
-    const bx = Math.cos(angle) * beltR;
-    const by = Math.sin(angle) * beltR;
-    const growth = 1 + i * 0.1;
-    const sz = s * growth * crowd;
-    mapCtx.save();
-    mapCtx.translate(bx, by);
-    mapCtx.rotate(angle + Math.PI / 2);
-    STAGE_CLUSTERS[i](sz);
-    mapCtx.restore();
-  }
-
-  // ===== Efeitos ambientais especiais de estágio (halos, feixes, escudo) =====
-  // Continuam centrados no planeta — são auras/energia, não construções físicas.
-  if (stage.id === 'ascension') {
-    
-    const beamPulse = 0.5 + 0.5 * Math.sin(t * 2);
-    const beamGrad = mapCtx.createLinearGradient(0, 0, 0, -r * 2);
-    beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.6 * beamPulse})`);
-    beamGrad.addColorStop(0.5, `rgba(0, 255, 204, ${0.3 * beamPulse})`);
-    beamGrad.addColorStop(1, 'rgba(0, 255, 204, 0)');
-    mapCtx.fillStyle = beamGrad;
-    mapCtx.fillRect(-r * 0.15, -r * 2, r * 0.3, r * 2);
-  }
-  else if (stage.id === 'megaascended') {
-    drawAscensionHalo(0, 0, s * 1.6, 24);
-    const goldPulse = 0.6 + 0.4 * Math.sin(t * 1.2);
-    mapCtx.strokeStyle = `rgba(255, 224, 102, ${0.55 * goldPulse})`;
-    mapCtx.lineWidth = 3 * s;
-    mapCtx.beginPath();
-    mapCtx.arc(0, 0, r * 1.55, 0, TAU);
-    mapCtx.stroke();
-    mapCtx.strokeStyle = `rgba(255, 255, 255, ${0.35 * goldPulse})`;
-    mapCtx.lineWidth = 1.4 * s;
-    mapCtx.beginPath();
-    mapCtx.arc(0, 0, r * 1.75, 0, TAU);
-    mapCtx.stroke();
-    const beamPulse = 0.6 + 0.4 * Math.sin(t * 2.4);
-    const beamGrad = mapCtx.createLinearGradient(0, 0, 0, -r * 2.4);
-    beamGrad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * beamPulse})`);
-    beamGrad.addColorStop(0.4, `rgba(255, 224, 102, ${0.5 * beamPulse})`);
-    beamGrad.addColorStop(1, 'rgba(255, 224, 102, 0)');
-    mapCtx.fillStyle = beamGrad;
-    mapCtx.fillRect(-r * 0.22, -r * 2.4, r * 0.44, r * 2.4);
-    const linkCount = 16;
-    for (let i = 0; i < linkCount; i++) {
-      const ang = (i / linkCount) * TAU + t * 0.4;
-      const lx = Math.cos(ang) * r * 1.55;
-      const ly = Math.sin(ang) * r * 1.55;
-      mapCtx.fillStyle = `rgba(255, 224, 102, ${0.7 + 0.3 * Math.sin(t * 2 + i)})`;
-      mapCtx.beginPath();
-      mapCtx.moveTo(lx, ly - 2.5 * s);
-      mapCtx.lineTo(lx + 2.5 * s, ly);
-      mapCtx.lineTo(lx, ly + 2.5 * s);
-      mapCtx.lineTo(lx - 2.5 * s, ly);
-      mapCtx.closePath();
-      mapCtx.fill();
-    }
-  }
-
-  // ===== Naves/satélites orbitando (mantido igual — já ficavam fora do círculo) =====
-  if (stage.id === 'metropolis') {
-    drawOrbiterCraft(t * 1.2 + seed, r * 1.4, s * 1.1, 'plane');
-    drawOrbiterCraft(t * 1.2 + seed + Math.PI, r * 1.4, s * 1.1, 'plane');
-  }
-  else if (stage.id === 'empire') {
-    drawOrbiterCraft(t * 1.0 + seed, r * 1.5, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 1.0 + seed + Math.PI, r * 1.5, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 0.7 + seed + Math.PI / 2, r * 1.9, s * 1.0, 'satellite');
-  }
-  else if (stage.id === 'supreme') {
-    drawOrbiterCraft(t * 2.5 + seed, r * 1.3, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 2.5 + seed + Math.PI * 0.7, r * 1.3, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 0.6 + seed, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.6 + seed + Math.PI, r * 1.9, s * 1.0, 'satellite');
-  }
-  else if (stage.id === 'federation') {
-    drawOrbiterCraft(t * 3 + seed, r * 1.25, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 3 + seed + Math.PI * 0.5, r * 1.25, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 2 + seed + Math.PI, r * 1.45, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 2 + seed + Math.PI * 1.5, r * 1.45, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 0.5 + seed, r * 2.0, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.5 + seed + Math.PI * 0.7, r * 2.0, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.5 + seed + Math.PI * 1.3, r * 2.0, s * 1.0, 'satellite');
-  }
-  else if (stage.id === 'megastruct') {
-    drawOrbiterCraft(t * 1.5 + seed, r * 1.5, s * 1.2, 'rocket');
-    drawOrbiterCraft(t * 1.5 + seed + Math.PI, r * 1.5, s * 1.2, 'rocket');
-    drawOrbiterCraft(t * 1.2 + seed + Math.PI / 2, r * 1.2, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 1.2 + seed + Math.PI * 1.5, r * 1.2, s * 1.0, 'plane');
-  }
-  else if (stage.id === 'ancestral') {
-    drawOrbiterCraft(t * 2.5 + seed, r * 1.3, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 2.5 + seed + Math.PI, r * 1.3, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 0.6 + seed, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.6 + seed + Math.PI * 0.7, r * 1.9, s * 1.0, 'satellite');
-  }
-  else if (stage.id === 'ascension') {
-    drawOrbiterCraft(t * 1.5 + seed, r * 1.4, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 1.5 + seed + Math.PI, r * 1.4, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 0.5 + seed, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.5 + seed + Math.PI * 0.7, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 3 + seed, r * 1.25, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 3 + seed + Math.PI, r * 1.25, s * 1.0, 'drone');
-  }
-  else if (stage.id === 'megaascended') {
-    drawOrbiterCraft(t * 1.5 + seed, r * 1.4, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 1.5 + seed + Math.PI, r * 1.4, s * 1.0, 'plane');
-    drawOrbiterCraft(t * 0.5 + seed, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 0.5 + seed + Math.PI * 0.7, r * 1.9, s * 1.0, 'satellite');
-    drawOrbiterCraft(t * 3 + seed, r * 1.25, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 3 + seed + Math.PI, r * 1.25, s * 1.0, 'drone');
-    drawOrbiterCraft(t * 2 + seed + Math.PI * 0.3, r * 2.1, s * 1.0, 'satellite');
-  }
-
-  mapCtx.restore();
-}
-
 // Desenha uma colônia fantasma: uma lua pálida e cheia de crateras, isolada, com uma
 // lápide 🪦 no centro do planeta (a única "construção" que resta) e o nome dela
 // levemente esmaecido logo acima. Nenhum ícone lateral, nenhum anel orbital e
@@ -5926,7 +4456,7 @@ function drawGhostColony(c, p, r, t) {
 
   // 🪦 Lápide OU 🌉 Ponte — depende se a ruína foi capturada como ponte estratégica
   const isBridge = c.vassalRole === 'bridge';
-  const centerIcon = isBridge ? '🌉' : '🪦';
+  const centerIcon = isBridge ? '◇' : '†';
   const centerPulse = 1 + Math.sin(t * (isBridge ? 1.2 : 0.8)) * (isBridge ? 0.08 : 0.05);
   const centerSize = Math.max(10, r * 0.95) * centerPulse;
   mapCtx.font = `${centerSize}px sans-serif`;
@@ -5959,15 +4489,15 @@ function drawGhostColony(c, p, r, t) {
   mapCtx.fillStyle = isBridge ? 'rgba(200, 215, 255, 0.85)' : 'rgba(190,195,205,0.75)';
   mapCtx.fillText(c.name, p.x, p.y - r - 6);
 
-  // Rótulo abaixo: "🌉 ponte estratégica" ou "👻 fantasma · isolada"
+  // Rótulo abaixo: "Ponte estratégica" ou "👻 fantasma · isolada"
   if (mapZoom > 0.5) {
     mapCtx.font = `${Math.max(8, 9 * Math.min(mapZoom, 1.2))}px sans-serif`;
     if (isBridge) {
       mapCtx.fillStyle = 'rgba(180, 200, 255, 0.75)';
-      mapCtx.fillText('🌉 ponte estratégica', p.x, p.y + r + 14);
+      mapCtx.fillText('Ponte estratégica', p.x, p.y + r + 14);
     } else {
       mapCtx.fillStyle = 'rgba(180,185,195,0.6)';
-      mapCtx.fillText('🪦 ruína · isolada', p.x, p.y + r + 14);
+      mapCtx.fillText('Ruína · isolada', p.x, p.y + r + 14);
     }
   }
 }
@@ -6217,7 +4747,7 @@ function drawMap() {
   prevMapOffset.y = mapOffset.y;
 
   // ===== SCI-FI INTERSTELLAR BACKGROUND =====
-  // 1) Imagem de fundo ("fundocanvas.png") com leve parallax — camada mais distante de todas.
+  // 1) Imagem de fundo ("sky.webp") com leve parallax — camada mais distante de todas.
   //    Se a imagem ainda não carregou (ou não foi encontrada), o gradiente abaixo cobre 100%
   //    da tela como fallback; se carregou, o gradiente vira apenas um tint suave por cima dela.
   const imgDrawn = drawBackgroundImage(rect, dx, dy);
@@ -6230,10 +4760,7 @@ function drawMap() {
 
   // 2) Animated nebula clouds — large organic soft-blob clouds that drift slowly, shift gently
   // with camera pan, and pulse in intensity over time. These are NOT the biomes — purely decorative.
-  if (!compact) drawBackgroundNebulae(rect, dx, dy, t);
-
-  // 2b) 🪐 Planeta gigante distante — movimento próprio muito lento, quase parado.
-  drawDistantPlanet(rect, dx, dy);
+  if (!imgDrawn) drawBackgroundNebulae(rect, dx, dy, t);
 
   // 3) Distant stars — five depth layers, each shifting by a different fraction of the
   // pan delta, which is what actually creates the parallax "depth" feeling.
@@ -6243,17 +4770,11 @@ function drawMap() {
   // subtle glow that flickers gently.
   if (!compact) drawBackgroundDust(rect, dx, dy, t);
 
-  // 3c) ☄️ Cometas ocasionais e 🚀 naves gigantes raras cruzando o fundo.
+  // 3c) ☄️ Cometas ocasionais e naves gigantes raras cruzando o fundo.
   drawComets(rect, t);
   if (!compact || !distantView) drawBgShips(rect, t);
 
-  // 4) Sci-fi grid (subtle, only visible at higher zoom levels for context)
-  if (mapZoom > 0.5) {
-    drawSpaceGrid(rect, t);
-  }
-
-  // 5) Distant galaxy spiral — a faint rotating spiral in one corner for atmosphere
-  drawDistantGalaxy(rect, t);
+  if (!imgDrawn) drawDistantGalaxy(rect,t);
 
   // 6) Vignette — subtle corner darkening for depth/focus
   drawVignette(rect);
@@ -6292,7 +4813,7 @@ function drawMap() {
   // deixar visível que eles estendem o alcance dela. Desenhado sobre os biomas e
   // sob as linhas de conexão, pra não atrapalhar leitura das relações diplomáticas.
   if (showBorders) {
-    drawColonyBorders(state.colonies, rect);
+    mapCtx.save();mapCtx.globalAlpha=.42;drawColonyBorders(state.colonies, rect);mapCtx.restore();
   }
 
   // Draw trade/war/tension connection lines — animated dashes flowing
@@ -6331,9 +4852,8 @@ function drawMap() {
           mapCtx.setLineDash([4, 5]);
           mapCtx.lineDashOffset = -t * 10;
         } else {
-          // Comércio/aliança: verde — mais grossa (2.5) para melhor visualização
-          mapCtx.strokeStyle = 'rgba(94, 255, 157, 0.5)';
-          mapCtx.lineWidth = 2.5;
+          mapCtx.strokeStyle='#5af6c578';
+          mapCtx.lineWidth=1.2;
           mapCtx.setLineDash([4, 6]);
           mapCtx.lineDashOffset = -t * 12;
         }
@@ -6342,6 +4862,10 @@ function drawMap() {
         mapCtx.lineTo(p2.x, p2.y);
         mapCtx.stroke();
         mapCtx.setLineDash([]);
+        if(rel==='friend' && mapZoom>.8){
+          const f=(t*.095+Math.abs(c.x*.37+other.y*.21))%1;
+          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),Math.min(1.25,mapZoom*.48));
+        }
       }
     }
   }
@@ -6681,10 +5205,10 @@ function drawMap() {
     if (!c.alive) continue;
     const stage = STAGES.find(s => s.id === c.stage) || STAGES[0];
     const p = worldToScreen(c.x, c.y);
-    if (p.x < -100 || p.x > rect.width + 100 || p.y < -100 || p.y > rect.height + 100) continue;
-
-    const r = Math.max(stage.radius * mapZoom, Math.min(22, 9 + STAGES.indexOf(stage) * 1.7));
-    const focusInfo = FOCUS_LABELS[c.focus] || FOCUS_LABELS.gather;
+    const myStageIdx=STAGES.indexOf(stage);
+    const r=orbitalRadius(stage);
+    if(p.x < -r-30 || p.x>rect.width+r+30 || p.y < -r-30 || p.y>rect.height+r+30)continue;
+    labelZones.push([p.x-r,p.y-r,p.x+r,p.y+r]);
     c.animPhase += 0.018;
     if (c.pulseFlash > 0) c.pulseFlash = Math.max(0, c.pulseFlash - 0.02);
 
@@ -6697,887 +5221,9 @@ function drawMap() {
       continue;
     }
 
-    // ===== Animated aura and orbital rings =====
-    // Outer aura — pulsing glow that reacts to events (pulseFlash)
-    // Para estados econômicos críticos (survival / stabilization), a aura recebe
-    // um overlay de cor diferente para sinalizar visualmente a prioridade da colônia.
-    const auraAlpha = (distantView ? 0.13 : 0.22) + c.pulseFlash * 0.55;
-    const auraPulse = 1 + Math.sin(c.animPhase * 1.5) * 0.08 + c.pulseFlash * 0.3;
-    const auraR = r * 3.2 * auraPulse;
-    const aura = mapCtx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, auraR);
-    aura.addColorStop(0, hexA(stage.color, auraAlpha + 0.2));
-    aura.addColorStop(0.45, hexA(stage.color, auraAlpha * 0.5));
-    aura.addColorStop(1, hexA(stage.color, 0));
-    mapCtx.fillStyle = aura;
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, auraR, 0, TAU);
-    mapCtx.fill();
-    // Overlay de estado: anel fino colorido ao redor da colônia
-    // survival = vermelho pulsante, stabilization = dourado, expansion = rosa
-    if (c.economicState === 'survival' || c.economicState === 'stabilization' || c.economicState === 'expansion') {
-      const stateColor = c.economicState === 'survival' ? '#ff4d6d'
-                       : c.economicState === 'stabilization' ? '#ffd23f'
-                       : '#ff3ea5';
-      const stateAlpha = 0.5 + 0.3 * Math.sin(t * 3);
-      mapCtx.strokeStyle = hexA(stateColor, stateAlpha);
-      mapCtx.lineWidth = 2.5;
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, r + 4, 0, TAU);
-      mapCtx.stroke();
-    }
-
-    // Orbital ring — estilo Saturno, agora fixo em 1-2 anéis (não cresce mais sem limite).
-    // Estágios avançados mostram sua evolução pelas ondas de pulso logo abaixo, e não mais
-    // por uma pilha de anéis empilhados — isso mantém o visual limpo e "planeta de verdade".
-    const totalRings = !distantView && stage.rings >= 5 ? 2 : 1;
-    for (let ring = 0; ring < totalRings; ring++) {
-      const ringR = r * (1.55 + ring * 0.55);
-      // Each ring has its own tilt that slowly rotates
-      const dynTilt = ring * 0.6 + c.animPhase * 0.2 + (c.colorHue * 0.008);
-      const ringAlpha = stage.id === 'village' ? 0.35 : (0.55 - ring * 0.12);
-      // Glow stroke (wider, transparent)
-      mapCtx.strokeStyle = hexA(stage.color, ringAlpha * 0.4);
-      mapCtx.lineWidth = 3;
-      mapCtx.beginPath();
-      mapCtx.ellipse(p.x, p.y, ringR, ringR * 0.38, dynTilt, 0, TAU);
-      mapCtx.stroke();
-      // Main stroke (thin, brighter)
-      mapCtx.strokeStyle = hexA(stage.color, ringAlpha);
-      mapCtx.lineWidth = 1.4;
-      mapCtx.beginPath();
-      mapCtx.ellipse(p.x, p.y, ringR, ringR * 0.38, dynTilt, 0, TAU);
-      mapCtx.stroke();
-      // Beads (rotating dots) — count grows modestly with population, not with stage tier
-      const beadCount = distantView ? 2 : 3 + ring * 3 + Math.min(6, Math.floor(c.population / 200));
-      for (let b = 0; b < beadCount; b++) {
-        const beadAng = c.animPhase * (0.6 + ring * 0.2) + (b / beadCount) * TAU + ring * 1.4;
-        const bx = p.x + Math.cos(beadAng) * ringR;
-        const by = p.y + Math.sin(beadAng) * ringR * 0.38;
-        // Rotate the ellipse: apply tilt
-        const cosT = Math.cos(dynTilt), sinT = Math.sin(dynTilt);
-        const rx = bx - p.x, ry = by - p.y;
-        const fx = p.x + rx * cosT - ry * sinT;
-        const fy = p.y + rx * sinT + ry * cosT;
-        // Glow behind bead
-        mapCtx.fillStyle = hexA(stage.color, ringAlpha * 0.5);
-        mapCtx.beginPath();
-        mapCtx.arc(fx, fy, 2.2, 0, TAU);
-        mapCtx.fill();
-        // Core
-        mapCtx.fillStyle = hexA('#ffffff', ringAlpha + 0.3);
-        mapCtx.beginPath();
-        mapCtx.arc(fx, fy, 1.4, 0, TAU);
-        mapCtx.fill();
-      }
-    }
-
-    // ===== Ondas de pulso — o "batimento cardíaco" da colônia =====
-    // Em vez de empilhar mais anéis nos estágios altos, a colônia agora emite ondas
-    // expansivas contínuas (tipo sonar/batimento). Quanto maior a população, mais rápidas
-    // e mais numerosas as ondas — um sinal visual direto de que ela está viva e evoluindo.
-    // A cor reage ao estado econômico, igual ao anel de status logo acima.
-    const waveSeed = (c.x * 12.9898 + c.y * 78.233) % 1000;
-    const waveColor = c.economicState === 'survival' ? '#ff4d6d'
-                     : c.economicState === 'stabilization' ? '#ffd23f'
-                     : c.economicState === 'expansion' ? '#ff3ea5'
-                     : stage.color;
-    const waveInterval = Math.max(1.0, 3.2 - Math.log2(1 + c.population / 40) * 0.4 - stage.rings * 0.06);
-    const waveCount = Math.min(3, 1 + Math.floor(c.population / 3500) + (stage.rings >= 5 ? 1 : 0));
-    const waveMaxR = r * 3.6;
-    for (let w = 0; w < (distantView ? Math.min(1, waveCount) : waveCount); w++) {
-      const phaseOffset = (w / waveCount) * waveInterval;
-      const wt = ((t + phaseOffset + waveSeed * 0.05) % waveInterval) / waveInterval;
-      const waveR = r * 1.15 + wt * (waveMaxR - r * 1.15);
-      const waveAlpha = (1 - wt) * 0.45;
-      if (waveAlpha <= 0.015) continue;
-      mapCtx.strokeStyle = hexA(waveColor, waveAlpha);
-      mapCtx.lineWidth = 1.2 + (1 - wt) * 1.8;
-      mapCtx.beginPath();
-      mapCtx.ellipse(p.x, p.y, waveR, waveR * 0.38, 0, 0, TAU);
-      mapCtx.stroke();
-    }
-
-    // Orbiter "workers" — small dots circling the colony on a different plane
-    const orbiterCount = Math.min(4, Math.max(1, Math.floor(c.population / 25) + 1));
-    for (let j = 0; j < orbiterCount; j++) {
-      const orb = c.orbiters[j % c.orbiters.length];
-      orb.phase += orb.speed * 0.02;
-      const orbR = r * 1.7 * orb.radius;
-      // Workers orbit on a different axis (more vertical) than the rings
-      const ox = p.x + Math.cos(orb.phase) * orbR;
-      const oy = p.y + Math.sin(orb.phase) * orbR * 0.7;
-      // Trail
-      mapCtx.fillStyle = hexA(focusInfo.color, 0.4);
-      mapCtx.beginPath();
-      mapCtx.arc(ox, oy, 1.6, 0, TAU);
-      mapCtx.fill();
-      // Core
-      mapCtx.fillStyle = focusInfo.color;
-      mapCtx.beginPath();
-      mapCtx.arc(ox, oy, 1.0, 0, TAU);
-      mapCtx.fill();
-    }
-
-    // ===== Main body — cartoon procedural planet =====
-    // Each colony gets one of 7 fixed visual "skins" (moon craters, gas bands, cracked
-    // lava, ice/nebula swirl, mossy spots, sandy dunes, lightning storm), chosen
-    // deterministically from its position so it never changes between frames. Orbit rings,
-    // orbiter workers, aura, rim glow and all other effects around the sphere are untouched.
-    mapCtx.save();
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r, 0, TAU);
-    mapCtx.clip();
-
-    // Deterministic per-colony seed (fixed pattern per colony; only the phase animates)
-    const seed = (c.x * 12.9898 + c.y * 78.233) % 1000;
-    const seedInt = Math.abs(Math.floor(c.x * 97.31 + c.y * 57.77)) >>> 0;
-    const hue = seedInt % 360;
-    const skin = RACE_PLANET_SKIN[c.race] || PLANET_SKINS[seedInt % PLANET_SKINS.length];
-    let feat = planetFeatures.get(c.id);
-    if (!feat || feat.skin !== skin) {
-      feat = buildPlanetFeatures(seedInt, skin);
-      feat.skin = skin;
-      planetFeatures.set(c.id, feat);
-    }
-
-    if (skin === 'moon_craters' || skin === 'sandy_dunes') {
-      // --- Rocky/sandy base ---
-      const light = skin === 'sandy_dunes' ? 58 : 55;
-      const sat = skin === 'sandy_dunes' ? 45 : 8;
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(${hue}, ${sat}%, ${light}%)`);
-      baseGrad.addColorStop(0.55, `hsl(${hue}, ${sat}%, ${light - 20}%)`);
-      baseGrad.addColorStop(1, `hsl(${hue}, ${sat + 4}%, ${light - 42}%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-      // --- Craters ---
-      for (const cr of feat.craters) {
-        const cx = p.x + cr.x * r, cy = p.y + cr.y * r, cRad = cr.rad * r;
-        mapCtx.fillStyle = `hsla(${hue}, ${sat}%, ${light - 40}%, 0.5)`;
-        mapCtx.beginPath(); mapCtx.arc(cx + cRad * 0.15, cy + cRad * 0.15, cRad, 0, TAU); mapCtx.fill();
-        const cg = mapCtx.createRadialGradient(cx - cRad * 0.3, cy - cRad * 0.3, 0, cx, cy, cRad);
-        cg.addColorStop(0, `hsla(${hue}, ${sat}%, ${light - 22}%, 0.9)`);
-        cg.addColorStop(1, `hsla(${hue}, ${sat}%, ${light - 2}%, 0.15)`);
-        mapCtx.fillStyle = cg;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad, 0, TAU); mapCtx.fill();
-        mapCtx.fillStyle = `hsla(${hue}, ${sat + 10}%, ${Math.min(90, light + 25)}%, 0.35)`;
-        mapCtx.beginPath(); mapCtx.arc(cx - cRad * 0.25, cy - cRad * 0.3, cRad * 0.32, 0, TAU); mapCtx.fill();
-      }
-      // --- Slow rotating sunlight sweep, so the surface isn't fully static ---
-      const sweepAng = c.animPhase * 0.2;
-      const swx = p.x + Math.cos(sweepAng) * r * 0.5;
-      const swy = p.y + Math.sin(sweepAng) * r * 0.5;
-      const sweepGrad = mapCtx.createRadialGradient(swx, swy, 0, swx, swy, r * 0.9);
-      sweepGrad.addColorStop(0, `hsla(${hue}, ${sat + 5}%, ${Math.min(92, light + 30)}%, 0.16)`);
-      sweepGrad.addColorStop(1, `hsla(${hue}, ${sat + 5}%, ${light}%, 0)`);
-      mapCtx.fillStyle = sweepGrad;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-    } else if (skin === 'gas_bands') {
-      // --- Gas giant base ---
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(${hue}, 65%, 58%)`);
-      baseGrad.addColorStop(0.55, `hsl(${hue}, 65%, 42%)`);
-      baseGrad.addColorStop(1, `hsl(${hue}, 70%, 20%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-      // --- Rotating horizontal bands ---
-      const bandCount = 5;
-      for (let bd = 0; bd < bandCount; bd++) {
-        const bandPhase = c.animPhase * (0.4 + bd * 0.15) + bd * 2.1 + feat.bandSeed;
-        const bandY = p.y - r + (r * 2 * (bd + 0.5)) / bandCount + Math.sin(bandPhase) * r * 0.2;
-        const bandLight = 35 + (bd % 2) * 25;
-        mapCtx.fillStyle = `hsla(${hue + bd * 6}, 55%, ${bandLight}%, 0.3)`;
-        mapCtx.beginPath();
-        mapCtx.moveTo(p.x - r, bandY - r * 0.09);
-        mapCtx.quadraticCurveTo(p.x, bandY + Math.cos(bandPhase) * r * 0.14 - r * 0.09, p.x + r, bandY - r * 0.09);
-        mapCtx.lineTo(p.x + r, bandY + r * 0.09);
-        mapCtx.quadraticCurveTo(p.x, bandY + Math.cos(bandPhase) * r * 0.14 + r * 0.09, p.x - r, bandY + r * 0.09);
-        mapCtx.closePath();
-        mapCtx.fill();
-      }
-      // --- Storm spot (great-red-spot style) ---
-      const stAng = feat.stormAngle + c.animPhase * 0.1;
-      const sx = p.x + Math.cos(stAng) * r * feat.stormDist;
-      const sy = p.y + Math.sin(stAng) * r * feat.stormDist * 0.6;
-      const stormGrad = mapCtx.createRadialGradient(sx, sy, 0, sx, sy, r * feat.stormSize);
-      stormGrad.addColorStop(0, `hsla(${hue + 30}, 70%, 55%, 0.75)`);
-      stormGrad.addColorStop(1, `hsla(${hue + 30}, 70%, 55%, 0)`);
-      mapCtx.fillStyle = stormGrad;
-      mapCtx.beginPath();
-      mapCtx.ellipse(sx, sy, r * feat.stormSize, r * feat.stormSize * 0.65, stAng, 0, TAU);
-      mapCtx.fill();
-    } else if (skin === 'ice_swirl') {
-      // --- Icy/nebula swirl base ---
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(${hue}, 60%, 62%)`);
-      baseGrad.addColorStop(0.55, `hsl(${hue}, 55%, 38%)`);
-      baseGrad.addColorStop(1, `hsl(${hue}, 60%, 14%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-      // --- Spiral swirl arms, slowly rotating ---
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y);
-      mapCtx.rotate(c.animPhase * 0.15 + feat.armOffset);
-      mapCtx.lineCap = 'round';
-      for (let s = 0; s < feat.armCount; s++) {
-        const armAngle = s * (TAU / feat.armCount);
-        mapCtx.strokeStyle = `hsla(${hue + s * 12}, 75%, ${78 - s * 6}%, ${0.5 - s * 0.06})`;
-        mapCtx.lineWidth = Math.max(1, r * 0.13);
-        mapCtx.beginPath();
-        for (let a = 0; a <= 1; a += 0.08) {
-          const ang = armAngle + a * 2.6;
-          const rad = a * r * 0.92;
-          const x = Math.cos(ang) * rad, y = Math.sin(ang) * rad;
-          if (a === 0) mapCtx.moveTo(x, y); else mapCtx.lineTo(x, y);
-        }
-        mapCtx.stroke();
-      }
-      mapCtx.restore();
-    } else if (skin === 'mossy_spots') {
-      // --- Mossy world base ---
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(${hue}, 40%, 55%)`);
-      baseGrad.addColorStop(0.55, `hsl(${hue}, 42%, 36%)`);
-      baseGrad.addColorStop(1, `hsl(${hue}, 45%, 14%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-      // --- Organic moss patches, gently breathing ---
-      for (const sp of feat.spots) {
-        const breathe = 0.9 + 0.1 * Math.sin(c.animPhase * 1.2 + sp.wobble);
-        const sx = p.x + sp.x * r, sy = p.y + sp.y * r, sRad = sp.rad * r * breathe;
-        const spotGrad = mapCtx.createRadialGradient(sx - sRad * 0.2, sy - sRad * 0.2, 0, sx, sy, sRad);
-        spotGrad.addColorStop(0, `hsla(${hue - 15}, 55%, 62%, 0.6)`);
-        spotGrad.addColorStop(1, `hsla(${hue - 15}, 55%, 62%, 0)`);
-        mapCtx.fillStyle = spotGrad;
-        mapCtx.beginPath(); mapCtx.arc(sx, sy, sRad, 0, TAU); mapCtx.fill();
-      }
-    } else if (skin === 'lava_cracked') {
-      // ===== lava_cracked — glowing molten-rock world with a dark cracked crust =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(18, 55%, 34%)`);
-      baseGrad.addColorStop(0.55, `hsl(14, 60%, 20%)`);
-      baseGrad.addColorStop(1, `hsl(10, 55%, 9%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // Ambient magma glow wash — keeps the sphere reading as hot rock, not a flat black ball
-      const glowWash = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.05);
-      glowWash.addColorStop(0, 'hsla(25, 95%, 55%, 0.22)');
-      glowWash.addColorStop(0.7, 'hsla(20, 95%, 45%, 0.08)');
-      glowWash.addColorStop(1, 'hsla(20, 95%, 40%, 0)');
-      mapCtx.fillStyle = glowWash;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-
-      if (r > 3.5) {
-        let veins = veinNetworks.get(c.id);
-        if (!veins) {
-          veins = buildVeinNetwork(clamp(c.population / 3000, 0, 1));
-          veinNetworks.set(c.id, veins);
-        }
-        mapCtx.save();
-        mapCtx.translate(p.x, p.y);
-        mapCtx.rotate(c.animPhase * 0.08); // whole network slowly rotates with the planet
-        mapCtx.lineCap = 'round';
-
-        // Molten crack color — hot orange/red, independent of colony hue for a lava look
-        const veinColor = `hsl(${16 + (seedInt % 18)}, 90%, 50%)`;
-        const veinBright = '#fff6d8';  // hot core of the cracks
-
-        // --- Pass 1: dim base glow of all cracks (the "always on" network) ---
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r;
-          const x2 = seg.x2 * r, y2 = seg.y2 * r;
-          mapCtx.strokeStyle = hexA(veinColor, 0.3 - seg.gen * 0.03);
-          mapCtx.lineWidth = Math.max(1.8, r * 0.11 * (1 - seg.gen * 0.12));
-          mapCtx.beginPath();
-          mapCtx.moveTo(x1, y1);
-          mapCtx.lineTo(x2, y2);
-          mapCtx.stroke();
-        }
-
-        // --- Pass 2: bright thin core line of each crack ---
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r;
-          const x2 = seg.x2 * r, y2 = seg.y2 * r;
-          const lineGrad = mapCtx.createLinearGradient(x1, y1, x2, y2);
-          lineGrad.addColorStop(0, hexA(veinColor, 0.4 - seg.gen * 0.05));
-          lineGrad.addColorStop(0.5, hexA(veinBright, 0.9 - seg.gen * 0.1));
-          lineGrad.addColorStop(1, hexA(veinColor, 0.4 - seg.gen * 0.05));
-          mapCtx.strokeStyle = lineGrad;
-          mapCtx.lineWidth = Math.max(0.6, r * 0.04 * (1 - seg.gen * 0.14));
-          mapCtx.beginPath();
-          mapCtx.moveTo(x1, y1);
-          mapCtx.lineTo(x2, y2);
-          mapCtx.stroke();
-        }
-
-        // --- Pass 3: traveling molten pulses (flowing lava along the cracks) ---
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r;
-          const x2 = seg.x2 * r, y2 = seg.y2 * r;
-          for (let pi = 0; pi < 2; pi++) {
-            const phase = (t * seg.speed * 0.4 + seg.pulseOffset + pi * 0.5) % 1;
-            const pxk = x1 + (x2 - x1) * phase;
-            const pyk = y1 + (y2 - y1) * phase;
-            const glowR = Math.max(1, r * 0.085 * (1 - seg.gen * 0.1));
-            const pulseGrad = mapCtx.createRadialGradient(pxk, pyk, 0, pxk, pyk, glowR * 1.6);
-            pulseGrad.addColorStop(0, 'rgba(255,250,220,0.95)');
-            pulseGrad.addColorStop(0.35, hexA(veinColor, 0.7));
-            pulseGrad.addColorStop(1, hexA(veinColor, 0));
-            mapCtx.fillStyle = pulseGrad;
-            mapCtx.beginPath();
-            mapCtx.arc(pxk, pyk, glowR * 1.6, 0, TAU);
-            mapCtx.fill();
-            mapCtx.fillStyle = 'rgba(255,250,220,0.95)';
-            mapCtx.beginPath();
-            mapCtx.arc(pxk, pyk, glowR * 0.4, 0, TAU);
-            mapCtx.fill();
-          }
-          // Glowing vent at branch tips
-          if (seg.leaf) {
-            const pulse = 0.5 + 0.5 * Math.sin(t * 3 + seg.blinkSeed);
-            const nodeR = Math.max(1, r * 0.07) * (0.7 + pulse * 0.5);
-            const nodeGrad = mapCtx.createRadialGradient(x2, y2, 0, x2, y2, nodeR * 2);
-            nodeGrad.addColorStop(0, 'rgba(255, 250, 225, 0.95)');
-            nodeGrad.addColorStop(0.4, hexA(veinColor, 0.5));
-            nodeGrad.addColorStop(1, hexA(veinColor, 0));
-            mapCtx.fillStyle = nodeGrad;
-            mapCtx.beginPath();
-            mapCtx.arc(x2, y2, nodeR * 2, 0, TAU);
-            mapCtx.fill();
-            mapCtx.fillStyle = 'rgba(255,255,255,0.95)';
-            mapCtx.beginPath();
-            mapCtx.arc(x2, y2, nodeR * 0.5, 0, TAU);
-            mapCtx.fill();
-          }
-          // Main molten core vent — bigger, heartbeat-like
-          if (seg.gen === 0) {
-            const heartbeat = 0.6 + 0.4 * Math.abs(Math.sin(t * 1.5 + seed * 0.5));
-            const rootR = Math.max(1.5, r * 0.1) * heartbeat;
-            const rootGrad = mapCtx.createRadialGradient(x1, y1, 0, x1, y1, rootR * 2);
-            rootGrad.addColorStop(0, 'rgba(255,255,255,0.9)');
-            rootGrad.addColorStop(0.4, hexA(veinColor, 0.6));
-            rootGrad.addColorStop(1, hexA(veinColor, 0));
-            mapCtx.fillStyle = rootGrad;
-            mapCtx.beginPath();
-            mapCtx.arc(x1, y1, rootR * 2, 0, TAU);
-            mapCtx.fill();
-          }
-        }
-        mapCtx.restore();
-      }
-    } else if (skin === 'lightning_storm') {
-      // ===== lightning_storm — dark storm clouds with animated flickering lightning bolts =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, `hsl(${hue}, 45%, 40%)`);
-      baseGrad.addColorStop(0.55, `hsl(${hue}, 50%, 22%)`);
-      baseGrad.addColorStop(1, `hsl(${hue}, 55%, 8%)`);
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // --- Drifting storm clouds ---
-      for (const cl of feat.clouds) {
-        const drift = cl.drift + c.animPhase * cl.speed * 0.3;
-        const cx = p.x + (cl.x + Math.cos(drift) * 0.08) * r;
-        const cy = p.y + (cl.y + Math.sin(drift) * 0.08) * r;
-        const cRad = cl.rad * r;
-        const cloudGrad = mapCtx.createRadialGradient(cx, cy, 0, cx, cy, cRad);
-        cloudGrad.addColorStop(0, `hsla(${hue}, 25%, 20%, 0.55)`);
-        cloudGrad.addColorStop(1, `hsla(${hue}, 25%, 20%, 0)`);
-        mapCtx.fillStyle = cloudGrad;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad, 0, TAU); mapCtx.fill();
-      }
-
-      // --- Flickering lightning bolts ---
-      if (r > 3.5) {
-        let bolts = lightningNetworks.get(c.id);
-        if (!bolts) {
-          bolts = buildLightningNetwork();
-          lightningNetworks.set(c.id, bolts);
-        }
-        mapCtx.save();
-        mapCtx.translate(p.x, p.y);
-        mapCtx.lineCap = 'round';
-        let activeCount = 0;
-        for (const seg of bolts) {
-          const flick = Math.sin(t * seg.flickerSpeed * 5 + seg.flickerSeed);
-          if (flick < 0.55) continue;
-          const boltAlpha = (flick - 0.55) / 0.45;
-          activeCount++;
-          const x1 = seg.x1 * r, y1 = seg.y1 * r, x2 = seg.x2 * r, y2 = seg.y2 * r;
-          // Outer blue-white glow
-          mapCtx.strokeStyle = `rgba(180, 220, 255, ${0.55 * boltAlpha})`;
-          mapCtx.lineWidth = Math.max(2, r * 0.1);
-          mapCtx.beginPath(); mapCtx.moveTo(x1, y1); mapCtx.lineTo(x2, y2); mapCtx.stroke();
-          // Bright white core
-          mapCtx.strokeStyle = `rgba(255, 255, 255, ${0.95 * boltAlpha})`;
-          mapCtx.lineWidth = Math.max(0.6, r * 0.03);
-          mapCtx.beginPath(); mapCtx.moveTo(x1, y1); mapCtx.lineTo(x2, y2); mapCtx.stroke();
-        }
-        mapCtx.restore();
-        // Whole-sphere flash glow when several bolts strike at once (like light through clouds)
-        if (activeCount >= 3) {
-          const flashAlpha = Math.min(0.35, activeCount * 0.06);
-          mapCtx.fillStyle = `rgba(210, 230, 255, ${flashAlpha})`;
-          mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-        }
-      }
-    } else if (skin === 'human_earth') {
-      // ===== human_earth — blue ocean world with green continents and drifting clouds =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, 'hsl(206, 70%, 58%)');
-      baseGrad.addColorStop(0.55, 'hsl(212, 68%, 40%)');
-      baseGrad.addColorStop(1, 'hsl(216, 65%, 18%)');
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // --- Continents (green/brown landmasses, gently breathing) ---
-      for (const co of feat.continents) {
-        const breathe = 0.94 + 0.06 * Math.sin(c.animPhase * 0.5 + co.wobble);
-        const cx = p.x + co.x * r, cy = p.y + co.y * r, cRad = co.rad * r * breathe;
-        const landGrad = mapCtx.createRadialGradient(cx - cRad * 0.25, cy - cRad * 0.25, 0, cx, cy, cRad);
-        landGrad.addColorStop(0, `hsl(${102 + co.hueShift}, 42%, 46%)`);
-        landGrad.addColorStop(0.7, `hsl(${96 + co.hueShift}, 38%, 34%)`);
-        landGrad.addColorStop(1, `hsla(${96 + co.hueShift}, 38%, 34%, 0)`);
-        mapCtx.fillStyle = landGrad;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad, 0, TAU); mapCtx.fill();
-      }
-      // --- Drifting white cloud swirls on top ---
-      for (const cl of feat.clouds) {
-        const drift = cl.drift + c.animPhase * cl.speed * 0.35;
-        const cx = p.x + (cl.x + Math.cos(drift) * 0.1) * r;
-        const cy = p.y + (cl.y + Math.sin(drift) * 0.1) * r;
-        const cRad = cl.rad * r;
-        const cloudGrad = mapCtx.createRadialGradient(cx, cy, 0, cx, cy, cRad);
-        cloudGrad.addColorStop(0, 'hsla(0, 0%, 100%, 0.55)');
-        cloudGrad.addColorStop(1, 'hsla(0, 0%, 100%, 0)');
-        mapCtx.fillStyle = cloudGrad;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad, 0, TAU); mapCtx.fill();
-      }
-      // --- Sunlight sweep for a bit of shimmer on the ocean ---
-      const sweepAng = c.animPhase * 0.18;
-      const swx = p.x + Math.cos(sweepAng) * r * 0.5;
-      const swy = p.y + Math.sin(sweepAng) * r * 0.5;
-      const sweepGrad = mapCtx.createRadialGradient(swx, swy, 0, swx, swy, r * 0.85);
-      sweepGrad.addColorStop(0, 'hsla(200, 80%, 85%, 0.18)');
-      sweepGrad.addColorStop(1, 'hsla(200, 80%, 85%, 0)');
-      mapCtx.fillStyle = sweepGrad;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-    } else if (skin === 'alien_spotted') {
-      // ===== alien_spotted — toxic green world with orange/yellow ringed pod spots =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, 'hsl(94, 58%, 48%)');
-      baseGrad.addColorStop(0.55, 'hsl(92, 55%, 32%)');
-      baseGrad.addColorStop(1, 'hsl(90, 50%, 14%)');
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // --- Ringed pod spots (orange ring + yellow-orange core, gently pulsing) ---
-      for (const sp of feat.spots) {
-        const pulse = 0.92 + 0.08 * Math.sin(c.animPhase * 1.3 + sp.wobble);
-        const sx = p.x + sp.x * r, sy = p.y + sp.y * r, sRad = sp.rad * r * pulse;
-        // Outer ring
-        mapCtx.strokeStyle = 'hsla(28, 90%, 55%, 0.8)';
-        mapCtx.lineWidth = Math.max(0.8, sRad * 0.22);
-        mapCtx.beginPath(); mapCtx.arc(sx, sy, sRad, 0, TAU); mapCtx.stroke();
-        // Inner glow core
-        const coreGrad = mapCtx.createRadialGradient(sx, sy, 0, sx, sy, sRad * 0.75);
-        coreGrad.addColorStop(0, 'hsla(42, 95%, 65%, 0.9)');
-        coreGrad.addColorStop(1, 'hsla(32, 90%, 50%, 0)');
-        mapCtx.fillStyle = coreGrad;
-        mapCtx.beginPath(); mapCtx.arc(sx, sy, sRad * 0.75, 0, TAU); mapCtx.fill();
-      }
-      // --- Radioactive craters: sunken pits with a pulsing pink/magenta glow ---
-      for (const cr of feat.craters) {
-        const pulse = 0.85 + 0.15 * Math.sin(c.animPhase * 1.6 + cr.wobble + 1.5);
-        const cx = p.x + cr.x * r, cy = p.y + cr.y * r, cRad = cr.rad * r;
-        // Dark sunken pit shadow (offset, like a real crater)
-        mapCtx.fillStyle = 'hsla(94, 40%, 12%, 0.55)';
-        mapCtx.beginPath(); mapCtx.arc(cx + cRad * 0.12, cy + cRad * 0.12, cRad, 0, TAU); mapCtx.fill();
-        // Pink radioactive glow filling the pit
-        const pitGrad = mapCtx.createRadialGradient(cx, cy, 0, cx, cy, cRad * (0.9 + pulse * 0.2));
-        pitGrad.addColorStop(0, `hsla(325, 95%, 72%, ${0.85 * pulse})`);
-        pitGrad.addColorStop(0.55, `hsla(320, 90%, 58%, ${0.45 * pulse})`);
-        pitGrad.addColorStop(1, 'hsla(320, 90%, 58%, 0)');
-        mapCtx.fillStyle = pitGrad;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad * 1.15, 0, TAU); mapCtx.fill();
-        // Bright hot center
-        mapCtx.fillStyle = `hsla(330, 100%, 88%, ${0.6 * pulse})`;
-        mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad * 0.35, 0, TAU); mapCtx.fill();
-      }
-      // --- Slow sweep so the surface never sits fully still ---
-      const alienSweep = c.animPhase * 0.15;
-      const asx = p.x + Math.cos(alienSweep) * r * 0.5;
-      const asy = p.y + Math.sin(alienSweep) * r * 0.5;
-      const alienGrad = mapCtx.createRadialGradient(asx, asy, 0, asx, asy, r * 0.9);
-      alienGrad.addColorStop(0, 'hsla(100, 60%, 70%, 0.14)');
-      alienGrad.addColorStop(1, 'hsla(100, 60%, 70%, 0)');
-      mapCtx.fillStyle = alienGrad;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-    } else if (skin === 'robot_circuit') {
-      // ===== robot_circuit — blue-gray metallic hull, paneled like riveted plating =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, 'hsl(213, 18%, 62%)');
-      baseGrad.addColorStop(0.55, 'hsl(216, 20%, 40%)');
-      baseGrad.addColorStop(1, 'hsl(220, 24%, 16%)');
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // --- Panel seams: latitude bands + meridian arcs, forming a riveted plate grid ---
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y);
-      for (const sm of feat.seams) {
-        mapCtx.strokeStyle = 'hsla(220, 30%, 12%, 0.5)';
-        mapCtx.lineWidth = Math.max(0.7, r * 0.03);
-        mapCtx.beginPath();
-        mapCtx.ellipse(0, 0, r * sm.dist + r * 0.35, r * sm.dist * 0.4, sm.angle + sm.tilt, 0, Math.PI);
-        mapCtx.stroke();
-        // subtle highlight just above each seam for a beveled-plate look
-        mapCtx.strokeStyle = 'hsla(210, 40%, 78%, 0.18)';
-        mapCtx.lineWidth = Math.max(0.5, r * 0.014);
-        mapCtx.beginPath();
-        mapCtx.ellipse(0, -r * 0.03, r * sm.dist + r * 0.35, r * sm.dist * 0.4, sm.angle + sm.tilt, 0, Math.PI);
-        mapCtx.stroke();
-      }
-      for (const mr of feat.meridians) {
-        mapCtx.strokeStyle = 'hsla(220, 30%, 12%, 0.42)';
-        mapCtx.lineWidth = Math.max(0.7, r * 0.028);
-        mapCtx.beginPath();
-        mapCtx.ellipse(0, 0, r * mr.squeeze, r * 0.98, mr.rot, 0, TAU);
-        mapCtx.stroke();
-      }
-      // --- Rivets at plate corners for a mechanical, bolted-together feel ---
-      for (const rv of feat.rivets) {
-        const rx = rv.x * r, ry = rv.y * r;
-        if (rx * rx + ry * ry > r * r * 0.92) continue;
-        mapCtx.fillStyle = 'hsla(215, 15%, 12%, 0.55)';
-        mapCtx.beginPath(); mapCtx.arc(rx, ry, Math.max(0.6, r * 0.02), 0, TAU); mapCtx.fill();
-        mapCtx.fillStyle = 'hsla(200, 30%, 80%, 0.4)';
-        mapCtx.beginPath(); mapCtx.arc(rx - r * 0.006, ry - r * 0.006, Math.max(0.4, r * 0.01), 0, TAU); mapCtx.fill();
-      }
-      mapCtx.restore();
-
-      // --- Circuit vein network (reuses the branching-line generator), cool blue glow ---
-      if (r > 3.5) {
-        let veins = veinNetworks.get(c.id);
-        if (!veins) {
-          veins = buildVeinNetwork(clamp(c.population / 3000, 0, 1));
-          veinNetworks.set(c.id, veins);
-        }
-        mapCtx.save();
-        mapCtx.translate(p.x, p.y);
-        mapCtx.lineCap = 'round';
-        const circuitColor = 'hsl(202, 90%, 60%)';
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r, x2 = seg.x2 * r, y2 = seg.y2 * r;
-          mapCtx.strokeStyle = hexA(circuitColor, 0.28 - seg.gen * 0.03);
-          mapCtx.lineWidth = Math.max(1.4, r * 0.07 * (1 - seg.gen * 0.12));
-          mapCtx.beginPath(); mapCtx.moveTo(x1, y1); mapCtx.lineTo(x2, y2); mapCtx.stroke();
-
-          const pulsePhase = (t * (0.5 + seg.speed * 0.3) + seg.pulseOffset) % 1;
-          const pxk = x1 + (x2 - x1) * pulsePhase, pyk = y1 + (y2 - y1) * pulsePhase;
-          const glowR = Math.max(1, r * 0.06 * (1 - seg.gen * 0.1));
-          const pulseGrad = mapCtx.createRadialGradient(pxk, pyk, 0, pxk, pyk, glowR * 1.8);
-          pulseGrad.addColorStop(0, 'rgba(220,240,255,0.95)');
-          pulseGrad.addColorStop(0.4, hexA(circuitColor, 0.7));
-          pulseGrad.addColorStop(1, hexA(circuitColor, 0));
-          mapCtx.fillStyle = pulseGrad;
-          mapCtx.beginPath(); mapCtx.arc(pxk, pyk, glowR * 1.8, 0, TAU); mapCtx.fill();
-
-          if (seg.leaf) {
-            const nodePulse = 0.5 + 0.5 * Math.sin(t * 3 + seg.blinkSeed);
-            const nodeR = Math.max(1, r * 0.045) * (0.7 + nodePulse * 0.5);
-            mapCtx.fillStyle = hexA(circuitColor, 0.85);
-            mapCtx.beginPath(); mapCtx.arc(x2, y2, nodeR, 0, TAU); mapCtx.fill();
-          }
-        }
-        mapCtx.restore();
-      }
-
-      // --- Reactor core: small pulsing cyan-blue light near the surface ---
-      const corePulse = 0.6 + 0.4 * Math.sin(t * 2 + seed);
-      const ccx = p.x + Math.cos(feat.coreAngle) * feat.coreDist * r;
-      const ccy = p.y + Math.sin(feat.coreAngle) * feat.coreDist * r;
-      const coreR = Math.max(1.5, r * 0.12) * corePulse;
-      const coreGlow = mapCtx.createRadialGradient(ccx, ccy, 0, ccx, ccy, coreR * 2.2);
-      coreGlow.addColorStop(0, 'rgba(210,240,255,0.9)');
-      coreGlow.addColorStop(0.5, 'rgba(90,180,255,0.5)');
-      coreGlow.addColorStop(1, 'rgba(90,180,255,0)');
-      mapCtx.fillStyle = coreGlow;
-      mapCtx.beginPath(); mapCtx.arc(ccx, ccy, coreR * 2.2, 0, TAU); mapCtx.fill();
-    } else if (skin === 'synth_energy') {
-      // ===== synth_energy — near-black core wrapped in a rotating blue/orange plasma ring =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, 'hsl(240, 45%, 12%)');
-      baseGrad.addColorStop(0.6, 'hsl(250, 55%, 6%)');
-      baseGrad.addColorStop(1, 'hsl(255, 60%, 2%)');
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // --- Rotating plasma ring arms: blue near the core, fading to orange/yellow at the rim ---
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y);
-      mapCtx.rotate(feat.ringTilt + feat.ringOffset);
-      const spin = c.animPhase * 0.5;
-      mapCtx.lineCap = 'round';
-      for (let s = 0; s < feat.armCount; s++) {
-        const armPhase = spin + s * (TAU / feat.armCount);
-        const ringGrad = mapCtx.createLinearGradient(-r * 0.85, 0, r * 0.85, 0);
-        ringGrad.addColorStop(0, 'hsla(210, 90%, 60%, 0)');
-        ringGrad.addColorStop(0.45, 'hsla(205, 95%, 65%, 0.85)');
-        ringGrad.addColorStop(0.75, 'hsla(35, 95%, 60%, 0.85)');
-        ringGrad.addColorStop(1, 'hsla(20, 95%, 55%, 0)');
-        mapCtx.strokeStyle = ringGrad;
-        mapCtx.lineWidth = Math.max(1.5, r * 0.16);
-        mapCtx.beginPath();
-        mapCtx.ellipse(0, 0, r * 0.82, r * 0.3, armPhase, 0, TAU);
-        mapCtx.stroke();
-      }
-      mapCtx.restore();
-
-      // --- Bright singularity core, slow heartbeat pulse ---
-      const singPulse = 0.75 + 0.25 * Math.sin(t * 1.4 + seed);
-      const singR = Math.max(1.5, r * 0.22) * singPulse;
-      const singGrad = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, singR * 2.4);
-      singGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
-      singGrad.addColorStop(0.35, 'rgba(140,200,255,0.75)');
-      singGrad.addColorStop(1, 'rgba(140,200,255,0)');
-      mapCtx.fillStyle = singGrad;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, singR * 2.4, 0, TAU); mapCtx.fill();
-    } else if (skin === 'lithoid_cracked') {
-      // ===== lithoid_cracked — warm stone world veined with glowing magma cracks =====
-      const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-      baseGrad.addColorStop(0, 'hsl(22, 38%, 52%)');
-      baseGrad.addColorStop(0.55, 'hsl(18, 34%, 36%)');
-      baseGrad.addColorStop(1, 'hsl(14, 30%, 18%)');
-      mapCtx.fillStyle = baseGrad;
-      mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-      // Ambient warm glow wash so it reads as sun-baked stone, not flat color
-      const glowWash = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 1.05);
-      glowWash.addColorStop(0, 'hsla(30, 60%, 55%, 0.14)');
-      glowWash.addColorStop(0.7, 'hsla(25, 60%, 45%, 0.05)');
-      glowWash.addColorStop(1, 'hsla(25, 60%, 40%, 0)');
-      mapCtx.fillStyle = glowWash;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-
-      if (r > 3.5) {
-        let veins = veinNetworks.get(c.id);
-        if (!veins) {
-          veins = buildVeinNetwork(clamp(c.population / 3000, 0, 1));
-          veinNetworks.set(c.id, veins);
-        }
-        mapCtx.save();
-        mapCtx.translate(p.x, p.y);
-        mapCtx.rotate(c.animPhase * 0.06);
-        mapCtx.lineCap = 'round';
-        const veinColor = 'hsl(22, 92%, 52%)'; // molten magma cracks
-        const veinBright = '#fff2d0';
-
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r, x2 = seg.x2 * r, y2 = seg.y2 * r;
-          mapCtx.strokeStyle = hexA(veinColor, 0.3 - seg.gen * 0.03);
-          mapCtx.lineWidth = Math.max(1.6, r * 0.1 * (1 - seg.gen * 0.12));
-          mapCtx.beginPath(); mapCtx.moveTo(x1, y1); mapCtx.lineTo(x2, y2); mapCtx.stroke();
-        }
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r, x2 = seg.x2 * r, y2 = seg.y2 * r;
-          const lineGrad = mapCtx.createLinearGradient(x1, y1, x2, y2);
-          lineGrad.addColorStop(0, hexA(veinColor, 0.4 - seg.gen * 0.05));
-          lineGrad.addColorStop(0.5, hexA(veinBright, 0.9 - seg.gen * 0.1));
-          lineGrad.addColorStop(1, hexA(veinColor, 0.4 - seg.gen * 0.05));
-          mapCtx.strokeStyle = lineGrad;
-          mapCtx.lineWidth = Math.max(0.6, r * 0.035 * (1 - seg.gen * 0.14));
-          mapCtx.beginPath(); mapCtx.moveTo(x1, y1); mapCtx.lineTo(x2, y2); mapCtx.stroke();
-        }
-        for (const seg of veins) {
-          const x1 = seg.x1 * r, y1 = seg.y1 * r, x2 = seg.x2 * r, y2 = seg.y2 * r;
-          const phase = (t * seg.speed * 0.4 + seg.pulseOffset) % 1;
-          const pxk = x1 + (x2 - x1) * phase, pyk = y1 + (y2 - y1) * phase;
-          const glowR = Math.max(1, r * 0.07 * (1 - seg.gen * 0.1));
-          const pulseGrad = mapCtx.createRadialGradient(pxk, pyk, 0, pxk, pyk, glowR * 1.6);
-          pulseGrad.addColorStop(0, 'rgba(255,248,225,0.95)');
-          pulseGrad.addColorStop(0.35, hexA(veinColor, 0.7));
-          pulseGrad.addColorStop(1, hexA(veinColor, 0));
-          mapCtx.fillStyle = pulseGrad;
-          mapCtx.beginPath(); mapCtx.arc(pxk, pyk, glowR * 1.6, 0, TAU); mapCtx.fill();
-          if (seg.leaf) {
-            const pulse = 0.5 + 0.5 * Math.sin(t * 3 + seg.blinkSeed);
-            const nodeR = Math.max(1, r * 0.06) * (0.7 + pulse * 0.5);
-            mapCtx.fillStyle = hexA(veinColor, 0.85);
-            mapCtx.beginPath(); mapCtx.arc(x2, y2, nodeR, 0, TAU); mapCtx.fill();
-          }
-        }
-        mapCtx.restore();
-      }
-    }
-
-    // ===== GLOBAL AMBIENT ANIMATIONS — applied to ALL skins so no planet is ever static =====
-    // These ensure every colony has life: comets streaking across, auroras dancing,
-    // occasional eclipse shadows, and twinkling surface lights. Drawn inside the clip.
-    if (r > 5) {
-      // --- Twinkling surface lights (city lights scattered across surface) ---
-      // Deterministic positions from seed, so they don't flicker around between frames.
-      const lightCount = Math.min(16, Math.max(6, Math.floor(r / 2.5)));
-      for (let li = 0; li < lightCount; li++) {
-        const lSeed = seedInt + li * 137;
-        const lang = (lSeed * 0.013) % TAU;
-        const ldist = ((lSeed * 0.007) % 0.88);
-        const lx = p.x + Math.cos(lang) * ldist * r;
-        const ly = p.y + Math.sin(lang) * ldist * r * 0.9;
-        // Each light twinkles at its own frequency
-        const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * (1.5 + (lSeed % 100) * 0.03) + lSeed));
-        if (twinkle > 0.35) {
-          const lr = Math.max(0.8, r * 0.04) * twinkle;
-          // Glow halo
-          mapCtx.fillStyle = `rgba(255, 220, 120, ${0.4 * twinkle})`;
-          mapCtx.beginPath();
-          mapCtx.arc(lx, ly, lr * 2.5, 0, TAU);
-          mapCtx.fill();
-          // Bright core
-          mapCtx.fillStyle = `rgba(255, 250, 200, ${0.95 * twinkle})`;
-          mapCtx.beginPath();
-          mapCtx.arc(lx, ly, lr, 0, TAU);
-          mapCtx.fill();
-        }
-      }
-
-      // --- Occasional comet streak — crosses the planet every ~8-15 seconds ---
-      // Deterministic schedule per colony so it's not random flicker
-      const cometCycle = 8 + (seedInt % 70) * 0.1;  // 8-15s cycle (more frequent)
-      const cometPhase = (t / cometCycle) % 1;
-      if (cometPhase < 0.2) {  // comet visible for 20% of cycle (longer)
-        const cp = cometPhase / 0.2;  // 0..1 across the streak
-        // Comet travels diagonally across the planet
-        const cx = p.x - r * 1.2 + cp * r * 2.4;
-        const cy = p.y - r * 0.5 + cp * r * 1.0;
-        // Trail (gradient line behind) — longer and brighter
-        const trailLen = r * 0.6;
-        const tx = cx - trailLen * 0.8;
-        const ty = cy - trailLen * 0.4;
-        const trailGrad = mapCtx.createLinearGradient(tx, ty, cx, cy);
-        trailGrad.addColorStop(0, 'rgba(180, 220, 255, 0)');
-        trailGrad.addColorStop(0.5, 'rgba(200, 230, 255, 0.5)');
-        trailGrad.addColorStop(1, 'rgba(255, 255, 255, 1)');
-        mapCtx.strokeStyle = trailGrad;
-        mapCtx.lineWidth = Math.max(1.5, r * 0.06);
-        mapCtx.lineCap = 'round';
-        mapCtx.beginPath();
-        mapCtx.moveTo(tx, ty);
-        mapCtx.lineTo(cx, cy);
-        mapCtx.stroke();
-        // Comet head (bright dot) — bigger
-        mapCtx.fillStyle = 'rgba(255, 255, 255, 1)';
-        mapCtx.beginPath();
-        mapCtx.arc(cx, cy, Math.max(1.5, r * 0.07), 0, TAU);
-        mapCtx.fill();
-        mapCtx.fillStyle = 'rgba(180, 220, 255, 0.6)';
-        mapCtx.beginPath();
-        mapCtx.arc(cx, cy, Math.max(2.5, r * 0.12), 0, TAU);
-        mapCtx.fill();
-      }
-
-      // --- Aurora ribbon — undulating colored light near the "poles" ---
-      // More visible: thicker, brighter, shifting colors
-      const auroraPhase = t * 0.4 + seed;
-      const auroraY = p.y - r * 0.55 + Math.sin(auroraPhase) * r * 0.18;
-      const auroraAlpha = 0.3 + 0.15 * Math.sin(auroraPhase * 1.3);
-      const auroraHue = (seedInt % 360 + t * 25) % 360;
-      mapCtx.save();
-      mapCtx.globalCompositeOperation = 'screen';  // additive glow
-      for (let aw = 0; aw < 4; aw++) {
-        const ay = auroraY + aw * r * 0.1;
-        const wave = Math.sin(auroraPhase + aw * 1.2) * r * 0.12;
-        mapCtx.strokeStyle = `hsla(${auroraHue + aw * 35}, 85%, 65%, ${auroraAlpha * (1 - aw * 0.2)})`;
-        mapCtx.lineWidth = Math.max(1.5, r * 0.12);
-        mapCtx.lineCap = 'round';
-        mapCtx.beginPath();
-        mapCtx.moveTo(p.x - r, ay);
-        mapCtx.quadraticCurveTo(p.x, ay + wave, p.x + r, ay);
-        mapCtx.stroke();
-      }
-      mapCtx.restore();
-
-      // --- Eclipse shadow — occasional dark crescent sweeping across (every ~15s) ---
-      const eclipseCycle = 15 + (seedInt % 80) * 0.15;
-      const eclipsePhase = (t / eclipseCycle) % 1;
-      if (eclipsePhase < 0.3) {
-        const ep = eclipsePhase / 0.3;  // 0..1
-        // Shadow disc moves across the planet
-        const ex = p.x - r * 1.3 + ep * r * 2.6;
-        const ey = p.y + Math.sin(ep * Math.PI) * r * 0.08;
-        const er = r * 0.9;
-        const eclipseGrad = mapCtx.createRadialGradient(ex, ey, 0, ex, ey, er);
-        eclipseGrad.addColorStop(0, 'rgba(0, 0, 20, 0.7)');
-        eclipseGrad.addColorStop(0.6, 'rgba(0, 0, 20, 0.35)');
-        eclipseGrad.addColorStop(1, 'rgba(0, 0, 20, 0)');
-        mapCtx.fillStyle = eclipseGrad;
-        mapCtx.beginPath();
-        mapCtx.arc(ex, ey, er, 0, TAU);
-        mapCtx.fill();
-      }
-
-      // --- Pulsing energy core glow (center of planet breathes) ---
-      // Subtle whole-planet pulse that's always visible — ensures life even between events
-      const corePulse = 0.5 + 0.5 * Math.sin(t * 1.5 + seed);
-      const coreGrad = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 0.5);
-      coreGrad.addColorStop(0, `rgba(255, 255, 255, ${0.15 * corePulse})`);
-      coreGrad.addColorStop(0.5, `rgba(255, 255, 255, ${0.05 * corePulse})`);
-      coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      mapCtx.fillStyle = coreGrad;
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, r * 0.5, 0, TAU);
-      mapCtx.fill();
-    }
-
-    // --- Day/night terminator shading — soft dark crescent for depth ---
-    const shAng = c.animPhase * 0.12;
-    const shx = p.x + Math.cos(shAng) * r * 0.55;
-    const shy = p.y + Math.sin(shAng) * r * 0.55;
-    const shadowGrad = mapCtx.createRadialGradient(shx, shy, 0, shx, shy, r * 1.3);
-    shadowGrad.addColorStop(0, 'rgba(0,0,0,0)');
-    shadowGrad.addColorStop(0.55, 'rgba(0,0,0,0)');
-    shadowGrad.addColorStop(1, 'rgba(0,0,0,0.5)');
-    mapCtx.fillStyle = shadowGrad;
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r, 0, TAU);
-    mapCtx.fill();
-
-    mapCtx.restore();
-
-    // ===== Atmosphere rim glow — bright neon outline (cyberpunk style) =====
-    // Outer wide glow
-    const rimBreath = 0.5 + 0.3 * Math.sin(c.animPhase * 1.5);
-    mapCtx.strokeStyle = hexA(stage.color, 0.3 * rimBreath);
-    mapCtx.lineWidth = Math.max(2, r * 0.18);
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r, 0, TAU);
-    mapCtx.stroke();
-    // Inner bright thin rim
-    mapCtx.strokeStyle = hexA(stage.color, 0.9 * rimBreath);
-    mapCtx.lineWidth = Math.max(1, r * 0.06);
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r - mapCtx.lineWidth * 0.3, 0, TAU);
-    mapCtx.stroke();
-    // Hot white core of the rim
-    mapCtx.strokeStyle = `rgba(255,255,255,${0.4 * rimBreath})`;
-    mapCtx.lineWidth = Math.max(0.5, r * 0.02);
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r - r * 0.04, 0, TAU);
-    mapCtx.stroke();
-
-    // ===== Stage-specific structures (huts, houses, castles, skyscrapers, orbiting craft) =====
-    // Drawn on top of the planet body, above the vein animations.
-    drawStageStructures(c, stage, p, r, t);
-
-    // Inner ring showing focus
-    mapCtx.strokeStyle = focusInfo.color;
-    mapCtx.lineWidth = 1.4;
-    mapCtx.globalAlpha = 0.85;
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r + 2, 0, TAU);
-    mapCtx.stroke();
-    mapCtx.globalAlpha = 1;
+    // Surface districts and atmospheric activity
+    globe(mapCtx,terrain(c),p.x,p.y,r,myStageIdx,t);
+    atmosphericFX(mapCtx,c,p,r,t);
 
     // Selected ring (white pulsing) — only for the currently-selected colony
     if (c.id === selectedColonyId) {
@@ -7611,78 +5257,25 @@ function drawMap() {
       mapCtx.textBaseline = 'middle';
       // Glow behind star
       mapCtx.fillStyle = 'rgba(255, 210, 63, 0.4)';
-      mapCtx.fillText('⭐', p.x, p.y - r - 6);
+      mapCtx.fillText('★', p.x, p.y - r - 6);
       mapCtx.fillStyle = '#ffd23f';
-      mapCtx.fillText('⭐', p.x, p.y - r - 6);
+      mapCtx.fillText('★', p.x, p.y - r - 6);
       mapCtx.textBaseline = 'alphabetic';
     }
 
     // ===== Side badges (icons to the right of the colony, side by side) =====
-    // 🩻/👾/👽/🪨/🧑🏻‍🚀 — race icon (always present)
-    // 🚩 red flag — colony is at war (guerra REAL: lastWarTurn dentro de 15 turnos).
-    //   Antes, qualquer 'enemy' na memória ou lastWarTurn <= 30 acionava a bandeira,
-    //   o que deixava o early game parecendo guerra total por causa de saques
-    //   emergenciais. Agora só guerras reais (Fortaleza+) acendem a bandeira.
-    // ⚜️ gold fleur — colony is the most evolved on the planet (highest stage reached by anyone)
-    // 🦹🏻  — colony has a hero
-    // These stack horizontally to the right of the colony so all are visible at once.
-    const sideIcons = [];
-    // Race icon always first
-    const raceObj = RACES.find(r => r.id === c.race);
-    if (raceObj) {
-      sideIcons.push({ icon: raceObj.icon, glow: hexA(raceObj.color, 0.5) });
+    if(r>18){
+      const signals=[c.hero?'◆':'',c.overlordId?'▽':'',c.vassalIds?.length?'♛':'',
+        myStageIdx===highestStageIdx&&myStageIdx?'✦':''].join('');
+      mapCtx.save();mapCtx.fillStyle='#ffcf71';mapCtx.font='bold 13px system-ui';mapCtx.textAlign='center';
+      mapCtx.fillText(signals,p.x,p.y-r-15);mapCtx.restore();
     }
-    if (c.hero) sideIcons.push({ icon: '🦹🏻', glow: 'rgba(181, 123, 255, 0.6)' });
-    // Determine if this colony is at war: ONLY real wars (lastWarTurn within last 15 turns).
-    // 'hostile' (tensão/saque emergencial) NÃO acende a bandeira — só guerras reais.
-    const atWar = (c.lastWarTurn && Object.values(c.lastWarTurn).some(t => state.turn - t <= 15));
-    if (atWar) sideIcons.push({ icon: '🚩', glow: 'rgba(255, 77, 109, 0.7)' });
-    // Determine the highest stage currently alive on the planet
-    const myStageIdx = STAGES.findIndex(s => s.id === c.stage);
-    if (myStageIdx === highestStageIdx && myStageIdx > 0) {
-      sideIcons.push({ icon: '⚜️', glow: 'rgba(255, 210, 63, 0.7)' });
-    }
-    // ===== Ícones de vassalagem =====
-    // 👑 para a senhora (tem vassalos), 🪢 para o vassalo (tem senhora).
-    if (c.vassalIds && c.vassalIds.length > 0) {
-      sideIcons.push({ icon: '👑', glow: 'rgba(255, 224, 102, 0.8)' });
-    }
-    if (c.overlordId) {
-      const roleIcon = c.vassalRole === 'bridge' ? '🌉' : '🪢';
-      sideIcons.push({ icon: roleIcon, glow: 'rgba(180, 200, 255, 0.7)' });
-    }
-
-    if (sideIcons.length > 0 && (!distantView || c.id === selectedColonyId)) {
-      // Ícones laterais menores para não poluir o mapa.
-      // Antes: Math.max(11, r * 0.95 + 3) — ficavam do tamanho da colônia.
-      // Agora: Math.max(8, r * 0.42 + 1) — bem mais discretos.
-      const badgeSize = Math.max(8, r * 0.42 + 1);
-      mapCtx.font = `${badgeSize}px sans-serif`;
-      mapCtx.textAlign = 'center';
-      mapCtx.textBaseline = 'middle';
-      // Lay them out to the right of the colony, side by side
-      const spacing = badgeSize * 0.85;
-      const startX = p.x + r + badgeSize * 0.5;
-      sideIcons.forEach((b, i) => {
-        const bx = startX + i * spacing;
-        const by = p.y;
-        // Glow behind (também menor)
-        mapCtx.fillStyle = b.glow;
-        mapCtx.beginPath();
-        mapCtx.arc(bx, by, badgeSize * 0.45, 0, TAU);
-        mapCtx.fill();
-        // Icon
-        mapCtx.fillText(b.icon, bx, by);
-      });
-      mapCtx.textBaseline = 'alphabetic';
-    }
-
     // A silhueta do povoado fica livre; a era vai na legenda, nunca sobre a construção.
     const selected = c.id === selectedColonyId;
     const favorite = favoriteColonyIds.has(c.id);
     const important = myStageIdx > 0 && myStageIdx === highestStageIdx;
     if (!distantView || selected || favorite || important) {
-      labelCandidates.push({c,p,y:p.y+r+(favorite?15:13),
+      labelCandidates.push({c,p,r,myStageIdx,y:p.y+r+(favorite?15:13),
         score:selected?4:favorite?3:important?2:0,
         detail: selected || mapZoom > .85 ? `${stage.name} · ${c.population}` : important ? stage.name : ''});
     }
@@ -7693,13 +5286,15 @@ function drawMap() {
   mapCtx.textAlign = 'center';
   mapCtx.textBaseline = 'alphabetic';
   mapCtx.lineJoin = 'round';
-  for (const {c,p,y,score,detail} of labelCandidates.sort((a,b)=>b.score-a.score)) {
+  for (const {c,p,r,myStageIdx,y,score,detail} of labelCandidates.sort((a,b)=>b.score-a.score)) {
+    if(r>=38 && telemetry(mapCtx,c,p,r,myStageIdx,rect,labelZones))continue;
     const w = Math.max(mapCtx.measureText(c.name).width, detail ? mapCtx.measureText(detail).width : 0) + 10;
     const box = [p.x - w/2, y-11, p.x+w/2, y+(detail?14:3)];
     if (score < 4 && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
         labelZones.some(z => box[0]<z[2] && box[2]>z[0] && box[1]<z[3] && box[3]>z[1]))) continue;
     labelZones.push(box);
     mapCtx.strokeStyle = 'rgba(6, 9, 25, .92)';
+    mapCtx.fillStyle='#03132bdc';mapCtx.beginPath();mapCtx.roundRect(box[0],box[1]-2,w,box[3]-box[1]+5,5);mapCtx.fill();
     mapCtx.lineWidth = 3;
     mapCtx.fillStyle = score === 3 ? '#ffdf80' : '#f4f5ff';
     mapCtx.strokeText(c.name,p.x,y); mapCtx.fillText(c.name,p.x,y);
@@ -7767,6 +5362,7 @@ function renderLoop() {
     drawMenuBg();
   }
   drawMap();
+  renderSurface();
   animFrame = requestAnimationFrame(renderLoop);
 }
 
@@ -8307,7 +5903,7 @@ function invertVassalage(oldOverlord, newOverlord) {
   newOverlord.vassalRole = null;
 
   // Notificação + visual
-  addLog(`🔄 INVERSÃO POLÍTICA: ${newOverlord.name} superou ${oldOverlord.name} e assumiu o comando da rede!`, 'war');
+  addLog(`INVERSÃO POLÍTICA: ${newOverlord.name} superou ${oldOverlord.name} e assumiu o comando da rede!`, 'war');
   addMilestone('🔄', `${newOverlord.name} virou senhora de ${oldOverlord.name} (sucessão por superioridade)`, 'stage');
   spawnParticles(newOverlord.x, newOverlord.y, '255, 224, 102', 50);
   spawnPulseRing(newOverlord.x, newOverlord.y, '#ffe066', 4);
@@ -9510,7 +7106,7 @@ function updateStatsPanel() {
     ` : ''}
 
     <div class="stats-section">
-      <h3>🏆 RANKINGS DAS COLÔNIAS</h3>
+      <h3>RANKINGS DAS COLÔNIAS</h3>
       <div style="font-size:10px;color:var(--dim);margin-bottom:4px;letter-spacing:1px;">MAIS POPULOSAS</div>
       ${topBy(c => c.population, 5, v => `${v} 👤`)}
       <div style="font-size:10px;color:var(--dim);margin:8px 0 4px;letter-spacing:1px;">MAIS INTELIGENTES</div>
@@ -9646,7 +7242,7 @@ function updateStatsPanel() {
           <div class="stats-cause-row"><span class="cause-label">✨ Mega Federações Ascendidas</span><span class="cause-val">${s.megaAscensions || 0}</span></div>
           ${dominant ? `
             <div class="stats-cause-row" style="border-top:1px solid var(--border);padding-top:6px;margin-top:4px;">
-              <span class="cause-label" style="color:${dominant.root.color}">🏆 Maior rede: ${dominant.root.name}</span>
+              <span class="cause-label" style="color:${dominant.root.color}">Maior rede: ${dominant.root.name}</span>
               <span class="cause-val">${dominant.count} colônias (${dominantPct.toFixed(0)}%)</span>
             </div>
             <div style="font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;">
@@ -9965,7 +7561,7 @@ function renderVassalageInfo(c) {
       ` : ''}
       ${c.overlordId && c.powerAdvantageTicks > 0 ? `
         <div style="margin-top:4px;font-size:10px;color:#ffd23f;padding:3px 6px;background:rgba(255,210,63,0.08);border:1px solid rgba(255,210,63,0.25);border-radius:3px;">
-          🔄 Sucessão por superioridade: ${c.powerAdvantageTicks}/25 ticks de vantagem sobre a senhora
+          Sucessão por superioridade: ${c.powerAdvantageTicks}/25 ticks de vantagem sobre a senhora
         </div>
       ` : ''}
       ${c.vassalRole === 'bridge' ? `
@@ -10049,6 +7645,9 @@ function renderColonyRelations(c) {
 // ---------- COLONY POPUP (floating) ----------
 function showColonyPopup(colonyId, anchorX, anchorY) {
   const popup = document.getElementById('colonyPopup');
+  popup.classList.remove("expanded");
+  popup.dataset.sector="";
+  popup.scrollTop=0;
   const backdrop = document.getElementById('colonyModalBackdrop');
   const c = state.colonies.find(x => x.id === colonyId);
   if (!c) return;
@@ -10065,6 +7664,7 @@ function showColonyPopup(colonyId, anchorX, anchorY) {
 function positionPopup(ax, ay) {}
 
 function hideColonyPopup() {
+  document.getElementById('colonyPopup').classList.remove('expanded');
   document.getElementById('colonyPopup').classList.remove('show');
   document.getElementById('colonyModalBackdrop').classList.remove('show');
 }
@@ -10083,7 +7683,7 @@ function updateColonyPopup() {
       <button class="pop-close" id="popCloseBtn">×</button>
       <div class="pop-header">
         <div>
-          <div class="pop-name" style="color:#b8c0cc;">${isBridge ? '🌉' : '🪦'} ${c.name}</div>
+          <div class="pop-name" style="color:#b8c0cc;">${isBridge ? '◇' : '†'} ${c.name}</div>
           <div class="pop-sub">
             ${isBridge
               ? `Ponte estratégica · ${overlord ? `vassala de <b style="color:${overlord.color}">${overlord.name}</b>` : 'sem senhora'}`
@@ -10169,13 +7769,16 @@ function updateColonyPopup() {
     <button class="pop-close" id="popCloseBtn">×</button>
     <div class="pop-header">
       <div>
-        <div class="pop-name" style="color:${c.color}">${c.raceIcon || ''} ${c.personalityIcon} ${c.name}</div>
+        <div class="pop-name" style="color:${c.color}">${c.name}</div>
         <div class="pop-sub">${c.raceName || '—'} · ${c.biomeName} · ${c.resource} · ${c.personalityName}</div>
       </div>
       <div class="pop-stage">${stage.name}</div>
     </div>
+    <canvas id="surface" width="640" height="680" aria-label="Vila na superfície da colônia em tempo real"></canvas>
+    <div class="surfaceSummary">${nexusNumber(c.population)} hab. · ${focusInfo.label}</div>
+    <button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button>
+    <div class="surfaceDetails">
     <div class="pop-focus">
-      <span>${focusInfo.icon}</span>
       <span>Trabalho atual: <b style="color:${focusInfo.color}">${focusInfo.label}</b></span>
       <span style="margin-left:auto;color:var(--dim);font-size:10px;">T+${c.age}</span>
     </div>
@@ -10251,9 +7854,16 @@ function updateColonyPopup() {
     </div>
     ${renderColonyRelations(c)}
     ${renderVassalageInfo(c)}
-    <button class="pop-pin" id="popPinBtn">${favoriteColonyIds.has(c.id) ? '⭐ DESFAVORITAR' : '☆ FAVORITAR'}</button>
+    <button class="pop-pin" id="popPinBtn">${favoriteColonyIds.has(c.id) ? '⭐ DESFAVORITAR' : '☆ FAVORITAR'}</button></div>
   `;
 
+  inspectVillage(popup,c);
+  popup.querySelector('#detailToggle').onclick=e=>{
+    const open=popup.classList.toggle('expanded');
+    e.target.setAttribute('aria-expanded',open);
+    e.target.textContent=open?'Recolher':'Detalhar';
+    popup.scrollTop=0;
+  };
   popup.querySelectorAll('.pop-item').forEach(btn => {
     btn.addEventListener('click', () => {
       if (btn.classList.contains('disabled')) return;
@@ -10541,7 +8151,7 @@ function findColonyAt(wx, wy) {
     if (xrayMode && !colonyPassesFilters(c)) continue;
     const stage = STAGES.find(s => s.id === c.stage);
     // Use the larger of: stage radius + padding, OR the minimum world tap radius
-    const r = Math.max(stage.radius + 10, minWorldTapR);
+    const r=Math.max(orbitalRadius(stage)/mapZoom,stage.radius+10,minWorldTapR);
     const d2 = (c.x - wx) ** 2 + (c.y - wy) ** 2;
     if (d2 < r * r && d2 < bestD2) { bestD2 = d2; best = c; }
   }
@@ -10670,8 +8280,8 @@ function startGame(savedState = null, colonyCount = 50) {
 
   requestAnimationFrame(() => {
     resizeCanvases();
-    resizeCanvases();
     centerMapOnWorld();
+    frameColonies();
     updateUI();
     updateColonyPanel();
     updateLogPanel();
@@ -10739,7 +8349,7 @@ function showDominantVictoryModal(root, maxCount, totalAlive) {
     // Continua o jogo de onde parou. Como dominantVictory=true, o modal não
     // dispara novamente — o jogador pode continuar até a extinção ou outro fim.
     startTick();
-    showToast('▶️ Simulação retomada. A rede continua dominante.', 'success');
+    showToast('Simulação retomada. A rede continua dominante.', 'success');
   };
   document.getElementById('btnDvRestart').onclick = () => {
     // "Nova Simulação" a partir da vitória dominante.
@@ -10748,7 +8358,7 @@ function showDominantVictoryModal(root, maxCount, totalAlive) {
     modal.classList.remove('active');
     saveSilent();
     returnToMenu();
-    showToast('🏆 Simulação vitoriosa preservada! Escolha um slot para a nova.', 'info');
+    showToast('Simulação vitoriosa preservada! Escolha um slot para a nova.', 'info');
     showNewGameSlotPicker();
   };
   document.getElementById('btnDvMenu').onclick = () => {
@@ -10862,7 +8472,7 @@ function refreshStartScreen() {
           ${h.dominant ? '👑 POTÊNCIA DOMINANTE' : '🏁 CICLO CONCLUÍDO'}
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;">
-          <span style="color:var(--dim)">🏆 Estágio máximo</span>
+          <span style="color:var(--dim)">Estágio máximo</span>
           <span style="color:#ffe066;font-weight:700">${h.maxStageName || '—'}</span>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;">
@@ -10902,14 +8512,14 @@ function showSlotManager() {
   const modal = document.getElementById('saveSlotModal');
   const listEl = document.getElementById('ssSlotList');
   const summaries = getSlotSummaries();
-  document.querySelector('#saveSlotModal h1').textContent = '🗂️ GERENCIAR SAVES';
+  document.querySelector('#saveSlotModal h1').textContent = 'PARTIDAS SALVAS';
   document.querySelector('#saveSlotModal p').innerHTML = 'Clique num slot preenchido para <b style="color:var(--success)">continuar</b>, num slot vazio para <b style="color:var(--accent)">novo jogo</b>, ou em <b style="color:var(--danger)">Apagar</b> para limpar.';
 
   listEl.innerHTML = summaries.map(s => {
     if (!s.filled) {
       return `
         <div class="ss-slot-item" data-slot="${s.slot}" data-action="new" style="opacity:0.7;">
-          <div class="ss-slot-icon">🔘</div>
+          <div class="ss-slot-icon">＋</div>
           <div class="ss-slot-info">
             <div class="ss-slot-name">Slot ${s.slot}</div>
             <div class="ss-slot-meta ss-slot-empty">— vazio —</div>
@@ -10920,7 +8530,7 @@ function showSlotManager() {
     }
     return `
       <div class="ss-slot-item" data-slot="${s.slot}" data-action="continue">
-        <div class="ss-slot-icon">💾</div>
+        <div class="ss-slot-icon">◉</div>
         <div class="ss-slot-info">
           <div class="ss-slot-name">Slot ${s.slot}</div>
           <div class="ss-slot-meta">
@@ -10978,13 +8588,13 @@ function showContinueSlotPicker() {
     return;
   }
 
-  document.querySelector('#saveSlotModal h1').textContent = '▶️ CONTINUAR SIMULAÇÃO';
+  document.querySelector('#saveSlotModal h1').textContent = 'CONTINUAR SIMULAÇÃO';
   document.querySelector('#saveSlotModal p').innerHTML = 'Escolha qual simulação salva você deseja <b style="color:var(--success)">retomar</b>.<br>Seus dados serão preservados exatamente como estão.';
 
   listEl.innerHTML = filled.map(s => {
     return `
       <div class="ss-slot-item" data-slot="${s.slot}" data-action="continue">
-        <div class="ss-slot-icon">💾</div>
+        <div class="ss-slot-icon">◉</div>
         <div class="ss-slot-info">
           <div class="ss-slot-name">Slot ${s.slot}</div>
           <div class="ss-slot-meta">
@@ -11021,14 +8631,14 @@ function showNewGameSlotPicker() {
   const modal = document.getElementById('saveSlotModal');
   const listEl = document.getElementById('ssSlotList');
   const summaries = getSlotSummaries();
-  document.querySelector('#saveSlotModal h1').textContent = '🚀 NOVA SIMULAÇÃO';
+  document.querySelector('#saveSlotModal h1').textContent = 'NOVA SIMULAÇÃO';
   document.querySelector('#saveSlotModal p').innerHTML = 'Escolha em qual slot você deseja <b style="color:var(--accent)">iniciar</b> a nova simulação.<br>Slots vazios começam direto; slots preenchidos pedirão confirmação para substituir.';
 
   listEl.innerHTML = summaries.map(s => {
     if (!s.filled) {
       return `
         <div class="ss-slot-item" data-slot="${s.slot}" data-action="new-empty">
-          <div class="ss-slot-icon">🔘</div>
+          <div class="ss-slot-icon">＋</div>
           <div class="ss-slot-info">
             <div class="ss-slot-name">Slot ${s.slot}</div>
             <div class="ss-slot-meta ss-slot-empty">— vazio —</div>
@@ -11039,7 +8649,7 @@ function showNewGameSlotPicker() {
     }
     return `
       <div class="ss-slot-item" data-slot="${s.slot}" data-action="new-overwrite">
-        <div class="ss-slot-icon">💾</div>
+        <div class="ss-slot-icon">◉</div>
         <div class="ss-slot-info">
           <div class="ss-slot-name">Slot ${s.slot}</div>
           <div class="ss-slot-meta">
@@ -11076,7 +8686,7 @@ function showNewGameConfirm(slot, summary) {
   const modal = document.getElementById('saveSlotModal');
   const listEl = document.getElementById('ssSlotList');
 
-  document.querySelector('#saveSlotModal h1').textContent = '🚀 INICIAR NOVO JOGO';
+  document.querySelector('#saveSlotModal h1').textContent = 'INICIAR NOVO JOGO';
   document.querySelector('#saveSlotModal p').innerHTML = `
     Iniciar uma nova simulação no <b>Slot ${slot}</b> (vazio)?<br><br>
     <span style="color:var(--success);">Nenhum save existente será afetado.</span>
@@ -11297,7 +8907,7 @@ Você é uma IA antiga observando um planeta com dezenas de colônias alienígen
 Boa observação, IA.`);
 });
 
-// ===== Botão "🚪 Sair" (barra superior) — abre modal Salvar/Continuar/Cancelar =====
+// ===== Botão "Sair" (barra superior) — abre modal Salvar/Continuar/Cancelar =====
 // Este é o ÚNICO botão que abre o modal de saída. O botão ⏸ apenas pausa o jogo
 // (não abre menu nem força saída), permitindo ao jogador pausar sem perder o ritmo.
 document.getElementById('btnQuitGame').addEventListener('click', () => {
@@ -11313,7 +8923,7 @@ document.getElementById('btnExitSave').addEventListener('click', () => {
   // Salva e volta ao menu. gameSpeed é resetado para 1 ao retornar.
   saveGame();
   returnToMenu();
-  showToast('💾 Jogo salvo. Voltando ao menu...', 'info');
+  showToast('Jogo salvo. Voltando ao menu...', 'info');
 });
 // ===== Modal de Saída: Continuar Jogando (fecha modal, não altera velocidade) =====
 document.getElementById('btnExitContinue').addEventListener('click', () => {
@@ -11332,7 +8942,7 @@ document.getElementById('btnExitCancel').addEventListener('click', () => {
   document.getElementById('exitConfirmBackdrop').classList.remove('show');
   document.getElementById('pauseOverlay').classList.remove('active');
   returnToMenu();
-  showToast('🚪 Saindo sem salvar. Progresso desde o último save será perdido.', 'danger');
+  showToast('Saindo sem salvar. Progresso desde o último save será perdido.', 'danger');
 });
 
 document.getElementById('btnRestart').addEventListener('click', () => {
@@ -11377,7 +8987,7 @@ document.getElementById('btnMusic').addEventListener('click', () => {
   playClickSound();
   toggleMusic();
   // Update button icon
-  document.getElementById('btnMusic').textContent = musicPlaying ? '🎵' : '??';
+  document.getElementById('btnMusic').textContent = musicPlaying ? '♫' : '×';
 });
 function updateSpeedButtons() {
   document.querySelectorAll('.speedBtn').forEach(b => {
@@ -11447,7 +9057,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.9.1
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.0.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -11636,10 +9246,10 @@ function stopMusic() {
 function toggleMusic() {
   if (musicPlaying) {
     stopMusic();
-    showToast('🔇 Música desligada', 'info');
+    showToast('♩̸ Música desligada', 'info');
   } else {
     startMusic();
-    showToast('🎵 Música ligada', 'success');
+    showToast('♫ Música ligada', 'success');
   }
 }
 
@@ -11747,10 +9357,10 @@ document.getElementById('btnCloseLore').addEventListener('click', () => {
       if (!audioStarted) startAudioOnInteraction();
       if (musicPlaying) {
         stopMusic();
-        audioBtn.textContent = '🔇';
+        audioBtn.textContent = '♩̸';
       } else {
         startMusic();
-        audioBtn.textContent = '🔊';
+        audioBtn.textContent = '♫';
       }
       try { playClickSound(); } catch (e) {}
     });

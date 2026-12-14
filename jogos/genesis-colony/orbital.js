@@ -1,0 +1,316 @@
+// Local atlases. Source rectangles exclude the transparent padding between districts.
+const worlds = new Image(), districts = new Image();
+worlds.src='worlds.webp';
+districts.src='districts.webp';
+const districtFrames=[[25,25,565,510],[640,47,595,470],[12,555,600,585],[628,521,615,650]];
+const terrainByRace={human:[0,8],alien:[6,2],robot:[7,3],synth:[2,4],lithoid:[1,5]};
+function terrain(c){
+  return (terrainByRace[c.race] || [0,6])[Math.abs(Math.floor(c.x*97+c.y*71))%2];
+}
+function globe(g,id,x,y,r,level,clock){
+  g.save();
+  g.translate(x,y);
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);
+  g.fillStyle='#164673';
+  if(r>23){g.shadowColor='#329ff9';g.shadowBlur=12}
+  g.fill();g.shadowBlur=0;
+  g.save();g.clip();
+  if(worlds.naturalWidth) g.drawImage(worlds,id%3*418+10,Math.floor(id/3)*418+10,398,398,-r,-r,r*2,r*2);
+  g.restore();
+  if(level>=0 && r>=13 && districts.naturalWidth){
+    // Successive tiers add districts, then orbital infrastructure.
+    const sites=[[0,0,-.04,.88],[1,-.38,.32,.54],[2,.46,.22,.54],
+      [0,-.59,-.14,.39],[1,.18,.59,.38],[2,.55,-.35,.35],
+      [3,-.35,-.45,.52],[1,.65,.04,.35],[3,.33,-.4,.52],[3,-.57,.13,.43],[3,.47,.42,.46]];
+    const visible=sites.slice(0,level+1);
+    if(level>=3)visible[0]=[3,0,-.12,1.02];
+    g.lineWidth=Math.max(.8,r*.015);g.strokeStyle='#ffcc78';
+    g.beginPath();
+    for(const [,u,v] of visible){g.moveTo(0,0);g.lineTo(r*u,r*(v+.1))}
+    g.stroke();
+    for(const [k,u,v,size] of visible.sort((a,b)=>a[2]-b[2])){
+      const w=size*r;
+      g.drawImage(districts,...districtFrames[k],u*r-w/2,v*r-w/2,w,w);
+      g.fillStyle='rgba(255,220,131,'+(.65+.35*Math.sin(clock*3+u*6))+')';
+      g.fillRect(u*r,v*r+w*.25,2,2);
+    }
+    if(level>=4){
+      for(let j=0;j<1+Math.floor((level-4)/3);j++){
+        const a=clock*.36+j*2.1;
+        cargo(g,1.13*r*Math.cos(a),1.13*r*Math.sin(a),a+1.57,Math.min(1.5,r/80));
+      }
+    }
+  }
+  g.restore();
+}
+function cargo(g,x,y,a,s){
+  g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);
+  const jet=g.createLinearGradient(-24,0,-8,0);
+  jet.addColorStop(0,'#137fff00');jet.addColorStop(.75,'#30cfff');jet.addColorStop(1,'white');
+  g.fillStyle=jet;g.fillRect(-24,-1.5,17,3);
+  g.fillStyle='#273958';g.strokeStyle='#abd6ef';g.lineWidth=.8;
+  g.beginPath();g.moveTo(12,0);g.lineTo(6,-3);g.lineTo(-9,-5);g.lineTo(-8,5);g.lineTo(6,3);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#f2af55';for(let i=-6;i<3;i+=3)g.fillRect(i,-3,2,5);
+  g.fillStyle='#8cffff';g.fillRect(5,-2,3,2);g.restore();
+}
+function telemetry(g,c,p,r,level,rect,zones){
+  const w=139,h=88;
+  const status=STATE_LABELS[c.economicState]||STATE_LABELS.development;
+  const race=RACES.find(a=>a.id===c.race);
+  const war=Object.values(c.lastWarTurn||{}).some(turn=>state.turn-turn<=15);
+  for(const [x,y] of [[p.x+r+7,p.y-44],[p.x-r-w-7,p.y-44],[p.x-w/2,p.y+r+10],[p.x-w/2,p.y-r-h-9]]){
+    if(x<4||x+w>rect.width-4||y<54||y+h>rect.height-4||
+      (x+w>rect.width-55&&y+h>rect.height-154)||
+      zones.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]))continue;
+    zones.push([x,y,x+w,y+h]);
+    g.save();g.translate(Math.round(x),Math.round(y));
+    g.fillStyle='#04142cee';g.strokeStyle='#51dacaac';g.lineWidth=1;
+    g.beginPath();g.roundRect(0,0,w,h,[13,4]);g.fill();g.stroke();
+    g.textAlign='left';g.textBaseline='alphabetic';
+    g.font='bold 13px system-ui';g.fillStyle='#fff';g.fillText(c.name,9,17,86);
+    g.fillStyle='#ffce80';g.font='bold 10px system-ui';g.fillText('NV '+(level+1),100,16);
+    g.fillStyle='#9be8ff';g.fillText(STAGES[level].name,9,32,121);
+    g.font='11px system-ui';g.fillStyle='#dfefff';
+    g.fillText(nexusNumber(c.population)+' hab. · '+(race?.name||c.race),9,49,120);
+    g.fillText((FOCUS_LABELS[c.focus]||FOCUS_LABELS.gather).label,9,64,120);
+    g.fillStyle=war?'#ff7973':status.color;g.fillText(war?'Em guerra':status.label,9,79,120);
+    g.restore();return true;
+  }
+  return false;
+}
+
+function orbitalRadius(stage){
+  return Math.max(Math.max(15,stage.radius)*mapZoom,Math.min(18,7+STAGES.indexOf(stage)*1.4));
+}
+function atmosphericFX(g,c,p,r,t){
+  if(r<18)return;
+  const danger=c.economicState==='survival'||Object.values(c.lastWarTurn||{}).some(v=>state.turn-v<=15);
+  g.save();g.translate(p.x,p.y);
+  g.strokeStyle=danger?'#ff635d':'#6ffaea';
+  g.lineWidth=1.6;g.beginPath();g.arc(0,0,r+4,t*.28,t*.28+1.25);g.stroke();
+  g.fillStyle=danger?'#ff8254':c.focus==='farm'?'#a6ff94':'#ffd390';
+  for(let i=0;i<12;i++){
+    const f=(t*.54+i*.37)%1;
+    g.globalAlpha=1-f;g.fillRect(Math.sin(i*7)*r*.42+f*7,r*(.32-f*.78),2,2);
+  }
+  g.restore();
+}
+function renderSurface(){
+  const now=performance.now()/1000;
+  const hero=document.getElementById('heroWorld');
+  if(hero.offsetWidth){
+    const g=hero.getContext('2d');
+    g.clearRect(0,0,660,320);
+    globe(g,0,330,164,133,5,now);
+    cargo(g,330+238*Math.sin(now*.34),160+97*Math.cos(now*.34),Math.atan2(-97*Math.sin(now*.34),238*Math.cos(now*.34)),2);
+  }
+  const el=document.querySelector('#colonyPopup.show #surface');
+  if(!el||!state)return;
+  const c=state.colonies.find(a=>a.id===(pinnedColonyId||selectedColonyId));
+  if(!c)return;
+  village(el.getContext('2d'),c,now);
+}
+
+// Static geography is cached independently of the live population and transport layers.
+const geography=document.createElement('canvas');
+geography.width=640;geography.height=680;
+let geographyKey='';
+const palettes={
+ forest:['#629948','#296342','#97d254'],swamp:['#688745','#235c4c','#acbd48'],
+ ice:['#9bbfcd','#407194','#ddffff'],volcano:['#675061','#382e46','#ee723e'],
+ mountain:['#7f927e','#324d59','#88b489'],desert:['#d29754','#8f5137','#efcc72']
+};
+function oval(g,x,y,w,h,color){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();
+}
+function brook(y,c){return 85+32*Math.sin(y*.014+c.x)+14*Math.sin(y*.023)}
+function landscape(c){
+  const g=geography.getContext('2d');
+  const [soil,dark,light]=palettes[c.biome]||palettes.forest;
+  let seed=(c.x*7281+c.y*113)|0;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  g.fillStyle=soil;g.fillRect(0,0,640,680);
+  for(let i=0;i<14500;i++){
+    const x=rand()*640,y=rand()*680;
+    g.fillStyle=rand()>.5?'#ffff991c':'#00143717';
+    const d=i<1300?24:5;g.fillRect(x|0,y|0,d,d*.7);
+  }
+  for(let y=0;y<680;y+=3){
+    const x=brook(y,c),w=26+6*Math.sin(y*.04);
+    for(const [m,col] of [[12,dark],[8,'#e3c281'],[3,'#72e7da'],[0,'#2198ba'],[-9,'#176a9d']]){
+      g.fillStyle=col;g.fillRect(x-w-m,y,(w+m)*2,4);
+    }
+  }
+  for(let i=0;i<800;i++){
+    const x=rand()*640,y=rand()*680;
+    if(Math.abs(x-brook(y,c))<38||Math.abs(y-333)<34)continue;
+    if(x>146&&x<588&&y>90&&y<588)continue;
+    const d=6+rand()*14;
+    oval(g,x+4,y+6,d,d*.8,'#06162744');
+    if(c.biome==='volcano'||c.biome==='desert'||(x>480&&y<165)){
+      oval(g,x,y,d,d*.8,dark);oval(g,x-3,y-4,d*.74,d*.53,soil);
+      g.fillStyle=light;g.fillRect(x-6,y-9,7,4);
+    }else{
+      g.fillStyle='#563d31';g.fillRect(x-3,y,6,12);
+      oval(g,x,y-6,d,d,dark);oval(g,x-3,y-11,d*.84,d*.76,soil);
+      oval(g,x-5,y-15,d*.59,d*.5,light);
+    }
+  }
+  for(const [width,col] of [[36,'#58443288'],[29,'#c79a61'],[20,'#e3ba7e']]){
+    g.strokeStyle=col;g.lineWidth=width;g.lineJoin='round';
+    g.beginPath();g.moveTo(0,333);g.lineTo(640,333);g.moveTo(351,576);g.lineTo(351,122);
+    g.moveTo(202,333);g.lineTo(202,158);g.lineTo(504,158);g.lineTo(504,502);
+    g.lineTo(202,502);g.lineTo(202,333);g.stroke();
+  }
+  for(let i=-54;i<55;i+=9){
+    const x=brook(333,c)+i;
+    g.fillStyle='#4f3025';g.fillRect(x,308,9,51);g.fillStyle='#ac6946';g.fillRect(x,310,8,46);
+    g.fillStyle='#ffce84';g.fillRect(x,311,7,3);
+  }
+  for(let i=0;i<17;i++){
+    const x=530+rand()*51,y=113+rand()*79;
+    oval(g,x,y,15,11,'#364355');oval(g,x-3,y-4,11,8,'#96a6b6');
+    g.fillStyle='#70faff';g.fillRect(x-6,y-9,5,8);
+  }
+  // Landing pad and striped beacons
+  oval(g,527,563,56,45,'#152438');oval(g,527,560,50,40,'#607487');
+  g.strokeStyle='#ffd78a';g.lineWidth=4;g.beginPath();g.ellipse(527,560,40,32,0,0,7);g.stroke();
+  g.fillStyle='#fff1cc';g.font='bold 36px system-ui';g.fillText('H',512,572);
+}
+function village(g,c,t){
+  const level=Math.max(0,STAGES.findIndex(s=>s.id===c.stage));
+  const key=[c.id,c.x,c.y,c.biome].join('/');
+  if(geographyKey!==key){landscape(c);geographyKey=key}
+  g.drawImage(geography,0,0);
+  for(let i=0;i<57;i++){
+    const y=(i*61+t*31)%680;
+    if(Math.abs(y-333)>27){
+      g.fillStyle='#adffff99';g.fillRect(brook(y,c)+16*Math.sin(i*11),y,7,2);
+    }
+  }
+  const yieldRatio=Math.min(1,c.resources.food/Math.max(1,c.population*2));
+  for(let j=0;j<2+Math.min(2,nexusFarmLevel(c));j++){
+    const x=151+(j%2)*62,y=391+Math.floor(j/2)*48;
+    g.fillStyle='#664531';g.fillRect(x,y,60,47);
+    for(let a=0;a<6;a++)for(let b=0;b<4;b++){
+      g.fillStyle=yieldRatio>.45?'#fbd35c':'#a1d451';
+      g.fillRect(x+3+a*9+Math.sin(t*2+b),y+6+b*10,6,3+yieldRatio*5);
+    }
+  }
+  const sites=[[0,350,248,150],[1,290,427,72],[2,459,226,100],[3,360,113,112],
+    [0,432,437,97],[1,264,217,77],[3,278,551,105],[2,565,393,84],
+    [3,437,103,96],[1,190,555,85],[3,356,544,90]];
+  const active=sites.slice(0,level+1);
+  if(level>=3)active[0]=[3,350,242,157];
+  if(districts.naturalWidth)for(const [k,x,y,w] of active){
+    oval(g,x+6,y+w*.26,w*.43,w*.2,'#00112455');
+    g.drawImage(districts,...districtFrames[k],x-w/2,y-w/2,w,w);
+    if(k===2)for(let j=0;j<9;j++){
+      const f=(j*.11+t*.36)%1;
+      oval(g,x-15+23*f,y-w*.31-49*f,4+8*f,4+7*f,'rgba(238,247,255,'+(.47*(1-f))+')');
+    }
+  }
+  // Habitation expands at population thresholds even within the same era.
+  for(let i=0;i<Math.min(9,Math.ceil(c.population/24));i++){
+    const x=170+i%3*44+(i>=6?226:0),y=86+Math.floor(i%6/3)*35+(i>=6?485:0);
+    g.fillStyle='#2f3946';g.fillRect(x-2,y+3,38,32);
+    g.fillStyle=level<2?'#aa582e':'#387289';g.fillRect(x,y,34,24);
+    g.fillStyle=level<2?'#f69d4f':'#9fe3ff';g.fillRect(x,y,34,10);
+    g.fillStyle='#ffe992';g.fillRect(x+6,y+25,7,5);g.fillRect(x+23,y+25,7,5);
+  }
+  const paths={
+    farm:[[351,333],[202,333],[202,381]],mine:[[351,333],[504,333],[504,158],[545,158]],
+    gather:[[351,333],[202,333],[202,157],[202,121]],explore:[[351,333],[5,333]],
+    war:[[351,333],[504,333],[631,333]],port:[[351,333],[351,502],[504,502],[526,539]]
+  };
+  const routes=Object.values(paths);
+  const count=Math.min(c.population,48,Math.ceil(Math.sqrt(c.population)*1.8));
+  for(let i=0;i<count;i++){
+    const path=i%3===0?(paths[c.focus]||paths.gather):routes[i%routes.length];
+    const u=(t*(.12+(i%5)*.016)+i*.618)%2;
+    const f=(1-Math.abs(1-u))*(path.length-1),j=Math.min(path.length-2,Math.floor(f));
+    const a=path[j],b=path[j+1],x=a[0]+(b[0]-a[0])*(f-j)+Math.sin(i)*9,y=a[1]+(b[1]-a[1])*(f-j)+Math.cos(i)*9;
+    const stride=Math.sin(t*12+i)*3;
+    oval(g,x+2,y+4,9,5,'#06132266');
+    g.fillStyle='#112035';g.fillRect(x-5,y+stride,4,6);g.fillRect(x+1,y-stride,4,6);
+    g.fillStyle=['#ffd468','#54eeff','#f87a52','#e6ebfa'][i%4];g.fillRect(x-6,y-9,12,11);
+    oval(g,x,y-11,7,6,'#1e3147');oval(g,x-1,y-13,6,5,'#f7f5df');
+    g.fillStyle='#2998b5';g.fillRect(x-4,y-13,8,4);
+    if(u>1){g.fillStyle='#ab6c2f';g.fillRect(x+4,y-6,8,8);g.fillStyle='#ffe691';g.fillRect(x+4,y-6,8,2)}
+  }
+  const target=(paths[c.focus]||paths.gather).at(-1);
+  for(let i=0;i<14;i++){
+    const f=(t*.63+i*.131)%1;
+    g.globalAlpha=1-f;g.fillStyle=c.focus==='farm'?'#beff72':'#ffe38a';
+    g.fillRect(target[0]+Math.sin(i*44)*f*35,target[1]-f*52,4,4);
+  }
+  g.globalAlpha=1;
+  for(const tr of travelers){
+    const arrives=tr.tx===c.x&&tr.ty===c.y;
+    if(!arrives&&!(tr.sx===c.x&&tr.sy===c.y))continue;
+    const f=arrives?tr.progress:1-tr.progress;
+    if(tr.type!=='missile')cargo(g,51+476*f,40+520*f,arrives?.83:3.97,4-f*1.35);
+    else if(arrives&&f>.67) {
+      g.fillStyle='rgba(255,73,29,'+(.2*Math.abs(Math.sin(t*8)))+')';g.fillRect(0,0,640,680);
+    }
+  }
+  if(level>1)cargo(g,(t*60)%800-80,67+Math.sin(t)*16,0,1.9);
+  for(let j=0;j<4;j++)oval(g,527+49*Math.cos(j*1.57),560+40*Math.sin(j*1.57),4,4,Math.sin(t*5)>0?'#fff694':'#c07a3a');
+}
+
+function frameColonies(){
+  const view=mapCanvas.getBoundingClientRect();
+  const live=state.colonies.filter(isAliveColony).sort((a,b)=>b.population-a.population);
+  if(!live.length)return;
+  const portrait=view.height>view.width;
+  const radius=c=>Math.max(15,STAGES.find(s=>s.id===c.stage)?.radius||15);
+  const width=view.width,height=view.height;
+  let best=-Infinity,frame;
+  for(const a of live){
+    for(const b of live){
+      if(a===b)continue;
+      const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+      const size=Math.max(radius(a),radius(b));
+      const scale=Math.min(MAX_ZOOM,Math.min(width*.21,height*.18)/size,
+        (width-32)/(dx+size*2),(height-114)/(dy+size*2),
+        portrait?height*.46/(dy||1):width*.49/(dx||1));
+      if(scale<MIN_ZOOM)continue;
+      const score=size*scale+(terrain(a)!==terrain(b)?14:0)-80*(portrait?dx/width:dy/height)*scale+(a===live[0]?5:0);
+      if(score>best){best=score;frame={x:(a.x+b.x)/2,y:(a.y+b.y)/2,scale,dx}}
+    }
+  }
+  if(!frame){centerOnColony(live[0]);return}
+  mapZoom=frame.scale;
+  const shift=portrait?Math.max(0,Math.min(70,width*.21-frame.dx*mapZoom/2)):0;
+  mapOffset.x=width/2-frame.x*mapZoom-shift;
+  mapOffset.y=height/2-frame.y*mapZoom+14;
+}
+
+// Inspect a district without opening the full management panel.
+function inspectVillage(popup,c){
+  const el=popup.querySelector('#surface');
+  const summary=popup.querySelector('.surfaceSummary');
+  const overview=summary.textContent;
+  function refresh(){
+    const flights=travelers.filter(a=>a.type!=='missile'&&
+      ((a.tx===c.x&&a.ty===c.y)||(a.sx===c.x&&a.sy===c.y)));
+    const info={
+      fields:'Lavoura · '+nexusNumber(Math.floor(c.resources.food))+' de comida',
+      mine:'Extração · '+nexusNumber(Math.floor(c.resources.materials))+' materiais',
+      pad:'Transporte · '+flights.length+' em trânsito',
+      homes:'Moradias · '+nexusNumber(c.population)+' hab. · Moral '+c.morale,
+      core:'Pesquisa · '+c.techs.length+' tecnologias · '+Math.floor(c.resources.tech)+' pontos'
+    };
+    summary.textContent=info[popup.dataset.sector]||overview;
+  }
+  el.onclick=e=>{
+    const box=el.getBoundingClientRect();
+    const x=(e.clientX-box.left)*640/box.width,y=(e.clientY-box.top)*680/box.height;
+    const sector=x>463&&y>505?'pad':x<262&&y>370&&y<490?'fields':
+      x>406&&y<306?'mine':(x<312&&y<145)||(x>378&&y>548)?'homes':
+      Math.hypot(x-350,y-240)<85?'core':'';
+    popup.dataset.sector=popup.dataset.sector===sector?'':sector;
+    refresh();
+  };
+  refresh();
+}
