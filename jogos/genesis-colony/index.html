@@ -762,10 +762,6 @@
   #mapActions button { position:static; min-height:37px; padding:5px 10px; letter-spacing:0; white-space:nowrap; background:#12152e; backdrop-filter:none; }
   #mapActions button[aria-pressed="true"] { border-color:#43bfb4; color:#d7fff8; background:#113134; }
   #mapActions button[aria-pressed="false"] { color:#a7b4d2; }
-  #surveyLegend { display:none; position:absolute; left:8px; bottom:8px; z-index:25; pointer-events:none; gap:9px; padding:5px 8px; border:1px solid #2b3451; border-radius:6px; font-size:10px; color:#e1ebff; background:#101629; }
-  #surveyLegend span:nth-child(2) { color:#ff91a4; }
-  #surveyLegend span:nth-child(3) { color:#ffda86; }
-  #mapContainer[data-survey="true"] #surveyLegend { display:flex; }
   #mapContainer #mapFiltersPanel { top:52px; }
   @media (pointer:coarse) {
     #zoomControls button, #mapFiltersPanel, #xrayLegend { backdrop-filter:none; }
@@ -1099,10 +1095,42 @@
   .tab-content.active { display: block; }
 
 
+
+  /* NEXUS-7: visual de instrumento espacial, sem disputar a atenção com a órbita. */
+  #topBar { background:linear-gradient(104deg,#151b35,#101328 68%); gap:6px; padding:6px 10px; }
+  .nexus-hud-brand { display:flex; align-items:center; gap:7px; color:#a7fff0; font-size:12px; font-weight:800; letter-spacing:.13em; padding-right:10px; }
+  .nexus-hud-brand small { display:block; font-size:9px; font-weight:500; letter-spacing:.06em; color:#9baed0; margin-top:2px; }
+  .nexus-hud-brand svg { width:24px; height:24px; }
+  #topBar .stat { padding:4px 7px; background:#17203b; border-color:#2c3b60; border-radius:6px; }
+  #topBar .stat .label { letter-spacing:.04em; }
+  #speedControls { margin-left:auto; align-items:center; }
+  #speedControls .speedBtn { min-height:29px; border-radius:6px; }
+  #bottomPanel { background:#11162b; }
+  #bottomPanel.collapsed { max-height:57px; }
+  #tabs { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); flex:none; padding:3px; gap:2px; background:#11172d; border-color:#293459; overflow:visible; }
+  #tabs .tab { color:#b2c4e5; appearance:none; min-width:0; min-height:48px; padding:4px 0; border:1px solid transparent; border-radius:7px; background:transparent; font:650 clamp(8px,2.5vw,10px)/1.1 system-ui,sans-serif; text-transform:none; letter-spacing:0; display:grid; justify-items:center; align-content:center; gap:4px; }
+  #tabs .tab svg { width:17px; height:17px; }
+  #tabs .tab.active { color:#a7fff0; background:#143545; border-color:#327a84; }
+  #tabs .tab:focus-visible { outline:2px solid #a7fff0; outline-offset:-2px; }
+  .orbital-brief { margin:6px; padding:15px; background:linear-gradient(140deg,#182b44,#17203b); border:1px solid #31446d; border-radius:10px; }
+  .orbital-brief span { color:#86f5d8; letter-spacing:.14em; font-size:10px; }
+  .orbital-brief h2 { color:#e5f1ff; font-size:18px; margin:7px 0; }
+  .orbital-brief p { color:#c0cbe1; line-height:1.55; font-size:12px; }
+  .orbital-brief button { display:inline-flex; align-items:center; gap:6px; padding:9px; margin-top:12px; border:1px solid #3b7080; border-radius:6px; background:#153848; color:#a7fff0; cursor:pointer; }
+  .orbital-brief button svg { width:16px; height:16px; }
+  @media (min-width:900px) { #bottomPanel.collapsed { max-height:none; } }
+  @media (max-width:899px) { #bottomPanel.collapsed #mapTab { display:none; } }
+  @media (max-width:560px) {
+    #topBar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:4px 6px; }
+    .nexus-hud-brand { grid-row:1; grid-column:1/3; font-size:10px; }
+    .nexus-hud-brand small { display:none; } .nexus-hud-brand svg { width:18px; height:18px; }
+    #speedControls { grid-row:1; grid-column:3/5; gap:2px; }
+    #speedControls .speedBtn { padding:3px 5px; min-height:26px; }
+    #topBar .stat { min-width:0; justify-content:space-between; padding:3px 4px; }
+    #topBar .stat .label { font-size:8px; } #topBar .stat .value { font-size:11px; }
+  }
+
   /* Diretório de colônias */
-  #tabs { overflow-x: auto; scrollbar-width: thin; }
-  #tabs .tab { flex: 1 0 auto; min-width: 0; font-size: 10px; letter-spacing: 0; white-space: nowrap; }
-  @media (max-width: 560px) { #tabs .tab { min-width: 58px; padding-inline: 7px; } }
   #coloniesTab { background: #131126; }
   .directory-title { color: var(--accent); font-size: 14px; margin: 2px 0 4px; }
   .directory-info { color: #b8b6d5; font-size: 11px; margin: 0 0 8px; }
@@ -1850,7 +1878,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v2.8.0 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v2.9.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1903,6 +1931,7 @@
       </div>
     </div>
     <div id="topBar">
+      <div class="nexus-hud-brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>NEXUS-7<small>Comando orbital</small></span></div>
       <div class="stat"><span class="label">Turno</span><span class="value" id="statTurn">0</span></div>
       <div class="stat success"><span class="label">Colônias</span><span class="value" id="statColonies">0</span></div>
       <div class="stat"><span class="label">Pop.</span><span class="value" id="statPop">0</span></div>
@@ -1944,7 +1973,6 @@
       </div>
 
       <div id="xrayLegend"></div>
-      <div id="surveyLegend" aria-hidden="true"><span>● Cor da era</span><span>▲ Crítica</span><span>■ Alerta</span></div>
 
       <div id="zoomControls">
         <button id="btnZoomIn" title="Aproximar">+</button>
@@ -1954,21 +1982,23 @@
     </div>
 
     <div id="bottomPanel">
-      <div id="tabs">
-        <div class="tab active" data-tab="map">🗺️ Mapa</div>
-        <div class="tab" data-tab="colonies">🪐 Colônias</div>
-        <div class="tab" data-tab="log">📜 Eventos</div>
-        <div class="tab" data-tab="history">📖 História</div>
-        <div class="tab" data-tab="orders">📮 Ordens</div>
-        <div class="tab" data-tab="stats">📊 Stats</div>
-        <div class="tab" data-tab="factory">🏭 Fábrica</div>
-      </div>
+      <nav id="tabs" aria-label="Telas do NEXUS-7">
+        <button type="button" class="tab active" data-tab="map" aria-controls="mapTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg><span>Mapa</span></button>
+        <button type="button" class="tab" data-tab="colonies" aria-controls="coloniesTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>Colônias</span></button>
+        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Ordens</span></button>
+        <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span>Eventos</span></button>
+        <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v16H4a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2z M11 4h9a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-9"/></svg><span>História</span></button>
+        <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Dados</span></button>
+        <button type="button" class="tab" data-tab="factory" aria-controls="factoryTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l6 4V9l6 4V4h4l2 17z M7 18h1 M12 18h1 M17 18h1"/></svg><span>Fábrica</span></button>
+      </nav>
 
       <div class="tab-content active" data-tab="map" id="mapTab">
-        <div style="padding:16px 12px;text-align:center;color:var(--dim);font-size:11px;line-height:1.6;">
-          🗺️ Tela cheia do mapa ativada.<br>
-          Toque nas colônias para ver detalhes. Use os botões +/− para zoom.
-        </div>
+        <section class="orbital-brief">
+          <span>OBSERVAÇÃO · AO VIVO</span>
+          <h2>Mapa orbital</h2>
+          <p>As construções mostram a era de cada colônia. Aproxime para ver a atividade e toque no planeta para abrir seus dados.</p>
+          <button type="button" id="btnOpenDirectory"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg> Comparar colônias</button>
+        </section>
       </div>
 
 
@@ -2015,7 +2045,7 @@
     </div>
 
     <div class="footer">
-      <span>v2.8.0 · Genesis Colony</span>
+      <span>v2.9.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -6143,9 +6173,7 @@ function drawMap() {
   mapCtx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
   mapCtx.setTransform(frame.x, 0, 0, frame.y, 0, 0);
   const compact = mapUsesCompactGraphics.matches;
-  const survey = mapZoom < 0.46;
-  const surveyFlag = String(survey && !xrayMode);
-  if (mapCanvas.parentElement.dataset.survey !== surveyFlag) mapCanvas.parentElement.dataset.survey = surveyFlag;
+  const distantView = mapZoom < 0.46; // só reduz enfeites, nunca a textura e construções
 
   // Camera delta since last frame — this is what drives the parallax shift on every
   // background layer below (far layers use a small fraction of it, near layers more).
@@ -6188,7 +6216,7 @@ function drawMap() {
 
   // 3c) ☄️ Cometas ocasionais e 🚀 naves gigantes raras cruzando o fundo.
   drawComets(rect, t);
-  if (!compact || !survey) drawBgShips(rect, t);
+  if (!compact || !distantView) drawBgShips(rect, t);
 
   // 4) Sci-fi grid (subtle, only visible at higher zoom levels for context)
   if (mapZoom > 0.5) {
@@ -6220,8 +6248,8 @@ function drawMap() {
     // Skip if completely offscreen
     if (p.x < -r || p.x > rect.width + r || p.y < -r || p.y > rect.height + r) continue;
     const grad = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-    grad.addColorStop(0, hexA(bc.color, survey ? 0.10 : 0.18));
-    grad.addColorStop(0.5, hexA(bc.color, survey ? 0.035 : 0.07));
+    grad.addColorStop(0, hexA(bc.color, distantView ? 0.12 : 0.18));
+    grad.addColorStop(0.5, hexA(bc.color, distantView ? 0.045 : 0.07));
     grad.addColorStop(1, hexA(bc.color, 0));
     mapCtx.fillStyle = grad;
     mapCtx.beginPath();
@@ -6626,7 +6654,7 @@ function drawMap() {
     const p = worldToScreen(c.x, c.y);
     if (p.x < -100 || p.x > rect.width + 100 || p.y < -100 || p.y > rect.height + 100) continue;
 
-    const r = Math.max(stage.radius * mapZoom, 8);
+    const r = Math.max(stage.radius * mapZoom, Math.min(22, 9 + STAGES.indexOf(stage) * 1.7));
     const focusInfo = FOCUS_LABELS[c.focus] || FOCUS_LABELS.gather;
     c.animPhase += 0.018;
     if (c.pulseFlash > 0) c.pulseFlash = Math.max(0, c.pulseFlash - 0.02);
@@ -6640,36 +6668,11 @@ function drawMap() {
       continue;
     }
 
-    if (survey) {
-      // Usa a cor da era no núcleo e a forma do marcador para a situação.
-      const danger = c.economicState === 'survival', alert = c.economicState === 'stabilization';
-      const selected = c.id === selectedColonyId, favorite = favoriteColonyIds.has(c.id);
-      const radius = Math.min(9, 4 + STAGES.indexOf(stage) * .65);
-      mapCtx.fillStyle = stage.color;
-      mapCtx.strokeStyle = selected ? '#fff' : '#080d28';
-      mapCtx.lineWidth = selected ? 2.3 : 1.3;
-      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, radius, 0, TAU);
-      mapCtx.fill(); mapCtx.stroke();
-      if (danger || alert || favorite) {
-        mapCtx.fillStyle = danger ? '#ff6f89' : '#ffd373';
-        const x = p.x + radius + 3, y = p.y - radius;
-        mapCtx.beginPath();
-        if (danger) { mapCtx.moveTo(x,y-4); mapCtx.lineTo(x+4,y+3); mapCtx.lineTo(x-4,y+3); }
-        else if (alert) { mapCtx.rect(x-2.5,y-2.5,5,5); }
-        else { mapCtx.arc(x,y,2.4,0,TAU); }
-        mapCtx.closePath(); mapCtx.fill();
-      }
-      if (selected || favorite || STAGES.indexOf(stage) === highestStageIdx) {
-        labelCandidates.push({c,p,y:p.y-radius-7,score:selected?3:favorite?2:1});
-      }
-      continue;
-    }
-
     // ===== Animated aura and orbital rings =====
     // Outer aura — pulsing glow that reacts to events (pulseFlash)
     // Para estados econômicos críticos (survival / stabilization), a aura recebe
     // um overlay de cor diferente para sinalizar visualmente a prioridade da colônia.
-    const auraAlpha = 0.22 + c.pulseFlash * 0.55;
+    const auraAlpha = (distantView ? 0.13 : 0.22) + c.pulseFlash * 0.55;
     const auraPulse = 1 + Math.sin(c.animPhase * 1.5) * 0.08 + c.pulseFlash * 0.3;
     const auraR = r * 3.2 * auraPulse;
     const aura = mapCtx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, auraR);
@@ -6697,7 +6700,7 @@ function drawMap() {
     // Orbital ring — estilo Saturno, agora fixo em 1-2 anéis (não cresce mais sem limite).
     // Estágios avançados mostram sua evolução pelas ondas de pulso logo abaixo, e não mais
     // por uma pilha de anéis empilhados — isso mantém o visual limpo e "planeta de verdade".
-    const totalRings = stage.rings >= 5 ? 2 : 1;
+    const totalRings = !distantView && stage.rings >= 5 ? 2 : 1;
     for (let ring = 0; ring < totalRings; ring++) {
       const ringR = r * (1.55 + ring * 0.55);
       // Each ring has its own tilt that slowly rotates
@@ -6716,7 +6719,7 @@ function drawMap() {
       mapCtx.ellipse(p.x, p.y, ringR, ringR * 0.38, dynTilt, 0, TAU);
       mapCtx.stroke();
       // Beads (rotating dots) — count grows modestly with population, not with stage tier
-      const beadCount = 3 + ring * 3 + Math.min(6, Math.floor(c.population / 200));
+      const beadCount = distantView ? 2 : 3 + ring * 3 + Math.min(6, Math.floor(c.population / 200));
       for (let b = 0; b < beadCount; b++) {
         const beadAng = c.animPhase * (0.6 + ring * 0.2) + (b / beadCount) * TAU + ring * 1.4;
         const bx = p.x + Math.cos(beadAng) * ringR;
@@ -6752,7 +6755,7 @@ function drawMap() {
     const waveInterval = Math.max(1.0, 3.2 - Math.log2(1 + c.population / 40) * 0.4 - stage.rings * 0.06);
     const waveCount = Math.min(3, 1 + Math.floor(c.population / 3500) + (stage.rings >= 5 ? 1 : 0));
     const waveMaxR = r * 3.6;
-    for (let w = 0; w < waveCount; w++) {
+    for (let w = 0; w < (distantView ? Math.min(1, waveCount) : waveCount); w++) {
       const phaseOffset = (w / waveCount) * waveInterval;
       const wt = ((t + phaseOffset + waveSeed * 0.05) % waveInterval) / waveInterval;
       const waveR = r * 1.15 + wt * (waveMaxR - r * 1.15);
@@ -7620,7 +7623,7 @@ function drawMap() {
       sideIcons.push({ icon: roleIcon, glow: 'rgba(180, 200, 255, 0.7)' });
     }
 
-    if (sideIcons.length > 0) {
+    if (sideIcons.length > 0 && (!distantView || c.id === selectedColonyId)) {
       // Ícones laterais menores para não poluir o mapa.
       // Antes: Math.max(11, r * 0.95 + 3) — ficavam do tamanho da colônia.
       // Agora: Math.max(8, r * 0.42 + 1) — bem mais discretos.
@@ -7645,17 +7648,15 @@ function drawMap() {
       mapCtx.textBaseline = 'alphabetic';
     }
 
-    // Stage indicator badge
-    if (mapZoom > 0.7 && stage.id !== 'village') {
-      mapCtx.font = `${Math.max(9, 10 * Math.min(mapZoom, 1.3))}px sans-serif`;
-      mapCtx.textAlign = 'center';
-      mapCtx.fillStyle = stage.color;
-      mapCtx.fillText(stage.icon || '●', p.x, p.y + 3);
+    // A silhueta do povoado fica livre; a era vai na legenda, nunca sobre a construção.
+    const selected = c.id === selectedColonyId;
+    const favorite = favoriteColonyIds.has(c.id);
+    const important = myStageIdx > 0 && myStageIdx === highestStageIdx;
+    if (!distantView || selected || favorite || important) {
+      labelCandidates.push({c,p,y:p.y+r+(favorite?15:13),
+        score:selected?4:favorite?3:important?2:0,
+        detail: selected || mapZoom > .85 ? `${stage.name} · ${c.population}` : important ? stage.name : ''});
     }
-
-    labelCandidates.push({c,p,y:favoriteColonyIds.has(c.id) ? p.y+r+14 : p.y-r-7,
-      score:c.id===selectedColonyId?3:favoriteColonyIds.has(c.id)?2:0,
-      detail: mapZoom > .85 ? `${focusInfo.icon} ${c.population}` : ''});
   }
 
   mapCtx.save();
@@ -7664,16 +7665,16 @@ function drawMap() {
   mapCtx.textBaseline = 'alphabetic';
   mapCtx.lineJoin = 'round';
   for (const {c,p,y,score,detail} of labelCandidates.sort((a,b)=>b.score-a.score)) {
-    const w = mapCtx.measureText(c.name).width + 10;
+    const w = Math.max(mapCtx.measureText(c.name).width, detail ? mapCtx.measureText(detail).width : 0) + 10;
     const box = [p.x - w/2, y-11, p.x+w/2, y+(detail?14:3)];
-    if (score < 3 && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
+    if (score < 4 && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
         labelZones.some(z => box[0]<z[2] && box[2]>z[0] && box[1]<z[3] && box[3]>z[1]))) continue;
     labelZones.push(box);
     mapCtx.strokeStyle = 'rgba(6, 9, 25, .92)';
     mapCtx.lineWidth = 3;
-    mapCtx.fillStyle = score === 2 ? '#ffdf80' : '#f4f5ff';
+    mapCtx.fillStyle = score === 3 ? '#ffdf80' : '#f4f5ff';
     mapCtx.strokeText(c.name,p.x,y); mapCtx.fillText(c.name,p.x,y);
-    if (detail) { mapCtx.strokeText(detail,p.x,y+12); mapCtx.fillText(detail,p.x,y+12); }
+    if (detail) { mapCtx.fillStyle='#b8c8e7'; mapCtx.strokeText(detail,p.x,y+12); mapCtx.fillText(detail,p.x,y+12); }
   }
   mapCtx.restore();
 
@@ -10573,7 +10574,11 @@ function centerOnColonyIfNeeded(c) {
 }
 
 function switchTab(tabId) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  document.querySelectorAll('.tab').forEach(t => {
+    const active = t.dataset.tab === tabId;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-pressed', String(active));
+  });
   document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   const panel = document.getElementById('bottomPanel');
   // Preserva zoom e ponto de observação; só o tamanho do canvas muda.
@@ -11314,6 +11319,7 @@ document.getElementById('btnMenu').addEventListener('click', () => {
   returnToMenu();
 });
 
+document.getElementById('btnOpenDirectory').addEventListener('click', () => switchTab('colonies'));
 document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => {
     playClickSound();
@@ -11395,7 +11401,7 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.8.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.9.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
