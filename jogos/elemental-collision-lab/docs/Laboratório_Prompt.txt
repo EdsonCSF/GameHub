@@ -1,0 +1,1387 @@
+Sim. Agora acho que chegamos à estrutura certa do jogo. Pesquisei a base química antes de montar a proposta: a tabela oficial da IUPAC possui os 118 elementos, com símbolos, nomes e números atômicos, e há referências educacionais da Royal Society of Chemistry que usam, por exemplo, H₂, O₂, H₂O e CO como substâncias/formulações. 
+
+Eu faria uma distinção fundamental:
+
+Elemento → Molécula/composto → Material → Objeto
+
+Assim o jogo não vira simplesmente “combine qualquer coisa e invente um resultado”.
+
+E para água + fogo → vapor eu mudaria a lógica: água e fogo não seriam elementos químicos. Seriam estados/condições experimentais desbloqueados posteriormente. O fogo poderia representar energia térmica, enquanto frio/neve representaria energia térmica negativa/baixa temperatura. Dessa forma conseguimos ter fases mais fantasiosas sem destruir a base científica.
+
+Também mudaria o nome “Materializador” para FORJARIA ou FABRICADOR. Para o conceito, gosto mais de Fabricador Molecular.
+
+Prompt revisado
+
+Crie um jogo completo em HTML5 + CSS3 + JavaScript puro, em UM ÚNICO ARQUIVO HTML, executável localmente ao abrir o arquivo no navegador.
+
+Não utilizar backend, Firebase, banco de dados externo ou arquivos obrigatórios externos.
+
+O jogo deve ser um protótipo funcional, não apenas uma demonstração visual.
+
+NOME PROVISÓRIO
+
+ELEMENTAL COLLISION LAB
+
+Subtítulo:
+
+Descubra a matéria. Domine a síntese.
+
+---
+
+CONCEITO CENTRAL
+
+O jogador controla um laboratório experimental capaz de recuperar matéria de meteoros e fragmentos espaciais.
+
+Os meteoros são lançados em uma grande arena física onde colidem, quebram e liberam seus componentes.
+
+O jogador deve:
+
+Obter meteoros
+↓
+Lançar meteoros
+↓
+Colidir
+↓
+Liberar elementos
+↓
+Combinar elementos no Canvas
+↓
+Descobrir moléculas e substâncias
+↓
+Usar substâncias no Sintetizador
+↓
+Criar materiais
+↓
+Fabricar objetos
+↓
+Completar o Álbum
+
+O jogo deve misturar:
+
+- ciência real;
+- química;
+- física simplificada;
+- exploração;
+- descoberta;
+- coleção;
+- progressão;
+- crafting;
+- raridade.
+
+---
+
+REGRA FUNDAMENTAL DE QUÍMICA
+
+O banco de dados do jogo deve utilizar os elementos químicos reais da Tabela Periódica.
+
+Utilizar como referência a tabela oficial da IUPAC.
+
+Existem 118 elementos químicos reconhecidos.
+
+Cada elemento deve possuir no banco:
+
+- número atômico;
+- símbolo;
+- nome;
+- massa atômica aproximada;
+- grupo;
+- período;
+- categoria;
+- estado físico aproximado;
+- raridade de obtenção;
+- cor visual;
+- descrição;
+- fase em que é desbloqueado.
+
+Não inventar elementos químicos.
+
+Elementos fictícios somente poderão existir futuramente como uma categoria especial separada e explicitamente marcada como:
+
+MATÉRIA ANÔMALA
+
+---
+
+BANCO DE DADOS
+
+Criar estruturas JavaScript separadas:
+
+ELEMENTS
+MOLECULES
+COMPOUNDS
+MATERIALS
+ITEMS
+METEORS
+RECIPES
+LAB_PHASES
+
+O código deve ser preparado para expansão.
+
+---
+
+ELEMENTOS
+
+Criar inicialmente um subconjunto jogável de elementos básicos.
+
+Exemplo inicial:
+
+H — Hidrogênio
+He — Hélio
+C — Carbono
+N — Nitrogênio
+O — Oxigênio
+F — Flúor
+Ne — Neônio
+Na — Sódio
+Mg — Magnésio
+Al — Alumínio
+Si — Silício
+P — Fósforo
+S — Enxofre
+Cl — Cloro
+K — Potássio
+Ca — Cálcio
+Fe — Ferro
+Cu — Cobre
+Zn — Zinco
+Ag — Prata
+Au — Ouro
+
+Posteriormente o sistema deve permitir adicionar os demais elementos até chegar aos 118.
+
+---
+
+IMPORTANTE: ÁTOMOS ≠ MOLÉCULAS
+
+O Canvas deve trabalhar com unidades individuais.
+
+Por exemplo:
+
+Um meteoro pode liberar:
+
+H
+H
+O
+O
+C
+Fe
+
+Quando dois átomos de H se encontram:
+
+H + H
+
+↓
+
+H₂
+
+O resultado é uma molécula de hidrogênio.
+
+Quando dois átomos de O se encontram:
+
+O + O
+
+↓
+
+O₂
+
+Quando duas moléculas H₂ e uma molécula O se encontram em uma reação válida:
+
+2H₂ + O₂
+
+↓
+
+2H₂O
+
+O sistema deve representar isso visualmente.
+
+---
+
+NOME DA ARENA
+
+Não chamar simplesmente de Canvas.
+
+O Canvas do jogo deve ter um nome dentro da lore.
+
+Nome sugerido:
+
+CÂMARA DE COLISÃO
+
+Alternativas aceitáveis:
+
+Câmara de Síntese
+
+Reator de Matéria
+
+Câmara Elemental
+
+Usar:
+
+CÂMARA DE COLISÃO
+
+como nome oficial da primeira versão.
+
+---
+
+CÂMARA DE COLISÃO
+
+Essa é a principal área do jogo.
+
+O jogador lança meteoros dentro dela.
+
+Os meteoros possuem:
+
+- massa;
+- velocidade;
+- resistência;
+- composição;
+- raridade;
+- tamanho;
+- chance de liberar determinado elemento.
+
+Exemplo:
+
+{
+    type: "iron_meteor",
+    rarity: "common",
+    mass: 20,
+    durability: 100,
+    composition: {
+        Fe: 70,
+        Ni: 15,
+        Si: 10,
+        C: 5
+    }
+}
+
+Os valores representam a composição interna do meteoro.
+
+Não revelar imediatamente ao jogador.
+
+---
+
+METEOROS
+
+Criar diferentes tipos de meteoros.
+
+Fragmento Rochoso
+
+Alta chance de:
+
+Si
+O
+Fe
+Mg
+Al
+
+Fragmento Metálico
+
+Alta chance de:
+
+Fe
+Ni
+Co
+
+Fragmento Carbonáceo
+
+Alta chance de:
+
+C
+H
+O
+N
+S
+
+Fragmento Cristalino
+
+Alta chance de:
+
+Si
+O
+Al
+
+Meteoro Raro
+
+Pode conter elementos raros.
+
+Meteoro Anômalo
+
+Chance extremamente pequena de liberar materiais especiais.
+
+---
+
+SISTEMA DE RARIDADE DOS METEOROS
+
+Criar:
+
+Comum
+Incomum
+Raro
+Épico
+Lendário
+Relíquia
+
+A raridade NÃO altera a identidade química do elemento.
+
+Ela determina principalmente:
+
+- composição;
+- quantidade;
+- concentração;
+- chance de elementos raros;
+- quantidade de matéria liberada;
+- chance de bônus.
+
+---
+
+COMO GANHAR METEOROS
+
+Não entregar meteoros infinitamente.
+
+Criar um sistema de aquisição.
+
+O jogador poderá ganhar meteoros através de:
+
+Mineração
+
+Enviar uma sonda para coletar fragmentos.
+
+Missões
+
+Exemplo:
+
+"Recupere 5 fragmentos metálicos."
+
+Descobertas
+
+Descobrir determinadas substâncias pode desbloquear novas fontes.
+
+Recompensas
+
+Completar fases concede meteoros.
+
+Eventos
+
+Meteoros especiais podem aparecer ocasionalmente.
+
+Laboratório
+
+Posteriormente o jogador poderá fabricar alguns meteoros.
+
+---
+
+FASE 1 — MATÉRIA PRIMORDIAL
+
+Objetivo:
+
+Aprender a controlar a Câmara de Colisão.
+
+Disponibilizar inicialmente:
+
+H
+C
+O
+Fe
+Si
+Mg
+Al
+
+O jogador aprende:
+
+- lançar;
+- colidir;
+- quebrar;
+- coletar;
+- observar elementos.
+
+---
+
+PRIMEIRA DESCOBERTA
+
+Quando dois H se aproximarem:
+
+H + H
+
+↓
+
+H₂
+
+Registrar:
+
+HIDROGÊNIO MOLECULAR
+
+Fórmula:
+
+H₂
+
+Categoria:
+
+Molécula simples
+
+---
+
+Quando dois O se aproximarem:
+
+O + O
+
+↓
+
+O₂
+
+Registrar:
+
+OXIGÊNIO MOLECULAR
+
+Fórmula:
+
+O₂
+
+---
+
+COMBINAÇÕES NO CANVAS
+
+O Canvas deve permitir que os próprios elementos formem moléculas.
+
+Exemplos:
+
+H + H → H₂
+
+O + O → O₂
+
+N + N → N₂
+
+Cl + Cl → Cl₂
+
+Futuramente:
+
+H + H + O → H₂O
+
+C + O + O → CO₂
+
+C + O → CO
+
+---
+
+IMPORTANTE SOBRE AS REAÇÕES
+
+Não criar resultados químicos arbitrários.
+
+Criar um banco de receitas baseado em substâncias reais.
+
+Cada receita deve conter:
+
+{
+    inputs: {
+        H: 2,
+        O: 1
+    },
+    output: "H2O",
+    name: "Água",
+    category: "compound"
+}
+
+A quantidade de cada elemento deve ser respeitada.
+
+---
+
+FASE 2 — SÍNTESE
+
+Depois de completar a primeira fase:
+
+desbloquear:
+
+SINTETIZADOR MOLECULAR
+
+Agora o jogador pode usar moléculas já descobertas.
+
+Exemplo:
+
+O Canvas produz:
+
+H₂
+
+O Canvas produz:
+
+O₂
+
+O jogador coleta ambos.
+
+No Sintetizador:
+
+2H₂ + O₂
+
+↓
+
+H₂O
+
+↓
+
+ÁGUA
+
+---
+
+DIFERENÇA ENTRE CÂMARA E SINTETIZADOR
+
+Essa diferença deve ser muito clara.
+
+CÂMARA DE COLISÃO
+
+Serve para:
+
+- quebrar meteoros;
+- liberar átomos;
+- formar moléculas simples;
+- experimentar;
+- descobrir combinações.
+
+SINTETIZADOR MOLECULAR
+
+Serve para:
+
+- combinar moléculas;
+- executar receitas conhecidas;
+- criar compostos;
+- produzir substâncias;
+- avançar na árvore tecnológica.
+
+---
+
+DESCOBERTA
+
+Quando uma reação válida acontece pela primeira vez:
+
+mostrar uma animação grande:
+
+NOVA DESCOBERTA
+
+↓
+
+H₂O
+
+↓
+
+ÁGUA
+
+"Primeira síntese registrada."
+
+Adicionar ao:
+
+CATÁLOGO DE SUBSTÂNCIAS
+
+---
+
+CATÁLOGO DE SUBSTÂNCIAS
+
+Criar uma tela contendo:
+
+ELEMENTOS
+
+118 espaços.
+
+MOLÉCULAS
+
+Exemplos:
+
+H₂
+O₂
+N₂
+Cl₂
+
+COMPOSTOS
+
+Exemplos:
+
+H₂O
+CO₂
+CO
+NaCl
+MgO
+CaCO₃
+
+MATERIAIS
+
+Exemplos:
+
+ferro;
+aço;
+vidro;
+etc.
+
+As descobertas desconhecidas aparecem como:
+
+???
+
+---
+
+FASE 3 — COMPOSTOS
+
+Liberar progressivamente receitas reais.
+
+Exemplos:
+
+2H₂ + O₂ → 2H₂O
+
+C + O₂ → CO₂
+
+C + O₂ → CO₂
+
+2Na + Cl₂ → 2NaCl
+
+Mg + O → MgO
+
+Ca + C + O₃ → CaCO₃
+
+As receitas devem ser cuidadosamente cadastradas e balanceadas.
+
+Não simplesmente inventar fórmulas.
+
+---
+
+FASE 4 — MATERIAIS
+
+Aqui começa uma nova camada.
+
+O jogador passa de:
+
+ELEMENTOS
+
+para:
+
+SUBSTÂNCIAS
+
+para:
+
+MATERIAIS.
+
+Exemplo:
+
+Ferro → Fe
+
+Carbono → C
+
+Depois o laboratório poderá produzir materiais baseados em processos apropriados.
+
+Criar uma diferença entre:
+
+COMPOSTO QUÍMICO
+
+e
+
+MATERIAL/ALLOY
+
+O jogo não deve fingir que toda liga metálica possui uma fórmula molecular simples.
+
+---
+
+AÇO
+
+Tratar aço como uma categoria especial de material.
+
+Não representar simplesmente como:
+
+Fe + C = "molécula de aço"
+
+Em vez disso:
+
+FERRO + CARBONO → PROCESSO METALÚRGICO → AÇO
+
+O banco de dados deve representar isso como um:
+
+MATERIAL DE PROCESSO
+
+e não como um composto molecular convencional.
+
+Isso permite posteriormente criar:
+
+- aço carbono;
+- aço inoxidável;
+- ligas especiais;
+
+sem bagunçar o sistema químico.
+
+---
+
+FASE 5 — ESTADOS E ENERGIA
+
+Somente depois de o jogador dominar os elementos e compostos básicos, introduzir:
+
+ESTADOS DA MATÉRIA
+
+Aqui entram conceitos como:
+
+- calor;
+- frio;
+- pressão;
+- energia;
+- temperatura.
+
+Não chamar "fogo" de elemento químico.
+
+Criar:
+
+🔥 ENERGIA TÉRMICA
+
+❄️ ENERGIA CRIOGÊNICA
+
+Esses são modificadores/processos.
+
+---
+
+EXEMPLO: ÁGUA
+
+H₂O
+
+↓
+
+Aplicar energia térmica
+
+↓
+
+VAPOR / ÁGUA EM ESTADO GASOSO
+
+H₂O
+
+↓
+
+Aplicar energia criogênica
+
+↓
+
+GELO / ÁGUA EM ESTADO SÓLIDO
+
+Assim:
+
+Água + calor → vapor
+
+Água + frio → gelo
+
+O sistema deve registrar que a substância continua sendo H₂O, mudando seu estado físico.
+
+---
+
+FASE 6 — PROCESSOS
+
+Desbloquear:
+
+- calor;
+- frio;
+- pressão;
+- eletricidade;
+- fusão;
+- resfriamento;
+- cristalização.
+
+Esses processos podem transformar substâncias e materiais.
+
+---
+
+SISTEMA DE RECEITAS EM CAMADAS
+
+Criar três tipos de receitas.
+
+TIPO 1 — REAÇÃO
+
+Elementos → composto.
+
+Exemplo:
+
+H + H + O → H₂O
+
+TIPO 2 — SÍNTESE
+
+Moléculas → substância.
+
+Exemplo:
+
+2H₂ + O₂ → H₂O
+
+TIPO 3 — PROCESSAMENTO
+
+Substância/material + processo → novo estado/material.
+
+Exemplo:
+
+H₂O + calor → vapor
+
+H₂O + frio → gelo
+
+Ferro + carbono + calor → aço
+
+---
+
+FABRICADOR
+
+Depois de desbloquear materiais suficientes:
+
+liberar:
+
+FABRICADOR
+
+Nome alternativo:
+
+FABRICADOR MOLECULAR
+
+O jogador utiliza materiais e substâncias para fabricar objetos reais.
+
+Exemplos:
+
+Água → recipiente de água
+
+Ferro → barra de ferro
+
+Aço → chapa de aço
+
+Cobre → fio de cobre
+
+Silício → componente eletrônico
+
+Vidro → recipiente de vidro
+
+Não criar imediatamente armas ou equipamentos fantasiosos.
+
+Primeiro construir uma cadeia industrial coerente.
+
+---
+
+ÁLBUM
+
+Criar um:
+
+ÁLBUM DE MATERIAIS E OBJETOS
+
+Categorias:
+
+ELEMENTOS
+
+MOLÉCULAS
+
+COMPOSTOS
+
+MATERIAIS
+
+OBJETOS
+
+PROCESSOS
+
+Cada descoberta possui:
+
+- nome;
+- fórmula;
+- composição;
+- categoria;
+- raridade;
+- origem;
+- receita;
+- descrição;
+- data da descoberta;
+- quantidade produzida.
+
+---
+
+RARIDADE DAS DESCOBERTAS
+
+A raridade deve ser aplicada principalmente à:
+
+- dificuldade de obtenção;
+- disponibilidade dos elementos;
+- complexidade da receita;
+- quantidade de etapas;
+- necessidade de processos;
+- dificuldade de obter meteoros adequados.
+
+Criar:
+
+COMUM
+INCOMUM
+RARO
+ÉPICO
+LENDÁRIO
+RELÍQUIA
+
+---
+
+SISTEMA DE CADEIAS
+
+Exemplo:
+
+Meteoros
+
+↓
+
+H
+
+↓
+
+H₂
+
+↓
+
+O
+
+↓
+
+O₂
+
+↓
+
+H₂O
+
+↓
+
+Água
+
+↓
+
+Aplicar frio
+
+↓
+
+Gelo
+
+↓
+
+Processamento
+
+↓
+
+Material/objeto
+
+O jogador deve sentir que está construindo uma verdadeira cadeia de produção.
+
+---
+
+ÁRVORE DO LABORATÓRIO
+
+Criar uma árvore visual:
+
+FASE 1
+
+ELEMENTOS
+
+↓
+
+FASE 2
+
+MOLÉCULAS
+
+↓
+
+FASE 3
+
+COMPOSTOS
+
+↓
+
+FASE 4
+
+MATERIAIS
+
+↓
+
+FASE 5
+
+ESTADOS DA MATÉRIA
+
+↓
+
+FASE 6
+
+PROCESSOS
+
+↓
+
+FASE 7
+
+FABRICAÇÃO
+
+↓
+
+FASE 8
+
+TECNOLOGIA
+
+Cada fase desbloqueia novas mecânicas.
+
+---
+
+PROGRESSÃO
+
+Cada descoberta concede:
+
+XP CIENTÍFICO
+
+O jogador sobe o nível do laboratório.
+
+Exemplo:
+
+Laboratório 1
+→ Câmara de Colisão
+
+Laboratório 2
+→ Analisador
+
+Laboratório 3
+→ Sintetizador
+
+Laboratório 4
+→ Câmara Térmica
+
+Laboratório 5
+→ Câmara Criogênica
+
+Laboratório 6
+→ Fabricador
+
+Laboratório 7
+→ Laboratório Industrial
+
+Laboratório 8
+→ Laboratório Avançado
+
+---
+
+ANÁLISE DOS METEOROS
+
+Adicionar uma máquina:
+
+ANALISADOR DE MATÉRIA
+
+O jogador pode analisar um meteoro antes de lançá-lo.
+
+Isso revela:
+
+- composição aproximada;
+- elementos presentes;
+- raridade;
+- concentração;
+- massa.
+
+Porém analisar deve consumir energia ou algum recurso.
+
+Assim o jogador decide:
+
+Lanço às cegas ou analiso primeiro?
+
+---
+
+INVENTÁRIO
+
+Criar inventário separado para:
+
+METEOROS
+
+ELEMENTOS
+
+MOLÉCULAS
+
+COMPOSTOS
+
+MATERIAIS
+
+OBJETOS
+
+PROCESSOS
+
+---
+
+SAVE
+
+Usar localStorage.
+
+Salvar:
+
+- progresso;
+- fases;
+- elementos;
+- moléculas;
+- compostos;
+- materiais;
+- itens;
+- receitas descobertas;
+- meteoros;
+- XP;
+- nível;
+- recursos;
+- estatísticas.
+
+---
+
+INTERFACE
+
+Estilo:
+
+laboratório científico futurista + exploração espacial
+
+Não fazer aparência de painel administrativo.
+
+A Câmara de Colisão deve ocupar a maior área da tela.
+
+Menu inferior ou lateral:
+
+CÂMARA
+INVENTÁRIO
+DESCOBERTAS
+SINTETIZADOR
+FABRICADOR
+ÁLBUM
+LABORATÓRIO
+
+---
+
+EXPERIÊNCIA DE DESCOBERTA
+
+Sempre que algo novo for criado:
+
+pausar brevemente a ação.
+
+Escurecer o Canvas.
+
+Mostrar:
+
+━━━━━━━━━━━━━━━━
+
+NOVA DESCOBERTA
+
+H₂O
+
+ÁGUA
+
+Composto químico
+
+Raridade: Comum
+
+━━━━━━━━━━━━━━━━
+
+ADICIONADO AO CATÁLOGO
+
+Botão:
+
+CONTINUAR EXPERIMENTO
+
+---
+
+SISTEMA DE COMBINAÇÃO NO CANVAS
+
+Os elementos devem possuir comportamento visual próprio.
+
+H = pequena partícula clara
+
+O = partícula energética
+
+C = partícula escura
+
+Fe = partícula metálica
+
+etc.
+
+Quando dois elementos compatíveis se aproximarem:
+
+criar uma linha/força de atração.
+
+Quando entrarem na distância correta:
+
+REAÇÃO
+
+Pequeno efeito de energia.
+
+Depois formar a nova molécula.
+
+Exemplo:
+
+H ●       ● H
+
+↓
+
+H₂
+
+A molécula deve se mover como uma unidade.
+
+---
+
+COMBINAÇÕES INVÁLIDAS
+
+Nem tudo pode combinar.
+
+Se uma combinação não estiver cadastrada:
+
+não criar resultado.
+
+Mostrar discretamente:
+
+Estrutura não identificada
+
+ou
+
+Reação não registrada
+
+Não inventar substâncias.
+
+---
+
+BANCO DE DADOS QUÍMICO
+
+Criar um banco inicial com pelo menos:
+
+- 20 elementos;
+- 15 moléculas/substâncias;
+- 10 compostos;
+- 10 materiais;
+- 15 receitas;
+- 10 meteoros.
+
+Porém estruturar o sistema para que posteriormente seja possível adicionar centenas ou milhares de receitas.
+
+Todas as fórmulas químicas devem ser verificadas antes de serem adicionadas.
+
+Para a primeira versão, priorizar substâncias simples e bem estabelecidas.
+
+---
+
+OBJETIVO DO PROTÓTIPO
+
+O jogador precisa conseguir experimentar este fluxo completo:
+
+METEORO
+
+↓
+
+COLISÃO
+
+↓
+
+H
+
+H
+O
+
+↓
+
+H₂
+
+↓
+
+O₂
+
+↓
+
+SINTETIZADOR
+
+↓
+
+H₂O
+
+↓
+
+ÁGUA
+
+↓
+
+CATÁLOGO
+
+↓
+
+APLICAR FRIO
+
+↓
+
+GELO
+
+ou
+
+APLICAR CALOR
+
+↓
+
+VAPOR
+
+E também:
+
+METEORO
+
+↓
+
+Fe
+
+↓
+
+C
+
+↓
+
+PROCESSAMENTO
+
+↓
+
+AÇO
+
+↓
+
+FABRICADOR
+
+↓
+
+OBJETO DE AÇO
+
+---
+
+IMPORTANTE
+
+Não entregar apenas telas estáticas.
+
+O protótipo precisa ser realmente jogável.
+
+Implementar:
+
+- Canvas funcional;
+- física;
+- colisões;
+- lançamento;
+- meteoros;
+- quebra;
+- partículas;
+- elementos;
+- moléculas;
+- combinações;
+- receitas;
+- inventário;
+- descobertas;
+- sintetizador;
+- fases;
+- progressão;
+- raridade;
+- Fabricador;
+- Álbum;
+- localStorage;
+- controles touch;
+- controles mouse;
+- efeitos sonoros usando Web Audio API.
+
+Tudo deve funcionar em um único arquivo:
+
+elemental_collision_lab.html
+
+---
+
+REGRA FINAL DE DESIGN
+
+A experiência deve fazer o jogador pensar:
+
+"O que acontece se eu combinar isso com aquilo?"
+
+Mas quando ele descobrir:
+
+"Isso existe de verdade!"
+
+Essa deve ser a identidade do jogo.
+
+A ciência real é a base.
+
+A física do Canvas é a diversão.
+
+A raridade é a progressão.
+
+A descoberta é a recompensa.
+
+A fabricação é o objetivo.
+
+Não transformar o jogo em uma simples tabela de receitas.
+
+O jogador deve descobrir as receitas através da experimentação.

@@ -1,0 +1,982 @@
+Claro. Vou mandar a tabela mestre completa, cobrindo a progressão inteira que precisamos fechar antes de implementar: meteoritos, tiers, raridades, drops, XP, máquinas, receitas, combustíveis, sondas, regiões, upgrades e novos elementos.
+
+📊 TABELA MESTRE DE BALANCEAMENTO
+
+1. Estrutura geral da progressão
+
+Etapa	Região	Sonda	Tier predominante	Foco
+
+1	Órbita Próxima	T1	T1	Elementos básicos
+2	Cinturão Externo	T2	T1–T2	Moléculas e Na/Cl/Ca
+3	Zona Profunda	T3	T2–T3	Calcogênios e química intermediária
+4	Região Especializada	T4	T3–T4	Metais de transição + halogênios
+5	Fronteira Exterior	T5	T4–T5	Materiais avançados
+6	Futuro	T6+	T5+	Novos grupos e elementos
+
+
+
+---
+
+2. Meteoros atuais
+
+🪨 Rochoso
+
+Função: minerais e metais básicos.
+
+Elemento	T1	T2	T3	T4	T5
+
+Fe	25%	25%	25%	25%	25%
+Mg	30%	30%	30%	30%	30%
+Si	30%	30%	30%	30%	30%
+C	15%	15%	15%	15%	15%
+
+
+Rendimento total:
+
+Tier	Átomos por meteoro
+
+T1	10
+T2	15
+T3	21
+T4	29
+T5	40
+
+
+A regra é importante:
+
+> O Tier aumenta a quantidade total, não precisa aumentar a porcentagem dos elementos.
+
+
+
+Assim todos os elementos aumentam.
+
+
+---
+
+3. ☄️ Carbonáceo
+
+Função: química fundamental.
+
+Elemento	T1	T2	T3	T4	T5
+
+H	34%	34%	34%	34%	34%
+O	28%	28%	28%	28%	28%
+C	22%	22%	22%	22%	22%
+N	16%	16%	16%	16%	16%
+
+
+Rendimento:
+
+10 → 15 → 21 → 29 → 40
+
+Isso gera aproximadamente:
+
+T1
+
+H 3–4
+O 2–3
+C 2
+N 1–2
+
+T5
+
+H 13–14
+O 11
+C 8–9
+N 6–7
+
+Isso é exatamente o comportamento que queremos:
+
+todos aumentam, mas N continua sendo menos abundante que H/O.
+
+
+---
+
+4. 🧂 Salino
+
+Novo meteoro.
+
+Função: Grupo 1, Grupo 2 e Grupo 17.
+
+Elemento	T1	T2	T3	T4	T5
+
+Na	42%	42%	42%	42%	42%
+Cl	35%	35%	35%	35%	35%
+Ca	23%	23%	23%	23%	23%
+
+
+O Ca fica menor porque será importante posteriormente.
+
+Rendimento:
+
+10 / 15 / 21 / 29 / 40
+
+
+---
+
+5. ☢️ Sulfurado
+
+Novo meteoro.
+
+Grupo 16 — Calcogênios.
+
+Elemento	T1	T2	T3	T4	T5
+
+S	45%	45%	45%	45%	45%
+O	30%	30%	30%	30%	30%
+Ca	15%	15%	15%	15%	15%
+Fe	10%	10%	10%	10%	10%
+
+
+
+---
+
+6. 🔩 Transição
+
+Grupos 3–12.
+
+Elemento	T1	T2	T3	T4	T5
+
+Fe	45%	45%	45%	45%	45%
+Ni	20%	20%	20%	20%	20%
+Cu	15%	15%	15%	15%	15%
+Zn	12%	12%	12%	12%	12%
+Cr	8%	8%	8%	8%	8%
+
+
+Aqui começa a metalurgia avançada.
+
+
+---
+
+7. 🧪 Halogênico
+
+Grupo 17.
+
+Elemento	T1	T2	T3	T4	T5
+
+Cl	50%	50%	50%	50%	50%
+F	20%	20%	20%	20%	20%
+Br	12%	12%	12%	12%	12%
+I	8%	8%	8%	8%	8%
+Na	7%	7%	7%	7%	7%
+Ca	3%	3%	3%	3%	3%
+
+
+Iodo e cálcio continuam raros.
+
+
+---
+
+8. Como a raridade funciona
+
+Aqui eu faria uma separação absoluta:
+
+Tier
+
+Determina:
+
+> quantidade total de material.
+
+
+
+Raridade
+
+Determina:
+
+> qualidade do meteoro e bônus.
+
+
+
+Raridade	Multiplicador de rendimento	Chance de bônus
+
+Comum	1,00×	0%
+Incomum	1,20×	5%
+Raro	1,50×	10%
+Épico	2,00×	20%
+Lendário	3,00×	35%
+
+
+Exemplo:
+
+Carbonáceo T3 Comum
+
+21 unidades.
+
+Carbonáceo T3 Raro
+
+21 × 1,5 = 31–32 unidades.
+
+
+---
+
+9. Elementos raros
+
+Nunca aumentaríamos artificialmente a quantidade de elementos raros só porque o Tier aumentou.
+
+Por exemplo:
+
+I = 8%
+
+continua 8%.
+
+Mas o meteoro entrega mais material total.
+
+Assim:
+
+T1
+
+10 × 8% ≈ 1 I
+
+T5
+
+40 × 8% ≈ 3 I
+
+Ele aumenta naturalmente, mas continua sendo o elemento menos abundante.
+
+
+---
+
+10. Progressão da Tabela Periódica
+
+Fase 1
+
+Elementos
+
+H
+C
+N
+O
+Fe
+Mg
+Si
+
+
+---
+
+Fase 2
+
+Novos
+
+Na
+Cl
+Ca
+
+
+---
+
+Fase 3
+
+Novo
+
+S
+
+
+---
+
+Fase 4
+
+Novos
+
+Ni
+Cu
+Zn
+Cr
+
+e:
+
+F
+Br
+I
+
+
+---
+
+Fase 5+
+
+Expansão:
+
+Grupo 1
+
+Li
+K
+Rb
+
+Grupo 2
+
+Sr
+Ba
+
+Grupo 16
+
+Se
+Te
+
+Grupo 17
+
+At
+
+Grupo 18
+
+He
+Ne
+Ar
+
+
+---
+
+11. Câmara de Colisão
+
+Primeira geração
+
+Reação	Resultado
+
+H + H	H₂
+O + O	O₂
+N + N	N₂
+C + C	C₂
+Cl + Cl	Cl₂
+
+
+
+---
+
+12. Sintetizador
+
+Compostos básicos
+
+Entrada	Produto
+
+H₂ + O₂	H₂O
+C + O₂	CO₂
+Mg + O₂	MgO
+Si + O₂	SiO₂
+Na + Cl₂	NaCl
+Ca + O₂	CaO
+
+
+
+---
+
+13. Segunda geração química
+
+Depois do Sulfurado:
+
+Entrada	Produto
+
+S + O₂	SO₂
+SO₂ + O₂	SO₃
+SO₃ + H₂O	H₂SO₄
+CaO + H₂O	Ca(OH)₂
+
+
+Não precisamos liberar todas imediatamente.
+
+Elas serão desbloqueadas conforme o nível.
+
+
+---
+
+14. Metalurgia
+
+Básico
+
+Fe ×6
+
+↓
+
+Ferro Refinado
+
+Depois:
+
+Ferro Refinado + C
+
+↓
+
+Aço
+
+
+---
+
+Avançado
+
+Quando Transição for liberado:
+
+Cu
+
+Zn
+
+Ni
+
+Cr
+
+Depois:
+
+Cu + Zn
+
+↓
+
+Latão
+
+E futuramente:
+
+Fe + Cr + Ni
+
+↓
+
+Aço Inoxidável
+
+Isso pode virar uma receita de Tier superior.
+
+
+---
+
+15. Vidro
+
+A cadeia continua:
+
+SiO₂
+
+↓
+
+Vidro
+
+Isso dá uma função muito importante ao Si.
+
+
+---
+
+16. Câmara de Fusão
+
+A Câmara de Fusão deve trabalhar com materiais já processados.
+
+Exemplos
+
+Magnésio + calor
+
+→ Magnésio Fundido
+
+NaCl
+
+→ Sal Fundido
+
+Fe
+
+→ Ferro Fundido
+
+SiO₂
+
+→ Sílica Fundida
+
+Mais tarde:
+
+Cu → Cobre Fundido
+
+Zn → Zinco Fundido
+
+etc.
+
+
+---
+
+17. XP
+
+Agora a parte que você pediu mais detalhadamente.
+
+XP acumulado por nível
+
+Nível	XP necessário total
+
+1	0
+2	60
+3	160
+4	300
+5	480
+6	700
+7	980
+8	1.320
+9	1.760
+10	2.300
+11	2.900
+12	3.625
+13	4.531
+14	5.664
+15	7.080
+
+
+Depois do LV15:
+
+×1,25 por nível.
+
+E o XP nunca para.
+
+
+---
+
+18. XP por ação
+
+Ação	XP
+
+Lançar sonda	5
+Completar missão de mineração	8
+Capturar meteoro	3
+Quebrar meteoro	1
+Coletar 5 elementos	1
+Analisar meteoro	5
+Descobrir elemento novo	15
+Criar molécula conhecida	8
+Descobrir molécula	+15
+Criar composto conhecido	12
+Descobrir composto	+25
+Forjar material	15
+Descobrir material	+30
+Fusão	18
+Descobrir produto de fusão	+35
+Evoluir sonda	40
+Descobrir nova região	50
+
+
+
+---
+
+19. Regra anti-farm
+
+Para mineração:
+
+Cada meteoro
+
+Máximo:
+
+10 XP de mineração direta.
+
+Assim não dá para ficar repetindo meteoro básico infinitamente.
+
+Mas o jogador continua recebendo XP por:
+
+descobrir elementos
+
+criar moléculas
+
+produzir compostos
+
+fabricar materiais
+
+evoluir equipamentos
+
+
+Ou seja:
+
+> o XP nunca para, mas cada atividade tem seu peso.
+
+
+
+
+---
+
+20. Desbloqueios por nível
+
+LV	Desbloqueio
+
+1	Câmara + Sonda
+2	Analisador
+3	Sintetizador
+4	Forjaria
+4	Câmara de Fusão
+5	Química do Ca
+6	Sulfurado
+7	Transição
+8	Halogênico
+9	Metalurgia avançada
+10	Química avançada
+11	Novas receitas
+12	Melhorias de máquinas
+13	Novos processos
+14	Combustíveis avançados
+15	Tecnologia de fronteira
+
+
+Depois disso:
+
+nível continua subindo, mas os desbloqueios passam a ser:
+
+bônus de produção
+
+eficiência
+
+capacidade
+
+velocidade
+
+redução de consumo
+
+novas receitas
+
+novos meteoros
+
+novas regiões
+
+
+
+---
+
+21. Sondas
+
+Sonda	Região	Combustível	Objetivo
+
+T1	Órbita	nenhum	Aprender
+T2	Cinturão	H₂	Expandir
+T3	Profunda	H₂O	Química
+T4	Especializada	H₂O + CO₂	Indústria
+T5	Fronteira	combustível avançado	Alta tecnologia
+
+
+
+---
+
+22. Upgrades das sondas
+
+Sonda T2
+
+Fe ×6
+
+Si ×3
+
+C ×3
+
+
+---
+
+Sonda T3
+
+H₂ ×4
+
+O₂ ×2
+
+
+---
+
+Sonda T4
+
+NaCl ×2
+
+MgO ×2
+
+Magnésia Fundida
+
+Sal Fundido
+
+
+---
+
+Sonda T5
+
+Aço ×2
+
+Vidro ×1
+
+NaCl ×3
+
+Mais combustível avançado.
+
+
+---
+
+23. Sistema de energia dos combustíveis
+
+Aqui eu mudaria bastante o sistema atual.
+
+Combustível	Energia
+
+H₂	10
+H₂O	25
+CO₂	35
+Combustível químico	60
+Combustível avançado	100
+Combustível de fronteira	160
+
+
+Observação: esses valores são uma regra interna de gameplay, não uma afirmação de que essas substâncias tenham esses valores energéticos reais.
+
+
+---
+
+24. Consumo por região
+
+Região	Energia necessária
+
+Órbita	0
+Cinturão	20
+Profunda	40
+Especializada	70
+Fronteira	110
+
+
+Então:
+
+Cinturão
+
+20 energia.
+
+Com H₂:
+
+2 H₂
+
+
+---
+
+Profunda
+
+40 energia.
+
+Com H₂O:
+
+2 H₂O
+
+
+---
+
+Especializada
+
+70 energia.
+
+Com:
+
+2 H₂O + 1 CO₂
+
+= 85 energia.
+
+
+---
+
+Fronteira
+
+110 energia.
+
+Um combustível avançado pode fazer essa viagem com apenas:
+
+1–2 unidades.
+
+
+---
+
+25. O princípio econômico
+
+Isso é fundamental:
+
+Combustível comum
+
+Barato
+
+↓
+fácil de produzir
+
+↓
+baixa energia
+
+↓
+maior quantidade necessária
+
+
+---
+
+Combustível raro
+
+difícil
+
+↓
+menos unidades disponíveis
+
+↓
+muita energia
+
+↓
+pequena quantidade necessária
+
+Isso cria uma economia natural.
+
+
+---
+
+26. Drops × combustível
+
+Exemplo:
+
+Um Carbonáceo T1 produz aproximadamente:
+
+3–4 H
+
+e precisamos de:
+
+2 H → H₂
+
+Então o jogador precisa minerar vários meteoros.
+
+No T5:
+
+o mesmo meteoro produz muito mais H.
+
+Portanto o combustível fica naturalmente mais acessível conforme a sonda avança.
+
+Isso é exatamente o que queremos.
+
+
+---
+
+27. Upgrade de máquinas
+
+Além de desbloquear máquinas, XP pode melhorar eficiência.
+
+Máquina nível 1
+
+100% consumo.
+
+Máquina nível 2
+
+95%.
+
+Máquina nível 3
+
+90%.
+
+Máquina nível 4
+
+85%.
+
+Máquina nível 5
+
+80%.
+
+Assim o jogador que continua jogando depois do LV10 ainda tem motivo para evoluir.
+
+
+---
+
+28. Capacidade
+
+Também podemos fazer:
+
+Máquina	Inicial	Máx. inicial
+
+Câmara	10	10
+Sintetizador	5	5
+Forjaria	3	3
+Fusão	2	2
+
+
+Upgrades aumentam capacidade.
+
+Exemplo:
+
+LV5
+
++25% capacidade
+
+LV8
+
++50%
+
+LV12
+
++75%
+
+LV15
+
++100%
+
+
+---
+
+29. Regra dos elementos raros
+
+Esta é uma das regras que eu considero obrigatória:
+
+> Um elemento raro nunca deve se tornar o elemento dominante de um meteoro apenas porque chegou ao T5.
+
+
+
+Por exemplo:
+
+Halogênico
+
+Cl continua sendo dominante.
+
+I continua raro.
+
+Transição
+
+Fe continua dominante.
+
+Cr continua raro.
+
+Salino
+
+Na continua dominante.
+
+Ca continua secundário.
+
+Isso preserva a identidade de cada meteoro.
+
+
+---
+
+30. Progressão final
+
+O ciclo completo fica:
+
+TABELA PERIÓDICA
+                         ↓
+                     ELEMENTOS
+                         ↓
+                     METEOROS
+                         ↓
+                  TIER + RARIDADE
+                         ↓
+                    MINERAÇÃO
+                         ↓
+                  CÂMARA DE COLISÃO
+                         ↓
+                    MOLÉCULAS
+                         ↓
+                    SINTETIZADOR
+                         ↓
+                     COMPOSTOS
+                         ↓
+                     FORJARIA
+                         ↓
+                     MATERIAIS
+                         ↓
+                CÂMARA DE FUSÃO
+                         ↓
+                  MATERIAIS AVANÇADOS
+                         ↓
+                     COMBUSTÍVEL
+                         ↓
+                       SONDA
+                         ↓
+                  NOVA REGIÃO
+                         ↓
+                  NOVOS METEOROS
+                         ↓
+                  NOVOS ELEMENTOS
+                         ↓
+                 VOLTA PARA O INÍCIO
+
+E o XP acompanha todas essas etapas, portanto o jogador nunca chega a um ponto em que o jogo diga simplesmente:
+
+> MAX — acabou o progresso.
+
+
+
+Ele pode continuar subindo de nível indefinidamente.
+
+⚠️ Um ponto que eu deixaria marcado como "a confirmar"
+
+Os números acima são a proposta de balanceamento, não algo que a versão atual do arquivo já tenha implementado. A estrutura do arquivo suporta boa parte dela, mas antes de transformar isso em código eu faria uma segunda tabela, ainda mais importante: simulação de rendimento.
+
+Nessa segunda tabela vamos calcular, por exemplo:
+
+quantos meteoros T1 → quantos H → quantos H₂ → quantos voos
+
+e fazer isso para cada elemento, cada receita, cada upgrade de sonda e cada combustível.
+
+É essa conta que vai dizer se a progressão está realmente equilibrada ou se, por exemplo, a Sonda T3 está exigindo 40 minutos de mineração quando deveria exigir 10–15 minutos. Essa é a última etapa que eu faria antes de você aprovar os números para implementação.

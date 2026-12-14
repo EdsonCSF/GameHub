@@ -1,0 +1,1237 @@
+A ideia central agora é: o laboratório é composto por máquinas reais/visuais, e cada tela representa o jogador olhando para dentro ou para o painel de uma dessas máquinas.
+
+GDD — ELEMENTAL COLLISION LAB
+
+Protótipo Inicial — Versão 1.0
+
+
+---
+
+1. VISÃO GERAL
+
+Elemental Collision Lab é um jogo de laboratório espacial em estilo cartoon, no qual o jogador controla uma instalação científica capaz de recuperar meteoros, extrair elementos, provocar reações, formar moléculas e sintetizar compostos.
+
+O jogador não interage com uma coleção de menus convencionais. O laboratório é apresentado como um conjunto de máquinas operacionais.
+
+Cada máquina possui:
+
+sua própria tela;
+
+painel de controle;
+
+status operacional;
+
+recursos necessários;
+
+processo visual;
+
+animações;
+
+informações sobre o que está acontecendo;
+
+entrada de matéria;
+
+processamento;
+
+saída;
+
+envio do resultado para o inventário.
+
+
+O objetivo do primeiro protótipo é validar o loop principal de coleta → processamento → reação → síntese → evolução da sonda, antes de expandir significativamente o conteúdo químico.
+
+O protótipo atual já possui a base visual da Câmara de Colisão, Hub, Inventário, Álbum, Sonda e bancadas, que será utilizada como ponto de partida para essa evolução. 
+
+
+---
+
+2. FANTASIA CENTRAL
+
+O jogador é responsável por operar um laboratório orbital que recebe matéria proveniente do espaço.
+
+Meteoros chegam ao laboratório.
+
+A matéria é extraída.
+
+Elementos são separados.
+
+Elementos podem reagir.
+
+Moléculas são formadas.
+
+Moléculas podem ser utilizadas por outras máquinas.
+
+Compostos são produzidos.
+
+Os resultados são armazenados.
+
+Esses recursos permitem melhorar as máquinas e principalmente a sonda espacial, permitindo alcançar regiões cada vez mais distantes e interessantes.
+
+A fantasia não é simplesmente:
+
+> “coletar itens”.
+
+É:
+
+> “operar um laboratório científico vivo e descobrir o que a matéria espacial pode produzir.”
+---
+
+3. PILAR PRINCIPAL — LABORATÓRIO VIVO
+
+Essa é uma das principais mudanças do novo projeto.
+
+Nada deve parecer apenas um menu.
+
+Quando o jogador entra em uma máquina, deve ter a sensação de:
+
+> “Estou olhando para dentro de uma máquina funcionando.”
+ou:
+
+> “Estou acessando o computador de controle dessa máquina.”
+
+A interface deve misturar:
+
+máquina física;
+
+vidro;
+
+câmaras;
+
+tubos;
+
+luzes;
+
+sensores;
+
+monitores;
+
+botões;
+
+indicadores;
+
+animações;
+
+informações técnicas.
+
+
+O jogador deve conseguir ver o processo acontecendo.
+
+---
+
+4. HUB DO LABORATÓRIO
+
+O Hub é o espaço central onde ficam as máquinas.
+
+Em vez de apresentar uma lista de sistemas, o Hub apresenta máquinas físicas.
+
+Exemplo:
+
+┌──────────────────────────────────────┐
+│         LABORATÓRIO ORBITAL          │
+│                                      │
+│   ┌─────────┐     ┌─────────────┐   │
+│   │ CÂMARA  │     │  ANALISADOR │   │
+│   │    ◉    │     │     ▣       │   │
+│   └─────────┘     └─────────────┘   │
+│                                      │
+│   ┌─────────┐     ┌─────────────┐   │
+│   │  SONDA  │     │ SINTETIZADOR│   │
+│   │    🚀   │     │     ⚙       │   │
+│   └─────────┘     └─────────────┘   │
+│                                      │
+└──────────────────────────────────────┘
+
+O jogador toca em uma máquina.
+
+A câmera/tela muda.
+
+A máquina passa a ocupar a tela.
+
+---
+
+5. ESTRUTURA PADRÃO DAS MÁQUINAS
+
+Todas as máquinas devem seguir uma linguagem visual semelhante.
+
+Entrada
+
+O jogador fornece os recursos necessários.
+
+Processamento
+
+A máquina mostra visualmente o trabalho sendo realizado.
+
+Status
+
+O jogador consegue saber imediatamente:
+
+ligada/desligada;
+abastecida/vazio ou porcentagem de combustível para funcionar 
+
+trabalhando/parada;
+
+recursos disponíveis para trabalhar;
+
+progresso;
+
+possíveis reações;
+
+temperatura/energia, quando aplicável;
+
+tempo restante;
+
+resultado previsto.
+
+
+Saída
+
+Ao finalizar, a máquina apresenta o resultado.
+
+Exemplo:
+
+> PROCESSAMENTO CONCLUÍDO
+
+
+
+SAÍDA
+
+H₂O × 3
+
+[ ENVIAR AO INVENTÁRIO ]
+
+Ao pressionar o botão:
+
+> ENVIADO AO INVENTÁRIO
+
+E o produto deixa a máquina.
+
+---
+
+6. CÂMARA DE COLISÃO
+
+A Câmara continua sendo o núcleo do gameplay.
+
+O jogador lança meteoros através do sistema de lançamento e acompanha sua trajetória dentro da câmara.
+
+O meteoro possui velocidade, impacto e comportamento físico. O sistema atual já possui lançamento por arraste, trajetória e controle de potência visualizado diretamente no canhão. 
+
+Após o impacto:
+
+o meteoro se rompe;
+
+elementos são liberados;
+
+elementos permanecem circulando;
+
+moléculas podem ser formadas dependendo do estado da Câmara.
+
+---
+
+7. NOVA REGRA DA CÂMARA — NEGATIVA E POSITIVA
+
+Essa substitui a antiga lógica de matéria bruta/reativa.
+
+Não existem mais:
+
+H bruto;
+
+H reativo;
+
+O bruto;
+
+O reativo.
+
+
+O elemento é simplesmente o elemento.
+
+O que determina se ele pode reagir é o estado operacional da Câmara.
+
+m
+---
+
+🔴 CÂMARA NEGATIVA
+
+É o estado padrão.
+
+Quando a Câmara está negativa:
+
+meteoros podem ser lançados;
+
+meteoros podem ser destruídos;
+
+elementos são liberados;
+
+elementos circulam;
+
+elementos podem ser coletados;
+
+nenhuma reação molecular acontece.
+
+
+Exemplo:
+
+H + H
+
+SEM REAÇÃO
+
+O jogador entende visualmente que a máquina está em estado inativo para reações.
+
+---
+
+8. 🟢 CÂMARA POSITIVA
+
+Para realizar reações, o jogador precisa ativar o sistema de reação.
+
+A Câmara passa para:
+
+> STATUS: POSITIVO
+
+Nesse estado:
+
+elementos compatíveis podem reagir;
+
+moléculas cadastradas podem surgir;
+
+as reações acontecem automaticamente;
+
+os resultados permanecem na Câmara até serem coletados.
+
+
+Exemplo:
+
+H + H
+ ↓
+H₂
+
+O + O
+ ↓
+O₂
+
+O sistema atual já possui moléculas simples cadastradas para esse tipo de reação, incluindo H₂, O₂, N₂ e Cl₂. 
+
+---
+
+9. SISTEMA DE ATIVAÇÃO DA CÂMARA
+
+A Câmara possui um módulo de ativação.
+
+Esse módulo deve parecer uma máquina acoplada à Câmara.
+
+O jogador pode visualizar:
+
+SISTEMA DE REAÇÃO
+
+STATUS
+🟢 POSITIVO
+
+ATIVAÇÃO
+████████░░ 80%
+
+TEMPO RESTANTE
+06.4 s
+
+A ativação não deve durar permanentemente.
+
+Depois de um período:
+
+🟢 POSITIVO
+       ↓
+🟡 DESATIVANDO
+       ↓
+🔴 NEGATIVO
+
+Isso cria uma janela de reação.
+
+
+---
+
+10. INJEÇÃO DE ELEMENTOS
+
+O sistema de ativação pode utilizar elementos/recursos específicos para alimentar a máquina.
+
+O jogador poderá:
+
+> INJETAR ELEMENTOS
+
+para alimentar ou ativar determinados processos.
+
+A máquina deverá mostrar:
+
+elemento necessário;
+
+quantidade disponível;
+
+quantidade utilizada;
+
+estado do sistema;
+
+efeito da injeção.
+
+
+Isso transforma a ativação em uma mecânica operacional, e não apenas em um botão abstrato.
+
+---
+
+11. REAÇÕES
+
+As reações devem utilizar uma base de dados de receitas.
+
+A Câmara não deve tentar descobrir combinações aleatórias.
+
+Ela consulta as combinações registradas.
+
+Exemplo:
+
+REAÇÕES REGISTRADAS
+
+H + H → H₂
+O + O → O₂
+N + N → N₂
+Cl + Cl → Cl₂
+
+Se a receita existir e a Câmara estiver positiva:
+
+> reação permitida.
+
+Se a Câmara estiver negativa:
+
+> reação bloqueada.
+
+Isso torna o sistema previsível e fácil de expandir.
+
+---
+
+12. TEMPO E FÍSICA DA CÂMARA
+
+A experiência deve ter um pequeno ciclo físico.
+
+Lançamento
+
+O jogador escolhe:
+
+direção;
+
+potência.
+
+
+Impacto
+
+O meteoro entra na Câmara com velocidade.
+
+Desaceleração
+
+Após o impacto e a movimentação inicial, os objetos perdem velocidade gradualmente.(isso já tem no game )
+
+Reação
+
+Enquanto a Câmara estiver positiva, os elementos compatíveis podem formar moléculas.
+
+Encerramento
+
+Quando a ativação termina:
+
+> a Câmara retorna para o estado negativo.
+
+Isso cria um momento visual de:
+
+lançar → observar → reagir → coletar.
+
+---
+
+13. METEOROS
+
+Meteoros continuam sendo uma das principais fontes de matéria.
+
+Cada meteoro possui:
+
+Família
+Define sua composição e identidade.
+
+Raridade
+Define sua qualidade e quantidade de matéria.
+
+Composição
+Define quais elementos podem aparecer.
+
+As famílias existentes continuam como base:
+Família	Elementos principais
+
+Rochoso	Si, Mg, Fe, C
+Carbonáceo	H, O, C, N
+Metálico	Fe, Si, C, Mg
+Cristalino	Na, Cl, Si, O
+
+
+Essa estrutura já existe no protótipo atual. 
+
+---
+
+14. RARIDADE
+
+A raridade não determina mais se um elemento pode ou não reagir.
+
+Ela passa a determinar características do meteoro, como:
+
+quantidade de matéria;
+
+resistência;
+
+tamanho;
+
+composição;
+
+concentração;
+
+possibilidade de encontrar elementos mais interessantes.
+
+O protótipo atual já possui esse tipo de diferenciação física entre raridades. 
+
+Portanto:
+
+> Raridade ≠ capacidade de reação.
+
+A capacidade de reação depende do estado da máquina.
+
+---
+
+15. SONDA ESPACIAL
+
+A Sonda passa a ser uma máquina completa, e não apenas um botão para gerar meteoros.
+
+Ao entrar na tela da Sonda, o jogador deve sentir que está dentro de uma estação de controle.
+
+A tela pode mostrar:
+
+┌───────────────────────────────────┐
+│         CONTROLE DA SONDA         │
+│                                   │
+│          ✦ ESPAÇO ✦               │
+│                                   │
+│             🚀                    │
+│              ───────────►         │
+│                         ◉         │
+│                      ALVO 01      │
+│                                   │
+│ DISTÂNCIA: 1.240 km               │
+│ TEMPO: 00:18                      │
+│                                   │
+│ COMBUSTÍVEL                       │
+│ ███████░░░                         │
+│                                   │
+│ [ LANÇAR SONDA ]                  │
+└───────────────────────────────────┘
+---
+
+16. VIAGEM DA SONDA
+
+A viagem deve ser visualizada.
+
+O jogador não deve simplesmente apertar:
+
+> “Enviar”.
+
+Ele deve assistir à sonda partir.
+
+Local próximo
+
+A trajetória é curta.
+
+BASE ───────► ALVO
+      🚀
+
+A sonda viaja rapidamente até o local.
+
+Local distante
+
+A trajetória é maior.
+
+BASE ─────────────────────────────► ALVO
+             🚀
+
+O jogo mostra:
+
+distância;
+
+rota;
+
+tempo;
+
+combustível;
+
+região;
+
+tipo de recurso disponível.
+
+---
+
+17. MINERAÇÃO DA SONDA
+
+Ao chegar ao destino:
+
+1. A sonda entra na região.
+
+2. Procura o alvo.
+
+3. Realiza a mineração/coleta.
+
+4. Carrega a matéria.
+
+5. Retorna ao laboratório.
+
+O retorno não precisa ser visualizado.
+
+No final:
+
+> MISSÃO CONCLUÍDA
+
+E os meteoros obtidos entram no estoque.
+
+---
+
+18. DISTÂNCIA E QUALIDADE
+
+Locais mais distantes devem possuir oportunidades melhores.
+
+Exemplo:
+
+Região	Distância	Recursos
+
+Órbita próxima	Baixa	Meteoros comuns
+Cinturão externo	Média	Meteoros incomuns
+Zona profunda	Alta	Meteoros raros
+Região especializada	Muito alta	Meteoros especiais
+
+
+A distância aumenta:
+
+tempo de viagem;
+
+consumo de combustível;(combustível deve ser elementos que estamos criando) 
+
+dificuldade;
+
+qualidade potencial dos meteoros.
+
+---
+
+19. EVOLUÇÃO DA SONDA
+
+A Sonda será um dos principais sistemas de progressão.
+
+Sonda Inicial
+Busca regiões próximas.(só colldaw auto)
+
+Sonda Reforçada (colldaw e elementos)
+Viaja mais longe.
+Utiliza recursos produzidos pelo laboratório.
+
+Sonda Molecular(colldaw e moléculas)
+Utiliza recursos produzidos pelo laboratório.
+
+Sonda Especializada (colldaw e compostos)
+Permite buscar famílias ou regiões específicas.
+A progressão será baseada nos próprios produtos do laboratório.
+
+---
+
+20. SINTETIZADOR MOLECULAR
+
+O Sintetizador é outra máquina visual.
+
+O jogador entra e vê:
+
+SINTETIZADOR MOLECULAR
+
+ENTRADA
+
+H₂   +   O₂
+
+        ↓
+
+PROCESSAMENTO
+████████░░ 80%
+
+        ↓
+
+SAÍDA
+
+H₂O × 1
+
+[ ENVIAR AO INVENTÁRIO ]
+
+O processo deve ser animado.
+
+Tubos podem transportar elementos/moléculas.
+
+A máquina pode emitir luz, vapor, pulsos e outros efeitos dependendo da receita.
+
+---
+
+21. COMPOSTOS
+
+Compostos não são criados diretamente pela Câmara.
+
+Eles são produzidos pelas máquinas apropriadas.
+
+O conjunto inicial continua pequeno:
+
+H₂O
+
+CO₂
+
+MgO
+
+O protótipo atual já possui essa separação entre moléculas e compostos. 
+---
+
+22. ANALISADOR
+
+O Analisador será uma máquina de informação.(verifique pq meteoros no inventário já mostra a composição do meteoro e porcentagem de taxa de dropes) 
+
+O jogador coloca uma amostra.
+
+A máquina mostra:
+
+ANÁLISE EM ANDAMENTO
+
+AMOSTRA: METEORO
+
+COMPOSIÇÃO DETECTADA
+
+H   34%
+O   22%
+C   18%
+N   08%
+...
+
+ANÁLISE CONCLUÍDA
+
+--
+
+23. INVENTÁRIO
+
+O Inventário também deve abandonar a sensação de uma lista genérica de itens.
+
+Ele deve parecer um sistema de armazenamento científico.
+
+Em vez de simplesmente:
+
+H
+O
+C
+Fe
+
+o jogador vê registros organizados.
+
+Exemplo:
+
+BANCO DE MATÉRIA
+
+────────────────────────
+
+HIDROGÊNIO
+H
+
+Quantidade armazenada
+× 42
+
+────────────────────────
+
+OXIGÊNIO
+O
+
+Quantidade armazenada
+× 31
+
+────────────────────────
+
+ÁGUA
+H₂O
+
+Quantidade armazenada
+× 08
+
+Cada recurso possui:
+
+símbolo;
+
+nome;
+
+quantidade;
+
+fórmula;
+
+categoria;
+
+descrição;
+
+origem;
+
+utilização.
+
+(verifique pq meteoros no inventário já mostra a composição do meteoro e porcentagem de taxa de dropes) 
+
+
+O inventário deve parecer mais formal/científico do que um inventário RPG tradicional.
+mas com cara de inventário,slots , itens , quantidade ao clicar aparecer tudo sobre o item (isso já tem ,deve ter tbm qual sua composição exemplo H2 deve ter H+H ou seja a composição.
+
+---
+
+24. SISTEMA DE ARMAZENAMENTO
+
+Cada recurso ocupa um registro/slot de armazenamento.
+
+O jogador deve conseguir identificar rapidamente:
+
+> o que tenho e quanto tenho.
+
+Exemplo:
+
+H       ×42
+O       ×31
+C       ×18
+Fe      ×25
+Si      ×14
+
+H₂      ×12
+O₂      ×07
+
+H₂O     ×05
+CO₂     ×03
+MgO     ×02
+
+A quantidade é parte importante da leitura visual do item.
+---
+
+25. SAÍDA DAS MÁQUINAS
+
+Todas as máquinas seguem o mesmo princípio:
+
+processamento concluído → saída → inventário.
+
+A máquina deve mostrar claramente o resultado.
+
+Exemplo:
+
+PROCESSAMENTO CONCLUÍDO
+
+┌──────────────────────┐
+│                      │
+│        H₂O           │
+│                      │
+│       × 3            │
+│                      │
+└──────────────────────┘
+
+[ ENVIAR AO INVENTÁRIO ]
+
+Depois:
+
+> 3 unidades adicionadas ao inventário.
+
+Isso cria uma relação direta entre máquina e armazenamento.
+
+---
+
+26. ECONOMIA
+
+O sistema não deve depender excessivamente de uma energia genérica.
+
+Os principais recursos serão:
+
+Tempo
+
+Usado para controlar ritmo e viagens.
+
+Elementos
+
+Usados em operações e máquinas.
+
+Moléculas
+
+Usadas em processos intermediários.
+
+Compostos
+
+Usados em progressão e máquinas avançadas.
+
+Combustível da Sonda e das máquinas.
+
+Usado para exploração espacial.
+
+A energia pode retirar não vamos usar como econômica....
+---
+
+27. PROGRESSÃO DO JOGADOR
+
+O jogador progride através de uma cadeia:
+
+SONDA
+  ↓
+METEOROS
+  ↓
+ELEMENTOS
+  ↓
+REAÇÕES
+  ↓
+MOLÉCULAS
+  ↓
+COMPOSTOS
+  ↓
+UPGRADES
+  ↓
+SONDA MELHOR
+  ↓
+NOVOS METEOROS
+
+Essa cadeia forma o coração do jogo.
+
+deve ter XP em várias ações...
+---
+
+28. MISSÕES INICIAIS
+
+O onboarding deve ensinar o sistema através de ações.
+
+Missão 1
+
+Enviar a primeira sonda 
+
+Missão 2
+
+Receber o primeiro meteoro.
+
+Missão 3
+
+Lançar o meteoro na Câmara.
+
+Missão 4
+
+Coletar elementos.
+
+Missão 5
+
+Ativar a Câmara positiva.
+(elementos simples mas quantidade alta)
+
+Missão 6
+
+Realizar a primeira reação.
+
+Missão 7
+
+Descobrir H₂.
+
+Missão 8
+
+Descobrir O₂.
+
+Missão 9
+
+Utilizar o Sintetizador.
+
+Missão 10
+
+Produzir H₂O.
+
+Missão 11
+
+Melhorar a Sonda.
+
+Missão 12
+
+Alcançar uma região mais distante.
+
+---
+
+29. CONTEÚDO QUÍMICO DO MVP
+
+O primeiro protótipo não precisa ter uma tabela periódica enorme.
+
+Elementos
+
+H
+
+O
+
+C
+
+Si
+
+Fe
+
+Mg
+
+
+Elementos adicionais já presentes no protótipo, como N, Na e Cl, podem permanecer no sistema e ser utilizados conforme a progressão for sendo validada. 
+
+Moléculas
+
+H₂
+
+O₂
+
+N₂
+
+Cl₂
+
+
+Compostos
+
+H₂O
+
+CO₂
+
+MgO
+
+
+
+---
+
+30. ARQUITETURA DE EXPANSÃO
+
+O MVP não representa o tamanho final do jogo.
+
+Depois que a mecânica estiver validada, o laboratório poderá crescer.
+
+Podem ser adicionados:
+novos elementos;
+novas moléculas;
+novas combinações;
+novos compostos;
+novas máquinas;
+novas regiões espaciais;
+novos meteoros;
+novos níveis de sonda;
+novas tecnologias;
+novas cadeias de produção,
+novas missões,
+novas conquistas,
+mais itens do álbum.
+
+A expansão deve acontecer sobre um sistema já validado, e não antes.
+
+---
+
+31. O QUE FICA FORA DO MVP
+
+Não implementar inicialmente:
+
+centenas de elementos;
+
+fórmulas extremamente complexas;
+
+combinações com muitos átomos;
+
+cadeias industriais enormes;
+
+dezenas de máquinas;
+
+múltiplos estados físicos complexos;
+
+sistemas avançados de fabricação;
+
+objetos finais complexos.
+
+Esses sistemas podem ser adicionados posteriormente.
+
+---
+
+32. CRITÉRIOS DE SUCESSO
+
+O protótipo será considerado funcional quando o jogador conseguir compreender naturalmente:
+
+1. O Hub possui máquinas.
+
+2. Cada máquina possui uma função.
+
+3. Cada máquina possui entrada, processamento e saída.
+
+4. A Câmara negativa não realiza reações.
+
+5. A Câmara positiva permite reações.
+
+6. O jogador consegue visualizar a reação acontecendo.
+
+7. O resultado pode ser enviado ao Inventário.
+
+8. O Inventário mostra claramente o que foi produzido.
+
+9. A Sonda permite alcançar novos locais.
+
+10. Locais mais distantes oferecem oportunidades melhores.
+
+11. Recursos obtidos no laboratório ajudam a melhorar a própria capacidade de exploração
+---
+
+33. VISÃO DO LOOP FINAL DO MVP
+
+O jogador entra no Hub.
+
+↓
+
+Escolhe a Sonda.
+
+↓
+
+Seleciona uma região.
+
+↓
+
+Observa a sonda partir.
+
+↓
+
+A sonda chega ao local.
+
+↓
+
+Realiza a mineração.
+
+↓
+
+Retorna.
+
+↓
+
+Meteoros entram no estoque.
+
+↓
+
+Jogador abre a Câmara de Colisão.
+
+↓
+
+Lança um meteoro.
+
+↓
+
+O meteoro atravessa a câmara.
+
+↓
+
+Impacta e se rompe.
+
+↓
+
+Elementos começam a circular.
+
+↓
+
+limpar e leva os elementos para o inventário 
+
+↓
+
+olha itens no inventário 
+
+↓
+
+olha álbum 
+
+↓
+volta a lançar sondas e lançar meteoros 
+↓
+adicionar combustível na câmara 
+
+↓
+Jogador ativa o sistema positivo.
+
+↓
+
+🟢 REAÇÃO ATIVA
+
+↓
+
+Elementos compatíveis se combinam.
+
+↓
+
+Moléculas aparecem.
+
+↓
+
+O jogador coleta os resultados.
+
+↓
+
+Os recursos entram no Inventário.
+
+↓
+
+Jogador abre o Sintetizador.
+
+↓
+
+Insere os recursos necessários.
+
+↓
+
+A máquina trabalha.
+
+↓
+
+Resultado aparece.
+
+↓
+
+ENVIAR AO INVENTÁRIO
+
+↓
+
+Jogador utiliza os recursos para melhorar o laboratório/sonda.
+
+↓
+
+A Sonda alcança uma região melhor.
+
+↓
+
+Novos meteoros.
+
+↓
+
+O ciclo recomeça.
+
+
+---
+
+34. DIREÇÃO DEFINITIVA DO PROJETO
+
+A principal mudança desta versão é conceitual:
+
+> Elemental Collision Lab não será um jogo de menus que possui máquinas.
+
+
+
+Será:
+
+> um laboratório de máquinas que o jogador controla através de telas.
+
+
+
+Cada tela deve responder visualmente a três perguntas:
+
+O que está entrando?
+
+O que a máquina está fazendo?
+
+O que está saindo?
+
+O jogador deve ver o laboratório trabalhando, e não apenas receber números.
+
+A Câmara mostra a matéria colidindo.
+
+A Sonda mostra a viagem pelo espaço.
+
+O Analisador mostra a análise.
+
+O Sintetizador mostra a síntese.
+
+O Inventário mostra o armazenamento.
+
+E o Hub conecta todas essas máquinas em um único laboratório.
+
+Primeiro validamos esse núcleo. Depois expandimos o universo químico.
+
+
+XP sempre que pegar um.novo meteoro, explodir um meteoro na câmera, acontecer uma fusão simples,composta , analisar , missão, conquista sempre tem que estar ganhando XP 

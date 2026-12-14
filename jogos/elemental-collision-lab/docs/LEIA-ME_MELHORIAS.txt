@@ -1,0 +1,87 @@
+ELEMENTAL COLLISION LAB — EDIÇÃO LABORATÓRIO VIVO
+
+COMO JOGAR
+1. Extraia todo o conteúdo do ZIP.
+2. Abra elemental_collision_lab.html no Chrome, Edge ou Firefox.
+3. Mantenha a pasta img ao lado do HTML.
+
+PRINCIPAIS MELHORIAS DESTA REVISÃO
+- Persistência corrigida: leitura de todas as versões, cópia de segurança,
+  gravação rápida e salvamento ao ocultar, fechar ou congelar o app no Android.
+- Nova abertura ilustrada com o assistente robótico animado; ele também acompanha
+  todos os cards de novas descobertas.
+- Novas skins da Câmara, Sonda, Analisador e Sintetizador, com visores internos
+  amplos, combustível e botões integrados e alinhados às placas das máquinas.
+- As quatro máquinas principais e as duas industriais agora compartilham profundidade,
+  sombras, movimento de carcaça e fundo orbital em parallax.
+- Analisador reformulado: mostra apenas ESTÁVEL ou ANOMALIA DETECTADA. A análise
+  pode alterar o meteoro, mas o efeito oculto só acontece na Câmara de Colisão:
+  explosão em cadeia, mais matéria, menos matéria ou perda total.
+- A Câmara usa uma skin mais comprida e um Canvas de colisão substancialmente maior.
+  O canhão voltou à lateral esquerda, ocupando somente a borda interna.
+- Tabela periódica abre no canto superior esquerdo e pode ser arrastada em toda a
+  extensão após o zoom; descobertos brilham e elementos futuros têm X fraco.
+- Menu inicial recupera a identidade cartoon original, com profundidade, flutuação e
+  animações mais suaves, mantendo o nome Elemental Collision Lab.
+- O Hub agora é uma sala orbital única com as seis máquinas visíveis. Cada estação
+  tem nome, estado luminoso animado, tooltip e área clicável para abrir seu controle.
+- Forjaria e Câmara de Fusão ganharam skins novas no padrão das demais máquinas:
+  três entradas, Canvas amplo, tanque vertical, barra de processo e três botões
+  alinhados diretamente às placas da arte.
+- Forjaria e Câmara de Fusão possuem telas padronizadas para adicionar insumos e
+  carregar combustível; o consumo só acontece depois da confirmação do jogador.
+- Câmara de Colisão ganhou recuo do canhão, clarão, faíscas e trajetória de mira.
+- Sonda ganhou radar pulsante, chama em duas camadas, feixe de mineração, faíscas,
+  rota, alvos e Canvas de viagem/mineração/retorno.
+- As rotas espaciais foram ampliadas e a câmera acompanha a Sonda durante todo o
+  trajeto. Os tempos de missão e a proporção de mineração não foram alterados.
+- Pílulas de combustível da Sonda e do Sintetizador foram realinhadas à arte.
+- A seleção da Sonda usa cinco abas compactas e apenas um painel de detalhes; a
+  ação principal não fica mais escondida depois de listas longas.
+- Meteoros receberam desenho procedural com volume, crateras, veios minerais e
+  fissuras tanto no estoque quanto durante as colisões.
+- Modais de combustível, amostras, reagentes e melhorias usam o mesmo console,
+  com recursos em grade, rodapé de ações fixo e hierarquia visual padronizada.
+- Progressão foi estendida até o nível 15, com curva de XP, marcos, missões e
+  recompensas de produção mais completas.
+- Foram adicionados Al, P, Ti, Mn, Co, Se, Kr, Rb, Ag, Te e Au, além de alumina,
+  óxido férrico, óxido de cobre, amônia, metano, aço inox e liga Ti-Al.
+- Tabela periódica recebeu textura cartoon por famílias, símbolos futuros visíveis,
+  zoom de 28% a 240%, ajuste automático real, pan, pinça e busca.
+- Animações de entrada, pulso de ações, estados operacionais e feedback visual foram
+  ampliados em todo o laboratório.
+- Compatibilidade com saves antigos preservada por migração automática.
+- Modo de movimento reduzido respeita a configuração de acessibilidade do aparelho.
+
+PROGRESSÃO DAS MÁQUINAS
+- Pontos de pesquisa são obtidos ao subir de nível e a cada 10 descobertas.
+- Cada módulo pode evoluir de 1 a 5.
+- Câmara: aumenta a duração do estado POSITIVO.
+- Sonda: reduz a duração das missões.
+- Analisador: reduz tempo e consumo.
+- Sintetizador: reduz tempo e consumo.
+- Forjaria e Câmara de Fusão: reduzem o tempo de processamento.
+
+TABELA PERIÓDICA
+- Use + e − para alterar o zoom.
+- AJUSTAR enquadra a tabela na largura disponível.
+- Arraste para navegar.
+- No celular, use pinça para ampliar/reduzir.
+- Busque pelo símbolo (Fe) ou número atômico (26).
+- A cor da borda/textura identifica famílias químicas; elementos ainda futuros
+  permanecem legíveis no catálogo, sem se confundir com os descobertos.
+
+ARQUIVO PRINCIPAL
+elemental_collision_lab.html
+
+NOME DO JOGO
+O nome original foi mantido: Elemental Collision Lab.
+“GamesLab” foi tratado apenas como nome da prancha de referência enviada.
+
+VALIDAÇÃO
+- Sintaxe JavaScript verificada.
+- Estrutura HTML balanceada.
+- Referências de assets verificadas.
+- Fluxos de save e migração preservados.
+- O navegador remoto não permitiu abrir arquivos locais; faça a última inspeção
+  visual no navegador Android após extrair o ZIP.
