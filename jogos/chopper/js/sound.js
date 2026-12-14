@@ -34,9 +34,13 @@ function texture(t,f,len,g=.15,type='bandpass') {
   env.gain.setValueAtTime(g,t);env.gain.exponentialRampToValueAtTime(.0001,t+len);
   src.connect(filt).connect(env).connect(master);src.start(t,0,len);
 }
+const cueSpacing={step:.16,sniff:1.45,doze:5,bird:4.5,cat:9,hazard:.55,drop:.22};
+const lastCue=Object.create(null);
 export function sound(cue) {
-  if (!enabled || !ctx || ctx.state!=='running') return;
-  const t=ctx.currentTime+.006;
+  if (!enabled || !ctx || ctx.state!=='running' || (typeof document!=='undefined'&&document.hidden)) return;
+  const group=cue.startsWith('step-')?'step':cue,t=ctx.currentTime+.006;
+  if(cueSpacing[group] && t-(lastCue[group]??-Infinity)<cueSpacing[group]) return;
+  lastCue[group]=t;
   switch(cue){
     case 'block': texture(t,520,.13,.25);note(t,139,57,.13,.23,'triangle');texture(t+.052,2800,.045,.11);break;
     case 'open': texture(t,1850,.078,.13);note(t+.023,290,390,.09,.09);break;
@@ -47,6 +51,17 @@ export function sound(cue) {
     case 'call': note(t,770,1200,.18,.13);note(t+.24,980,820,.18,.095);break;
     case 'clean': texture(t,1950,.18,.21,'highpass');texture(t+.065,2850,.1,.12);break;
     case 'medicine': note(t,440,490,.21,.11);note(t+.10,740,820,.21,.1);break;
+    case 'menu': note(t,400,580,.07,.09,'triangle');break;
+    case 'phase-start': [392,494,659].forEach((f,i)=>note(t+i*.074,f,f*1.03,.14,.09,'triangle'));break;
+    case 'step-tile': texture(t,2670,.045,.034);note(t,228,168,.04,.018,'triangle');break;
+    case 'step-wood': texture(t,1070,.058,.036);note(t,157,103,.06,.024,'triangle');break;
+    case 'step-grass': texture(t,4900,.067,.039,'highpass');break;
+    case 'sniff': texture(t,1540,.072,.095);texture(t+.102,1960,.066,.071);break;
+    case 'doze': note(t,185,131,.27,.05);texture(t,340,.15,.045);break;
+    case 'cat': note(t,510,315,.21,.08,'triangle');note(t+.053,780,476,.13,.04);break;
+    case 'bird': note(t,1680,2240,.059,.045);note(t+.11,1960,1560,.091,.039);break;
+    case 'hazard': note(t,285,163,.075,.06,'triangle');texture(t,2030,.046,.063);break;
+    case 'time-low': note(t,392,392,.16,.11,'triangle');note(t+.205,523,523,.22,.10,'triangle');break;
     case 'win': [523,659,784,1046].forEach((f,i)=>note(t+i*.11,f,f,.3,.13,'triangle'));break;
     case 'lose': [330,261,196].forEach((f,i)=>note(t+i*.14,f,f*.96,.26,.13,'triangle'));break;
   }

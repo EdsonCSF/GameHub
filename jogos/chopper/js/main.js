@@ -1,11 +1,11 @@
-import { paintPhases } from './phase-ui.js';
-import { drawControlPreviews, drawDogBadge } from './art.js';
-import { audioEnabled, toggleAudio, unlockAudio } from './sound.js';
+import { paintPhases } from './phase-ui.js?v=3.2.1';
+import { drawControlPreviews, drawGroundDog } from './art.js?v=3.2.1';
+import { audioEnabled, toggleAudio, unlockAudio, sound } from './sound.js?v=3.2.1';
 // js/main.js
 import { PHASES, SHOP_DB } from './data.js';
 import { loadPlayer, getPlayer, earnGold, hasUpgrade, addOwned, addUpgrade, savePlayer } from './player.js';
 import { notify, setText } from './utils.js';
-import { startGame, playerAction, setShowScreen, exitGame } from './game.js';
+import { startGame, playerAction, setShowScreen, exitGame } from './game.js?v=3.2.1';
 
 let AW = 480, AH = 854;
 const APP = document.getElementById('app');
@@ -92,16 +92,7 @@ function animMenuDog() {
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, sz, sz);
 
-    const bounce = Math.sin(t * 1.5) * 4;
-    ctx.font = (sz * 0.72) + 'px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    drawDogBadge(ctx, sz*.03, sz*.49+bounce, sz*.94);
-
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    ctx.beginPath();
-    ctx.ellipse(sz / 2, sz * 0.82, sz * 0.24, sz * 0.06, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawGroundDog(ctx,{x:sz*.5,y:sz*.80,breath:Math.sin(t*2.2)*.017},sz*.92);
 
     menuAnimID = requestAnimationFrame(f);
   }
@@ -216,7 +207,7 @@ function init() {
   const btnPlay = document.getElementById('btnPlay');
   const btnShop = document.getElementById('btnShop');
 
-  if (btnPlay) btnPlay.onclick = () => showScreen('phaseScreen');
+  if (btnPlay) btnPlay.onclick = () => { sound('menu'); showScreen('phaseScreen'); };
   if (btnShop) btnShop.onclick = () => showScreen('shopScreen');
 
   // Botão sair da partida — handler global pois o botão é recriado a cada frame pelo renderHudTop
@@ -231,7 +222,7 @@ function init() {
   const backPhases = document.getElementById('backFromPhases');
   const backShop = document.getElementById('backFromShop');
 
-  if (backPhases) backPhases.onclick = () => showScreen('menuScreen');
+  if (backPhases) backPhases.onclick = () => { sound('menu'); showScreen('menuScreen'); };
   if (backShop) backShop.onclick = () => showScreen('menuScreen');
 
   // Botões de ação do jogo

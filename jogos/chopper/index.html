@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chopper: Não Come Isso!</title>
-<link rel="stylesheet" href="css/style.css?v=3.2.0">
+<link rel="stylesheet" href="css/style.css?v=3.2.1">
 </head>
 <body>
 <div id="app">
@@ -27,16 +27,18 @@
       </div>
       <button class="mbtn btn-play" id="btnPlay">Jogar</button>
       <button class="mbtn btn-shop" id="btnShop">Loja</button>
-      <div class="ver-tag">Chopper v3.2.0</div>
+      <div class="ver-tag">Chopper v3.2.1</div>
     </div>
   </div>
 
   <!-- FASES -->
   <div id="phaseScreen" class="screen">
     <section class="phase-shell" aria-labelledby="trailTitle">
-      <header class="phase-head"><button class="trail-back" id="backFromPhases" type="button">Voltar</button><span>CHOPPER</span></header>
-      <h2 id="trailTitle">Escolha a fase</h2>
-      <p>Complete um desafio para liberar o próximo.</p>
+      <header class="phase-head"><button class="trail-back" id="backFromPhases" type="button">Voltar</button><span class="trail-sticker">Chopper</span></header>
+      <div class="trail-intro">
+        <div><h2 id="trailTitle">Escolha a fase!</h2><p>Proteja o Chopper e libere a próxima aventura.</p></div>
+        <span class="trail-mascot" aria-hidden="true"></span>
+      </div>
       <div class="trail-grid" id="phGrid"></div>
     </section>
   </div>
@@ -101,6 +103,6 @@
   <div id="notif"></div>
 </div>
 
-<script type="module" src="js/main.js?v=3.2.0"></script>
+<script type="module" src="js/main.js?v=3.2.1"></script>
 </body>
 </html>

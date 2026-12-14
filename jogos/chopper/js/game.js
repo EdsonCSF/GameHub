@@ -1,13 +1,13 @@
 import { addEffect, updateEffects, drawEffects } from './effects.js';
-import { sound } from './sound.js';
-import { drawDogBadge, drawHazard } from './art.js';
+import { sound } from './sound.js?v=3.2.1';
+import { drawDogBadge, drawHazard } from './art.js?v=3.2.1';
 // js/game.js
 import { PHASES, POI, CHOPPER_ROUTINE, MAP } from './data.js';
 import { buildRoomRects, buildDoorRects, getRoomId, accessibleRooms, randomPosInRoom, moveWithWall } from './map.js';
-import { spawnNPCs, spawnItem, triggerEvent, collectItem, updateNPCs, useAction } from './entities.js';
+import { spawnNPCs, spawnItem, triggerEvent, collectItem, updateNPCs, useAction } from './entities.js?v=3.2.1';
 import { addFloat, updateFloats, floats, notify } from './utils.js';
 import { hasUpgrade, getPlayer, earnGold, earnXP, updateStats, setStars } from './player.js';
-import { drawHouse, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js';
+import { drawHouse, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js?v=3.2.1';
 
 // Expose addFloat globally so helpers inside game.js can call it
 window._addFloat = (...args) => addFloat(...args);
@@ -24,6 +24,7 @@ export function startGame(phaseId) {
   exitGame();
   showScreen('gameScreen');
   initGame(phase);
+  sound('phase-start');
 }
 
 export function playerAction(k) {
@@ -107,6 +108,7 @@ function initGame(phase) {
       wander: { timer: 0, dest: null, stuck: 0, waypoint: null },
       ai: phase.ai,
       angle: 0,
+      facing: 1,
       animT: 0,
       contamLv: 'normal',
       eatAnim: 0,
@@ -652,17 +654,28 @@ function update(dt) {
     } else n.walkFrame=0;
   }
   const dog=G.chopper, x0=dog.x, y0=dog.y;
+  const oldState=dog.state, oldTarget=dog.targetItem;
   updateChopper(dt);
   const dx=dog.x-x0, dy=dog.y-y0, moved=Math.hypot(dx,dy);
   if (moved > .1 && moved < dog.sz*1.3) {
-    dog.angle=Math.atan2(dy,dx);
+    // Keep facing on near-vertical steps, including crossing narrow doors.
+    if (Math.abs(dx) > Math.max(.16,moved*.26)) dog.facing=dx<0?-1:1;
+    const prior=Math.floor((dog.walkDistance||0)/4.5);
     dog.walkDistance=(dog.walkDistance || 0)+moved;
-    dog.walkFrame=Math.floor(dog.walkDistance/5.5)%4;
+    const stride=Math.floor(dog.walkDistance/4.5);
+    dog.walkFrame=stride%4;
     dog.stillFor=0;
+    if (stride!==prior && stride%2===0) sound(dog.roomId==='backyard'?'step-grass':dog.roomId==='kitchen'||dog.roomId==='laundry'?'step-tile':'step-wood');
   } else {
     dog.stillFor=(dog.stillFor || 0)+dt;
-    if (dog.stillFor > .14) dog.walkFrame=0;
+    if (dog.stillFor > .14) {
+      dog.walkFrame=0;
+      dog.walkDistance=0;
+    }
   }
+  if(dog.state==='hunting' && (oldState!=='hunting'||oldTarget!==dog.targetItem)) sound('sniff');
+  if(dog.state==='sleeping' && oldState!=='sleeping') sound('doze');
+  if(G.timeLeft<=10 && !G.finalCue){G.finalCue=true;sound('time-low');}
   updateItems(dt);
   updateFloats(dt);
   updateEffects(G,dt);

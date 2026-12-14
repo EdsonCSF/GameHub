@@ -1,5 +1,5 @@
-import { drawActor, drawDogBadge, drawHazard, poiArt, ready } from './art.js';
-import { audioEnabled, toggleAudio } from './sound.js';
+import { drawActor, drawDogBadge, drawGroundDog, drawHazard, poiArt, ready } from './art.js?v=3.2.1';
+import { audioEnabled, toggleAudio } from './sound.js?v=3.2.1';
 import { MAP, POI } from './data.js';
 import { rrect } from './utils.js';
 
@@ -9,7 +9,6 @@ const art = (name) => {
   return img;
 };
 const houseArt = art('casa.webp');
-const dogWalk = art('chopper-passos.webp');
 const loaded = img => img.complete && img.naturalWidth > 0;
 
 export function drawHouse(ctx, rooms, doors, W, H) {
@@ -246,32 +245,22 @@ export function drawNPCs(ctx, npcs) {
 }
 
 export function drawChopper(ctx, c, contam) {
-  const sz = c.sz * 10;
-  const bounce = (c.state === 'wandering' || c.state === 'npc_follow') ? Math.sin(c.animT * 2.6) * sz * 0.007 : 0;
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.22)';
-  ctx.beginPath(); ctx.ellipse(c.x, c.y + sz * 0.12 + 3, sz * 0.065, sz * 0.018, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  const sz=c.sz*10;
   if (contam > 60) {
-    ctx.save(); ctx.shadowBlur = 18 + Math.sin(c.animT * 2) * 5; ctx.shadowColor = '#9C27B0';
-    ctx.beginPath(); ctx.arc(c.x, c.y + bounce, sz * 0.11, 0, Math.PI * 2); ctx.fillStyle = 'rgba(156,39,176,0.13)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.shadowBlur=18+Math.sin(c.animT*2)*5; ctx.shadowColor='#9C27B0';
+    ctx.beginPath(); ctx.arc(c.x,c.y-c.sz*.24,sz*.11,0,Math.PI*2); ctx.fillStyle='rgba(156,39,176,.13)'; ctx.fill(); ctx.restore();
   } else if (contam > 30) {
-    ctx.save(); ctx.shadowBlur = 10; ctx.shadowColor = '#FF9800';
-    ctx.beginPath(); ctx.arc(c.x, c.y + bounce, sz * 0.105, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,152,0,0.10)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.shadowBlur=10; ctx.shadowColor='#FF9800';
+    ctx.beginPath();ctx.arc(c.x,c.y-c.sz*.24,sz*.105,0,Math.PI*2);ctx.fillStyle='rgba(255,152,0,.10)';ctx.fill();ctx.restore();
   }
-  if (loaded(dogWalk)) {
-    const fw=dogWalk.naturalWidth/4, fh=dogWalk.naturalHeight;
-    const w=c.sz*2.55, h=w*fh/fw;
-    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.angle || 0);
-    if (c.contamLv !== 'normal') ctx.filter=c.contamLv === 'severe' ? 'sepia(.65) hue-rotate(260deg) saturate(1.7)' : 'sepia(.43) saturate(1.25)';
-    ctx.drawImage(dogWalk,(c.walkFrame ?? 0)*fw,0,fw,fh,-w/2,-h/2,w,h);
-    ctx.restore();
-  } else {
-    drawSpitz(ctx, c.x, c.y + bounce, c.sz, c.animT, c.contamLv);
+  if (!drawGroundDog(ctx,c,c.sz*2.52)) {
+    ctx.save();ctx.fillStyle='rgba(56,43,28,.24)';ctx.beginPath();
+    ctx.ellipse(c.x,c.y,c.sz*.73,c.sz*.19,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    drawSpitz(ctx,c.x,c.y-c.sz*.40,c.sz,c.animT,c.contamLv);
   }
   const label=c.state==='hunting'?'Farejando':c.distracted?'Distraído':c.state==='eating'?'Comeu!':c.called?'Caminha':c.paralyzed?'Atordoado':c.state==='sleeping'?'Dormindo':'';
   if(label){
-    const y=c.y-c.sz*1.17;
+    const y=c.y-c.sz*1.64;
     ctx.save();ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
     const w=ctx.measureText(label).width+10;
     rrect(ctx,c.x-w/2,y-8,w,15,5);ctx.fillStyle='#1e3529e8';ctx.fill();

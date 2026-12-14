@@ -1727,6 +1727,22 @@
   }
   .orders-summary .o-row .o-k { color: var(--dim); }
   .orders-summary .o-row .o-v { color: var(--accent); font-weight: 700; }
+  .nexus-orders{display:grid;gap:8px;padding:2px 0 12px}
+  .nexus-orders header{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:5px;color:var(--accent);font-size:11px;letter-spacing:.06em;margin-top:5px}
+  .nexus-orders header span,.nexus-orders p,.nexus-order-note{color:var(--dim);font-size:11px;line-height:1.45;letter-spacing:0}
+  .nexus-order-note{margin:4px 0}
+  .nexus-order-note strong{color:var(--text)}
+  .nexus-result{padding:6px 8px;margin:2px 0;border-left:2px solid var(--accent);background:#18223a;color:var(--text);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+  .nexus-result span{float:right;color:var(--accent)}
+  .nexus-order-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:6px;margin-top:6px}
+  .nexus-order-btn,.nexus-toggle,.nexus-colony-link{color:var(--text);font:inherit;text-align:left;border:1px solid var(--border);border-radius:6px;background:#121d30;cursor:pointer}
+  .nexus-order-btn{display:grid;gap:2px;padding:8px;font-size:11px}
+  .nexus-order-btn:hover:not(:disabled),.nexus-toggle:hover,.nexus-colony-link:hover{border-color:var(--accent)}
+  .nexus-order-btn strong,.nexus-colony-link{color:var(--accent)}
+  .nexus-order-btn span,.nexus-order-btn small{color:var(--text);font-size:10px}
+  .nexus-order-btn:disabled{cursor:default;opacity:.72}
+  .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
+  .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
 </style>
 </head>
 <body>
@@ -1784,7 +1800,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v2.6.14 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v2.7.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1831,6 +1847,7 @@
         <p class="confirm-msg" id="offlineTimeMsg">Você ficou fora por algum tempo.</p>
         <div class="offline-stats-list" id="offlineStatsList"></div>
         <div class="confirm-actions">
+          <button class="btn small" id="btnOfflineOrders">Ver ordens</button>
           <button class="btn small primary" id="btnOfflineOk">Entendido</button>
         </div>
       </div>
@@ -1899,7 +1916,7 @@
         <div class="tab active" data-tab="map">🗺️ Mapa</div>
         <div class="tab" data-tab="log">📜 Eventos</div>
         <div class="tab" data-tab="history">📖 História</div>
-        <div class="tab" data-tab="orders">📮 Pedidos</div>
+        <div class="tab" data-tab="orders">📮 Ordens</div>
         <div class="tab" data-tab="stats">📊 Stats</div>
         <div class="tab" data-tab="factory">🏭 Fábrica</div>
       </div>
@@ -1938,7 +1955,7 @@
     </div>
 
     <div class="footer">
-      <span>v2.6.14 · Genesis Colony</span>
+      <span>v2.7.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2504,7 +2521,7 @@ function saveToActiveSlot(showFeedback) {
   if (!state) return;
   if (!activeSlot) { console.warn('saveToActiveSlot: activeSlot é null — recusando salvar'); return; }
   try {
-    state.lastRealTime = Date.now();
+    state.lastRealTime = nexusHiddenAt ?? Date.now();
     const slim = {
       ...state,
       colonies: state.colonies.map(c => {
@@ -2593,9 +2610,9 @@ const OFFLINE_MAX_MS = 8 * 60 * 60 * 1000;   // no máximo 8h de progresso offli
 const OFFLINE_GAIN_MULT = 0.3;               // ganhos offline reduzidos a 30% dos ganhos normais
 const OFFLINE_FAMINE_LOSS = 0.01;            // fome bem mais suave offline (1% da população por ciclo com déficit)
 const OFFLINE_MAX_FAMINE_PCT = 0.20;         // perda total por fome offline nunca passa de 20% da população inicial
-const OFFLINE_MIN_POP = 5;                  // colônia porém ser extintas enquanto está offline
+const OFFLINE_MIN_POP = 5;                  // fome offline nunca extingue colônias
 
-function simulateOfflineTicks(gs, ticks) {
+function simulateOfflineTicks(gs, ticks, fromMs = Date.now() - ticks * TICK_MS) {
   const summary = {
     ticks,
     evolutions: 0,
@@ -2603,10 +2620,13 @@ function simulateOfflineTicks(gs, ticks) {
     faminesHit: 0,
     creditsGained: 0,
     populationGained: 0,
-    coloniesAffected: 0
+    coloniesAffected: 0,
+    populationLost: 0,
+    orders: []
   };
   if (ticks <= 0) return summary;
 
+  const pending = (gs.nexusOrders || []).slice().sort((a, b) => a.finishAt - b.finishAt);
   const aliveCount = gs.colonies.filter(c => c.alive && !c.ghost).length;
   const creditsGained = Math.floor(aliveCount * 1.5 * OFFLINE_GAIN_MULT * ticks);
   gs.credits += creditsGained;
@@ -2618,6 +2638,8 @@ function simulateOfflineTicks(gs, ticks) {
     const pers = PERSONALITIES.find(p => p.id === c.personality) || PERSONALITIES[0];
     const race = RACES.find(r => r.id === c.race) || RACES[0];
     const prodMult = pers.prod * race.bonuses.prod * (1 + c.itemBoosts.industry * 0.1 + c.itemBoosts.mining * 0.1) * OFFLINE_GAIN_MULT;
+    const plans = pending.filter(o => o.colonyId === c.id);
+    let planIndex = 0, growthRemainder = 0;
     const popBefore = c.population;
     // Trava a perda total por fome nesta colônia durante todo o período offline —
     // por mais ciclos deficitários que ocorram, nunca perde mais que essa fração.
@@ -2627,41 +2649,49 @@ function simulateOfflineTicks(gs, ticks) {
 
     for (let i = 0; i < ticks; i++) {
       c.age++;
-      c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult;
+      const cycleAt = fromMs + (i + 1) * TICK_MS;
+      while (plans[planIndex] && plans[planIndex].finishAt <= cycleAt) {
+        summary.orders.push(finishNexusOrder(gs, plans[planIndex++], c));
+      }
+      c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateProductionMult(c).food * nexusFoodMultiplier(c);
       c.resources.materials += (3 + c.strength * 0.2 + c.itemBoosts.metal * 1.5) * prodMult;
 
       const techMult = (c.intelligence / STAT_MAX) * (1 + c.itemBoosts.research * 0.5) *
         (c.hero && c.hero.effect === 'research' ? c.hero.boost : 1) * OFFLINE_GAIN_MULT;
       c.resources.tech += 0.5 * techMult;
 
-      const foodNeeded = c.population * 0.4;
+      const foodNeeded = c.population * 0.4 * OFFLINE_GAIN_MULT;
       if (c.resources.food >= foodNeeded) {
         c.resources.food -= foodNeeded;
         const growthRate = 0.02 * (c.morale / STAT_MAX) * (1 + c.itemBoosts.health * 0.2) * OFFLINE_GAIN_MULT;
-        c.population = Math.floor(c.population * (1 + growthRate));
+        growthRemainder += c.population * growthRate * stateGrowthMult(c);
+        const grew = Math.floor(growthRemainder);
+        c.population += grew;
+        growthRemainder -= grew;
         c.morale = clamp(c.morale + 1 * OFFLINE_GAIN_MULT, 0, STAT_MAX);
       } else if (famineLossAccum < maxFamineLoss) {
         // Fome offline: bem mais suave, e com teto total — nunca extingue a colônia
         const wanted = Math.max(1, Math.floor(c.population * OFFLINE_FAMINE_LOSS));
-        const actualLoss = Math.min(wanted, maxFamineLoss - famineLossAccum);
-        c.population = Math.max(OFFLINE_MIN_POP, c.population - actualLoss);
+        const actualLoss = Math.min(wanted, maxFamineLoss - famineLossAccum, Math.max(0, c.population - OFFLINE_MIN_POP));
+        c.population -= actualLoss;
         famineLossAccum += actualLoss;
-        c.morale = clamp(c.morale - 1, 0, STAT_MAX);
-        summary.faminesHit++;
+        if (actualLoss > 0) c.morale = clamp(c.morale - 1, 0, STAT_MAX);
       }
       // Se o teto de perda por fome já foi atingido, a colônia fica protegida
       // pelo resto do período offline — sem novas perdas de população.
 
       // Evolução de estágio continua acontecendo offline (sem fanfarra visual)
-      const newStage = getStage(c.population);
+      const newStage = getStageForColony(c, gs.colonies);
       if (newStage.id !== c.stage) {
+        const upgraded = newStage.minPop > (STAGES.find(s => s.id === c.stage)?.minPop ?? -1);
         c.stage = newStage.id;
-        c.agriculture = clamp(c.agriculture * 1.20, 0, STAT_MAX);
-        c.morale = clamp(c.morale * 1.10, 0, STAT_MAX);
-        c.intelligence = clamp(c.intelligence * 1.10, 0, STAT_MAX);
-        c.strength = clamp(c.strength * 1.10, 0, STAT_MAX);
-        summary.evolutions++;
-        touched = true;
+        if (upgraded) {
+          c.agriculture = clamp(c.agriculture * 1.20, 0, STAT_MAX);
+          c.morale = clamp(c.morale * 1.10, 0, STAT_MAX);
+          c.intelligence = clamp(c.intelligence * 1.10, 0, STAT_MAX);
+          c.strength = clamp(c.strength * 1.10, 0, STAT_MAX);
+          touched = true;
+        }
       }
 
       // Pesquisa também segue rendendo offline, respeitando a linha dos estágios
@@ -2677,14 +2707,23 @@ function simulateOfflineTicks(gs, ticks) {
       }
     }
 
-    if (c.population > popBefore) summary.populationGained += (c.population - popBefore);
+    if (c.population > popBefore) summary.populationGained += c.population - popBefore;
+    if (famineLossAccum > 0) {
+      summary.faminesHit++;
+      summary.populationLost += famineLossAccum;
+    }
     if (touched) summary.coloniesAffected++;
   }
 
+  summary.orders.push(...processNexusOrders(gs, fromMs + ticks * TICK_MS, false));
   return summary;
 }
 
 function formatOfflineDuration(ms) {
+  if (ms < 60000) {
+    const s = Math.max(1, Math.floor(ms / 1000));
+    return s + ' segundo' + (s === 1 ? '' : 's');
+  }
   const totalMin = Math.floor(ms / 60000);
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
@@ -2700,15 +2739,21 @@ function showOfflineSummary(elapsedMs, cappedMs, summary) {
   msgEl.innerHTML = `Você ficou fora por <b style="color:var(--accent)">${formatOfflineDuration(elapsedMs)}</b>.` +
     (wasCapped ? ` O progresso offline conta no máximo <b style="color:var(--accent)">8h</b>, então só esse período foi processado (a um ritmo reduzido de 30%).` : ` O progresso offline foi processado a um ritmo reduzido de 30%.`);
   listEl.innerHTML = `
-    <div class="row"><span class="k">🏛️ Colônias que evoluíram</span><span class="v">${summary.evolutions}</span></div>
+    <div class="row"><span class="k">🏛️ Colônias que evoluíram ou pesquisaram</span><span class="v">${summary.coloniesAffected}</span></div>
     <div class="row"><span class="k">🔬 Tecnologias descobertas</span><span class="v">${summary.techsUnlocked}</span></div>
     <div class="row"><span class="k">💰 Créditos gerados</span><span class="v">+${summary.creditsGained}</span></div>
     <div class="row"><span class="k">📈 População ganha</span><span class="v">+${summary.populationGained}</span></div>
-    <div class="row"><span class="k">🌾 Colônias com fome (leve)</span><span class="v">${summary.faminesHit}</span></div>
+    <div class="row"><span class="k">🌾 Colônias com perda por fome</span><span class="v">${summary.faminesHit} · −${summary.populationLost}</span></div>
+    ${summary.orders.map(r => `<div class="nexus-result"><strong>${nexusEscape(r.colonyName)}</strong> · ${nexusEscape(nexusReportLabel(r))}</div>`).join('')}
+    ${state.nexusOrders?.length ? `<div class="nexus-result">${state.nexusOrders.length} ordem(ns) em andamento. Veja a aba Ordens.</div>` : ''}
   `;
   document.getElementById('offlineBackdrop').classList.add('show');
 }
 
+document.getElementById('btnOfflineOrders').addEventListener('click', () => {
+  document.getElementById('offlineBackdrop').classList.remove('show');
+  switchTab('orders');
+});
 document.getElementById('btnOfflineOk').addEventListener('click', () => {
   try { playClickSound(); } catch (e) {}
   document.getElementById('offlineBackdrop').classList.remove('show');
@@ -6200,13 +6245,44 @@ function drawMap() {
     }
   }
 
+  // Marca da estufa do NEXUS: continua visível depois da conclusão; não altera o terreno.
+  if (mapZoom > .55) {
+    mapCtx.save();
+    for (const colony of state.colonies) {
+      if (!isAliveColony(colony)) continue;
+      const phase = state.nexusOrders?.some(o => o.kind === 'farm' && o.colonyId === colony.id);
+      const farm = nexusFarmLevel(colony);
+      if (!phase && !farm) continue;
+      const pt = worldToScreen(colony.x, colony.y);
+      const offset = Math.max(12, 16 * mapZoom);
+      const x = pt.x + offset, y = pt.y + offset;
+      if (x < -12 || x > rect.width + 12 || y < -12 || y > rect.height + 12) continue;
+      const w = Math.min(12, Math.max(7, 9 * mapZoom));
+      mapCtx.globalAlpha = phase ? .55 + .35 * Math.sin(t * 5) ** 2 : .9;
+      mapCtx.fillStyle = '#092433';
+      mapCtx.strokeStyle = phase ? '#ffe08a' : '#62efb7';
+      mapCtx.lineWidth = 1.2;
+      mapCtx.beginPath();
+      mapCtx.moveTo(x-w*.6,y+w*.35);
+      mapCtx.lineTo(x-w*.6,y-w*.05);
+      mapCtx.lineTo(x,y-w*.45);
+      mapCtx.lineTo(x+w*.6,y-w*.05);
+      mapCtx.lineTo(x+w*.6,y+w*.35);
+      mapCtx.closePath();
+      mapCtx.fill(); mapCtx.stroke();
+      mapCtx.fillStyle = '#62efb7';
+      for (let f=0; f<farm; f++) mapCtx.fillRect(x-w*.36+f*w*.3,y-w*.06,w*.14,w*.28);
+    }
+    mapCtx.restore();
+  }
+
   // Draw travelers (animated packets moving along routes) — themed by type
   // Sprites use a scale factor so they stay visually consistent across zoom levels.
   // At low zoom (map far away), sprites stay at a readable minimum size.
   // At high zoom (close up), sprites grow slightly so they don't look tiny next to big colonies.
   for (let i = travelers.length - 1; i >= 0; i--) {
     const tr = travelers[i];
-    tr.progress += tr.speed;
+    tr.progress = tr.nexusFinish ? Math.max(0, (Date.now() - tr.nexusStart) / (tr.nexusFinish - tr.nexusStart)) : tr.progress + tr.speed;
     if (tr.progress >= 1) {
       // Arrive: spawn burst
       spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
@@ -7571,11 +7647,11 @@ function getStage(pop) {
 // Versão usada quando temos a colônia inteira — considera também megaascended.
 // NOTA: Apenas vassalos ATIVOS contam para requiresVassals. Pontes (vassalRole='bridge')
 // são aquisições políticas — não contam como vassalos produtores para evolução.
-function getStageForColony(c) {
+function getStageForColony(c, colonies = state.colonies) {
   let s = STAGES[0];
   const activeVassalCount = (c.vassalIds || []).filter(id => {
-    const v = state.colonies.find(x => x.id === id);
-    return v && v.alive && v.vassalRole !== 'bridge';
+    const v = colonies.find(x => x.id === id);
+    return isAliveColony(v) && v.vassalRole !== 'bridge';
   }).length;
   for (const st of STAGES) {
     if (pop2(c) < st.minPop) continue;
@@ -8382,6 +8458,7 @@ function handleEmergencyEconomy(c, aliveNow) {
 function tick() {
   if (!state) return;
   state.turn++;
+  if (processNexusOrders(state, Date.now(), true).length) saveSilent();
 
   const alive = aliveColonies();
   if (alive.length === 0) {
@@ -8436,7 +8513,7 @@ function tick() {
     // Adaptação: +25% comida, -15% materiais (estoque de comida)
     // Expansão: -15% comida, +20% materiais (prepara guerra)
     const stateMult = stateProductionMult(c);
-    c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateMult.food;
+    c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateMult.food * nexusFoodMultiplier(c);
     c.resources.materials += (3 + c.strength * 0.2 + c.itemBoosts.metal * 1.5) * prodMult * stateMult.materials;
 
     const techMult = (c.intelligence / STAT_MAX) * (1 + c.itemBoosts.research * 0.5) * (c.hero && c.hero.effect === 'research' ? c.hero.boost : 1);
@@ -9398,159 +9475,173 @@ function updateStatsPanel() {
   });
 }
 
-// ---------- ORDERS PANEL (Pedidos) ----------
-// Compute the "needs" of a colony — what it's lacking and what would help most.
-// Returns an array of { type, severity: 'critical'|'low'|'ok', label, value, recommendation }
-function getColonyNeeds(c) {
-  const needs = [];
-  const foodNeeded = c.population * 0.5;
-  const foodPct = clamp((c.resources.food / Math.max(1, foodNeeded)) * 100, 0, 999);
-  // Food: critical if below 50% of needed, low if below 100%
-  if (foodPct < 50) {
-    needs.push({ type: 'food', severity: 'critical', icon: '🍞', label: 'Comida', value: Math.floor(c.resources.food) + '/' + Math.floor(foodNeeded), recommend: 'seeds' });
-  } else if (foodPct < 100) {
-    needs.push({ type: 'food', severity: 'low', icon: '🍞', label: 'Comida', value: Math.floor(c.resources.food) + '/' + Math.floor(foodNeeded), recommend: 'seeds' });
+
+/* ---------- ORDENS DO NEXUS — tempo real, inclusive offline ---------- */
+const NEXUS_LIMIT = 2;
+const NEXUS_FARM_CAP = 3;
+const NEXUS_FARM_BOOST = .22;
+const NEXUS_TYPES = {
+  convoy: { title: 'Comboio de alimentos', icon: '🚚', duration: 20000, color: '#62efb7' },
+  farm: { title: 'Projeto agrícola', icon: '🌱', duration: 75000, color: '#ffe08a' }
+};
+let nexusExpand = false;
+let nexusHiddenAt = null;
+const nexusNumber = n => Math.round(n).toLocaleString('pt-BR');
+const nexusEscape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+
+function nexusState(gs) {
+  if (!Array.isArray(gs.nexusOrders)) gs.nexusOrders = [];
+  if (!Array.isArray(gs.nexusReports)) gs.nexusReports = [];
+}
+function nexusFarmLevel(c) { return Math.min(NEXUS_FARM_CAP, Math.max(0, Math.floor(Number(c.nexusFarm) || 0))); }
+function nexusFoodMultiplier(c) { return 1 + nexusFarmLevel(c) * NEXUS_FARM_BOOST; }
+function nexusQuote(c, kind) {
+  const p = Math.max(0, c.population);
+  const fixed = kind === 'convoy' ? Math.ceil(45 + p * 4) : Math.ceil((130 + p * 6) * (1 + nexusFarmLevel(c) * .5));
+  return { cost: Math.ceil(fixed / 5) * 5, food: kind === 'convoy' ? Math.ceil(24 + p * .4 * 14) : 0 };
+}
+function nexusCondition(c, kind, quote, now) {
+  if (!isAliveColony(c)) return 'Colônia indisponível';
+  if (state.nexusOrders.some(o => o.colonyId === c.id && o.kind === kind)) return 'Já em andamento';
+  if (kind === 'farm' && nexusFarmLevel(c) >= NEXUS_FARM_CAP) return 'Melhoria máxima';
+  if (kind === 'convoy' && c.nexusConvoyReadyAt > now) return 'Aguarde ' + Math.ceil((c.nexusConvoyReadyAt - now) / 1000) + 's';
+  if (state.nexusOrders.length >= NEXUS_LIMIT) return 'Sem vagas nas ordens';
+  if (state.credits < quote.cost) return 'Faltam ' + nexusNumber(quote.cost - state.credits) + ' créditos';
+  return '';
+}
+function queueNexusOrder(c, kind, now = Date.now()) {
+  if (!state || !NEXUS_TYPES[kind] || !isAliveColony(c)) return false;
+  nexusState(state);
+  const quote = nexusQuote(c, kind), reason = nexusCondition(c, kind, quote, now);
+  if (reason) {
+    showToast(reason, 'danger');
+    return false;
   }
-  // Morale: critical < 30, low < 50
-  if (c.morale < 30) {
-    needs.push({ type: 'morale', severity: 'critical', icon: '😊', label: 'Moral', value: c.morale + '/' + STAT_MAX, recommend: 'potions' });
-  } else if (c.morale < 50) {
-    needs.push({ type: 'morale', severity: 'low', icon: '😊', label: 'Moral', value: c.morale + '/' + STAT_MAX, recommend: 'potions' });
+  state.credits -= quote.cost;
+  const order = { id: kind + ':' + c.id + ':' + now, colonyId: c.id, kind, startAt: now, finishAt: now + NEXUS_TYPES[kind].duration, ...quote };
+  state.nexusOrders.push(order);
+  saveSilent();
+  if (kind === 'convoy') launchNexusShip(order);
+  else spawnPulseRing(c.x, c.y, NEXUS_TYPES[kind].color, 2);
+  addLog(NEXUS_TYPES[kind].icon + ' ' + NEXUS_TYPES[kind].title + ' programado para ' + nexusEscape(c.name) + '.', 'trade');
+  showToast(NEXUS_TYPES[kind].title + ' programado · ' + c.name, 'success');
+  updateUI();
+  return true;
+}
+function launchNexusShip(order) {
+  const c = state.colonies.find(x => x.id === order.colonyId);
+  if (!isAliveColony(c) || order.finishAt <= Date.now()) return;
+  const dir = c.x <= state.mapW * .5 ? -1 : 1;
+  travelers.push({ sx: c.x + dir * 200, sy: c.y - 130, tx: c.x, ty: c.y, progress: 0, speed: 0, color: '#62efb7', type: 'caravan', nexusStart: order.startAt, nexusFinish: order.finishAt });
+}
+function finishNexusOrder(gs, order, c) {
+  const index = gs.nexusOrders.findIndex(o => o.id === order.id);
+  if (index < 0) return null;
+  gs.nexusOrders.splice(index, 1);
+  const result = { ...order, colonyName: c?.name || 'Colônia indisponível', cancelled: !isAliveColony(c) };
+  if (result.cancelled) {
+    gs.credits += order.cost;
+  } else if (order.kind === 'convoy') {
+    c.resources.food += order.food;
+    c.nexusConvoyReadyAt = order.finishAt + 45000;
+  } else {
+    const before = nexusFarmLevel(c);
+    c.nexusFarm = Math.min(NEXUS_FARM_CAP, before + 1);
+    result.boost = Math.round((c.nexusFarm - before) * NEXUS_FARM_BOOST * 100);
   }
-  // Population decline (recent) — recommend medicine
-  if (c.history.pop.length >= 2) {
-    const last = c.history.pop[c.history.pop.length - 1];
-    const prev = c.history.pop[c.history.pop.length - 2];
-    if (last < prev * 0.85) {
-      needs.push({ type: 'population', severity: 'critical', icon: '👥', label: 'População caindo', value: `${prev}→${last}`, recommend: 'medicine' });
+  if (!result.cancelled && gs.stats) {
+    if (!Array.isArray(gs.stats._helpedSet)) gs.stats._helpedSet = [];
+    if (!gs.stats._helpedSet.includes(c.id)) gs.stats._helpedSet.push(c.id);
+    gs.stats.coloniesHelped = gs.stats._helpedSet.length;
+  }
+  gs.nexusReports.unshift(result);
+  gs.nexusReports.length = Math.min(gs.nexusReports.length, 12);
+  return result;
+}
+function processNexusOrders(gs, now, active) {
+  nexusState(gs);
+  const results = [];
+  for (const order of gs.nexusOrders.slice().sort((a,b) => a.finishAt - b.finishAt)) {
+    if (order.finishAt > now) break;
+    const c = gs.colonies.find(x => x.id === order.colonyId);
+    const r = finishNexusOrder(gs, order, c);
+    if (!r) continue;
+    results.push(r);
+    if (active) {
+      const label = nexusReportLabel(r);
+      showToast(r.colonyName + ' · ' + label, r.cancelled ? 'info' : 'success');
+      addLog(NEXUS_TYPES[order.kind].icon + ' ' + nexusEscape(r.colonyName + ': ' + label), 'trade');
+      if (!r.cancelled) {
+        spawnPulseRing(c.x, c.y, NEXUS_TYPES[order.kind].color, 2.5);
+        spawnParticles(c.x, c.y, order.kind === 'farm' ? '255, 224, 138' : '98, 239, 183', 12);
+        c.pulseFlash = .8;
+      }
     }
   }
-  // Low strength — could use weapons
-  if (c.strength < 30) {
-    needs.push({ type: 'strength', severity: 'low', icon: '💪', label: 'Força', value: c.strength + '/' + STAT_MAX, recommend: 'tools' });
-  }
-  // Low intelligence — books
-  if (c.intelligence < 30) {
-    needs.push({ type: 'intelligence', severity: 'low', icon: '🧠', label: 'Inteligência', value: c.intelligence + '/' + STAT_MAX, recommend: 'books' });
-  }
-  // Low agriculture
-  if (c.agriculture < 25) {
-    needs.push({ type: 'agriculture', severity: 'low', icon: '🌾', label: 'Agricultura', value: c.agriculture + '/' + STAT_MAX, recommend: 'seeds' });
-  }
-  // Hostile neighbors — military aid
-  const enemies = Object.values(c.memory).filter(v => v === 'enemy').length;
-  if (enemies > 0) {
-    needs.push({ type: 'defense', severity: enemies > 2 ? 'critical' : 'low', icon: '🛡️', label: 'Sob ameaça', value: `${enemies} inimigo(s)`, recommend: 'weapons' });
-  }
-  // Stuck on techs — books
-  if (c.techs.length < TECHS.length && c.resources.tech < TECHS[c.techs.length].cost * 0.3) {
-    needs.push({ type: 'research', severity: 'low', icon: '🔬', label: 'Pesquisa lenta', value: c.techs.length + '/' + TECHS.length, recommend: 'books' });
-  }
-  // If everything is OK
-  if (needs.length === 0) {
-    needs.push({ type: 'ok', severity: 'ok', icon: '✅', label: 'Próspera', value: 'Tudo bem', recommend: null });
-  }
-  return needs;
+  return results;
 }
+function nexusReportLabel(r) {
+  if (r.cancelled) return 'Destino indisponível · ' + nexusNumber(r.cost) + ' créditos devolvidos';
+  return r.kind === 'convoy' ? 'Comboio entregue · +' + nexusNumber(r.food) + ' comida' : 'Projeto concluído · +' + r.boost + '% de produção de comida';
+}
+function resumeNexusEconomy(from) {
+  const now = Date.now(), elapsedMs = Math.max(0, now - from), cappedMs = Math.min(elapsedMs, OFFLINE_MAX_MS);
+  if (elapsedMs < 60000 && !(state.nexusOrders || []).some(o => o.finishAt <= now)) return null;
+  const summary = simulateOfflineTicks(state, Math.floor(cappedMs / TICK_MS), from);
+  summary.orders.push(...processNexusOrders(state, now, false));
+  return { elapsedMs, cappedMs, summary };
+}
+function nexusColonyEconomy(c) {
+  const pers = PERSONALITIES.find(p => p.id === c.personality) || PERSONALITIES[0];
+  const race = RACES.find(r => r.id === c.race) || RACES[0];
+  const prod = (5 + c.agriculture * .3 + c.itemBoosts.agriculture * 2) * pers.prod * race.bonuses.prod *
+    (1 + c.itemBoosts.industry * .1 + c.itemBoosts.mining * .1) * stateProductionMult(c).food * nexusFoodMultiplier(c);
+  const eat = c.population * .4, food = c.resources.food;
+  const net = prod - eat, cover = food / Math.max(1, eat);
+  const reason = net < 0 ? (cover < 1 ? 'Estoque crítico e produção abaixo do consumo' : 'O estoque está cobrindo um déficit de produção') :
+    (cover < 1 ? 'Estoque baixo, mas em recuperação' : 'A produção cobre o consumo');
+  return { food, net, cover, reason };
+}
+function nexusOrderButtons(c, now) {
+  return Object.entries(NEXUS_TYPES).map(([kind,t]) => {
+    const q = nexusQuote(c, kind), reason = nexusCondition(c, kind, q, now);
+    const effect = kind === 'convoy' ? '+' + nexusNumber(q.food) + ' comida na entrega' : '+22% da produção-base de comida · permanente';
+    return ['<button type="button" class="nexus-order-btn" data-nexus-kind="', kind, '" data-colony-id="', nexusEscape(c.id), '"', reason ? ' disabled' : '', '><strong>', t.icon, ' ', t.title, '</strong><span>', t.duration / 1000, ' s · ', nexusNumber(q.cost), ' créditos</span><small>', effect, '</small>', reason ? '<em>' + nexusEscape(reason) + '</em>' : '', '</button>'].join('');
+  }).join('');
+}
+function nexusDurationLeft(o, now) { return Math.max(0, Math.ceil((o.finishAt - now) / 1000)); }
 
 function updateOrdersPanel() {
   const el = document.getElementById('ordersList');
-  if (!state || !el) return;
-  const alive = aliveColonies();
-
-  // Summary
-  let criticalCount = 0, lowCount = 0, okCount = 0;
-  for (const c of alive) {
-    const needs = getColonyNeeds(c);
-    if (needs.some(n => n.severity === 'critical')) criticalCount++;
-    else if (needs.some(n => n.severity === 'low')) lowCount++;
-    else okCount++;
-  }
-
-  // Sort: critical first, then low, then ok
-  const sorted = alive.map(c => ({ c, needs: getColonyNeeds(c) }))
-    .sort((a, b) => {
-      const sev = n => n.some(x => x.severity === 'critical') ? 0 : n.some(x => x.severity === 'low') ? 1 : 2;
-      return sev(a.needs) - sev(b.needs);
-    });
-
-  const summaryHtml = `
-    <div class="orders-summary">
-      <div class="o-row"><span class="o-k">🔴 Críticas (precisando urgente)</span><span class="o-v" style="color:var(--danger)">${criticalCount}</span></div>
-      <div class="o-row"><span class="o-k">🟡 Em alerta</span><span class="o-v" style="color:var(--accent3)">${lowCount}</span></div>
-      <div class="o-row"><span class="o-k">🟢 Prósperas</span><span class="o-v" style="color:var(--success)">${okCount}</span></div>
-      <div class="o-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px;">
-        <span class="o-k">💰 Seus créditos</span><span class="o-v">${state.credits}</span>
-      </div>
-    </div>
-  `;
-
-  const cardsHtml = sorted.map(({ c, needs }) => {
-    const isCritical = needs.some(n => n.severity === 'critical');
-    const isWarning = !isCritical && needs.some(n => n.severity === 'low');
-    const cls = isCritical ? 'urgent' : isWarning ? 'warning' : '';
-    const stage = STAGES.find(s => s.id === c.stage);
-
-    const needsChips = needs.map(n => `
-      <span class="order-need-chip ${n.severity}">${n.icon} ${n.label}: <span class="need-val">${n.value}</span></span>
-    `).join('');
-
-    // Quick send buttons — only show recommended item if there's a recommendation
-    const quickBtns = needs.filter(n => n.recommend).slice(0, 4).map(n => {
-      const item = ITEMS.find(i => i.id === n.recommend);
-      if (!item) return '';
-      const cost = getItemCost(item);
-      const disabled = state.credits < cost ? 'disabled' : '';
-      return `<button class="order-quick-btn ${disabled}" data-colony-id="${c.id}" data-item="${item.id}" title="${item.desc}">
-        <span class="qicon">${item.icon}</span>
-        <span class="qcost">${cost}💰</span>
-      </button>`;
-    }).join('');
-
-    return `
-      <div class="order-card ${cls}" data-colony-id="${c.id}">
-        <div class="order-card-header">
-          <span class="order-card-name" style="color:${c.color}">${c.raceIcon || ''} ${c.personalityIcon} ${c.name}</span>
-          <span class="order-card-stage">${stage.name} · ${c.population}👤</span>
-        </div>
-        <div class="order-card-needs">${needsChips}</div>
-        ${quickBtns ? `<div class="order-quick-send">${quickBtns}</div>` : ''}
-      </div>
-    `;
+  if (!state || !el || !document.getElementById('ordersTab').classList.contains('active')) return;
+  nexusState(state);
+  const now = Date.now(), oldFocus = document.activeElement;
+  const focusKind = oldFocus?.dataset.nexusKind, focusId = oldFocus?.dataset.colonyId;
+  const a = aliveColonies().map(c => ({ c, ...nexusColonyEconomy(c) }));
+  a.sort((x,y) => ((x.cover >= 1) - (y.cover >= 1)) || (x.cover - y.cover) || (x.net - y.net));
+  const needs = a.filter(x => x.net < 0 || x.cover < 1);
+  const list = nexusExpand ? a : needs.slice(0,3);
+  const brief = state.nexusOrders.map(o => {
+    const colony = state.colonies.find(c => c.id === o.colonyId);
+    return '<div class="nexus-result"><strong>' + NEXUS_TYPES[o.kind].icon + ' ' + NEXUS_TYPES[o.kind].title + ' · ' + nexusEscape(colony?.name || 'Destino indisponível') + '</strong><span>' + nexusDurationLeft(o,now) + ' s</span></div>';
   }).join('');
-
-  el.innerHTML = summaryHtml + cardsHtml;
-
-  // Wire up quick-send buttons
-  el.querySelectorAll('.order-quick-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (btn.classList.contains('disabled')) {
-        showToast('❌ Créditos insuficientes!', 'danger');
-        return;
-      }
-      // Temporarily set selectedColonyId to this colony, send item, then restore
-      const prevSelected = selectedColonyId;
-      const prevPinned = pinnedColonyId;
-      selectedColonyId = btn.dataset.colonyId;
-      pinnedColonyId = null;
-      sendItem(btn.dataset.item);
-      // Restore (sendItem may have changed things)
-      if (prevPinned) pinnedColonyId = prevPinned;
-      selectedColonyId = prevSelected;
-    });
-  });
-  // Click on card body → open popup for that colony
-  el.querySelectorAll('.order-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.order-quick-btn')) return; // clicked button, not card
-      const id = card.dataset.colonyId;
-      const c = state.colonies.find(x => x.id === id);
-      if (c && c.alive) {
-        showColonyPopup(id);
-        centerOnColony(c);
-      }
-    });
+  const cards = list.map(x => {
+    const c = x.c, level = nexusFarmLevel(c), isCritical = x.cover < 1 && x.net < 0, net = Math.round(x.net * 10) / 10;
+    return ['<div class="order-card ',isCritical ? 'urgent' : '', '"><div class="order-card-header"><button type="button" class="nexus-colony-link" data-nexus-open="',nexusEscape(c.id),'">',nexusEscape(c.name),'</button><span class="order-card-stage">',nexusEscape(STAGES.find(s=>s.id===c.stage)?.name || 'Colônia'),' · ',nexusNumber(c.population),' 👤</span></div><p class="nexus-order-note">', x.reason, '</p><p class="nexus-order-note">Estoque: <strong>',nexusNumber(x.food),'</strong> · Saldo por turno: <strong>', net>=0 ? '+' : '',net.toLocaleString('pt-BR'),'</strong>',level ? ' · Agricultura assistida +' + Math.round(level * NEXUS_FARM_BOOST * 100) + '%' : '', '</p><div class="nexus-order-buttons">',nexusOrderButtons(c,now),'</div></div>'].join('');
+  }).join('');
+  const reports = state.nexusReports.slice(0,4).map(r => '<div class="nexus-result"><strong>' + nexusEscape(r.colonyName) + '</strong> · ' + nexusEscape(nexusReportLabel(r)) + '</div>').join('');
+  el.innerHTML = '<section class="nexus-orders"><header><b>GESTÃO DO NEXUS</b><span>' + state.nexusOrders.length + '/' + NEXUS_LIMIT + ' em andamento · ' + nexusNumber(state.credits) + ' créditos</span></header><p>As ordens usam tempo real e continuam mesmo com o jogo fechado.</p>' + brief +
+    '<header><b>' + (nexusExpand ? 'TODAS AS COLÔNIAS' : 'ATÉ 3 PRIORIDADES') + '</b></header>' + (cards || '<p>Nenhum alerta de abastecimento.</p>') +
+    '<button type="button" class="nexus-toggle">' + (nexusExpand ? 'Mostrar só prioridades' : 'Ver todas as colônias (' + a.length + ')') + '</button>' +
+    (reports ? '<header><b>ÚLTIMOS RESULTADOS</b></header>' + reports : '') + '</section>';
+  for (const btn of el.querySelectorAll('[data-nexus-kind]')) {
+    if (!btn.disabled && btn.dataset.nexusKind === focusKind && btn.dataset.colonyId === focusId) btn.focus({preventScroll:true});
+    btn.addEventListener('click', () => queueNexusOrder(state.colonies.find(c => String(c.id) === btn.dataset.colonyId), btn.dataset.nexusKind));
+  }
+  el.querySelector('.nexus-toggle').addEventListener('click', () => { nexusExpand = !nexusExpand; updateOrdersPanel(); });
+  for (const btn of el.querySelectorAll('[data-nexus-open]')) btn.addEventListener('click', () => {
+    const c = state.colonies.find(x => String(x.id) === btn.dataset.nexusOpen);
+    if (c) { showColonyPopup(c.id); centerOnColony(c); }
   });
 }
 
@@ -10340,6 +10431,9 @@ function startGame(savedState = null, colonyCount = 50) {
   localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
   const isLoadedSave = !!savedState;
   state = savedState || newGameState(colonyCount);
+  nexusHiddenAt = null;
+  nexusExpand = false;
+  nexusState(state);
   if (!state.market) state.market = Object.fromEntries(ITEMS.map(i => [i.id, 1]));
   selectedColonyId = null;
   pinnedColonyId = null;
@@ -10352,22 +10446,10 @@ function startGame(savedState = null, colonyCount = 50) {
   favoriteColonyIds = new Set();
   restoreFavorites();
 
-  // ----- Progresso offline -----
-  // Se estamos retomando um save, calcula quanto tempo real passou desde o
-  // último save e simula esse período de forma resumida (ver simulateOfflineTicks).
-  let offlineData = null;
-  if (isLoadedSave && state.lastRealTime) {
-    const elapsedMs = Math.max(0, Date.now() - state.lastRealTime);
-    if (elapsedMs >= 60000) { // só vale a pena mostrar se passou pelo menos 1 minuto
-      const cappedMs = Math.min(elapsedMs, OFFLINE_MAX_MS);
-      const offlineTicks = Math.floor(cappedMs / TICK_MS);
-      if (offlineTicks > 0) {
-        const summary = simulateOfflineTicks(state, offlineTicks);
-        offlineData = { elapsedMs, cappedMs, summary };
-      }
-    }
-  }
+  const offlineData = isLoadedSave && state.lastRealTime ? resumeNexusEconomy(state.lastRealTime) : null;
   state.lastRealTime = Date.now();
+  if (offlineData) saveSilent();
+  for (const order of state.nexusOrders) if (order.kind === 'convoy') launchNexusShip(order);
 
   document.getElementById('startScreen').style.display = 'none';
   document.getElementById('gameScreen').classList.add('active');
@@ -10402,7 +10484,7 @@ function startTick() {
     const now = performance.now();
     const dt = now - lastTick;
     lastTick = now;
-    if (gameSpeed > 0 && state) {
+    if (gameSpeed > 0 && state && nexusHiddenAt === null) {
       tickAccumulator += dt * gameSpeed;
       while (tickAccumulator >= TICK_MS) {
         tickAccumulator -= TICK_MS;
@@ -11143,7 +11225,7 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.6.14
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.7.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -11456,8 +11538,22 @@ document.getElementById('btnCloseLore').addEventListener('click', () => {
 // Salva silenciosamente ao esconder/fechar a aba, para que o cálculo de progresso
 // offline use o momento real em que o jogador saiu (e não só o último autosave de 15 turnos).
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && state && activeSlot) {
-    try { saveSilent(); } catch (e) {}
+  if (!state || !activeSlot) return;
+  if (document.visibilityState === 'hidden') {
+    if (nexusHiddenAt === null) nexusHiddenAt = Date.now();
+    saveSilent();
+  } else if (nexusHiddenAt !== null) {
+    const from = nexusHiddenAt;
+    nexusHiddenAt = null;
+    const offlineData = resumeNexusEconomy(from);
+    // Não executa de uma só vez os turnos de guerra/desastres do período oculto.
+    lastTick = performance.now();
+    tickAccumulator = 0;
+    if (offlineData) {
+      saveSilent();
+      updateUI();
+      showOfflineSummary(offlineData.elapsedMs, offlineData.cappedMs, offlineData.summary);
+    }
   }
 });
 window.addEventListener('beforeunload', () => {

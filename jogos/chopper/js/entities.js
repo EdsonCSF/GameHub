@@ -1,4 +1,4 @@
-import { sound } from './sound.js';
+import { sound } from './sound.js?v=3.2.1';
 import { addEffect } from './effects.js';
 // js/entities.js
 import { HDEF, NPC_DEF, NPC_ROUTES_MORNING, NPC_ROUTES_AFTERNOON, NPC_ROOM_ACTIONS, POI } from './data.js';
@@ -46,6 +46,7 @@ function spawnBird(G) {
   if (!backyard) return;
   const bx = backyard.x + backyard.w * 0.60;
   const by = backyard.y + backyard.h * 0.30;
+  sound('bird');
   G.npcs.push({
     type: 'bird', def: NPC_DEF.bird,
     x: bx, y: by, tx: bx, ty: by,
@@ -194,6 +195,7 @@ export function updateNPCs(G, dt) {
       if (npc.moveT > 0.5) {
         const roomActions = (NPC_ROOM_ACTIONS[npc.type] || {})[npc.roomId] || ["passear"];
         const chosenAction = roomActions[Math.floor(Math.random() * roomActions.length)];
+        if (npc.type==='cat' && chosenAction!=='passear') sound('cat');
         if (chosenAction === 'pegar_item') {
           npcDrop(G, npc);
           npc.moveT = 0;
@@ -255,6 +257,7 @@ export function spawnItem(G, roomId = null) {
     x: pos.x, y: pos.y, age: 0, maxAge: 25,
     collected: false, eaten: false, scale: 0, pulse: Math.random() * Math.PI * 2
   });
+  sound('hazard');
 }
 
 // --- EVENTO ALEATÓRIO ---

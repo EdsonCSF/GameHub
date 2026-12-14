@@ -28,6 +28,27 @@ export function drawActor(ctx,npc) {
   tile(ctx,actorsAtlas,base+(npc.walkFrame||0),4,2,-w/2,-w/2,w);
   ctx.restore();return true;
 }
+// The art is a side view: mirror it, never spin it on the floor.
+// Each source frame is anchored to the last opaque row of its paws.
+const dogPawRows=[99.5,99.5,100.5,99.5];
+export function drawGroundDog(ctx,dog,w){
+  if(!ready(dogArt)) return false;
+  const frame=dog.walkFrame??0, fw=dogArt.naturalWidth/4, fh=dogArt.naturalHeight;
+  const h=w*(fh/fw)*(1+(dog.breath||0));
+  const yPaw=dogPawRows[frame]*h/108;
+  ctx.save();
+  ctx.translate(dog.x,dog.y);
+  ctx.scale(dog.facing===-1?-1:1,1);
+  ctx.fillStyle='rgba(56,43,28,.21)';
+  ctx.beginPath();ctx.ellipse(0,-h*.13,w*.43,h*.21,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(53,38,23,.29)';
+  ctx.beginPath();ctx.ellipse(w*.04,-h*.025,w*.33,h*.092,0,0,Math.PI*2);ctx.fill();
+  if(dog.contamLv==='severe') ctx.filter='sepia(.65) hue-rotate(260deg) saturate(1.7)';
+  else if(dog.contamLv==='mild') ctx.filter='sepia(.43) saturate(1.25)';
+  ctx.drawImage(dogArt,frame*fw,0,fw,fh,-w/2,-yPaw,w,h);
+  ctx.restore();
+  return true;
+}
 export function drawDogBadge(ctx,x,y,w) {
  return tile(ctx,dogArt,0,4,1,x,y-w*.28,w,w*.56);
 }
