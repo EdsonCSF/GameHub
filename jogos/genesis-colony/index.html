@@ -30,7 +30,7 @@
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
-    touch-action: none;
+    touch-action: auto;
   }
   body {
     background:
@@ -638,6 +638,7 @@
     width: 100%; height: 100%;
     display: block;
     cursor: grab;
+    touch-action: none;
   }
   #mapCanvas:active { cursor: grabbing; }
 
@@ -755,6 +756,19 @@
   #btnToggleBorders.borders-off {
     color: var(--dim);
     border-color: var(--dim);
+  }
+
+  #mapActions { position:absolute; inset:8px auto auto 8px; z-index:41; display:flex; flex-wrap:wrap; gap:5px; max-width:calc(100% - 16px); }
+  #mapActions button { position:static; min-height:37px; padding:5px 10px; letter-spacing:0; white-space:nowrap; background:#12152e; backdrop-filter:none; }
+  #mapActions button[aria-pressed="true"] { border-color:#43bfb4; color:#d7fff8; background:#113134; }
+  #mapActions button[aria-pressed="false"] { color:#a7b4d2; }
+  #surveyLegend { display:none; position:absolute; left:8px; bottom:8px; z-index:25; pointer-events:none; gap:9px; padding:5px 8px; border:1px solid #2b3451; border-radius:6px; font-size:10px; color:#e1ebff; background:#101629; }
+  #surveyLegend span:nth-child(2) { color:#ff91a4; }
+  #surveyLegend span:nth-child(3) { color:#ffda86; }
+  #mapContainer[data-survey="true"] #surveyLegend { display:flex; }
+  #mapContainer #mapFiltersPanel { top:52px; }
+  @media (pointer:coarse) {
+    #zoomControls button, #mapFiltersPanel, #xrayLegend { backdrop-filter:none; }
   }
 
   /* Painel de filtros do Raio-X — só aparece quando o modo Raio-X está ligado. */
@@ -1048,7 +1062,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: max-height 0.25s ease;
+    /* A altura muda de uma vez para o canvas não esticar o quadro antigo. */
   }
   /* When the "map" tab is active, the body is collapsed — only the tab strip shows */
   #bottomPanel.collapsed {
@@ -1083,6 +1097,42 @@
     display: none;
   }
   .tab-content.active { display: block; }
+
+
+  /* Diretório de colônias */
+  #tabs { overflow-x: auto; scrollbar-width: thin; }
+  #tabs .tab { flex: 1 0 auto; min-width: 0; font-size: 10px; letter-spacing: 0; white-space: nowrap; }
+  @media (max-width: 560px) { #tabs .tab { min-width: 58px; padding-inline: 7px; } }
+  #coloniesTab { background: #131126; }
+  .directory-title { color: var(--accent); font-size: 14px; margin: 2px 0 4px; }
+  .directory-info { color: #b8b6d5; font-size: 11px; margin: 0 0 8px; }
+  .directory-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 124px);
+    align-items: end; gap: 8px; padding: 0 0 8px; }
+  .directory-filters label { min-width: 0; display: grid; gap: 3px; color: #c7c6de; font-size: 11px; }
+  .directory-filters input, .directory-filters select { width: 100%; min-height: 40px; min-width: 0;
+    padding: 7px; border: 1px solid #555077; border-radius: 6px; background: #22203d; color: #fff;
+    font: inherit; font-size: 14px; }
+  .directory-filters input:focus, .directory-filters select:focus, .directory-row:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: -2px; }
+  #directoryCount { color: #c7c6de; font-size: 11px; margin: 0 0 6px; }
+  #directoryList { display: grid; gap: 6px; }
+  .directory-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+    gap: 4px 5px; width: 100%; padding: 8px; border: 1px solid #3e395b; border-left: 4px solid var(--era);
+    border-radius: 7px; background: #211d38; color: #fff; text-align: left;
+    cursor: pointer; font: inherit; }
+  .directory-row:hover { background: #2b2549; }
+  .directory-row strong { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+  .directory-pop { font-size: 11px; white-space: nowrap; color: #dddaf3; }
+  .directory-identity { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px;
+    font-size: 11px; line-height: 1.35; color: #dddaf3; }
+  .directory-era { color: var(--era); font-weight: 750; }
+  .directory-biome::before { content: ''; display: inline-block; width: 8px; height: 8px;
+    margin-right: 4px; border-radius: 50%; background: var(--biome); }
+  .directory-status { padding: 2px 5px; border-radius: 4px; font-weight: 700; }
+  .directory-status.critical { color: #ffabb9; background: #592338; }
+  .directory-status.alert { color: #ffe09c; background: #4a3625; }
+  .directory-status.stable { color: #a9f8cd; background: #194132; }
+  .directory-status.ruin { color: #d7d4e4; background: #403b52; }
 
   /* Colony detail */
   .colony-header {
@@ -1800,7 +1850,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v2.7.0 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v2.8.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1871,20 +1921,11 @@
       <div id="tooltip"></div>
       <div id="toast"></div>
 
-      <!-- Botão toggle de linhas (guerra/comércio/vassalos/tensão/aliados).
-           Substitui o antigo painel de estágios — a distribuição de estágios
-           já está visível na aba Stats, então o mapa fica mais limpo. -->
-      <button id="btnToggleLines" title="Mostrar/ocultar linhas (guerra, comércio, vassalos, tensão)"> Lines: ON</button>
-
-      <!-- Botão modo Raio-X: transforma o mapa numa visão simplificada, com cada colônia
-           virando um ponto colorido pelo estágio (clique navega igual antes). Junto vem
-           um painel de filtros (raça / estágio / vínculo) para focar só no que importa. -->
-      <button id="btnToggleXray" title="Modo Raio-X: mostra colônias como pontos coloridos por estágio">🩻 X-Ray: OFF</button>
-
-      <!-- Botão toggle de fronteiras: mostra/oculta as zonas de influência (círculos)
-           ao redor das colônias Fortaleza+. Vassalos ganham seu próprio círculo,
-           estendendo visualmente o território da senhora. -->
-      <button id="btnToggleBorders" title="Mostrar/ocultar fronteiras (zona de influência das colônias Fortaleza+)">🛡️ Fronteiras: ON</button>
+      <div id="mapActions" aria-label="Camadas do mapa">
+        <button id="btnToggleLines" title="Mostrar ou ocultar ligações" aria-pressed="true">Ligações</button>
+        <button id="btnToggleXray" title="Mostrar ou ocultar o modo Raio-X" aria-pressed="false">Raio-X</button>
+        <button id="btnToggleBorders" title="Mostrar ou ocultar fronteiras" aria-pressed="true">Fronteiras</button>
+      </div>
 
       <div id="mapFiltersPanel">
         <div class="mf-title">FILTROS</div>
@@ -1903,6 +1944,7 @@
       </div>
 
       <div id="xrayLegend"></div>
+      <div id="surveyLegend" aria-hidden="true"><span>● Cor da era</span><span>▲ Crítica</span><span>■ Alerta</span></div>
 
       <div id="zoomControls">
         <button id="btnZoomIn" title="Aproximar">+</button>
@@ -1914,6 +1956,7 @@
     <div id="bottomPanel">
       <div id="tabs">
         <div class="tab active" data-tab="map">🗺️ Mapa</div>
+        <div class="tab" data-tab="colonies">🪐 Colônias</div>
         <div class="tab" data-tab="log">📜 Eventos</div>
         <div class="tab" data-tab="history">📖 História</div>
         <div class="tab" data-tab="orders">📮 Ordens</div>
@@ -1926,6 +1969,23 @@
           🗺️ Tela cheia do mapa ativada.<br>
           Toque nas colônias para ver detalhes. Use os botões +/− para zoom.
         </div>
+      </div>
+
+
+      <div class="tab-content" data-tab="colonies" id="coloniesTab">
+        <h2 class="directory-title">Diretório de colônias</h2>
+        <p class="directory-info">Compare eras, população e abastecimento. Toque em uma colônia para localizá-la e abrir os detalhes.</p>
+        <div class="directory-filters">
+          <label>Buscar colônia<input id="directoryQuery" type="search" placeholder="Nome, bioma, raça…" autocomplete="off"></label>
+          <label>Ordenar por<select id="directorySort">
+            <option value="era">Maior nível</option>
+            <option value="population">Maior população</option>
+            <option value="needs">Precisa de ajuda</option>
+            <option value="name">Nome (A–Z)</option>
+          </select></label>
+        </div>
+        <p id="directoryCount"></p>
+        <div id="directoryList"></div>
       </div>
 
       <div class="tab-content" data-tab="log" id="logTab">
@@ -1955,7 +2015,7 @@
     </div>
 
     <div class="footer">
-      <span>v2.7.0 · Genesis Colony</span>
+      <span>v2.8.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2813,7 +2873,9 @@ function addHighScore(score, data) {
 
 // ---------- RENDERING ----------
 const mapCanvas = document.getElementById('mapCanvas');
-const mapCtx = mapCanvas.getContext('2d');
+const mapCtx = mapCanvas.getContext('2d', { alpha: false });
+const mapUsesCompactGraphics = window.matchMedia('(pointer: coarse)');
+const canvasFrames = new WeakMap();
 const starfieldCanvas = document.getElementById('starfield');
 const starCtx = starfieldCanvas.getContext('2d');
 const menuBgCanvas = document.getElementById('menuBg');
@@ -3040,7 +3102,7 @@ let mapDrag = null;
 // "depth" feeling (far layers barely move, near layers move a lot).
 let prevMapOffset = null;
 let prevMapZoom = null;
-const MIN_ZOOM = 0.3;
+const MIN_ZOOM = 0.10;
 const MAX_ZOOM = 6.0;
 
 // Toggle global para mostrar/ocultar linhas de conexão (guerra/comércio/vassalos/tensão).
@@ -3075,23 +3137,36 @@ function colonyPassesFilters(c) {
   return true;
 }
 
+function fitCanvasBuffer(canvas, rect) {
+  if (!canvas || rect.width < 1 || rect.height < 1) return null;
+  const ratio = Math.min(window.devicePixelRatio || 1,
+    mapUsesCompactGraphics.matches ? 1.5 : 2, 2560 / Math.max(rect.width, rect.height));
+  const w = Math.max(1, Math.round(rect.width * ratio));
+  const h = Math.max(1, Math.round(rect.height * ratio));
+  const previous = canvasFrames.get(canvas);
+  if (previous && previous.width === rect.width && previous.height === rect.height &&
+      canvas.width === w && canvas.height === h) return previous;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const frame = { width: rect.width, height: rect.height, x: w / rect.width, y: h / rect.height };
+  canvas.getContext('2d').setTransform(frame.x, 0, 0, frame.y, 0, 0);
+  canvasFrames.set(canvas, frame);
+  if (canvas === mapCanvas) {
+    if (previous && state) {
+      mapOffset.x += (rect.width - previous.width) / 2;
+      mapOffset.y += (rect.height - previous.height) / 2;
+    }
+    prevMapOffset = null;
+    bgStars = bgDust = nebulae = distantPlanet = null;
+  } else if (canvas === menuBgCanvas) menuPlanets = null;
+  else if (canvas === starfieldCanvas) initStars();
+  return frame;
+}
+
 function resizeCanvases() {
-  const dpr = window.devicePixelRatio || 1;
-  [mapCanvas, starfieldCanvas, menuBgCanvas].forEach(c => {
-    if (!c) return;
-    const rect = c.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    c.width = rect.width * dpr;
-    c.height = rect.height * dpr;
-    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
-  });
-  if (stars.length === 0) initStars();
-  // Reset background stars, dust, nebulae and the distant planet on resize so they fill the new canvas size
-  bgStars = null;
-  bgDust = null;
-  nebulae = null;
-  distantPlanet = null;
-  menuPlanets = null;  // reset menu planets on resize
+  for (const canvas of [mapCanvas, starfieldCanvas, menuBgCanvas]) {
+    if (canvas) fitCanvasBuffer(canvas, canvas.getBoundingClientRect());
+  }
 }
 
 function initStars() {
@@ -3318,7 +3393,7 @@ function centerMapOnWorld() {
   const rect = mapCanvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return;
   // Larger fit zoom — we want colonies clearly visible from the start
-  const fitZoom = Math.min(rect.width / state.mapW, rect.height / state.mapH) * 1.28;
+  const fitZoom = Math.min(rect.width / state.mapW, rect.height / state.mapH) * 0.94;
   mapZoom = clamp(fitZoom, MIN_ZOOM, MAX_ZOOM);
   mapOffset.x = (rect.width - state.mapW * mapZoom) / 2;
   mapOffset.y = (rect.height - state.mapH * mapZoom) / 2;
@@ -6058,7 +6133,19 @@ function drawMap() {
   const rect = mapCanvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return;
   const t = performance.now() / 1000;
-  mapCtx.clearRect(0, 0, rect.width, rect.height);
+  const frame = fitCanvasBuffer(mapCanvas, rect);
+  if (!frame) return;
+  // Preenche todos os pixels físicos antes de redesenhar, inclusive na troca de abas.
+  mapCtx.setTransform(1, 0, 0, 1, 0, 0);
+  mapCtx.globalAlpha = 1;
+  mapCtx.globalCompositeOperation = 'source-over';
+  mapCtx.fillStyle = '#090b1d';
+  mapCtx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+  mapCtx.setTransform(frame.x, 0, 0, frame.y, 0, 0);
+  const compact = mapUsesCompactGraphics.matches;
+  const survey = mapZoom < 0.46;
+  const surveyFlag = String(survey && !xrayMode);
+  if (mapCanvas.parentElement.dataset.survey !== surveyFlag) mapCanvas.parentElement.dataset.survey = surveyFlag;
 
   // Camera delta since last frame — this is what drives the parallax shift on every
   // background layer below (far layers use a small fraction of it, near layers more).
@@ -6086,7 +6173,7 @@ function drawMap() {
 
   // 2) Animated nebula clouds — large organic soft-blob clouds that drift slowly, shift gently
   // with camera pan, and pulse in intensity over time. These are NOT the biomes — purely decorative.
-  drawBackgroundNebulae(rect, dx, dy, t);
+  if (!compact) drawBackgroundNebulae(rect, dx, dy, t);
 
   // 2b) 🪐 Planeta gigante distante — movimento próprio muito lento, quase parado.
   drawDistantPlanet(rect, dx, dy);
@@ -6097,11 +6184,11 @@ function drawMap() {
 
   // 3b) Fine near-field dust — strongest parallax, sells motion when panning fast, with a
   // subtle glow that flickers gently.
-  drawBackgroundDust(rect, dx, dy, t);
+  if (!compact) drawBackgroundDust(rect, dx, dy, t);
 
   // 3c) ☄️ Cometas ocasionais e 🚀 naves gigantes raras cruzando o fundo.
   drawComets(rect, t);
-  drawBgShips(rect, t);
+  if (!compact || !survey) drawBgShips(rect, t);
 
   // 4) Sci-fi grid (subtle, only visible at higher zoom levels for context)
   if (mapZoom > 0.5) {
@@ -6133,8 +6220,8 @@ function drawMap() {
     // Skip if completely offscreen
     if (p.x < -r || p.x > rect.width + r || p.y < -r || p.y > rect.height + r) continue;
     const grad = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-    grad.addColorStop(0, hexA(bc.color, 0.28));
-    grad.addColorStop(0.5, hexA(bc.color, 0.12));
+    grad.addColorStop(0, hexA(bc.color, survey ? 0.10 : 0.18));
+    grad.addColorStop(0.5, hexA(bc.color, survey ? 0.035 : 0.07));
     grad.addColorStop(1, hexA(bc.color, 0));
     mapCtx.fillStyle = grad;
     mapCtx.beginPath();
@@ -6527,10 +6614,15 @@ function drawMap() {
     }
   }
 
+  // Evita sobrepor nomes na visão geral. Selecionadas e favoritas têm prioridade.
+  const labelZones = [];
+  const labelCandidates = [];
+  const highestStageIdx = state.colonies.reduce((top, col) => isAliveColony(col)
+    ? Math.max(top, STAGES.findIndex(s => s.id === col.stage)) : top, 0);
   // Draw colonies
   for (const c of state.colonies) {
     if (!c.alive) continue;
-    const stage = STAGES.find(s => s.id === c.stage);
+    const stage = STAGES.find(s => s.id === c.stage) || STAGES[0];
     const p = worldToScreen(c.x, c.y);
     if (p.x < -100 || p.x > rect.width + 100 || p.y < -100 || p.y > rect.height + 100) continue;
 
@@ -6545,6 +6637,31 @@ function drawMap() {
     // é desenhado, e nenhuma linha de comércio/guerra liga a ela — ela fica sozinha.
     if (c.ghost) {
       drawGhostColony(c, p, r, t);
+      continue;
+    }
+
+    if (survey) {
+      // Usa a cor da era no núcleo e a forma do marcador para a situação.
+      const danger = c.economicState === 'survival', alert = c.economicState === 'stabilization';
+      const selected = c.id === selectedColonyId, favorite = favoriteColonyIds.has(c.id);
+      const radius = Math.min(9, 4 + STAGES.indexOf(stage) * .65);
+      mapCtx.fillStyle = stage.color;
+      mapCtx.strokeStyle = selected ? '#fff' : '#080d28';
+      mapCtx.lineWidth = selected ? 2.3 : 1.3;
+      mapCtx.beginPath(); mapCtx.arc(p.x, p.y, radius, 0, TAU);
+      mapCtx.fill(); mapCtx.stroke();
+      if (danger || alert || favorite) {
+        mapCtx.fillStyle = danger ? '#ff6f89' : '#ffd373';
+        const x = p.x + radius + 3, y = p.y - radius;
+        mapCtx.beginPath();
+        if (danger) { mapCtx.moveTo(x,y-4); mapCtx.lineTo(x+4,y+3); mapCtx.lineTo(x-4,y+3); }
+        else if (alert) { mapCtx.rect(x-2.5,y-2.5,5,5); }
+        else { mapCtx.arc(x,y,2.4,0,TAU); }
+        mapCtx.closePath(); mapCtx.fill();
+      }
+      if (selected || favorite || STAGES.indexOf(stage) === highestStageIdx) {
+        labelCandidates.push({c,p,y:p.y-radius-7,score:selected?3:favorite?2:1});
+      }
       continue;
     }
 
@@ -7489,7 +7606,6 @@ function drawMap() {
     const atWar = (c.lastWarTurn && Object.values(c.lastWarTurn).some(t => state.turn - t <= 15));
     if (atWar) sideIcons.push({ icon: '🚩', glow: 'rgba(255, 77, 109, 0.7)' });
     // Determine the highest stage currently alive on the planet
-    const highestStageIdx = Math.max(...state.colonies.filter(x => x.alive).map(x => STAGES.findIndex(s => s.id === x.stage)));
     const myStageIdx = STAGES.findIndex(s => s.id === c.stage);
     if (myStageIdx === highestStageIdx && myStageIdx > 0) {
       sideIcons.push({ icon: '⚜️', glow: 'rgba(255, 210, 63, 0.7)' });
@@ -7537,30 +7653,29 @@ function drawMap() {
       mapCtx.fillText(stage.icon || '●', p.x, p.y + 3);
     }
 
-    // Label — name above the colony, always visible (so you can find any colony)
-    // But skip if there's already a favorite star above (avoids overlap)
-    const isFav = favoriteColonyIds.has(c.id);
-    const labelSize = Math.max(9, 11 * Math.min(mapZoom, 1.3));
-    mapCtx.font = `700 ${labelSize}px sans-serif`;
-    mapCtx.textAlign = 'center';
-    mapCtx.textBaseline = 'alphabetic';
-    // Position: above if favorited (push star higher), else just above the colony
-    // If there's a favorite star, the name goes BELOW to avoid overlap
-    const labelY = isFav ? (p.y + r + 14) : (p.y - r - 6);
-    // Shadow for readability
-    mapCtx.fillStyle = 'rgba(0,0,0,0.7)';
-    mapCtx.fillText(c.name, p.x + 1, labelY + 1);
-    mapCtx.fillStyle = isFav ? '#ffd23f' : 'rgba(255,255,255,0.95)';
-    mapCtx.fillText(c.name, p.x, labelY);
-
-    // Population mini-display (always below if there's room)
-    if (mapZoom > 0.55) {
-      mapCtx.font = `${Math.max(8, 9 * Math.min(mapZoom, 1.2))}px sans-serif`;
-      mapCtx.fillStyle = focusInfo.color;
-      const popY = isFav ? (labelY + labelSize + 1) : (p.y + r + 14);
-      mapCtx.fillText(`${focusInfo.icon} ${c.population}`, p.x, popY);
-    }
+    labelCandidates.push({c,p,y:favoriteColonyIds.has(c.id) ? p.y+r+14 : p.y-r-7,
+      score:c.id===selectedColonyId?3:favoriteColonyIds.has(c.id)?2:0,
+      detail: mapZoom > .85 ? `${focusInfo.icon} ${c.population}` : ''});
   }
+
+  mapCtx.save();
+  mapCtx.font = '700 11px system-ui, sans-serif';
+  mapCtx.textAlign = 'center';
+  mapCtx.textBaseline = 'alphabetic';
+  mapCtx.lineJoin = 'round';
+  for (const {c,p,y,score,detail} of labelCandidates.sort((a,b)=>b.score-a.score)) {
+    const w = mapCtx.measureText(c.name).width + 10;
+    const box = [p.x - w/2, y-11, p.x+w/2, y+(detail?14:3)];
+    if (score < 3 && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
+        labelZones.some(z => box[0]<z[2] && box[2]>z[0] && box[1]<z[3] && box[3]>z[1]))) continue;
+    labelZones.push(box);
+    mapCtx.strokeStyle = 'rgba(6, 9, 25, .92)';
+    mapCtx.lineWidth = 3;
+    mapCtx.fillStyle = score === 2 ? '#ffdf80' : '#f4f5ff';
+    mapCtx.strokeText(c.name,p.x,y); mapCtx.fillText(c.name,p.x,y);
+    if (detail) { mapCtx.strokeText(detail,p.x,y+12); mapCtx.fillText(detail,p.x,y+12); }
+  }
+  mapCtx.restore();
 
   // Pulse rings (evolution / tech / hero events)
   for (let i = pulseRings.length - 1; i >= 0; i--) {
@@ -9183,7 +9298,71 @@ function updateUI() {
   updateStatsPanel();
   updateHistoryPanel();
   updateOrdersPanel();
+  updateColonyDirectory();
 }
+
+
+function normalizeDirectoryText(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function directoryRows(colonies, query, sort) {
+  const tokens = normalizeDirectoryText(query).trim().split(/\s+/).filter(Boolean);
+  const rows = [];
+  for (const c of colonies) {
+    const alive = isAliveColony(c);
+    const stage = alive ? getStageForColony(c, colonies) : STAGES.find(s => s.id === c.stage) || STAGES[0];
+    const biome = BIOMES.find(b => b.id === c.biome) || { name: c.biomeName || 'Bioma desconhecido', color: '#b5adc7' };
+    const species = RACES.find(r => r.id === c.race)?.name || c.raceName || '';
+    const inputs = alive ? nexusColonyEconomy(c) : null;
+    const critical = !!inputs && inputs.cover < 1 && inputs.net < 0;
+    const alert = !!inputs && !critical && (inputs.cover < 1 || inputs.net < 0);
+    const status = !alive ? 'Ruínas' : critical ? 'Crítica' : alert ? 'Alerta' : 'Estável';
+    const haystack = normalizeDirectoryText([c.name, stage.name, biome.name, species, status].join(' '));
+    if (!tokens.every(token => haystack.includes(token))) continue;
+    rows.push({c, stage, biome, species, inputs, status, statusClass: !alive ? 'ruin' : critical ? 'critical' : alert ? 'alert' : 'stable',
+      rank: alive ? STAGES.indexOf(stage) + 1 : 0, population: alive ? Math.max(0, c.population) : 0,
+      urgency: !alive ? -1 : critical ? 2 : alert ? 1 : 0});
+  }
+  return rows.sort((a, b) => {
+    const name = a.c.name.localeCompare(b.c.name, 'pt-BR');
+    if (sort === 'name') return name;
+    if (sort === 'population') return b.population - a.population || b.rank - a.rank || name;
+    if (sort === 'needs') return b.urgency - a.urgency ||
+      ((b.urgency > 0 && a.urgency === b.urgency) ? a.inputs.cover - b.inputs.cover : 0) ||
+      b.rank - a.rank || b.population - a.population || name;
+    return b.rank - a.rank || b.population - a.population || name;
+  });
+}
+
+function updateColonyDirectory(force = false) {
+  const tab = document.getElementById('coloniesTab');
+  if (!state || !tab?.classList.contains('active')) return;
+  const list = document.getElementById('directoryList');
+  if (!force && list.contains(document.activeElement)) return;
+  const query = document.getElementById('directoryQuery').value;
+  const sort = document.getElementById('directorySort').value;
+  const rows = directoryRows(state.colonies, query, sort);
+  document.getElementById('directoryCount').textContent = rows.length + ' de ' + state.colonies.length + ' colônias';
+  const markup = rows.map(({c, stage, biome, species, status, statusClass, rank, population}) =>
+    `<button type="button" class="directory-row" data-directory-open="${nexusEscape(c.id)}" style="--era:${rank ? stage.color : '#aaa5bc'};--biome:${/^#[a-f0-9]{6}$/i.test(biome.color) ? biome.color : '#b5adc7'}">
+      <strong>${nexusEscape(c.name)}</strong><span class="directory-pop">${nexusNumber(population)} hab.</span>
+      <span class="directory-identity"><span class="directory-era">${rank ? 'Nv. ' + rank + ' · ' : ''}${nexusEscape(stage.name)}</span>
+      <span class="directory-biome">${nexusEscape(biome.name)}</span>
+      ${species ? '<span>' + nexusEscape(species) + '</span>' : ''}
+      <span class="directory-status ${statusClass}">${status}</span></span>
+    </button>`).join('') || '<p class="directory-info">Nenhuma colônia encontrada. Tente outro termo.</p>';
+  if (list.dataset.renderKey !== markup) { list.dataset.renderKey = markup; list.innerHTML = markup; }
+}
+
+document.getElementById('directoryQuery').addEventListener('input', () => updateColonyDirectory(true));
+document.getElementById('directorySort').addEventListener('change', () => updateColonyDirectory(true));
+document.getElementById('directoryList').addEventListener('click', event => {
+  const button = event.target.closest('[data-directory-open]');
+  if (!button || !state) return;
+  const c = state.colonies.find(x => String(x.id) === button.dataset.directoryOpen);
+  if (c) { pinnedColonyId = null; showColonyPopup(c.id); centerOnColony(c); }
+});
 
 // updateColonyPanel is now a no-op — colony details are shown in the floating popup only.
 // Kept as an empty function for backward compatibility with existing call sites.
@@ -10227,7 +10406,7 @@ function setupMapInput() {
     btnToggleLines.addEventListener('click', () => {
       try { playClickSound(); } catch (e) {}
       showConnectionLines = !showConnectionLines;
-      btnToggleLines.textContent = showConnectionLines ? ' Lines: ON' : ' Lines: OFF';
+      btnToggleLines.setAttribute('aria-pressed', String(showConnectionLines));
       btnToggleLines.classList.toggle('lines-off', !showConnectionLines);
     });
   }
@@ -10240,7 +10419,7 @@ function setupMapInput() {
   const filterShowBordersChk = document.getElementById('filterShowBorders');
   function syncBordersUI() {
     if (btnToggleBorders) {
-      btnToggleBorders.textContent = showBorders ? '🛡️ Fronteiras: ON' : '🛡️ Fronteiras: OFF';
+      btnToggleBorders.setAttribute('aria-pressed', String(showBorders));
       btnToggleBorders.classList.toggle('borders-off', !showBorders);
     }
     if (filterShowBordersChk) filterShowBordersChk.checked = showBorders;
@@ -10298,7 +10477,7 @@ function setupMapInput() {
     btnToggleXray.addEventListener('click', () => {
       try { playClickSound(); } catch (e) {}
       xrayMode = !xrayMode;
-      btnToggleXray.textContent = xrayMode ? '🩻 X-Ray: ON' : '🩻 X-Ray: OFF';
+      btnToggleXray.setAttribute('aria-pressed', String(xrayMode));
       btnToggleXray.classList.toggle('xray-on', xrayMode);
       if (mapFiltersPanel) mapFiltersPanel.classList.toggle('visible', xrayMode);
       if (xrayLegend) xrayLegend.classList.toggle('visible', xrayMode);
@@ -10397,22 +10576,12 @@ function switchTab(tabId) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   document.querySelectorAll('.tab-content').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   const panel = document.getElementById('bottomPanel');
-  // When "map" tab is active, collapse the bottom panel to give the canvas full space.
-  if (tabId === 'map') {
-    panel.classList.add('collapsed');
-    // Restore default zoom and recenter the map
-    if (state) {
-      centerMapOnWorld();
-      // Resize canvas in case the layout shift changed available space
-      requestAnimationFrame(() => resizeCanvases());
-    }
-  } else {
-    panel.classList.remove('collapsed');
-    // After expanding, resize canvas too
-    requestAnimationFrame(() => resizeCanvases());
-  }
+  // Preserva zoom e ponto de observação; só o tamanho do canvas muda.
+  panel.classList.toggle('collapsed', tabId === 'map');
+  resizeCanvases();
   // Refresh the tab content on demand
   if (tabId === 'orders') updateOrdersPanel();
+  else if (tabId === 'colonies') updateColonyDirectory(true);
   else if (tabId === 'stats') updateStatsPanel();
   else if (tabId === 'history') updateHistoryPanel();
   else if (tabId === 'log') updateLogPanel();
@@ -10466,6 +10635,7 @@ function startGame(savedState = null, colonyCount = 50) {
   switchTab('map');
 
   requestAnimationFrame(() => {
+    resizeCanvases();
     resizeCanvases();
     centerMapOnWorld();
     updateUI();
@@ -11225,7 +11395,7 @@ window.addEventListener('resize', () => {
   }
 });
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.7.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 2.8.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
