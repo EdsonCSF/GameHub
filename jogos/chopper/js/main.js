@@ -1,11 +1,11 @@
-import { paintPhases } from './phase-ui.js?v=3.2.1';
+import { paintPhases } from './phase-ui.js?v=3.3.0';
 import { drawControlPreviews, drawGroundDog } from './art.js?v=3.2.1';
 import { audioEnabled, toggleAudio, unlockAudio, sound } from './sound.js?v=3.2.1';
 // js/main.js
 import { PHASES, SHOP_DB } from './data.js';
 import { loadPlayer, getPlayer, earnGold, hasUpgrade, addOwned, addUpgrade, savePlayer } from './player.js';
 import { notify, setText } from './utils.js';
-import { startGame, playerAction, setShowScreen, exitGame } from './game.js?v=3.2.1';
+import { startGame, playerAction, setShowScreen, exitGame } from './game.js?v=3.3.0';
 
 let AW = 480, AH = 854;
 const APP = document.getElementById('app');
@@ -75,11 +75,12 @@ function animMenuDog() {
   const cv = document.getElementById('menuCv');
   if (!cv) return;
 
-  const sz = Math.min(AW * 0.35, 130);
+  const sz = Math.round(Math.min(AW * .59, AH * .32, 225));
+  const height = Math.round(sz * .72);
   cv.width = sz;
-  cv.height = sz;
+  cv.height = height;
   cv.style.width = sz + 'px';
-  cv.style.height = sz + 'px';
+  cv.style.height = height + 'px';
 
   let t = 0;
   if (menuAnimID) cancelAnimationFrame(menuAnimID);
@@ -90,9 +91,9 @@ function animMenuDog() {
 
     t = ts / 1000;
     const ctx = cv.getContext('2d');
-    ctx.clearRect(0, 0, sz, sz);
+    ctx.clearRect(0, 0, sz, height);
 
-    drawGroundDog(ctx,{x:sz*.5,y:sz*.80,breath:Math.sin(t*2.2)*.017},sz*.92);
+    drawGroundDog(ctx,{x:sz*.5,y:height*.88,breath:Math.sin(t*2.2)*.017},sz*.92);
 
     menuAnimID = requestAnimationFrame(f);
   }

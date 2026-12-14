@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 4 13C-1 8 6 1 12 7 18 1 25 8 20 13z" fill="#f4786d" stroke="#80392c" stroke-width="1.6"/><path d="M5 9q1-3 4-2" fill="none" stroke="#ffcab0" stroke-width="1.7" stroke-linecap="round"/></symbol>
+<symbol id="bone" viewBox="0 0 24 24"><path d="M6 8a3 3 0 1 1 3-4l6 4a3 3 0 1 1 3 5 3 3 0 1 1-3 4l-6-4a3 3 0 1 1-3-5z" fill="#ffe9ba" stroke="#9e673c" stroke-width="1.6"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffc649" stroke="#995e27" stroke-width="1.7"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff3a3" stroke-width="1.7"/><path d="m11 8 2-1v9m-3 0h6" fill="none" stroke="#a76622" stroke-linecap="round" stroke-width="1.5"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffcd57" stroke="#985923" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0zM6 6H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v4m-3 2h6" fill="#ffd664" stroke="#935427" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</defs></svg>

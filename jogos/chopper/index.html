@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Chopper: Não Come Isso!</title>
-<link rel="stylesheet" href="css/style.css?v=3.2.1">
+<link rel="stylesheet" href="css/style.css?v=3.3.0">
 </head>
 <body>
 <div id="app">
@@ -15,19 +15,19 @@
       <div class="game-title"><h1>CHOPPER</h1><h2>Não Come Isso!</h2></div>
       <canvas id="menuCv"></canvas>
       <div class="stats-bar">
-        <div class="stat-i"><span class="stat-label">Moedas</span><span id="mGold">0</span></div>
+        <div class="stat-i"><span class="stat-label"><svg aria-hidden="true"><use href="arte/placar-cartoon.svg#coin"/></svg>Moedas</span><span id="mGold">0</span></div>
         <div class="sdiv"></div>
-        <div class="stat-i"><span class="stat-label">XP</span><span id="mXP">0</span></div>
+        <div class="stat-i"><span class="stat-label"><svg aria-hidden="true"><use href="arte/placar-cartoon.svg#star"/></svg>XP</span><span id="mXP">0</span></div>
         <div class="sdiv"></div>
-        <div class="stat-i"><span class="stat-label">Nível</span><span id="mLv">1</span></div>
+        <div class="stat-i"><span class="stat-label"><svg aria-hidden="true"><use href="arte/placar-cartoon.svg#trophy"/></svg>Nível</span><span id="mLv">1</span></div>
       </div>
       <div class="xp-wrap">
         <div class="xp-lbl">XP para próximo nível</div>
         <div class="xp-bg"><div class="xp-fill" id="mXpBar" style="width:0%"></div></div>
       </div>
-      <button class="mbtn btn-play" id="btnPlay">Jogar</button>
+      <button class="mbtn btn-play" id="btnPlay"><span class="play-mark" aria-hidden="true"></span>Jogar</button>
       <button class="mbtn btn-shop" id="btnShop">Loja</button>
-      <div class="ver-tag">Chopper v3.2.1</div>
+      <div class="ver-tag">Chopper v3.3.0</div>
     </div>
   </div>
 
@@ -36,7 +36,7 @@
     <section class="phase-shell" aria-labelledby="trailTitle">
       <header class="phase-head"><button class="trail-back" id="backFromPhases" type="button">Voltar</button><span class="trail-sticker">Chopper</span></header>
       <div class="trail-intro">
-        <div><h2 id="trailTitle">Escolha a fase!</h2><p>Proteja o Chopper e libere a próxima aventura.</p></div>
+        <div><h2 id="trailTitle">Escolha a fase!</h2><p>Complete um desafio para liberar o próximo.</p></div>
         <span class="trail-mascot" aria-hidden="true"></span>
       </div>
       <div class="trail-grid" id="phGrid"></div>
@@ -45,7 +45,7 @@
 
   <!-- LOJA -->
   <div id="shopScreen" class="screen">
-    <div style="background:linear-gradient(180deg,#1a0533,#2d0a5c);padding:13px;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;overflow-y:auto;">
+    <div class="shop-shell">
       <div class="sh-title">Loja</div>
       <div class="sh-gold"><span id="shGold">0</span> moedas</div>
       <div class="sh-tabs" id="shTabs"></div>
@@ -103,6 +103,6 @@
   <div id="notif"></div>
 </div>
 
-<script type="module" src="js/main.js?v=3.2.1"></script>
+<script type="module" src="js/main.js?v=3.3.0"></script>
 </body>
 </html>

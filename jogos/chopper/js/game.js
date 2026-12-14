@@ -7,7 +7,7 @@ import { buildRoomRects, buildDoorRects, getRoomId, accessibleRooms, randomPosIn
 import { spawnNPCs, spawnItem, triggerEvent, collectItem, updateNPCs, useAction } from './entities.js?v=3.2.1';
 import { addFloat, updateFloats, floats, notify } from './utils.js';
 import { hasUpgrade, getPlayer, earnGold, earnXP, updateStats, setStars } from './player.js';
-import { drawHouse, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js?v=3.2.1';
+import { drawHouse, drawDoors, drawPOIs, drawItems, drawNPCs, drawChopper, drawFloats, renderHudTop } from './rendering.js?v=3.3.0';
 
 // Expose addFloat globally so helpers inside game.js can call it
 window._addFloat = (...args) => addFloat(...args);

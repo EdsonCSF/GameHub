@@ -8,17 +8,20 @@ const art = (name) => {
   img.src = new URL('../arte/' + name, import.meta.url).href;
   return img;
 };
-const houseArt = art('casa.webp');
+const houseArt = art('casa-cartoon.webp');
+const legacyHouse = art('casa.webp');
+const doorArt = art('porta-cartoon.svg');
 const loaded = img => img.complete && img.naturalWidth > 0;
 
 export function drawHouse(ctx, rooms, doors, W, H) {
-  if (!loaded(houseArt)) { drawRooms(ctx, rooms, W, H); return; }
-  ctx.drawImage(houseArt, 0, 0, W, H);
+  const background=loaded(houseArt)?houseArt:legacyHouse;
+  if (!loaded(background)) { drawRooms(ctx, rooms, W, H); return; }
+  ctx.drawImage(background, 0, 0, W, H);
   const vertical = doors.filter(d => d.cx === W/2).sort((a,b) => a.y-b.y);
   const horizontal = doors.filter(d => d.cy === H/2).sort((a,b) => a.x-b.x);
   ctx.save();
   for (const [ver, mid, total, gaps] of [[true,W/2,H,vertical],[false,H/2,W,horizontal]]) {
-    for (const [color, width] of [['#394638',9],['#e7d3b4',4]]) {
+    for (const [color, width] of [['#78432b',9],['#eac28c',4]]) {
       ctx.strokeStyle=color; ctx.lineWidth=width;
       let last=0;
       const segment=(start,end) => {
@@ -33,14 +36,14 @@ export function drawHouse(ctx, rooms, doors, W, H) {
       segment(last,total);
     }
   }
-  ctx.strokeStyle='#394638'; ctx.lineWidth=6; ctx.strokeRect(3,3,W-6,H-6);
+  ctx.strokeStyle='#78432b'; ctx.lineWidth=6; ctx.strokeRect(3,3,W-6,H-6);
   for (const [i,room] of rooms.entries()) {
     const title=MAP.rooms[i].name;
     ctx.font='bold 13px system-ui';
     const x=room.x+11, y=room.y+room.h-31;
     rrect(ctx,x,y,ctx.measureText(title).width+18,22,8);
-    ctx.fillStyle='rgba(26,38,31,.87)'; ctx.fill();
-    ctx.fillStyle='#fff5e4'; ctx.textBaseline='middle'; ctx.textAlign='left';
+    ctx.fillStyle='#fff3db'; ctx.fill(); ctx.strokeStyle='#925333'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#593224'; ctx.textBaseline='middle'; ctx.textAlign='left';
     ctx.fillText(title,x+9,y+11);
   }
   ctx.restore();
@@ -123,6 +126,17 @@ export function drawDoors(ctx, doors) {
     ctx.save();
     const { x, y, w, h } = d;
     const r = Math.min(w, h) * 0.22;
+    if (loaded(doorArt)) {
+      const side=Math.max(26,Math.min(36,Math.max(w,h)*.70));
+      const dx=x+(w-side)/2,dy=y+(h-side)/2;
+      ctx.drawImage(doorArt,dx,dy,side,side);
+      if(d.blocked&&d.timer>0){
+        ctx.fillStyle='#9d3028'; rrect(ctx,dx-1,dy+side-9,side+2,13,5);ctx.fill();
+        ctx.fillStyle='#fff5df';ctx.font='800 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(Math.ceil(d.timer)+'s',x+w/2,dy+side-3);
+      }
+      ctx.restore();return;
+    }
     rrect(ctx, x, y, w, h, r);
     ctx.fillStyle = d.blocked ? 'rgba(160,25,25,0.95)' : 'rgba(80,50,20,0.88)';
     ctx.fill();
@@ -361,12 +375,13 @@ export function drawFloats(ctx, floats) {
 }
 
 const hudFields=new WeakMap();
+const badgeSprite=new URL('../arte/placar-cartoon.svg',import.meta.url).href;
 export function renderHudTop(G) {
  const h=document.getElementById('hudTop');
  if(!G.running)return;
  let f=hudFields.get(h);
  if(!f){
-   h.innerHTML='<canvas id="hudPortrait" width="48" height="48" aria-hidden="true"></canvas><div class="hud-main"><div class="hud-meter"><span>Contam.</span><div class="hud-fill-track"><div id="hudFill"></div></div><b id="hudPercent">0%</b></div><div class="hud-counts"><span id="hudSaved"></span><span id="hudEaten"></span><span id="hudGold"></span></div></div><time id="hudClock"></time><button class="hud-option" id="hudAudio" type="button">Som</button><button class="hud-option" id="btnExitGame" type="button">Sair</button>';
+   h.innerHTML='<canvas id="hudPortrait" width="48" height="48" aria-hidden="true"></canvas><div class="hud-main"><div class="hud-meter"><span>Contam.</span><div class="hud-fill-track"><div id="hudFill"></div></div><b id="hudPercent">0%</b></div><div class="hud-counts"><span class="hud-chip"><svg aria-hidden="true"><use href="'+badgeSprite+'#heart"/></svg><span id="hudSaved"></span></span><span class="hud-chip"><svg aria-hidden="true"><use href="'+badgeSprite+'#bone"/></svg><span id="hudEaten"></span></span><span class="hud-chip"><svg aria-hidden="true"><use href="'+badgeSprite+'#coin"/></svg><span id="hudGold"></span></span></div></div><div class="hud-tools"><button class="hud-option" id="hudAudio" type="button">Som</button><button class="hud-option" id="btnExitGame" type="button">Sair</button></div><time id="hudClock" aria-label="Tempo restante"></time>';
    const find=id=>h.querySelector('#'+id);
    f={fill:find('hudFill'),percent:find('hudPercent'),saved:find('hudSaved'),eaten:find('hudEaten'),gold:find('hudGold'),clock:find('hudClock'),audio:find('hudAudio'),portrait:find('hudPortrait')};
    const audio=()=>{const on=audioEnabled();f.audio.textContent=on?'Som':'Mudo';f.audio.setAttribute('aria-pressed',String(on));f.audio.setAttribute('aria-label',on?'Desligar som':'Ligar som');};
@@ -381,7 +396,7 @@ export function renderHudTop(G) {
  const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
  txt(f.percent,found+'%');txt(f.saved,'Salvos '+G.saved);txt(f.eaten,'Comeu '+G.eaten);txt(f.gold,'Moedas '+G.gold);
  txt(f.clock,Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
- f.clock.style.color=sec<30?'#ff997f':'#ffe9b4';
+ f.clock.style.color=sec<30?'#ff997f':'#fff2bf';
  f.fill.style.width=found+'%';f.fill.style.background=found>=60?'#ff806e':found>=30?'#efbc74':'#86e9a6';
  const c=f.portrait.getContext('2d');c.clearRect(0,0,48,48);drawDogBadge(c,3,24,42);
 }

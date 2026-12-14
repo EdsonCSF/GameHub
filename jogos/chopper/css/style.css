@@ -362,3 +362,92 @@ html,body{touch-action:auto;background:#132019;color:#fbf4df}
  .phase-shell{padding-left:9px;padding-right:9px}.trail-grid{gap:11px 8px}.trail-stars svg{width:12px;height:12px}
  .trail-intro{padding-left:8px;padding-right:64px}.trail-status{padding:3px 4px}.trail-info{padding-left:6px;padding-right:6px}
 }
+
+/* 3.3.0 — Chopper de volta à cozinha: papel creme, madeira e botões de brinquedo. */
+:root{--ch-ink:#592e20;--ch-frame:#a25a32;--ch-milk:#fff4db;--ch-gold:#ffcf59;--ch-blue:#a8def3}
+html,body{background:#2b1a15;color:var(--ch-ink)}
+#app{background:#d6a772}
+#menuScreen,#phaseScreen{--cart-ink:var(--ch-ink);--cart-cream:var(--ch-milk);--cart-gold:var(--ch-gold)}
+#menuScreen{
+ background:#dcb789 url('../arte/cozinha-menu.webp') center center/cover no-repeat;
+ justify-content:flex-end;
+}
+.menu-content{width:100%;height:100%;justify-content:flex-end;gap:2px;padding:37px 12px clamp(13px,3.2vh,32px)}
+.game-title{margin-bottom:auto;margin-top:clamp(7px,5vh,49px);padding:0 2px}
+.game-title h1{font-size:clamp(42px,13vw,80px);letter-spacing:.015em;color:#ffdd70;-webkit-text-stroke:3px #65341c;
+ text-shadow:1px 4px 0 #723c23,0 0 2px #fff7dd,2px 7px 0 #f9f0da,-2px -2px 0 #fff7dd}
+.game-title h2{margin:5px auto 0;padding:5px 18px;background:linear-gradient(#ee8567,#d64f39);border:2px solid #77391e;color:#fff5df;text-shadow:0 2px #71341d;box-shadow:0 3px 0 #783a24;font-size:clamp(16px,5vw,25px)}
+#menuCv{flex:none;margin:0 auto auto}
+#menuScreen .stats-bar{width:min(89%,330px);justify-content:space-evenly;padding:8px 9px;background:#fff4df;border:2px solid #824c30}
+.stat-label{color:#854d2f}.stat-i{align-items:center;font-size:16px;color:#592e20}
+#menuScreen .xp-wrap{width:min(83%,300px);margin:2px 0 5px}
+#menuScreen .xp-lbl,#menuScreen .ver-tag{color:#582f1f;text-shadow:0 1px #fff3d8}
+#menuScreen .xp-bg{height:10px;background:#8b5834;border:1px solid #fff0ca}
+#menuScreen .xp-fill{background:linear-gradient(#ffe98d,#ffad34)}
+#menuScreen .mbtn{min-height:46px;width:min(83%,300px);padding:8px 12px;border-radius:16px;font-size:clamp(17px,5.6vw,27px);letter-spacing:.05em;line-height:1.1}
+#menuScreen .btn-play{background:linear-gradient(#ffea8e,#ffbd38 58%,#f5a42e);color:#673714;border-color:#895127;box-shadow:0 4px #8e4c26,inset 0 2px #fff1a9}
+#menuScreen .btn-shop,#menuScreen .sound-option{background:linear-gradient(#a1dd70,#4ca54f);color:#fff9e7;border-color:#2d673c;text-shadow:0 1px #285637}
+.play-mark{display:inline-block;width:.67em;height:.77em;margin-right:9px;vertical-align:-.02em;background:#8a4a21;clip-path:polygon(0 0,100% 50%,0 100%)}
+.phase-shell{
+ padding:12px clamp(9px,3.5vw,22px) 22px;
+ background:radial-gradient(circle,#b5753210 1.2px,transparent 2px) 0 0/18px 18px,linear-gradient(150deg,#ffedbc,#fbe4b3 54%,#e9bd81);
+}
+.phase-head{max-width:570px;margin:0 auto 10px}
+.trail-sticker{background:#ffd759;color:#783e22;border-color:#8c4c2a;box-shadow:0 2px #a96538}
+.trail-back{border-color:#8d4e29;background:linear-gradient(#fff3c8,#fbd693);box-shadow:0 3px #a8673b;color:#5a3323}
+.trail-intro{max-width:570px;margin:0 auto 12px;padding:5px 0 7px;text-align:center;background:none;border:0;box-shadow:none;min-height:0}
+.trail-intro::after,.trail-mascot{display:none}
+.phase-shell .trail-intro h2{margin:0 0 8px;line-height:1.05;font-size:clamp(24px,7.3vw,43px);color:#ffe082;
+ -webkit-text-stroke:2.5px #794322;paint-order:stroke fill;text-shadow:0 3px #9e5931}
+.trail-intro p{color:#63412d;font-size:clamp(10px,3.2vw,14px)}
+.trail-grid{gap:12px 10px}
+.trail-card,.trail-locked{
+ --phase-tint:#edac63; color:#592e20;background:#fff7e6;border:2px solid #9a623c;
+ border-radius:13px;box-shadow:0 3px #a36b41;
+}
+.trail-card[data-phase="2"]{--phase-tint:#f3aa80}
+.trail-card[data-phase="3"]{--phase-tint:#9acb7a}
+.trail-card[data-phase="4"]{--phase-tint:#f2a47d}
+.trail-card[data-phase="5"]{--phase-tint:#a6cbd0}
+.trail-card[data-phase="6"]{--phase-tint:#a9cd8b}
+.trail-card.trail-next{border-color:#a45e25;box-shadow:0 3px #ac6b36,0 0 0 2px #ffc765}
+.trail-art{aspect-ratio:2.09/1;border-bottom:2px solid #a6673d}
+.trail-locked img{filter:saturate(.84) brightness(.94)}
+.trail-number{min-width:27px;height:27px;transform:none;background:linear-gradient(#ffed9f,#ffc458);color:#673719;border-color:#9a5929;box-shadow:0 2px #9a592999}
+.trail-info{color:#592e20;background:linear-gradient(142deg,#fff9eb 45%,color-mix(in srgb,var(--phase-tint) 18%,#fff9ea));padding:7px}
+.trail-info strong{color:#592e20;font-size:clamp(13px,4.1vw,19px)}
+.trail-info small{color:#654b36;font-size:clamp(9px,2.85vw,12px);min-height:2.4em}
+.trail-meta{gap:3px;flex-wrap:nowrap}
+.trail-timer,.trail-status{display:inline-flex;gap:2px;align-items:center;white-space:nowrap;line-height:1;font:800 clamp(8px,2.55vw,11px)/1 system-ui;text-transform:none}
+.trail-timer{position:static;height:auto;padding:3px 4px;border:0;box-shadow:none;background:#f4e3c4;color:#653b27;font-variant-numeric:tabular-nums}
+.trail-status{padding:3px 4px;border:1px solid #72955c;background:#d3edb7;color:#315021}
+.trail-locked .trail-status{color:#7c3329;background:#ffe1cc;border-color:#c78065}
+.trail-timer svg,.trail-status svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.trail-status svg{fill:#ffc951}.trail-locked .trail-status svg{fill:none}
+.trail-stars{min-height:15px}.trail-stars svg{stroke:#8b5832}
+#gameScreen #cvWrap{background:radial-gradient(#f6d9a7,#9d633e)}
+#gameScreen #gCv{border-radius:8px;box-shadow:0 0 0 2px #b66a3b,0 0 0 4px #f9cf80}
+#hudTop,#hudBot{background:#653a28;border-color:#eab36a}
+#hudTop{padding:4px 7px 10px;min-height:59px;position:relative;gap:6px}
+#hudPortrait{width:40px;height:40px;background:#9bd3e1;border:2px solid #f7ca6d;box-shadow:0 2px #42261b;flex:none}
+.hud-meter,.hud-counts{color:#fff3dc}.hud-meter{font-size:10px}.hud-counts{font-size:9px}
+.hud-tools{display:flex;gap:4px;margin-left:3px}.hud-option{border:1px solid #9c6a41;background:#487941;font-size:10px;padding:6px;color:white}
+#btnExitGame{background:#b5493b} #hudClock{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font-size:17px;padding:2px 8px;background:#6d3d25;border:2px solid #facb77;border-radius:9px;line-height:1;text-align:center;box-shadow:0 2px 2px #462b24}
+#hudBot{background:#673e2a;padding:5px 7px 7px}
+.ab{background:linear-gradient(#a6e2f8,#5da6d3);border:2px solid #214f71;box-shadow:0 2px #365875,inset 0 1px #fff7}
+#abDistract{background:linear-gradient(#ffec94,#f9b64e);border-color:#966026;box-shadow:0 2px #875429}
+#abMedicine{background:linear-gradient(#c9eea8,#71b861);border-color:#386634;box-shadow:0 2px #386634}
+.ab-lbl{font:900 10px/1.1 system-ui;color:#192f3b;text-transform:uppercase}.ab-icon{filter:drop-shadow(0 1px 1px #66392055)}
+.ab-cnt{background:#a83d31;color:#fff4df;padding:1px 4px;border-radius:7px;border:1px solid #f9db92}.cd-bar{background:#6e3521}
+.tut-box{background:#fff3d8;border-color:#a7683a;box-shadow:0 5px #63351e}.tut-title{color:#653722}.tut-txt{color:#553d2d}.tut-btn{background:#ffce60;color:#5f361e}
+#shopScreen{background:#efc286;color:#592e20}
+.shop-shell{padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;overflow:auto}
+.sh-title{color:#653722;text-shadow:0 2px #ffe7b7}.sh-gold{background:#fff5db;color:#63381e;border-color:#b97838}
+.sh-tab,.sh-item{background:#fff3d8;color:#592e20;border-color:#ae744c}.sh-tab.act{border-color:#a36531}
+.si-name,.si-desc{color:#633e2c}.shop-shell .btn-back{background:#864b2c;color:#fff4dc}
+@media(max-width:340px){.trail-status svg{width:10px}.trail-info{padding:5px}.hud-tools{gap:2px}.hud-counts{gap:4px}.hud-option{padding:5px 4px}#hudPortrait{width:34px;height:34px}}
+@media(max-height:520px){.menu-content{padding:17px 7px 5px}.game-title{margin-top:5px}.game-title h1{font-size:min(54px,10vh)}.game-title h2{font-size:14px}#menuScreen .mbtn{min-height:33px}#hudTop{min-height:45px}#hudPortrait{width:29px;height:29px}#hudClock{padding:1px 7px}}
+
+.stat-label,.hud-chip{display:inline-flex;align-items:center;gap:3px}
+.stat-label svg{width:15px;height:15px}.hud-chip svg{width:12px;height:12px;flex:none}
+@media(max-width:340px){.hud-chip svg{width:10px;height:10px}.hud-chip{gap:1px}}
