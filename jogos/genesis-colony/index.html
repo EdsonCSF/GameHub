@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css"><script src="orbital.js"></script>
+</style><link rel="stylesheet" href="orbital.css?v=310"><script src="orbital.js?v=310"></script>
 </head>
 <body>
 <div id="app">
@@ -1886,7 +1886,7 @@
         <div class="title">GENESIS COLONY</div>
         <div class="title-glow"></div>
       </div>
-      <div class="subtitle">Simulação e expansão espacial</div><canvas width="660" height="320" id="heroWorld"></canvas>
+      <div class="subtitle">Simulação e expansão espacial</div><canvas width="660" height="320" id="heroWorld" tabindex="0" role="button" aria-label="Girar planeta e evoluir a colônia de demonstração"></canvas>
 
       <div class="size-select" id="sizeSelect">
         <div class="size-label">Escala da simulação</div>
@@ -1907,7 +1907,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v3.0.0 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v3.1.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1950,7 +1950,7 @@
         <div class="hud-corner tr"></div>
         <div class="hud-corner bl"></div>
         <div class="hud-corner br"></div>
-        <div class="offline-head">📡 Relatório de ausência</div>
+<div class="offline-head"><small>NEXUS-7  /  REGISTRO ORBITAL</small>Relatório de ausência</div>
         <p class="confirm-msg" id="offlineTimeMsg">Você ficou fora por algum tempo.</p>
         <div class="offline-stats-list" id="offlineStatsList"></div>
         <div class="confirm-actions">
@@ -2074,7 +2074,7 @@
     </div>
 
     <div class="footer">
-      <span>v3.0.0 · Genesis Colony</span>
+      <span>v3.1.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2855,14 +2855,16 @@ function showOfflineSummary(elapsedMs, cappedMs, summary) {
   const msgEl = document.getElementById('offlineTimeMsg');
   const listEl = document.getElementById('offlineStatsList');
   const wasCapped = elapsedMs > cappedMs;
-  msgEl.innerHTML = `Você ficou fora por <b style="color:var(--accent)">${formatOfflineDuration(elapsedMs)}</b>.` +
-    (wasCapped ? ` O progresso offline conta no máximo <b style="color:var(--accent)">8h</b>, então só esse período foi processado (a um ritmo reduzido de 30%).` : ` O progresso offline foi processado a um ritmo reduzido de 30%.`);
+  msgEl.innerHTML = `<strong>${formatOfflineDuration(elapsedMs)}</strong><span>Tempo fora · Simulação a 30% ${wasCapped?'· Limite de 8h aplicado':''}</span>`;
+  const metrics=[
+    ['Créditos gerados','+'+nexusNumber(summary.creditsGained)],
+    ['População ganha','+'+nexusNumber(summary.populationGained)],
+    ['Colônias com evolução ou pesquisa',summary.coloniesAffected],
+    ['Tecnologias descobertas',summary.techsUnlocked],
+    ['Perdas por fome em '+summary.faminesHit+' colônia(s)','−'+nexusNumber(summary.populationLost)]
+  ];
   listEl.innerHTML = `
-    <div class="row"><span class="k">🏛️ Colônias que evoluíram ou pesquisaram</span><span class="v">${summary.coloniesAffected}</span></div>
-    <div class="row"><span class="k">🔬 Tecnologias descobertas</span><span class="v">${summary.techsUnlocked}</span></div>
-    <div class="row"><span class="k">💰 Créditos gerados</span><span class="v">+${summary.creditsGained}</span></div>
-    <div class="row"><span class="k">📈 População ganha</span><span class="v">+${summary.populationGained}</span></div>
-    <div class="row"><span class="k">🌾 Colônias com perda por fome</span><span class="v">${summary.faminesHit} · −${summary.populationLost}</span></div>
+    ${metrics.map(([k,v])=>`<div class="row"><span class="v">${v}</span><span class="k">${k}</span></div>`).join('')}
     ${summary.orders.map(r => `<div class="nexus-result"><strong>${nexusEscape(r.colonyName)}</strong> · ${nexusEscape(nexusReportLabel(r))}</div>`).join('')}
     ${state.nexusOrders?.length ? `<div class="nexus-result">${state.nexusOrders.length} ordem(ns) em andamento. Veja a aba Ordens.</div>` : ''}
   `;
@@ -3431,7 +3433,7 @@ function drawBackgroundImage(rect, dx, dy) {
   const dw = bgImage.width * scale, dh = bgImage.height * scale;
   const dxDraw = (rect.width - dw) / 2 + bgImageOffset.x;
   const dyDraw = (rect.height - dh) / 2 + bgImageOffset.y;
-  mapCtx.drawImage(bgImage, dxDraw, dyDraw, dw, dh);
+  const drift=performance.now()/1000; mapCtx.drawImage(bgImage, dxDraw+rect.width*.008*Math.sin(drift*.08), dyDraw+rect.height*.008*Math.cos(drift*.097), dw, dh);
   return true;
 }
 
@@ -3731,582 +3733,6 @@ function drawDistantPlanet(rect, dx, dy) {
   mapCtx.restore();
 }
 
-// ☄️ Cometas destrutivos — maiores, mais perigosos e com núcleo rochoso
-let comets = [];
-let nextCometAt = 0;
-
-function maybeSpawnComet(rect, t) {
-  if (t < nextCometAt) return;
-
-  nextCometAt = t + 18 + Math.random() * 28; // mais raro, mais impactante
-
-  const fromLeft = Math.random() < 0.5;
-  const big = Math.random() < 0.35; // alguns realmente enormes
-
-  const speed = (big ? 6.5 : 8.0) + Math.random() * (big ? 2.5 : 3.0);
-  const size = (big ? 12 : 7) + Math.random() * (big ? 10 : 6);
-
-  comets.push({
-    x: fromLeft ? -220 : rect.width + 220,
-    y: rect.height * (0.04 + Math.random() * 0.42),
-    vx: (fromLeft ? 1 : -1) * speed,
-    vy: 1.4 + Math.random() * 2.2,
-    len: size * (10 + Math.random() * 6),
-    r: size,
-    rot: Math.random() * TAU,
-    rotSpeed: (Math.random() - 0.5) * 0.08,
-    pulse: Math.random() * TAU,
-    life: 0,
-    debris: []
-  });
-}
-
-function drawComets(rect, t) {
-  maybeSpawnComet(rect, t);
-
-  for (let i = comets.length - 1; i >= 0; i--) {
-    const c = comets[i];
-
-    c.x += c.vx;
-    c.y += c.vy;
-    c.life++;
-    c.rot += c.rotSpeed;
-
-    const angle = Math.atan2(c.vy, c.vx);
-    const dirX = Math.cos(angle);
-    const dirY = Math.sin(angle);
-
-    const tailX = c.x - dirX * c.len;
-    const tailY = c.y - dirY * c.len;
-
-    const normalX = -dirY;
-    const normalY = dirX;
-
-    const pulse = 0.82 + 0.18 * Math.sin(t * 10 + c.pulse);
-
-    // ==========================
-    // CAUDA EXTERNA LARGA
-    // ==========================
-    let tailGlow = mapCtx.createLinearGradient(c.x, c.y, tailX, tailY);
-    tailGlow.addColorStop(0, `rgba(255,240,200,${0.22 * pulse})`);
-    tailGlow.addColorStop(0.22, `rgba(255,140,60,${0.18 * pulse})`);
-    tailGlow.addColorStop(0.7, "rgba(255,90,30,0.08)");
-    tailGlow.addColorStop(1, "rgba(255,90,30,0)");
-
-    mapCtx.strokeStyle = tailGlow;
-    mapCtx.lineWidth = c.r * 2.4;
-    mapCtx.lineCap = "round";
-    mapCtx.beginPath();
-    mapCtx.moveTo(c.x, c.y);
-    mapCtx.lineTo(tailX, tailY);
-    mapCtx.stroke();
-
-    // ==========================
-    // CAUDA INTERNA QUENTE
-    // ==========================
-    let tailCore = mapCtx.createLinearGradient(c.x, c.y, tailX, tailY);
-    tailCore.addColorStop(0, "rgba(255,255,255,0.95)");
-    tailCore.addColorStop(0.18, "rgba(255,235,160,0.95)");
-    tailCore.addColorStop(0.45, "rgba(255,150,70,0.55)");
-    tailCore.addColorStop(1, "rgba(255,150,70,0)");
-
-    mapCtx.strokeStyle = tailCore;
-    mapCtx.lineWidth = c.r * 0.95;
-    mapCtx.beginPath();
-    mapCtx.moveTo(c.x, c.y);
-    mapCtx.lineTo(tailX, tailY);
-    mapCtx.stroke();
-
-    // ==========================
-    // PLASMA LATERAL / TURBULÊNCIA
-    // ==========================
-    mapCtx.fillStyle = `rgba(255,120,40,${0.10 * pulse})`;
-    mapCtx.beginPath();
-    mapCtx.moveTo(c.x - normalX * c.r * 0.7, c.y - normalY * c.r * 0.7);
-    mapCtx.lineTo(tailX - normalX * c.r * 2.3, tailY - normalY * c.r * 2.3);
-    mapCtx.lineTo(tailX + normalX * c.r * 1.2, tailY + normalY * c.r * 1.2);
-    mapCtx.lineTo(c.x + normalX * c.r * 0.45, c.y + normalY * c.r * 0.45);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // HALO EXTERNO
-    // ==========================
-    let halo = mapCtx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 4.8);
-    halo.addColorStop(0, `rgba(255,220,140,${0.32 * pulse})`);
-    halo.addColorStop(0.3, `rgba(255,120,50,${0.18 * pulse})`);
-    halo.addColorStop(1, "rgba(255,80,30,0)");
-
-    mapCtx.fillStyle = halo;
-    mapCtx.beginPath();
-    mapCtx.arc(c.x, c.y, c.r * 4.8, 0, TAU);
-    mapCtx.fill();
-
-    // ==========================
-    // NÚCLEO ROCHOSO IRREGULAR
-    // ==========================
-    mapCtx.save();
-    mapCtx.translate(c.x, c.y);
-    mapCtx.rotate(c.rot);
-
-    let rockGrad = mapCtx.createRadialGradient(-c.r * 0.35, -c.r * 0.35, 0, 0, 0, c.r * 1.2);
-    rockGrad.addColorStop(0, "#fff1c9");
-    rockGrad.addColorStop(0.18, "#ffb45e");
-    rockGrad.addColorStop(0.45, "#a84f1d");
-    rockGrad.addColorStop(1, "#3a1a12");
-
-    mapCtx.fillStyle = rockGrad;
-    mapCtx.beginPath();
-    mapCtx.moveTo(c.r * 1.05, 0);
-    mapCtx.lineTo(c.r * 0.45, -c.r * 0.82);
-    mapCtx.lineTo(-c.r * 0.22, -c.r * 0.92);
-    mapCtx.lineTo(-c.r * 0.88, -c.r * 0.32);
-    mapCtx.lineTo(-c.r * 0.98, c.r * 0.20);
-    mapCtx.lineTo(-c.r * 0.38, c.r * 0.95);
-    mapCtx.lineTo(c.r * 0.30, c.r * 0.82);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.strokeStyle = "rgba(255,245,220,0.35)";
-    mapCtx.lineWidth = Math.max(1, c.r * 0.08);
-    mapCtx.stroke();
-
-    // rachaduras quentes
-    mapCtx.strokeStyle = `rgba(255,210,120,${0.45 * pulse})`;
-    mapCtx.lineWidth = Math.max(0.8, c.r * 0.05);
-    mapCtx.beginPath();
-    mapCtx.moveTo(-c.r * 0.15, -c.r * 0.55);
-    mapCtx.lineTo(c.r * 0.08, -c.r * 0.15);
-    mapCtx.lineTo(c.r * 0.25, c.r * 0.22);
-    mapCtx.stroke();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-c.r * 0.42, c.r * 0.08);
-    mapCtx.lineTo(-c.r * 0.08, c.r * 0.18);
-    mapCtx.lineTo(c.r * 0.15, c.r * 0.52);
-    mapCtx.stroke();
-
-    mapCtx.restore();
-
-    // ==========================
-    // CABEÇA BRANCA / IMPACTO
-    // ==========================
-    let core = mapCtx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 1.25);
-    core.addColorStop(0, "rgba(255,255,255,1)");
-    core.addColorStop(0.4, "rgba(255,240,180,0.95)");
-    core.addColorStop(1, "rgba(255,240,180,0)");
-
-    mapCtx.fillStyle = core;
-    mapCtx.beginPath();
-    mapCtx.arc(c.x, c.y, c.r * 1.25, 0, TAU);
-    mapCtx.fill();
-
-    // ==========================
-    // DETRITOS / FRAGMENTOS
-    // ==========================
-    if (Math.random() < 0.55) {
-      c.debris.push({
-        x: c.x - dirX * (c.r * (1.4 + Math.random() * 2.2)) + normalX * ((Math.random() - 0.5) * c.r * 1.8),
-        y: c.y - dirY * (c.r * (1.4 + Math.random() * 2.2)) + normalY * ((Math.random() - 0.5) * c.r * 1.8),
-        vx: -dirX * (0.6 + Math.random() * 1.4) + normalX * ((Math.random() - 0.5) * 0.8),
-        vy: -dirY * (0.6 + Math.random() * 1.4) + normalY * ((Math.random() - 0.5) * 0.8),
-        r: Math.max(1.2, c.r * (0.12 + Math.random() * 0.22)),
-        life: 18 + Math.random() * 20
-      });
-    }
-
-    for (let d = c.debris.length - 1; d >= 0; d--) {
-      const p = c.debris[d];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life--;
-
-      mapCtx.fillStyle = `rgba(255,170,90,${Math.max(0, p.life / 38)})`;
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, p.r * 2.2, 0, TAU);
-      mapCtx.fill();
-
-      mapCtx.fillStyle = `rgba(255,240,200,${Math.max(0, p.life / 26)})`;
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, p.r, 0, TAU);
-      mapCtx.fill();
-
-      if (p.life <= 0) c.debris.splice(d, 1);
-    }
-
-    // ==========================
-    // REMOÇÃO
-    // ==========================
-    if (
-      c.x < -320 || c.x > rect.width + 320 ||
-      c.y > rect.height + 220 || c.y < -220
-    ) {
-      comets.splice(i, 1);
-    }
-  }
-}
-
-// Naves gigantes — cruzam raramente ao fundo, como silhuetas distantes com luzes de cabine
-// e um brilho de motor, reforçando a escala do cenário sem chamar atenção demais.
-let bgShips = [];
-let nextShipAt = 8;
-function maybeSpawnShip(rect, t) {
-  if (t < nextShipAt) return;
-  nextShipAt = t + 42 + Math.random() * 55; // raro
-  const fromLeft = Math.random() < 0.5;
-  bgShips.push({
-    x: fromLeft ? -140 : rect.width + 140,
-    y: rect.height * (0.1 + Math.random() * 0.7),
-    vx: (fromLeft ? 1 : -1) * (0.55 + Math.random() * 0.4),
-    scale: 0.8 + Math.random() * 0.7,
-    flip: fromLeft ? 1 : -1
-  });
-}
-function drawBgShips(rect, t){
-  maybeSpawnShip(rect, t);
-
-  for(let i = bgShips.length - 1; i >= 0; i--){
-    const s = bgShips[i];
-    s.x += s.vx;
-
-    mapCtx.save();
-    mapCtx.translate(s.x, s.y);
-    mapCtx.scale(s.flip * s.scale, s.scale);
-    mapCtx.globalAlpha = 0.88;
-
-    const TA = TAU;
-
-    const hullDark = "#1b2336";
-    const hullMid  = "#2c3954";
-    const hullLite = "#4b5d84";
-    const lineDim  = "rgba(255,255,255,0.10)";
-    const lineCyan = "rgba(125,216,255,0.34)";
-    const winWarm  = "#ffd978";
-    const coreBlue = "#7fd8ff";
-
-    // ==========================
-    // SOMBRA BASE
-    // ==========================
-    mapCtx.fillStyle = "rgba(0,0,0,0.18)";
-    mapCtx.beginPath();
-    mapCtx.ellipse(-4, 28, 138, 24, 0, 0, TA);
-    mapCtx.fill();
-
-    // ==========================
-    // CASCO PRINCIPAL SÓLIDO
-    // ==========================
-    let hullGrad = mapCtx.createLinearGradient(0, -54, 0, 54);
-    hullGrad.addColorStop(0, hullLite);
-    hullGrad.addColorStop(0.48, hullMid);
-    hullGrad.addColorStop(1, hullDark);
-
-    mapCtx.fillStyle = hullGrad;
-    mapCtx.beginPath();
-    mapCtx.moveTo(-150, 0);
-    mapCtx.lineTo(-126, -18);
-    mapCtx.lineTo(-82, -36);
-    mapCtx.lineTo(-10, -46);
-    mapCtx.lineTo(78, -40);
-    mapCtx.lineTo(132, -22);
-    mapCtx.lineTo(170, -8);
-    mapCtx.lineTo(186, 0);
-    mapCtx.lineTo(170, 8);
-    mapCtx.lineTo(132, 22);
-    mapCtx.lineTo(78, 40);
-    mapCtx.lineTo(-10, 46);
-    mapCtx.lineTo(-82, 36);
-    mapCtx.lineTo(-126, 18);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.strokeStyle = "rgba(210,235,255,0.18)";
-    mapCtx.lineWidth = 1.2;
-    mapCtx.stroke();
-
-    // ==========================
-    // FACE SUPERIOR ILUMINADA
-    // ==========================
-    mapCtx.fillStyle = "rgba(255,255,255,0.08)";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-70, -8);
-    mapCtx.lineTo(-24, -24);
-    mapCtx.lineTo(56, -24);
-    mapCtx.lineTo(118, -11);
-    mapCtx.lineTo(136, -2);
-    mapCtx.lineTo(118, 0);
-    mapCtx.lineTo(60, 0);
-    mapCtx.lineTo(-16, 0);
-    mapCtx.lineTo(-58, -2);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // BARRIGA / FACE INFERIOR
-    // ==========================
-    mapCtx.fillStyle = "rgba(0,0,0,0.16)";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-74, 0);
-    mapCtx.lineTo(-20, 0);
-    mapCtx.lineTo(62, 0);
-    mapCtx.lineTo(120, 2);
-    mapCtx.lineTo(138, 10);
-    mapCtx.lineTo(78, 26);
-    mapCtx.lineTo(-4, 30);
-    mapCtx.lineTo(-68, 18);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // PONTE / COCKPIT
-    // ==========================
-    let cockpitGrad = mapCtx.createLinearGradient(82, -18, 150, 18);
-    cockpitGrad.addColorStop(0, "#5ed8ff");
-    cockpitGrad.addColorStop(1, "#dff7ff");
-
-    mapCtx.fillStyle = "rgba(30,45,70,0.95)";
-    mapCtx.beginPath();
-    mapCtx.moveTo(70, -16);
-    mapCtx.lineTo(130, -9);
-    mapCtx.lineTo(154, 0);
-    mapCtx.lineTo(130, 9);
-    mapCtx.lineTo(70, 16);
-    mapCtx.lineTo(88, 0);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.fillStyle = cockpitGrad;
-    mapCtx.beginPath();
-    mapCtx.moveTo(92, -9);
-    mapCtx.lineTo(128, -4);
-    mapCtx.lineTo(140, 0);
-    mapCtx.lineTo(128, 4);
-    mapCtx.lineTo(92, 9);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // MÓDULO CENTRAL TIPO CIDADE
-    // ==========================
-    mapCtx.fillStyle = "#2d374e";
-    mapCtx.beginPath();
-    mapCtx.roundRect(-34, -26, 78, 52, 10);
-    mapCtx.fill();
-
-    mapCtx.fillStyle = "rgba(255,255,255,0.07)";
-    mapCtx.beginPath();
-    mapCtx.roundRect(-28, -21, 66, 18, 7);
-    mapCtx.fill();
-
-    mapCtx.strokeStyle = "rgba(180,220,255,0.16)";
-    mapCtx.lineWidth = 1;
-    mapCtx.strokeRect(-20, -14, 50, 28);
-
-    // ==========================
-    // JANELAS QUENTES
-    // ==========================
-    for(let row = 0; row < 2; row++){
-      for(let col = 0; col < 4; col++){
-        const wx = -14 + col * 11;
-        const wy = -8 + row * 10;
-        const pulse = 0.72 + 0.28 * Math.sin(t * 2.2 + col * 0.7 + row);
-        mapCtx.fillStyle = `rgba(255,217,120,${pulse})`;
-        mapCtx.fillRect(wx, wy, 5, 3.5);
-      }
-    }
-
-    // ==========================
-    // TORRES / BLOCOS LATERAIS
-    // ==========================
-    for(const side of [-1, 1]){
-      mapCtx.fillStyle = "#243048";
-      mapCtx.beginPath();
-      mapCtx.moveTo(side * -24, side * -0 + -22);
-      mapCtx.lineTo(side * -92, -54);
-      mapCtx.lineTo(side * -74, -10);
-      mapCtx.lineTo(side * -28, -6);
-      mapCtx.closePath();
-      mapCtx.fill();
-    }
-
-    mapCtx.fillStyle = "#243048";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-34, -24);
-    mapCtx.lineTo(-104, -72);
-    mapCtx.lineTo(-82, -14);
-    mapCtx.lineTo(-26, -8);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-34, 24);
-    mapCtx.lineTo(-104, 72);
-    mapCtx.lineTo(-82, 14);
-    mapCtx.lineTo(-26, 8);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // faces iluminadas dos braços
-    mapCtx.fillStyle = "rgba(255,255,255,0.07)";
-    mapCtx.beginPath();
-    mapCtx.moveTo(-52, -30);
-    mapCtx.lineTo(-94, -59);
-    mapCtx.lineTo(-81, -27);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-52, 30);
-    mapCtx.lineTo(-94, 59);
-    mapCtx.lineTo(-81, 27);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // PAINÉIS / PLACAS
-    // ==========================
-    mapCtx.strokeStyle = lineDim;
-    mapCtx.lineWidth = 1;
-
-    [
-      [-118, -18, -82, -32],
-      [-76, -34, -28, -40],
-      [-20, -42, 36, -40],
-      [46, -38, 94, -26],
-      [106, -22, 144, -8],
-      [-118, 18, -82, 32],
-      [-76, 34, -28, 40],
-      [-20, 42, 36, 40],
-      [46, 38, 94, 26],
-      [106, 22, 144, 8]
-    ].forEach(seg=>{
-      mapCtx.beginPath();
-      mapCtx.moveTo(seg[0], seg[1]);
-      mapCtx.lineTo(seg[2], seg[3]);
-      mapCtx.stroke();
-    });
-
-    // ==========================
-    // LINHAS TECNOLÓGICAS
-    // ==========================
-    mapCtx.strokeStyle = lineCyan;
-    mapCtx.lineWidth = 1.4;
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-88, 0);
-    mapCtx.lineTo(98, 0);
-    mapCtx.stroke();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-44, -18);
-    mapCtx.lineTo(18, -18);
-    mapCtx.lineTo(52, -8);
-    mapCtx.stroke();
-
-    mapCtx.beginPath();
-    mapCtx.moveTo(-44, 18);
-    mapCtx.lineTo(18, 18);
-    mapCtx.lineTo(52, 8);
-    mapCtx.stroke();
-
-    // ==========================
-    // NÚCLEO CENTRAL
-    // ==========================
-    let core = mapCtx.createRadialGradient(18, 0, 0, 18, 0, 13);
-    core.addColorStop(0, "rgba(255,255,255,1)");
-    core.addColorStop(0.35, "rgba(127,216,255,0.96)");
-    core.addColorStop(1, "rgba(127,216,255,0.10)");
-    mapCtx.fillStyle = core;
-    mapCtx.beginPath();
-    mapCtx.arc(18, 0, 13, 0, TA);
-    mapCtx.fill();
-
-    mapCtx.strokeStyle = "rgba(127,216,255,0.52)";
-    mapCtx.lineWidth = 2;
-    mapCtx.beginPath();
-    mapCtx.ellipse(18, 0, 62, 20, 0, -0.72, 0.72);
-    mapCtx.stroke();
-    mapCtx.beginPath();
-    mapCtx.ellipse(18, 0, 62, 20, 0, Math.PI - 0.72, Math.PI + 0.72);
-    mapCtx.stroke();
-
-    // ==========================
-    // MOTORES
-    // ==========================
-    let engineGlow = mapCtx.createRadialGradient(-150, 0, 0, -150, 0, 28);
-    engineGlow.addColorStop(0, "rgba(255,255,255,1)");
-    engineGlow.addColorStop(0.20, "rgba(140,210,255,0.95)");
-    engineGlow.addColorStop(1, "rgba(140,210,255,0)");
-    mapCtx.fillStyle = engineGlow;
-    mapCtx.beginPath();
-    mapCtx.arc(-150, 0, 28, 0, TA);
-    mapCtx.fill();
-
-    for(const ey of [-24, 24]){
-      let sub = mapCtx.createRadialGradient(-122, ey, 0, -122, ey, 13);
-      sub.addColorStop(0, "rgba(255,255,255,0.92)");
-      sub.addColorStop(0.25, "rgba(125,216,255,0.72)");
-      sub.addColorStop(1, "rgba(125,216,255,0)");
-      mapCtx.fillStyle = sub;
-      mapCtx.beginPath();
-      mapCtx.arc(-122, ey, 13, 0, TA);
-      mapCtx.fill();
-    }
-
-    // rastro curto, não fantasma
-    let trail = mapCtx.createLinearGradient(-236, 0, -150, 0);
-    trail.addColorStop(0, "rgba(140,210,255,0)");
-    trail.addColorStop(0.55, "rgba(140,210,255,0.16)");
-    trail.addColorStop(1, "rgba(140,210,255,0.40)");
-    mapCtx.fillStyle = trail;
-    mapCtx.beginPath();
-    mapCtx.moveTo(-236, 0);
-    mapCtx.lineTo(-186, -7);
-    mapCtx.lineTo(-150, 0);
-    mapCtx.lineTo(-186, 7);
-    mapCtx.closePath();
-    mapCtx.fill();
-
-    // ==========================
-    // ANTENA
-    // ==========================
-    mapCtx.strokeStyle = "rgba(235,245,255,0.46)";
-    mapCtx.lineWidth = 1.4;
-    mapCtx.beginPath();
-    mapCtx.moveTo(8, -26);
-    mapCtx.lineTo(18, -54);
-    mapCtx.lineTo(38, -70);
-    mapCtx.stroke();
-
-    mapCtx.fillStyle = "rgba(127,216,255,0.96)";
-    mapCtx.beginPath();
-    mapCtx.arc(38, -70, 4.8, 0, TA);
-    mapCtx.fill();
-
-    // ==========================
-    // LUZES PONTUAIS
-    // ==========================
-    mapCtx.fillStyle = "rgba(255,255,255,0.90)";
-    mapCtx.beginPath();
-    mapCtx.arc(126, 0, 2.4, 0, TA);
-    mapCtx.fill();
-
-    mapCtx.fillStyle = "rgba(255,80,210,0.68)";
-    mapCtx.beginPath();
-    mapCtx.arc(26, -24, 1.6, 0, TA);
-    mapCtx.fill();
-
-    mapCtx.fillStyle = "rgba(127,216,255,0.72)";
-    mapCtx.beginPath();
-    mapCtx.arc(26, 24, 1.6, 0, TA);
-    mapCtx.fill();
-
-    mapCtx.restore();
-
-    if(s.x < -700 || s.x > rect.width + 700){
-      bgShips.splice(i, 1);
-    }
-  }
-}
 
 // Soft vignette — darkens the far corners slightly so colonies/UI near the center of the
 // screen pop more, and gives the canvas a less "flat" look overall.
@@ -4770,9 +4196,7 @@ function drawMap() {
   // subtle glow that flickers gently.
   if (!compact) drawBackgroundDust(rect, dx, dy, t);
 
-  // 3c) ☄️ Cometas ocasionais e naves gigantes raras cruzando o fundo.
-  drawComets(rect, t);
-  if (!compact || !distantView) drawBgShips(rect, t);
+  if (!xrayMode) orbitalTraffic(mapCtx,rect,t,dx,dy);
 
   if (!imgDrawn) drawDistantGalaxy(rect,t);
 
@@ -4953,6 +4377,7 @@ function drawMap() {
     tr.progress = tr.nexusFinish ? Math.max(0, (Date.now() - tr.nexusStart) / (tr.nexusFinish - tr.nexusStart)) : tr.progress + tr.speed;
     if (tr.progress >= 1) {
       // Arrive: spawn burst
+      if(tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
       spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
       travelers.splice(i, 1);
       continue;
@@ -5028,170 +4453,8 @@ function drawMap() {
       mapCtx.fill();
       mapCtx.restore();
 
-    } else if (tr.type === 'caravan') {
-      // Trade ship — spaceship carrying goods through space (replaces the old cart)
-      // Engine trail (gradient green to transparent)
-      const trailGrad = mapCtx.createLinearGradient(tsp.x, tsp.y, p.x, p.y);
-      trailGrad.addColorStop(0, 'rgba(94, 255, 157, 0)');
-      trailGrad.addColorStop(0.5, 'rgba(94, 255, 157, 0.3)');
-      trailGrad.addColorStop(1, 'rgba(94, 255, 157, 0.8)');
-      mapCtx.strokeStyle = trailGrad;
-      mapCtx.lineWidth = 3 * trScale;
-      mapCtx.lineCap = 'round';
-      mapCtx.beginPath();
-      mapCtx.moveTo(tsp.x, tsp.y);
-      mapCtx.lineTo(p.x, p.y);
-      mapCtx.stroke();
-      // Engine glow at the back of the ship
-      const enginePulse = 0.6 + Math.sin(tr.progress * 40) * 0.4;
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y);
-      mapCtx.rotate(angle);
-      mapCtx.scale(trScale, trScale);
-      // Engine exhaust glow (behind the ship)
-      mapCtx.fillStyle = `rgba(94, 255, 157, ${enginePulse * 0.6})`;
-      mapCtx.beginPath();
-      mapCtx.ellipse(-7, 0, 5, 2, 0, 0, TAU);
-      mapCtx.fill();
-      mapCtx.fillStyle = `rgba(255, 255, 255, ${enginePulse * 0.4})`;
-      mapCtx.beginPath();
-      mapCtx.ellipse(-5, 0, 3, 1, 0, 0, TAU);
-      mapCtx.fill();
-      // Ship hull — elongated diamond shape (pointing forward)
-      mapCtx.fillStyle = '#5eff9d';
-      mapCtx.beginPath();
-      mapCtx.moveTo(7, 0);       // nose
-      mapCtx.lineTo(2, -3);      // upper body
-      mapCtx.lineTo(-4, -2.5);   // upper wing
-      mapCtx.lineTo(-3, 0);      // back center
-      mapCtx.lineTo(-4, 2.5);    // lower wing
-      mapCtx.lineTo(2, 3);       // lower body
-      mapCtx.closePath();
-      mapCtx.fill();
-      // Wings (side fins)
-      mapCtx.fillStyle = '#3dd17a';
-      mapCtx.beginPath();
-      mapCtx.moveTo(0, -3);
-      mapCtx.lineTo(-2, -5);
-      mapCtx.lineTo(-4, -2.5);
-      mapCtx.closePath();
-      mapCtx.fill();
-      mapCtx.beginPath();
-      mapCtx.moveTo(0, 3);
-      mapCtx.lineTo(-2, 5);
-      mapCtx.lineTo(-4, 2.5);
-      mapCtx.closePath();
-      mapCtx.fill();
-      // Cockpit (window)
-      mapCtx.fillStyle = '#7fd8ff';
-      mapCtx.beginPath();
-      mapCtx.ellipse(3, 0, 1.5, 1.2, 0, 0, TAU);
-      mapCtx.fill();
-      mapCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      mapCtx.beginPath();
-      mapCtx.arc(3.3, -0.3, 0.5, 0, TAU);
-      mapCtx.fill();
-      // Cargo pods (golden, on the sides)
-      mapCtx.fillStyle = '#ffd23f';
-      mapCtx.fillRect(-1, -4.5, 1.5, 1.2);
-      mapCtx.fillRect(-1, 3.3, 1.5, 1.2);
-      mapCtx.restore();
-
-    } else if (tr.type === 'migration') {
-      // Migration: alien walking — small body with antenna
-      const trailGrad = mapCtx.createLinearGradient(tsp.x, tsp.y, p.x, p.y);
-      trailGrad.addColorStop(0, hexA(tr.color, 0));
-      trailGrad.addColorStop(1, hexA(tr.color, 0.5));
-      mapCtx.strokeStyle = trailGrad;
-      mapCtx.lineWidth = 1.5 * trScale;
-      mapCtx.setLineDash([2 * trScale, 3 * trScale]);
-      mapCtx.beginPath();
-      mapCtx.moveTo(tsp.x, tsp.y);
-      mapCtx.lineTo(p.x, p.y);
-      mapCtx.stroke();
-      mapCtx.setLineDash([]);
-      // Walking bob animation
-      const bob = Math.sin(tr.progress * 40) * 1.5 * trScale;
-      // Glow
-      mapCtx.fillStyle = hexA(tr.color, 0.35);
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y + bob, 7 * trScale, 0, TAU);
-      mapCtx.fill();
-      // Alien body — oval
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y + bob);
-      mapCtx.rotate(angle);
-      mapCtx.scale(trScale, trScale);
-      // Body
-      mapCtx.fillStyle = tr.color;
-      mapCtx.beginPath();
-      mapCtx.ellipse(0, 0, 3.5, 4.5, 0, 0, TAU);
-      mapCtx.fill();
-      // Head (smaller circle on top)
-      mapCtx.fillStyle = hexA(tr.color, 0.85);
-      mapCtx.beginPath();
-      mapCtx.arc(0, -3, 2.5, 0, TAU);
-      mapCtx.fill();
-      // Eyes
-      mapCtx.fillStyle = '#000';
-      mapCtx.beginPath();
-      mapCtx.arc(-1, -3.3, 0.5, 0, TAU);
-      mapCtx.arc(1, -3.3, 0.5, 0, TAU);
-      mapCtx.fill();
-      // Antennae
-      mapCtx.strokeStyle = tr.color;
-      mapCtx.lineWidth = 0.8;
-      mapCtx.beginPath();
-      mapCtx.moveTo(-1, -4.5);
-      mapCtx.lineTo(-1.5, -6.5);
-      mapCtx.moveTo(1, -4.5);
-      mapCtx.lineTo(1.5, -6.5);
-      mapCtx.stroke();
-      // Antennae tips
-      mapCtx.fillStyle = '#ffd23f';
-      mapCtx.beginPath();
-      mapCtx.arc(-1.5, -6.5, 0.6, 0, TAU);
-      mapCtx.arc(1.5, -6.5, 0.6, 0, TAU);
-      mapCtx.fill();
-      mapCtx.restore();
-
-      // Little legs walking (alternating dots)
-      const legPhase = Math.floor(tr.progress * 40) % 2;
-      mapCtx.fillStyle = hexA(tr.color, 0.6);
-      if (legPhase === 0) {
-        mapCtx.beginPath();
-        mapCtx.arc(p.x - 2 * trScale, p.y + bob + 4 * trScale, 1 * trScale, 0, TAU);
-        mapCtx.fill();
-      } else {
-        mapCtx.beginPath();
-        mapCtx.arc(p.x + 2 * trScale, p.y + bob + 4 * trScale, 1 * trScale, 0, TAU);
-        mapCtx.fill();
-      }
-
     } else {
-      // Default — generic packet (old behavior)
-      const trailGrad = mapCtx.createLinearGradient(tsp.x, tsp.y, p.x, p.y);
-      trailGrad.addColorStop(0, hexA(tr.color, 0));
-      trailGrad.addColorStop(1, tr.color);
-      mapCtx.strokeStyle = trailGrad;
-      mapCtx.lineWidth = 2.5 * trScale;
-      mapCtx.lineCap = 'round';
-      mapCtx.beginPath();
-      mapCtx.moveTo(tsp.x, tsp.y);
-      mapCtx.lineTo(p.x, p.y);
-      mapCtx.stroke();
-      mapCtx.fillStyle = hexA(tr.color, 0.3);
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, 7, 0, TAU);
-      mapCtx.fill();
-      mapCtx.fillStyle = '#ffffff';
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, 2.8, 0, TAU);
-      mapCtx.fill();
-      mapCtx.fillStyle = tr.color;
-      mapCtx.beginPath();
-      mapCtx.arc(p.x, p.y, 1.8, 0, TAU);
-      mapCtx.fill();
+      flyby(mapCtx,tr.type==='migration'?2:1,p.x,p.y,angle,Math.min(54,18+trScale*7),t);
     }
   }
 
@@ -5281,6 +4544,7 @@ function drawMap() {
     }
   }
 
+  renderImpacts(t);
   mapCtx.save();
   mapCtx.font = '700 11px system-ui, sans-serif';
   mapCtx.textAlign = 'center';
@@ -9057,7 +8321,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.0.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.1.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------

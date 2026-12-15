@@ -100,3 +100,31 @@
 #topBar .stat:nth-child(3){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 22V10H7V22ZM9 22V2H15V22ZM17 22V7H22V22Z'/%3E%3C/svg%3E")}
 #topBar .stat:nth-child(4){--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='7' r='5'/%3E%3Ccircle cx='19' cy='8' r='4'/%3E%3Cpath d='M0 22Q9 3 18 22ZM14 15Q21 10 24 22H20Z'/%3E%3C/svg%3E")}
 #topBar .stat:nth-child(5) .label::before{border-radius:50%;background:radial-gradient(#ffbe42 40%,#b16927 45%,#ffdf8a 60%);mask:none}
+#heroWorld{cursor:pointer;touch-action:manipulation}
+#heroWorld:focus-visible{outline:1px solid cyan;border-radius:20px}
+#offlineBackdrop{background:#010618a8;backdrop-filter:blur(6px)}
+#offlineBackdrop .offline-modal{
+ width:min(92vw,430px);max-height:92dvh;overflow:auto;
+ padding:0 16px 16px;border:1px solid #487992;border-radius:23px;
+ background:linear-gradient(170deg,#102945,#050e24 66%);box-shadow:0 25px 90px #000b;
+ font:14px system-ui;color:white;text-align:left
+}
+.offline-modal .hud-corner{display:none}
+#offlineBackdrop .offline-head{
+ background:linear-gradient(90deg,#030e20cf,#030a1611),url(sky.webp) center 9%/cover;
+ padding:24px 17px;margin:0 -16px;font:750 clamp(19px,5.4vw,24px) system-ui;
+ color:white;letter-spacing:-.03em;text-transform:none;display:block;text-align:left
+}
+.offline-head small{display:block;color:#71fff2;font:600 10px system-ui;letter-spacing:.15em;margin-bottom:8px}
+#offlineTimeMsg{font:12px system-ui;margin:14px 0;color:#bfd9ed}
+#offlineTimeMsg strong{display:block;font-size:21px;color:#7ef3ef;margin-bottom:3px}
+#offlineStatsList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#offlineStatsList .row{display:block;padding:11px;border:1px solid #4cb5e232;background:#16406b57;border-radius:11px}
+#offlineStatsList .v{display:block;font:700 19px system-ui;color:#80ffe3}
+#offlineStatsList .k{font:12px system-ui;color:#c3d8f2}
+#offlineStatsList .row:first-child .v{color:#ffce7b}
+#offlineStatsList .row:nth-child(5),#offlineStatsList .nexus-result{grid-column:1/-1}
+#offlineStatsList .row:nth-child(5){display:flex;flex-direction:row-reverse;background:#f2777910}
+#offlineStatsList .row:nth-child(5) .v{color:#ff988b}
+#offlineBackdrop .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#offlineBackdrop .btn{font:650 13px system-ui;letter-spacing:0;text-transform:none;min-height:42px;padding:5px}
