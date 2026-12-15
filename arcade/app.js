@@ -62,11 +62,19 @@ function publishedVersion(html,rule) {
 }
 async function refreshCardVersion(card) {
   const rule=card.dataset.versionRule;
-  if(!rule || card.origin!==window.location.origin) return;
+  const refugio=rule==='refugio'&&card.dataset.game==='refugio'&&
+    card.origin==='https://ultimo-refugio-td-testes-0352.combatsector09.workers.dev';
+  if(!rule || (!refugio && card.origin!==window.location.origin))return;
   try {
-    const response=await fetch(card.href,{cache:'no-cache',credentials:'same-origin',signal:AbortSignal.timeout(6500)});
-    if(!response.ok) return;
-    const revision=publishedVersion(await response.text(),rule);
+    const url=refugio?new URL('/fortaleza-api/version',card.href):card.href;
+    const response=await fetch(url,{cache:'no-cache',credentials:refugio?'omit':'same-origin',signal:AbortSignal.timeout(6500)});
+    if(!response.ok)return;
+    let revision;
+    if(refugio){
+      const {version}=await response.json();
+      if(typeof version!=='string'||!/^\d+\.\d+\.\d+$/.test(version))return;
+      revision='v'+version;
+    }else revision=publishedVersion(await response.text(),rule);
     if(revision){
      card.querySelector('[data-version]').textContent=revision;
      if(current===card) $('revision').textContent='Versão '+revision;
@@ -80,6 +88,12 @@ async function refreshPublishedVersions(){
 }
 if('requestIdleCallback' in window) window.requestIdleCallback(refreshPublishedVersions,{timeout:1600});
 else setTimeout(refreshPublishedVersions,120);
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    const card=cards.find(c=>c.dataset.game==='refugio');
+    if(card)refreshCardVersion(card);
+  }
+});
 const storageKey='meleka.arcade.v1';
 const profile={nick:'Jogador',avatar:0,favs:[],played:[],stats:{}};
 try{ Object.assign(profile,JSON.parse(localStorage.getItem(storageKey))) }catch{}
@@ -187,6 +201,7 @@ function updateDetails(){
 function details(e,card){
  e.preventDefault();
  current=card;
+ if(card.dataset.game==='refugio')refreshCardVersion(card);
  const label=sel=>card.querySelector(sel).textContent.trim();
  $('gameName').textContent=label('.card-title');
  $('art').src=card.querySelector('img').src;
