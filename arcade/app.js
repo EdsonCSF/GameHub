@@ -289,3 +289,7 @@ window.addEventListener('message',event=>{
   if(history.state?.melekaGame)history.back();
  }
 });
+
+const hubInfo=document.querySelector('.hubInfo');
+hubInfo.querySelector('[data-hub-version]').textContent='v'+document.querySelector('meta[name="application-version"]').content;
+$('aboutHub').append(hubInfo.cloneNode(true));
