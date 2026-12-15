@@ -15,6 +15,7 @@ function filterGames(){
   if(!card.hidden)results++;
  }
  $('empty').hidden=results>0;
+ $('empty').textContent=genre==='Favoritos'&&!profile.favs.length?'Abra a ficha de um jogo e toque em Favoritar.':'Nenhum jogo encontrado.';
 }
 for(const label of filters){
  const button=document.createElement('button');
@@ -66,7 +67,10 @@ async function refreshCardVersion(card) {
     const response=await fetch(card.href,{cache:'no-cache',credentials:'same-origin',signal:AbortSignal.timeout(6500)});
     if(!response.ok) return;
     const revision=publishedVersion(await response.text(),rule);
-    if(revision) card.querySelector('[data-version]').textContent=revision;
+    if(revision){
+     card.querySelector('[data-version]').textContent=revision;
+     if(current===card) $('revision').textContent='Versão '+revision;
+    }
   }catch{} // O valor publicado no HTML segue disponível quando a consulta falha.
 }
 async function refreshPublishedVersions(){
@@ -77,7 +81,7 @@ async function refreshPublishedVersions(){
 if('requestIdleCallback' in window) window.requestIdleCallback(refreshPublishedVersions,{timeout:1600});
 else setTimeout(refreshPublishedVersions,120);
 const storageKey='meleka.arcade.v1';
-const profile={nick:'Jogador',avatar:0,favs:[],played:[]};
+const profile={nick:'Jogador',avatar:0,favs:[],played:[],stats:{}};
 try{ Object.assign(profile,JSON.parse(localStorage.getItem(storageKey))) }catch{}
 function persist(){
  try{localStorage.setItem(storageKey,JSON.stringify(profile));return true}
@@ -110,7 +114,7 @@ function record(id){
 }
 for(const card of cards){
  const id=card.dataset.game;
- card.addEventListener('click',()=>record(id));
+ card.addEventListener('click',e=>details(e,card));
  const wrap=document.createElement('article');
  card.replaceWith(wrap);wrap.append(card);
  const b=document.createElement('button');
@@ -146,7 +150,7 @@ function show(page){
    const card=cards.find(c=>c.dataset.game===id);
    if(!card)continue;
    const link=document.createElement('a');link.href=card.href;
-   link.append(card.firstElementChild.cloneNode(true));link.onclick=()=>record(id);$('recent').append(link);
+   link.append(card.firstElementChild.cloneNode(true));link.onclick=e=>details(e,card);$('recent').append(link);
   }
  }
  if(page==='challenges')renderGoals();
@@ -157,3 +161,116 @@ $('hero').onclick=()=>show('games');
 $('menu').onclick=()=>$('options').showModal();
 $('fav').onclick=()=>{show('games');$('query').value='';$('filters').children[1].click()};
 show('home');
+// Keep session totals on this device, independent of the games' own saves.
+let current, frame, tick, timer;
+const statsFor=id=>profile.stats[id]??={starts:0,ms:0};
+const external=card=>card.origin!==location.origin;
+const pendingKey='meleka.external.v1';
+function formatTime(ms){
+ const n=Math.floor(ms/1000);
+ if(n<60)return n+' s';
+ if(n<3600)return Math.floor(n/60)+' min '+n%60+' s';
+ return Math.floor(n/3600)+' h '+Math.floor(n/60)%60+' min';
+}
+function updateDetails(){
+ const id=current.dataset.game, stats=statsFor(id);
+ const liked=profile.favs.includes(id);
+ $('favorite').setAttribute('aria-pressed',String(liked));
+ $('favorite').querySelector('span').textContent=liked?'Favoritado':'Favoritar';
+ $('favorite').setAttribute('aria-label',liked?'Remover dos favoritos':'Favoritar');
+ $('starts').textContent=stats.starts;
+ $('duration').textContent=(external(current)?'≈ ':'')+formatTime(stats.ms);
+ $('tracking').textContent=external(current)?
+ 'Tempo estimado até você voltar a esta aba. Inclui pausas. Sessões acima de 6 h são descartadas.':
+ 'Tempo com o jogo visível, incluindo menus. Dados deste navegador.';
+}
+function details(e,card){
+ e.preventDefault();
+ current=card;
+ const label=sel=>card.querySelector(sel).textContent.trim();
+ $('gameName').textContent=label('.card-title');
+ $('art').src=card.querySelector('img').src;
+ $('revision').textContent='Versão '+label('[data-version]');
+ $('release').textContent=label('.release-tag');
+ $('about').textContent=label('.card-desc');
+ $('styles').replaceChildren(...Array.from(card.querySelectorAll('.card-tag'),tag=>tag.cloneNode(true)));
+ updateDetails();
+ $('details').showModal();
+ $('details').scrollTop=0;
+}
+$('dismiss').onclick=()=>$('details').close();
+$('favorite').onclick=()=>{
+ current.parentElement.querySelector('.heart').click();
+ updateDetails();
+};
+function checkpoint(){
+ if(tick!=null){
+  const delta=performance.now()-tick;
+  statsFor(current.dataset.game).ms+=Math.max(0,Math.min(delta,15000));
+  persist();
+ }
+ tick=frame&&!document.hidden?performance.now():null;
+}
+function stopGame(){
+ if(!frame)return;
+ checkpoint();clearInterval(timer);tick=null;
+ frame.remove();frame=null;
+ $('session').hidden=true;
+ updateDetails();
+ $('details').showModal();
+}
+function returned(){
+ try{
+  const data=JSON.parse(sessionStorage.getItem(pendingKey));
+  if(!data)return;
+  sessionStorage.removeItem(pendingKey);
+  const elapsed=Date.now()-data.start;
+  if(elapsed>0&&elapsed<=21600000&&cards.some(c=>external(c)&&c.dataset.game===data.id)){
+   statsFor(data.id).ms+=elapsed;persist();
+   if(current)updateDetails();
+  }
+ }catch{}
+}
+window.addEventListener('pageshow',returned);
+document.addEventListener('visibilitychange',()=>{if(frame)checkpoint()});
+window.addEventListener('pagehide',()=>{if(frame){checkpoint();tick=null}});
+window.addEventListener('popstate',()=>{if(frame)stopGame()});
+$('exitGame').onclick=()=>{
+ if(history.state?.melekaGame)history.back();
+ else stopGame();
+};
+$('play').onclick=()=>{
+ if(!navigator.onLine){
+  $('tracking').textContent='Conecte-se à internet para iniciar o jogo.';
+  return;
+ }
+ const id=current.dataset.game;
+ if(external(current)){
+  statsFor(id).starts++;record(id);updateDetails();
+  try{sessionStorage.setItem(pendingKey,JSON.stringify({id,start:Date.now()}))}catch{}
+  location.assign(current.href);
+  return;
+ }
+ $('details').close();
+ history.pushState({melekaGame:id},'','#jogando-'+id);
+ $('session').hidden=false;
+ frame=document.createElement('iframe');
+ frame.title=$('gameName').textContent;
+ frame.allow='fullscreen; autoplay; gamepad';
+ frame.allowFullscreen=true;
+ frame.addEventListener('load',()=>{
+  if(!frame)return;
+  try{
+   if(!frame.contentDocument?.body||frame.contentDocument.title.includes('404')){
+    stopGame();history.back();
+    $('tracking').textContent='Não foi possível abrir o jogo. Tente novamente.';
+    return;
+   }
+  }catch{}
+  statsFor(id).starts++;record(id);
+  checkpoint();timer=setInterval(checkpoint,5000);
+  frame.focus();
+ },{once:true});
+ frame.src=current.href;
+ $('session').append(frame);
+};
