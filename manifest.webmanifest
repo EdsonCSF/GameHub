@@ -7,20 +7,26 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090f1e",
-  "theme_color": "#090f1e",
+  "background_color": "#100527",
+  "theme_color": "#100527",
   "icons": [
     {
-      "src": "img/pwa/icon-192.png",
+      "src": "arcade/meleka-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "img/pwa/icon-512.png",
+      "src": "arcade/meleka-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "arcade/mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

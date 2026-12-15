@@ -1,12 +1,41 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'gummy-hub:' + scope.pathname + ':';
-const cacheName = prefix + 'v2';
+const cacheName = prefix + 'arcade-v3';
 const url = path => new URL(path, scope).href;
 const home = url('./');
 const html = url('./index.html');
 const files = new Set([
-  'install-hub.js', 'manifest.webmanifest', 'img/meleka-games.webp',
-  'img/pwa/icon-192.png', 'img/pwa/icon-512.png', 'img/pwa/apple-touch-icon.png',
+  "install-hub.js",
+  "manifest.webmanifest",
+  "arcade/app.js",
+  "arcade/aranhas.webp",
+  "arcade/avatar0.webp",
+  "arcade/avatar1.webp",
+  "arcade/avatar2.webp",
+  "arcade/avatar3.webp",
+  "arcade/bora.webp",
+  "arcade/border.webp",
+  "arcade/chopper.webp",
+  "arcade/combat.webp",
+  "arcade/dungeon.webp",
+  "arcade/elemental.webp",
+  "arcade/enduro.webp",
+  "arcade/genesis.webp",
+  "arcade/logo.webp",
+  "arcade/mask.png",
+  "arcade/meleka-180.png",
+  "arcade/meleka-192.png",
+  "arcade/meleka-512.png",
+  "arcade/miner.webp",
+  "arcade/mundo.webp",
+  "arcade/nunito.woff",
+  "arcade/refugio.webp",
+  "arcade/runner.webp",
+  "arcade/slime.webp",
+  "arcade/spider.webp",
+  "arcade/style.css",
+  "arcade/tcg.webp",
+  "arcade/totem.webp"
 ].map(url));
 
 self.addEventListener('install', event => {
@@ -40,3 +69,4 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
+
