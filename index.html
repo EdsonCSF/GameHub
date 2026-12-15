@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meleka Games</title>
+<meta name="application-version" content="0.5.0">
 <meta name="theme-color" content="#100527">
 <meta name="apple-mobile-web-app-title" content="Meleka Games">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -27,7 +28,7 @@
     <div class="card-title">Último Refúgio</div>
     <div class="card-desc">Monte torres e armadilhas, envie sobreviventes em missões e proteja o refúgio das ondas de zumbis.</div>
   </div>
-  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tower Defense</span><span class="card-tag">Estratégia</span><span class="card-tag">Idle</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.37.0</strong></div></div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tower Defense</span><span class="card-tag">Estratégia</span><span class="card-tag">Idle</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.37.1</strong></div></div>
 </a><a class="game-card" href="jogos/chopper/index.html" data-game="chopper" data-version-rule="chopper" aria-label="Ver detalhes de Chopper"><div class="banner"><img src="arcade/chopper.webp" alt="Chopper"><i></i></div><div class="card-info">
       
       <div class="card-title">Chopper: Não Coma Isso!</div>
@@ -47,7 +48,7 @@
     </div>
   <div class="card-foot"><div class="card-tags"><span class="card-tag">Simulação</span><span class="card-tag">Estratégia</span><span class="card-tag">Idle</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.1.0</strong></div></div>
 </a><a class="game-card featured" href="https://combatsector09-test.combatsector09.workers.dev/" data-game="combat" aria-label="Ver detalhes de Combat Sector 09"><div class="banner"><img src="arcade/combat.webp" alt="Combat Sector 09"><i></i></div><div class="card-info"><div class="card-title">Combat Sector 09</div><div class="card-desc">Entre em salas online e enfrente outros jogadores em combates militares em primeira pessoa.</div></div>
-  <div class="card-foot"><div class="card-tags"><span class="card-tag">FPS</span><span class="card-tag">Ação</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.52.5</strong></div></div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">FPS</span><span class="card-tag">Ação</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v3.52.7</strong></div></div>
 </a><a class="game-card" href="jogos/elemental-collision-lab/index.html" data-game="elemental" data-version-rule="elemental" aria-label="Ver detalhes de Elemental Collision Lab"><div class="banner"><img src="arcade/elemental.webp" alt="Elemental Collision Lab"><i></i></div><div class="card-info">
       
       <div class="card-title">Elemental Collision Lab</div>
@@ -101,7 +102,7 @@
       <div class="card-title">Border Shooter IO</div>
       <div class="card-desc">Entre na arena, desvie dos disparos e enfrente os rivais para sobreviver.</div>
     </div>
-  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tiro</span><span class="card-tag">Arcade</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>Não informada</strong></div></div>
+  <div class="card-foot"><div class="card-tags"><span class="card-tag">Tiro</span><span class="card-tag">Arcade</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.1.0</strong></div></div>
 </a><a class="game-card" href="jogos/enduro-retro/index.html" data-game="enduro" data-version-rule="labeled" aria-label="Ver detalhes de Enduro Retro"><div class="banner"><img src="arcade/enduro.webp" alt="Enduro Retro"><i></i></div><div class="card-info">
       
       <div class="card-title">Enduro Retro</div>
@@ -116,6 +117,8 @@
 <p>Escolha seu avatar</p><div id="avatars"></div>
 <button class="action">Salvar perfil</button> <span role="status" id="saved"></span></form>
 <p>Seu perfil, favoritos e desafios ficam somente neste navegador.</p><h2>Recentes</h2><div id="recent"></div></section>
+<footer class="hubInfo"><div><b>Meleka Games <span data-hub-version></span></b> · Criação 09/2025</div>
+Edson CSF · <a href="mailto:edsony1@gmail.com">edsony1@gmail.com</a></footer>
 <nav id="dock">
 <button data-go="home"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h6v-7h4v7h6V10"/></svg>Início</button>
 <button data-go="challenges"><svg viewBox="0 0 24 24"><path d="M6 3h12v5a6 7 0 0 1-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v6m-5 0h10"/></svg>Desafios</button>
@@ -144,7 +147,7 @@
 <div id="session" hidden><button id="exitGame" aria-label="Voltar ao launcher">‹ Meleka</button></div>
 <dialog id="options"><h2>Meleka Games</h2><button id="fav">Favoritos</button><button data-go="games">Buscar jogos</button>
 <button id="install-hub" hidden>Instalar Meleka Games</button><button id="appearance">Aparência</button>
-<a href="mailto:edsony1@gmail.com">Contato</a><form method="dialog"><button class="action">Fechar</button></form></dialog>
+<div id="aboutHub"></div><form method="dialog"><button class="action">Fechar</button></form></dialog>
 <dialog id="install-guide" aria-labelledby="install-title">
 <h2 id="install-title">Instalar Meleka Games</h2>
 <p>Adicione o ícone do Meleka Games à tela inicial para voltar aos seus jogos direto por ele.</p>

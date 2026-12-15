@@ -254,6 +254,7 @@ $('play').onclick=()=>{
  $('details').close();
  history.pushState({melekaGame:id},'','#jogando-'+id);
  $('session').hidden=false;
+ document.getElementById('exitGame').hidden=false;
  frame=document.createElement('iframe');
  frame.title=$('gameName').textContent;
  frame.allow='fullscreen; autoplay; gamepad';
@@ -274,3 +275,21 @@ $('play').onclick=()=>{
  frame.src=current.href;
  $('session').append(frame);
 };
+
+// Only accept menu events sent by the active, same-origin game.
+window.addEventListener('message',event=>{
+ if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||
+    !event.data||event.data.game!==current.dataset.game)return;
+ if(event.data.type==='meleka-menu') $('exitGame').hidden=true;
+ if(event.data.type==='meleka-playing') $('exitGame').hidden=false;
+ if(event.data.type==='meleka-home'){
+  stopGame();
+  $('details').close();
+  show('home');
+  if(history.state?.melekaGame)history.back();
+ }
+});
+
+const hubInfo=document.querySelector('.hubInfo');
+hubInfo.querySelector('[data-hub-version]').textContent='v'+document.querySelector('meta[name="application-version"]').content;
+$('aboutHub').append(hubInfo.cloneNode(true));
