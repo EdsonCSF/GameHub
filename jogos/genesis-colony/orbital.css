@@ -155,3 +155,10 @@
 .hab{font:12px/1.5 system-ui;text-align:left;color:#c0d8f5;background:#0d2640;padding:10px;border-radius:10px;margin:8px 0}
 .hab strong,.hab b{color:#83f3d8}.hab p{margin:6px 0;color:white}
 #mapContainer #xrayLegend .xl-item{flex-shrink:0}
+
+.cityGuide{max-height:50dvh;overflow:auto;overscroll-behavior:contain}
+.cityGuide>*{display:flex;align-items:center;text-align:left;color:#bed7ee;font:12px/1.4 system-ui;background:#082039;width:100%;border:0;border-bottom:1px solid #24516b;gap:10px;padding:5px}
+.cityGuide strong{display:block;color:#66ffe5;font-size:14px}
+.cityGuide canvas{width:54px;height:54px}
+.cityGuide button{cursor:pointer}
+.cityGuide button:hover{background:#124563}

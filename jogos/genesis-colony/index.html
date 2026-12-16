@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=321"><script src="orbital.js?v=321"></script>
+</style><link rel="stylesheet" href="orbital.css?v=330"><script src="orbital.js?v=330"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 </head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v3.2.1 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v3.3.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2075,7 +2075,7 @@
     </div>
 
     <div class="footer">
-      <span>v3.2.1 · Genesis Colony</span>
+      <span>v3.3.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2390,7 +2390,7 @@ function survey(c){
  const stock=veins.map(v=>v?Math.floor(rng()*(v+2)):0)
  const needs=race.needs.map(k=>GOODS.indexOf(k))
  for(const i of needs)stock[i]+=3
- return c.eco={fit,veins,stock,needs,skill:80+Math.floor(rng()*41),reach:Math.round(190*Math.sqrt(50/(state?.colonies?.length||50)))+Math.floor(rng()*51)-15,short:0,level:0,points:0,imports:0,exports:0,last:'',peak:stageIndexOf(c)}
+ return c.eco={fit,veins,stock,needs,skill:80+Math.floor(rng()*41),reach:Math.round(state?.routeScale?246:190*Math.sqrt(50/(state?.colonies?.length||50)))+Math.floor(rng()*51)-15,short:0,level:0,points:0,imports:0,exports:0,last:'',peak:stageIndexOf(c)}
 }
 function climate(c){
  const e=survey(c)
@@ -2405,13 +2405,19 @@ function envRate(c){
  const e=survey(c)
  return (.63+.005*climate(c))*(e.short>=4?.4:e.short?.75:1)
 }
-function canReach(a,b){
+function canReach(a,b,relays=[]){
  if(a===b||!isAliveColony(b))return null
  const linked=a.overlordId===b.id||b.overlordId===a.id
  const ally=linked||a.memory[b.id]==='friend'||b.memory[a.id]==='friend'
  if(!linked&&[a.memory[b.id],b.memory[a.id]].some(x=>x==='enemy'||x==='hostile'))return null
  const d=Math.hypot(a.x-b.x,a.y-b.y)
- if(d>survey(a).reach+(ally?100:0)+(a.techs.includes('ships')?70:0)+Math.min(60,a.itemBoosts.trade*10))return null
+ const range=survey(a).reach+(ally?100:0)+(a.techs.includes('ships')?70:0)+Math.min(60,a.itemBoosts.trade*10)
+ if(d>range){
+   if(d>range*2)return null
+   const via=relays.find(v=>v!==b && Math.hypot(v.x-b.x,v.y-b.y)<=range &&
+     ![v.memory[b.id],b.memory[v.id]].some(x=>x==='enemy'||x==='hostile'))
+   return via?{b,d,linked,ally,via}:null
+ }
  return {b,d,linked,ally}
 }
 function economicHabitat(c){
@@ -2421,7 +2427,10 @@ function economicHabitat(c){
 function demand(c){return 1+Math.floor(stageIndexOf(c)/3)}
 function reserve(c,i){return c.eco.needs.includes(i)?3*demand(c):2}
 function partners(a,live){
- return live.map(b=>canReach(a,b)).filter(Boolean).sort((x,y)=>(y.linked-x.linked)*500+(y.ally-x.ally)*300+x.d-y.d)
+ const relays=(state?.colonies||[]).filter(v=>v!==a&&v.alive&&
+   (v.overlordId===a.id||a.overlordId===v.id||a.memory[v.id]==='friend'||v.memory[a.id]==='friend')&&
+   ![v.memory[a.id],a.memory[v.id]].some(x=>x==='enemy'||x==='hostile')&&Math.hypot(a.x-v.x,a.y-v.y)<=survey(a).reach)
+ return live.map(b=>canReach(a,b,relays)).filter(Boolean).sort((x,y)=>(y.linked-x.linked)*500+(y.ally-x.ally)*300+x.d-y.d)
 }
 function environmentRound(gs,away=false){
  const live=gs.colonies.filter(isAliveColony)
@@ -2436,7 +2445,7 @@ function environmentRound(gs,away=false){
   for(const i of e.needs){
    if(e.stock[i]>=unit*2)continue
    near??=partners(a,live)
-   for(const {b,ally,linked} of near){
+   for(const {b,ally,linked,via} of near){
     const f=b.eco
     if(!f.veins[i])continue
     const qty=Math.min(6*unit,f.stock[i]-reserve(b,i))
@@ -2448,10 +2457,13 @@ function environmentRound(gs,away=false){
     else if(a.resources.materials>=qty*3){a.resources.materials-=qty*3;b.resources.materials+=qty*3;how='Compra por '+qty*3+' materiais'}
     else continue
     f.stock[i]-=qty;e.stock[i]+=qty;e.imports+=qty;f.exports+=qty
-    e.last=how+' · '+qty+' de '+GOODS[i]+' de '+b.name
+    e.last=how+' · '+qty+' de '+GOODS[i]+' de '+b.name+(via?' via '+via.name:'')
     gs.freight=(gs.freight||0)+1
     if(!away){
-     spawnTraveler(b.x,b.y,a.x,a.y,'#5eff9d', 'caravan')
+     if(via){
+       spawnTraveler(b.x,b.y,via.x,via.y,'#5eff9d','caravan')
+       travelers.at(-1).nextPort=a
+     }else spawnTraveler(b.x,b.y,a.x,a.y,'#5eff9d','caravan')
      if(e.lastLog!==gs.envRound-1)addLog(a.name+' · '+e.last,'trade',[a,b])
      e.lastLog=gs.envRound
     }
@@ -2498,24 +2510,18 @@ function profile(c){
 
 function newGameState(colonyCount = 50) {
   const colonies = [];
-  const mapW = 1200, mapH = 1200;
-  const biomeCenters = BIOMES.map(b => ({ ...b, x: rand(150, mapW - 150), y: rand(150, mapH - 150) }));
-
-  for (let i = 0; i < colonyCount; i++) {
-    // Better distribution: use grid jitter
-    const cols = Math.ceil(Math.sqrt(colonyCount));
-    const cellW = (mapW - 120) / cols;
-    const cellH = (mapH - 120) / cols;
-    const cx = (i % cols) * cellW + 60;
-    const cy = Math.floor(i / cols) * cellH + 60;
-    const x = clamp(cx + rand(-cellW * 0.4, cellW * 0.4), 60, mapW - 60);
-    const y = clamp(cy + rand(-cellH * 0.4, cellH * 0.4), 60, mapH - 60);
-
-    let closest = biomeCenters[0], minD = Infinity;
-    for (const bc of biomeCenters) {
-      const d = (bc.x - x) ** 2 + (bc.y - y) ** 2;
-      if (d < minD) { minD = d; closest = bc; }
+  const spread=Math.sqrt(colonyCount/50);
+  const mapW=Math.round(1480*spread),mapH=Math.round(2240*spread);
+  const tilt=rand(0,Math.PI*2);
+  for(let i=0;i<colonyCount;i++){
+    let x=mapW/2,y=mapH/2;
+    for(let trial=0;i&&trial<1600;trial++){
+      const r=Math.sqrt(Math.random()),a=tilt+r*3.6+randInt(0,2)*Math.PI*2/3+rand(-.76,.76);
+      x=mapW*(.5+.455*r*Math.cos(a));y=mapH*(.5+.46*r*Math.sin(a));
+      const gap=Math.min(...colonies.map(p=>Math.hypot(p.x-x,p.y-y)));
+      if(gap>=(trial<400?147:105)&&gap<=236)break;
     }
+    const closest=pick(BIOMES);
     const personality = pick(PERSONALITIES);
     const race = pick(RACES);
     let name = pick(COLONY_NAMES_A) + '-' + pick(COLONY_NAMES_B);
@@ -2644,8 +2650,8 @@ function newGameState(colonyCount = 50) {
       megaAscensions: 0,         // colônias que atingiram Mega Federação Ascendida
       dominantVictory: false     // true se o jogo terminou por potência dominante
     },
-    mapW, mapH,
-    biomeCenters,
+    mapW, mapH, routeScale:1.6,
+    biomeCenters: BIOMES.map(b=>{const c=colonies.find(p=>p.biome===b.id);return c?{...b,x:c.x,y:c.y}:null}).filter(Boolean),
     startedAt: Date.now(),
     lastSave: 0,
     lastRealTime: Date.now(),
@@ -4511,6 +4517,7 @@ function drawMap() {
       // Arrive: spawn burst
       if(tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
       spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
+      if(tr.nextPort?.alive)spawnTraveler(tr.tx,tr.ty,tr.nextPort.x,tr.nextPort.y,tr.color,'caravan')
       travelers.splice(i, 1);
       continue;
     }
@@ -4856,7 +4863,7 @@ function influenceRadiusWorld(c) {
       r += (v.vassalRole === 'bridge') ? 10 : 16;
     }
   }
-  return clamp(r, 0, 260);
+  return clamp(r, 0, 260)*(state.routeScale||1);
 }
 
 // Poder de guerra de uma colônia = próprio poder + 30% do poder de cada vassalo
@@ -5054,7 +5061,7 @@ function updateVassalage() {
       if (mem !== 'friend') return false;
       if (!canVassalize(c, other)) return false;
       const d = (c.x - other.x) ** 2 + (c.y - other.y) ** 2;
-      return d < 200 * 200;
+      return d < (200*(state.routeScale||1))**2;
     });
     if (allyCandidates.length === 0) continue;
     // Converte apenas UM aliado por vez (aOS POUCOS)
@@ -5084,7 +5091,7 @@ function updateVassalage() {
       if (other.overlordId) return false;
       if (!canVassalize(c, other)) return false;
       const d = (c.x - other.x) ** 2 + (c.y - other.y) ** 2;
-      return d < 120 * 120;
+      return d < (120*(state.routeScale||1))**2;
     });
     if (candidates.length === 0) continue;
     // Apenas 15% de chance por tick quando há candidatos — gradualidade.
@@ -5109,7 +5116,7 @@ function updateVassalage() {
       if (!other.ghost) return false; // só fantasmas/ruínas
       if (other.overlordId) return false; // já é vassalo
       const d = (c.x - other.x) ** 2 + (c.y - other.y) ** 2;
-      return d < 180 * 180;
+      return d < (180*(state.routeScale||1))**2;
     });
     if (ghostCandidates.length === 0) continue;
     if (Math.random() < 0.25) {
@@ -5842,7 +5849,7 @@ function tick() {
     for (const b of aliveNow) {
       if (b.id === a.id) continue;
       const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
-      if (d < nd && d < 150 * 150) { nd = d; nearest = b; }
+      if (d < nd && d < (150*(state.routeScale||1))**2) { nd = d; nearest = b; }
     }
     if (!nearest) continue;
 
@@ -7071,7 +7078,7 @@ function renderColonyRelations(c) {
 function showColonyPopup(colonyId, anchorX, anchorY) {
   const popup = document.getElementById('colonyPopup');
   popup.classList.remove("expanded");
-  popup.dataset.sector="";
+  popup.dataset.sector="";popup.dataset.guide="";
   popup.scrollTop=0;
   const backdrop = document.getElementById('colonyModalBackdrop');
   const c = state.colonies.find(x => x.id === colonyId);
@@ -8497,7 +8504,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.2.1
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.3.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
