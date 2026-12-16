@@ -41,6 +41,17 @@ function passage(g,k,x,y,a,w,t){
  g.save();g.translate(x,y);g.rotate(a)
  g.drawImage(transit,u*768/1254,v*768/1254,b*768/1254,h*768/1254,-w/2,-w*h/b/2,w,w*h/b)
  g.globalCompositeOperation='lighter'
+ if(k>=2){
+   const alpha=g.globalAlpha;
+   for(let j=0;j<36;j++){
+     const f=(t*.82+j*.618)%1;
+     g.globalAlpha=alpha*(1-f)*.93;
+     g.fillStyle=j%5===0?'#fff':k===2?(j%2?'#ffb333':'#ff5122'):(j%2?'#76ffce':'#35ebaf');
+     const size=(.7+w*.014)*(1-.55*f);
+     g.fillRect(w*(.26-f*1.38),w*(.07+.21*f)*Math.sin(j*17+f*2),size*(1+f),size);
+   }
+   g.globalAlpha=alpha;
+ }
  if(!k)for(let side of [-1,1])flare(g,-w*.444,w*.138*side,w*(.097+.022*Math.sin(t*18)),'#46ebff')
  else flare(g,(k===1?-.33:.26)*w,0,w*(.104+.013*Math.cos(t*15)),k===3?'#77ffcb':'#ff9820')
  g.restore()
@@ -324,7 +335,7 @@ function inspectVillage(popup,c){
   const summary=popup.querySelector('.surfaceSummary');
   const overview=summary.textContent;
   function refresh(){
-    const flights=travelers.filter(a=>a.type!=='missile'&&
+    const flights=travelers.filter(a=>a.progress>0&&a.type!=='missile'&&
       ((a.tx===c.x&&a.ty===c.y)||(a.sx===c.x&&a.sy===c.y)));
     const info={
       fields:'Lavoura · '+nexusNumber(Math.floor(c.resources.food))+' de comida',
@@ -484,4 +495,38 @@ function presentation(g,t){
   g.restore();
   const a=t*.54;
   flyby(g,2,330+237*Math.sin(a),160+103*Math.cos(a),Math.atan2(-103*Math.sin(a),237*Math.cos(a)),94,t);
+}
+
+// World units per second. Zoom changes the projection only.
+function freightWidth(z){return clamp(z*21.6,14,37.5)}
+function flightRate(x,y,u,v,type){
+ return (type==='missile'?47:25)/Math.max(1,Math.hypot(u-x,v-y))
+}
+function flightProgress(tr,t){
+ // Timed orders only show the last leg so arrival matches the scheduled delivery.
+ return Math.max(0,tr.nexusFinish?1-(tr.nexusFinish-Date.now())*.001*tr.rate:(t-tr.launched)*tr.rate)
+}
+let nextMenuComet=2,menuComet;
+function menuTraffic(g,rect,t){
+ g.save();
+ const w=rect.width,h=rect.height;
+ for(const [k,period,offset,row,angle,size] of [[0,22,5,.23,-.17,115],[1,26,12,.41,3.32,95],[2,16,1,.12,.19,67]]){
+   const f=((t+offset)%period)/(period*.79);
+   if(f>1)continue;
+   const d=(f-.5)*(w+size*2);
+   g.globalAlpha=.72;
+   flyby(g,k,w/2+d*Math.sign(Math.cos(angle)),h*row+d*Math.sin(angle),angle,size,t);
+ }
+ if(t>=nextMenuComet){
+   const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+   menuComet={start:t,k:3+Math.floor(rand()*3),angle:rand()<.5?.28:2.86,row:.12+rand()*.23};
+   nextMenuComet=t+7+rand()*7;
+ }
+ if(menuComet && t-menuComet.start<4.8){
+   const {start,k,angle,row}=menuComet,d=((t-start)/4.8-.5)*(w+320);
+   const x=w/2+d*Math.cos(angle),y=h*row+d*Math.sin(angle);
+   g.globalAlpha=.87;
+   if(k===3)flyby(g,k,x,y,angle,108,t);else passage(g,k-2,x,y,angle,108,t);
+ }
+ g.restore()
 }

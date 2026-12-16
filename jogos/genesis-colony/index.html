@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=320"><script src="orbital.js?v=320"></script>
+</style><link rel="stylesheet" href="orbital.css?v=321"><script src="orbital.js?v=321"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 </head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v3.2.0 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v3.2.1 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2075,7 +2075,7 @@
     </div>
 
     <div class="footer">
-      <span>v3.2.0 · Genesis Colony</span>
+      <span>v3.2.1 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2451,7 +2451,7 @@ function environmentRound(gs,away=false){
     e.last=how+' · '+qty+' de '+GOODS[i]+' de '+b.name
     gs.freight=(gs.freight||0)+1
     if(!away){
-     spawnTraveler(b.x,b.y,a.x,a.y,'#5eff9d',.006,'caravan')
+     spawnTraveler(b.x,b.y,a.x,a.y,'#5eff9d', 'caravan')
      if(e.lastLog!==gs.envRound-1)addLog(a.name+' · '+e.last,'trade',[a,b])
      e.lastLog=gs.envRound
     }
@@ -3431,6 +3431,7 @@ function drawMenuBg() {
   if (rect.width === 0) return;
   const t = performance.now() / 1000;
   menuBgCtx.clearRect(0,0,rect.width,rect.height);
+  menuTraffic(menuBgCtx,rect,t);
   cargo(menuBgCtx, (t*22)%(rect.width+70)-33,rect.height*.32+Math.sin(t*.55)*14,-.12,1);
 }
 
@@ -4417,8 +4418,8 @@ function drawMap() {
         mapCtx.stroke();
         mapCtx.setLineDash([]);
         if(rel==='friend' && mapZoom>.8){
-          const f=(t*.095+Math.abs(c.x*.37+other.y*.21))%1;
-          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),Math.min(1.25,mapZoom*.72));
+          const f=(t*flightRate(c.x,c.y,other.x,other.y)+Math.abs(c.x*.37+other.y*.21))%1;
+          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),freightWidth(mapZoom)/30);
         }
       }
     }
@@ -4504,7 +4505,8 @@ function drawMap() {
   // At high zoom (close up), sprites grow slightly so they don't look tiny next to big colonies.
   for (let i = travelers.length - 1; i >= 0; i--) {
     const tr = travelers[i];
-    tr.progress = tr.nexusFinish ? Math.max(0, (Date.now() - tr.nexusStart) / (tr.nexusFinish - tr.nexusStart)) : tr.progress + tr.speed;
+    tr.progress = flightProgress(tr,t);
+    if(tr.nexusFinish && !tr.progress)continue;
     if (tr.progress >= 1) {
       // Arrive: spawn burst
       if(tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
@@ -4527,7 +4529,7 @@ function drawMap() {
     const trScale = Math.min(6,Math.max(.45,mapZoom));
 
     // Trail behind (varies by type)
-    const trailLen = tr.type === 'missile' ? 0.18 : tr.type === 'caravan' ? 0.08 : 0.10;
+    const trailLen = 27/Math.max(1,Math.hypot(dx,dy));
     const trailStart = Math.max(0, tr.progress - trailLen);
     const tsx = tr.sx + (tr.tx - tr.sx) * trailStart;
     const tsy = tr.sy + (tr.ty - tr.sy) * trailStart;
@@ -4558,9 +4560,9 @@ function drawMap() {
         mapCtx.arc(px + wobble, py - puffT * 4 * trScale, (2 + puffT * 2) * trScale, 0, TAU);
         mapCtx.fill();
       }
-      passage(mapCtx,1,p.x,p.y,angle,Math.min(106,23+trScale*13),t)
+      passage(mapCtx,1,p.x,p.y,angle,Math.max(12,freightWidth(mapZoom)*.87),t)
     } else {
-      passage(mapCtx,0,p.x,p.y,angle,Math.min(114,25+trScale*14),t)
+      passage(mapCtx,0,p.x,p.y,angle,freightWidth(mapZoom),t)
     }
   }
 
@@ -4720,8 +4722,8 @@ function spawnPulseRing(x, y, color, speed = 2.5) {
   pulseRings.push({ x, y, r: 4, speed, color, life: 1 });
 }
 
-function spawnTraveler(sx, sy, tx, ty, color, speed = 0.012, type = 'trade') {
-  travelers.push({ sx, sy, tx, ty, progress: 0, speed, color, type });
+function spawnTraveler(sx, sy, tx, ty, color, type = 'trade') {
+  travelers.push({ sx, sy, tx, ty, progress: 0, launched: performance.now()/1000, rate: flightRate(sx,sy,tx,ty,type), color, type });
 }
 
 function renderLoop() {
@@ -4973,7 +4975,7 @@ function makeVassal(overlord, target, method) {
   spawnParticles(target.x, target.y, '255, 224, 102', 25);
   spawnPulseRing(target.x, target.y, '#ffe066', 3);
   target.pulseFlash = 0.8;
-  spawnTraveler(overlord.x, overlord.y, target.x, target.y, '#ffe066', 0.0035, 'caravan');
+  spawnTraveler(overlord.x, overlord.y, target.x, target.y, '#ffe066', 'caravan');
   return true;
 }
 
@@ -5146,7 +5148,7 @@ function updateVassalage() {
       overlord.resources.food += foodTribute;
       overlord.resources.materials += matTribute;
       if (Math.random() < 0.15) {
-        spawnTraveler(c.x, c.y, overlord.x, overlord.y, '#ffe066', 0.0045, 'caravan');
+        spawnTraveler(c.x, c.y, overlord.x, overlord.y, '#ffe066', 'caravan');
       }
     }
     // Senhora envia pequena ajuda para vassalo crescer: 3% da comida da senhora,
@@ -5157,7 +5159,7 @@ function updateVassalage() {
         overlord.resources.food -= aid;
         c.resources.food += aid;
         if (Math.random() < 0.1) {
-          spawnTraveler(overlord.x, overlord.y, c.x, c.y, '#5eff9d', 0.0045, 'caravan');
+          spawnTraveler(overlord.x, overlord.y, c.x, c.y, '#5eff9d', 'caravan');
         }
       }
     }
@@ -5287,7 +5289,7 @@ function invertVassalage(oldOverlord, newOverlord) {
   spawnPulseRing(newOverlord.x, newOverlord.y, '#ffe066', 4);
   spawnParticles(oldOverlord.x, oldOverlord.y, '255, 224, 102', 30);
   spawnPulseRing(oldOverlord.x, oldOverlord.y, '#ffd23f', 3);
-  spawnTraveler(newOverlord.x, newOverlord.y, oldOverlord.x, oldOverlord.y, '#ffe066', 0.004, 'caravan');
+  spawnTraveler(newOverlord.x, newOverlord.y, oldOverlord.x, oldOverlord.y, '#ffe066', 'caravan');
   flashScreen('#ffe066');
   return true;
 }
@@ -5503,7 +5505,7 @@ function handleEmergencyEconomy(c, aliveNow) {
         c.resources.materials -= materialPrice;
         other.resources.materials += materialPrice;
       }
-      spawnTraveler(other.x, other.y, c.x, c.y, '#5eff9d', 0.005, 'caravan');
+      spawnTraveler(other.x, other.y, c.x, c.y, '#5eff9d', 'caravan');
       if (Math.random() < 0.4) {
         addLog(`🆘 ${c.name} recebeu ${tradeAmount} alimentos de ${other.name} (emergência).`, 'trade', [c, other]);
       }
@@ -5538,7 +5540,7 @@ function handleEmergencyEconomy(c, aliveNow) {
       if (stolen < 5) continue;
       other.resources.food -= stolen;
       c.resources.food += stolen;
-      spawnTraveler(other.x, other.y, c.x, c.y, '#6495ed', 0.006, 'caravan');
+      spawnTraveler(other.x, other.y, c.x, c.y, '#6495ed', 'caravan');
       addLog(`🏴‍☠️ ${c.name} saqueou ${stolen} alimentos de ${other.name} em crise!`, 'war', [c, other]);
       // SAQUE EMERGENICIAL = HOSTILIDADE, NÃO GUERRA.
       // Usa 'hostile' em vez de 'enemy' para não contaminar a diplomacia cedo demais.
@@ -5567,7 +5569,7 @@ function handleEmergencyEconomy(c, aliveNow) {
         overlord.resources.food -= aid;
         c.resources.food += aid;
         if (Math.random() < 0.25) {
-          spawnTraveler(overlord.x, overlord.y, c.x, c.y, '#5eff9d', 0.005, 'caravan');
+          spawnTraveler(overlord.x, overlord.y, c.x, c.y, '#5eff9d', 'caravan');
         }
       }
     }
@@ -5946,7 +5948,7 @@ function tick() {
         addLog(`🚨 Guerra regional: ${a.name} convocou apoio de ${regionalAllies.map(x => x.name).join(', ')} contra a invasão de ${nearest.name}.`, 'war', [a, nearest, ...regionalAllies]);
       }
       // Spawn missile traveling from attacker to defender (slow, dramatic)
-      spawnTraveler(a.x, a.y, nearest.x, nearest.y, '#ff4d6d', 0.004, 'missile');
+      spawnTraveler(a.x, a.y, nearest.x, nearest.y, '#ff4d6d', 'missile');
       if (aWins) {
         const loss = Math.floor(nearest.population * 0.2);
         nearest.population -= loss;
@@ -6018,7 +6020,7 @@ function tick() {
         const loot = performLoot(a, nearest);
         if (loot.foodLoot > 0 || loot.matLoot > 0 || loot.stolenItem) {
           state.stats.raids = (state.stats.raids || 0) + 1;
-          spawnTraveler(nearest.x, nearest.y, a.x, a.y, '#6495ed', 0.005, 'caravan');
+          spawnTraveler(nearest.x, nearest.y, a.x, a.y, '#6495ed', 'caravan');
           const itemName = loot.stolenItem ? (ITEMS.find(i => i.effect === loot.stolenItem)?.name || loot.stolenItem) : null;
           addLog(`🏴‍☠️ ${a.name} saqueou ${nearest.name}: +${loot.foodLoot} alimento, +${loot.matLoot} materiais${itemName ? `, roubou 1x ${itemName}` : ''}.`, 'war', [a, nearest]);
           nearest.pulseFlash = 0.5;
@@ -6046,7 +6048,7 @@ function tick() {
     const tradeChance = persA.trade * raceA.bonuses.trade * persB.trade * raceB.bonuses.trade * 0.008 * (rel === 'friend' ? 2 : 1) * stateTradeMod;
     if (Math.random() < tradeChance && persA.id !== 'warriors' && persA.id !== 'cannibals') {
       // Spawn trade caravan — slow cart carrying goods
-      spawnTraveler(a.x, a.y, nearest.x, nearest.y, '#5eff9d', 0.0035, 'caravan');
+      spawnTraveler(a.x, a.y, nearest.x, nearest.y, '#5eff9d', 'caravan');
       let amount = 0;
       if (a.resources.food > nearest.resources.food) {
         amount = Math.floor((a.resources.food - nearest.resources.food) * 0.2);
@@ -6760,7 +6762,7 @@ function launchNexusShip(order) {
   const c = state.colonies.find(x => x.id === order.colonyId);
   if (!isAliveColony(c) || order.finishAt <= Date.now()) return;
   const dir = c.x <= state.mapW * .5 ? -1 : 1;
-  travelers.push({ sx: c.x + dir * 200, sy: c.y - 130, tx: c.x, ty: c.y, progress: 0, speed: 0, color: '#62efb7', type: 'caravan', nexusStart: order.startAt, nexusFinish: order.finishAt });
+  travelers.push({ sx: c.x + dir * 200, sy: c.y - 130, tx: c.x, ty: c.y, progress: 0, rate: flightRate(200,-130,0,0), color: '#62efb7', type: 'caravan', nexusStart: order.startAt, nexusFinish: order.finishAt });
 }
 function finishNexusOrder(gs, order, c) {
   const index = gs.nexusOrders.findIndex(o => o.id === order.id);
@@ -8495,7 +8497,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.2.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.2.1
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
