@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=310"><script src="orbital.js?v=310"></script>
+</style><link rel="stylesheet" href="orbital.css?v=320"><script src="orbital.js?v=320"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 </head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v3.1.0 · Protocolo de não-interferência ativo</div>
+      <div class="hud-footer-note">NEXUS-7 v3.2.0 · Protocolo de não-interferência ativo</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2002,7 +2002,7 @@
         <div class="mf-count" id="mfCount"></div>
       </div>
 
-      <div id="xrayLegend"></div>
+      <div id="radarTabs"><button data-radar="mapFiltersPanel">Filtros</button><button data-radar="xrayLegend">Níveis</button></div><div id="xrayLegend"></div>
 
       <div id="zoomControls">
         <button id="btnZoomIn" title="Aproximar">+</button>
@@ -2049,7 +2049,7 @@
       </div>
 
       <div class="tab-content" data-tab="log" id="logTab">
-        <div id="logList"></div>
+        <div id="eventTools"><div><select id="eventPlace" aria-label="Planeta"></select><button id="eventLive">Ao vivo</button></div><div class="groups"><button data-group="all">Tudo</button><button data-group="habitat">Habitat</button><button data-group="war">Conflitos</button><button data-group="trade">Comércio</button><button data-group="growth">Evolução</button><button data-group="tech">Ciência</button><button data-group="death">Crises</button><button data-group="hero">Heróis</button><button data-group="diplomacy">Política</button></div><div><button id="eventNew">Atualizar</button><span id="eventCount"></span></div></div><div id="logList"></div><button id="eventMore">Ver anteriores</button>
       </div>
 
       <div class="tab-content" data-tab="history" id="historyTab">
@@ -2075,7 +2075,7 @@
     </div>
 
     <div class="footer">
-      <span>v3.1.0 · Genesis Colony</span>
+      <span>v3.2.0 · Genesis Colony</span>
       <span id="footerDate">07/2026</span>
     </div>
   </div>
@@ -2286,6 +2286,8 @@ const STAGES = [
 // chegarem aos estágios finais (Ancestral/Ascensão). Agora o teto é bem mais alto,
 // então o crescimento acompanha a linha inteira dos 10 estágios.
 const STAT_MAX = 300;
+const eraColors=['#b3c0ce','#57ed8b','#ffd334','#ff71ba','#38e6ea','#b699ff','#68a5ff','#ff9749','#d0f047','#ffffff','#ff5c55'];
+STAGES.forEach((stage,i)=>stage.color=eraColors[i]);
 
 const TECHS = [
   { id: 'wheel',       name: 'Roda',                   cost: 350,   icon: '⚙️' },
@@ -2370,6 +2372,130 @@ let lastTick = 0;
 let tickAccumulator = 0;
 const TICK_MS = 1500;
 
+// Each world's seed is stable across saves, including worlds created before 3.2.
+const GOODS=BIOMES.flatMap(b=>b.resources)
+const cultures={
+ human:{needs:['Água','Plantas'],tech:'Biosfera selada',fit:[63,90,56,38,32,16]},
+ alien:{needs:['Fungos','Gás'],tech:'Biofiltro simbiótico',fit:[45,73,93,47,40,27]},
+ robot:{needs:['Ferro','Petróleo'],tech:'Carcaça adaptativa',fit:[91,50,20,80,55,41]},
+ synth:{needs:['Cristais','Cristal Azul'],tech:'Regulação de energia',fit:[80,51,43,39,91,56]},
+ lithoid:{needs:['Pedra','Obsidiana'],tech:'Matriz mineral',fit:[87,36,19,75,41,93]}
+}
+function survey(c){
+ if(c.eco)return c.eco
+ const home=BIOMES.findIndex(b=>b.id===c.biome),race=cultures[c.race]
+ const rng=mulberry32(Array.from(c.id+c.biome+c.race).reduce((n,ch)=>Math.imul(n,31)+ch.charCodeAt(0),11))
+ const fit=clamp(race.fit[home]+Math.floor(rng()*37)-18,5,99)
+ const veins=GOODS.map((k,i)=>Math.floor(i/3)===home?(k===c.resource?9:4+Math.floor(rng()*4)):rng()<.32?1+Math.floor(rng()*3):0)
+ const stock=veins.map(v=>v?Math.floor(rng()*(v+2)):0)
+ const needs=race.needs.map(k=>GOODS.indexOf(k))
+ for(const i of needs)stock[i]+=3
+ return c.eco={fit,veins,stock,needs,skill:80+Math.floor(rng()*41),reach:Math.round(190*Math.sqrt(50/(state?.colonies?.length||50)))+Math.floor(rng()*51)-15,short:0,level:0,points:0,imports:0,exports:0,last:'',peak:stageIndexOf(c)}
+}
+function climate(c){
+ const e=survey(c)
+ return Math.min(100,e.fit+e.level*22)
+}
+function blocked(c){const e=survey(c);return e.short>=2||climate(c)<45}
+function envLabel(c){
+ const e=survey(c)
+ return e.short>=4?'Decadência':e.short?'Escassez':blocked(c)?'Adaptação necessária':climate(c)>=75?'Favorável':'Adaptável'
+}
+function envRate(c){
+ const e=survey(c)
+ return (.63+.005*climate(c))*(e.short>=4?.4:e.short?.75:1)
+}
+function canReach(a,b){
+ if(a===b||!isAliveColony(b))return null
+ const linked=a.overlordId===b.id||b.overlordId===a.id
+ const ally=linked||a.memory[b.id]==='friend'||b.memory[a.id]==='friend'
+ if(!linked&&[a.memory[b.id],b.memory[a.id]].some(x=>x==='enemy'||x==='hostile'))return null
+ const d=Math.hypot(a.x-b.x,a.y-b.y)
+ if(d>survey(a).reach+(ally?100:0)+(a.techs.includes('ships')?70:0)+Math.min(60,a.itemBoosts.trade*10))return null
+ return {b,d,linked,ally}
+}
+function economicHabitat(c){
+ const e=survey(c)
+ return (e.short>=4?.82:1)*(.95+climate(c)*.001)
+}
+function demand(c){return 1+Math.floor(stageIndexOf(c)/3)}
+function reserve(c,i){return c.eco.needs.includes(i)?3*demand(c):2}
+function partners(a,live){
+ return live.map(b=>canReach(a,b)).filter(Boolean).sort((x,y)=>(y.linked-x.linked)*500+(y.ally-x.ally)*300+x.d-y.d)
+}
+function environmentRound(gs,away=false){
+ const live=gs.colonies.filter(isAliveColony)
+ gs.envRound=(gs.envRound||0)+1
+ for(const c of live){
+  const e=survey(c),eff=(e.skill/100)*(1+.16*stageIndexOf(c)+.25*c.itemBoosts.mining+.12*c.itemBoosts.industry+.2*c.techs.length)
+  for(let i=0;i<GOODS.length;i++)e.stock[i]=Math.min(120,e.stock[i]+Math.round(e.veins[i]*eff))
+ }
+ for(let j=0;j<live.length;j++){
+  const a=live[(j+gs.envRound)%live.length],e=a.eco,unit=demand(a)
+  let near
+  for(const i of e.needs){
+   if(e.stock[i]>=unit*2)continue
+   near??=partners(a,live)
+   for(const {b,ally,linked} of near){
+    const f=b.eco
+    if(!f.veins[i])continue
+    const qty=Math.min(6*unit,f.stock[i]-reserve(b,i))
+    if(qty<1)continue
+    const back=f.needs.find(k=>k!==i&&e.stock[k]-reserve(a,k)>=qty&&f.stock[k]+qty<=120)
+    let how
+    if(linked||ally)how=linked?'Apoio da rede':'Ajuda aliada'
+    else if(back!==undefined){e.stock[back]-=qty;f.stock[back]+=qty;how='Troca por '+GOODS[back]}
+    else if(a.resources.materials>=qty*3){a.resources.materials-=qty*3;b.resources.materials+=qty*3;how='Compra por '+qty*3+' materiais'}
+    else continue
+    f.stock[i]-=qty;e.stock[i]+=qty;e.imports+=qty;f.exports+=qty
+    e.last=how+' · '+qty+' de '+GOODS[i]+' de '+b.name
+    gs.freight=(gs.freight||0)+1
+    if(!away){
+     spawnTraveler(b.x,b.y,a.x,a.y,'#5eff9d',.006,'caravan')
+     if(e.lastLog!==gs.envRound-1)addLog(a.name+' · '+e.last,'trade',[a,b])
+     e.lastLog=gs.envRound
+    }
+    break
+   }
+  }
+ }
+ for(const c of live){
+  const e=c.eco,unit=demand(c),was=e.short,old=e.level
+  const supplied=e.needs.every(i=>e.stock[i]>=unit)
+  if(supplied){
+   for(const i of e.needs)e.stock[i]-=unit
+   e.short=0
+   if(climate(c)<90&&e.level<4){
+    e.points+=1+c.intelligence/100+c.itemBoosts.research*.75+c.techs.length*.25
+    if(e.points>=7+e.level*2){e.points=0;e.level++}
+   }
+  }else{
+   e.short++
+   if(e.short>=4){
+    c.morale=Math.max(0,c.morale-4)
+    if(!away)c.population=Math.max(5,c.population-Math.max(1,Math.ceil(c.population*.025)))
+   }
+  }
+  if(!away){
+   const change=e.short===4?'entrou em decadência por falta de '+e.needs.filter(i=>e.stock[i]<unit).map(i=>GOODS[i]).join(' e '):was>=2&&!e.short?'recuperou o abastecimento':old!==e.level?'desenvolveu '+cultures[c.race].tech+' '+e.level:''
+   if(change)addLog(c.name+' '+change+'.','tech',[c],'habitat')
+  }
+ }
+}
+function advanceHabitat(gs,steps,away){
+ gs.ecoTime=(gs.ecoTime||0)+steps
+ while(gs.ecoTime>=400){gs.ecoTime-=400;environmentRound(gs,away)}
+}
+function profile(c){
+ const e=survey(c),ns=partners(c,aliveColonies()),unit=demand(c)
+ const needs=e.needs.map(i=>{
+  const supplier=ns.find(({b})=>b.eco.veins[i]&&b.eco.stock[i]>reserve(b,i))
+  return '<div><b>'+GOODS[i]+' · '+e.stock[i]+'</b> '+(e.veins[i]>=unit?'extração local':supplier?'via '+nexusEscape(supplier.b.name):'sem oferta próxima')+'</div>'
+ }).join('')
+ const local=GOODS.map((k,i)=>[k,e.veins[i],e.stock[i]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])
+ return '<section class="hab"><strong>'+envLabel(c)+' · '+climate(c)+'% de afinidade</strong><div>'+cultures[c.race].tech+' · Nv. '+e.level+(climate(c)<90&&e.level<4?' · '+e.points.toFixed(1)+' / '+(7+2*e.level):'')+'</div><p>Consome '+unit+' de cada a cada 40 turnos. '+(blocked(c)?'Próximo estágio bloqueado. Precisa de 45% de afinidade e abastecimento.':'')+'</p>'+needs+'<p>'+ns.length+' vizinhos acessíveis · '+ns.filter(x=>x.ally).length+' aliados · alcance base '+e.reach+'</p><div>Importados '+e.imports+' · exportados '+e.exports+'</div><div>'+nexusEscape(e.last||'Nenhuma importação ainda')+'</div><p>Extração '+e.skill+'% · reservas locais</p>'+local.map(([k,v,n])=>k+' '+n+' ('+(v>=4?'abundante':'raro')+')').join(' · ')+'<p>Ferramentas melhoram a extração. Carrinhos ampliam o alcance. Livros aceleram a adaptação quando há insumos.</p></section>'
+}
+
 function newGameState(colonyCount = 50) {
   const colonies = [];
   const mapW = 1200, mapH = 1200;
@@ -2392,7 +2518,8 @@ function newGameState(colonyCount = 50) {
     }
     const personality = pick(PERSONALITIES);
     const race = pick(RACES);
-    const name = pick(COLONY_NAMES_A) + '-' + pick(COLONY_NAMES_B);
+    let name = pick(COLONY_NAMES_A) + '-' + pick(COLONY_NAMES_B);
+    if(colonies.some(x=>x.name===name))name+=' '+(i+1);
     const primaryResource = pick(closest.resources);
     // Apply race bonuses to base stats
     const baseIntel = clamp(randInt(10, 90) + race.bonuses.intelligence, 1, STAT_MAX);
@@ -2745,57 +2872,52 @@ function simulateOfflineTicks(gs, ticks, fromMs = Date.now() - ticks * TICK_MS) 
     orders: []
   };
   if (ticks <= 0) return summary;
+  const beforeFreight=gs.freight||0;
 
+  for(const c of gs.colonies)survey(c)
   const pending = (gs.nexusOrders || []).slice().sort((a, b) => a.finishAt - b.finishAt);
   const aliveCount = gs.colonies.filter(c => c.alive && !c.ghost).length;
   const creditsGained = Math.floor(aliveCount * 1.5 * OFFLINE_GAIN_MULT * ticks);
   gs.credits += creditsGained;
   summary.creditsGained = creditsGained;
 
-  for (const c of gs.colonies) {
-    if (!c.alive) continue;
-    if (c.ghost) continue;
+  const snapshots=new Map(gs.colonies.filter(isAliveColony).map(c=>[c,{popBefore:c.population,growthRemainder:c.births||0,famineLossAccum:0,touched:false}]))
+  for(let i=0;i<ticks;i++){
+   const habitatStep=(gs.ecoTime||0)+3>=400;advanceHabitat(gs,3,true)
+   for(const [c,h] of snapshots){
     const pers = PERSONALITIES.find(p => p.id === c.personality) || PERSONALITIES[0];
     const race = RACES.find(r => r.id === c.race) || RACES[0];
     const prodMult = pers.prod * race.bonuses.prod * (1 + c.itemBoosts.industry * 0.1 + c.itemBoosts.mining * 0.1) * OFFLINE_GAIN_MULT;
-    const plans = pending.filter(o => o.colonyId === c.id);
-    let planIndex = 0, growthRemainder = 0;
-    const popBefore = c.population;
-    // Trava a perda total por fome nesta colônia durante todo o período offline —
-    // por mais ciclos deficitários que ocorram, nunca perde mais que essa fração.
-    const maxFamineLoss = Math.max(1, Math.floor(popBefore * OFFLINE_MAX_FAMINE_PCT));
-    let famineLossAccum = 0;
-    let touched = false;
-
-    for (let i = 0; i < ticks; i++) {
-      c.age++;
-      const cycleAt = fromMs + (i + 1) * TICK_MS;
-      while (plans[planIndex] && plans[planIndex].finishAt <= cycleAt) {
-        summary.orders.push(finishNexusOrder(gs, plans[planIndex++], c));
-      }
-      c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateProductionMult(c).food * nexusFoodMultiplier(c);
-      c.resources.materials += (3 + c.strength * 0.2 + c.itemBoosts.metal * 1.5) * prodMult;
-
-      const techMult = (c.intelligence / STAT_MAX) * (1 + c.itemBoosts.research * 0.5) *
-        (c.hero && c.hero.effect === 'research' ? c.hero.boost : 1) * OFFLINE_GAIN_MULT;
-      c.resources.tech += 0.5 * techMult;
-
+    const maxFamineLoss=Math.max(1,Math.floor(h.popBefore*OFFLINE_MAX_FAMINE_PCT))
+    c.age++
+    const cycleAt=fromMs+(i+1)*TICK_MS
+    while(pending[0]&&pending[0].finishAt<=cycleAt){
+      const order=pending.shift()
+      const result=finishNexusOrder(gs,order,gs.colonies.find(v=>v.id===order.colonyId))
+      if(result)summary.orders.push(result)
+    }
+    const made=(5+c.agriculture*.3+c.itemBoosts.agriculture*2)*prodMult*stateProductionMult(c).food*nexusFoodMultiplier(c)*economicHabitat(c)
+    c.resources.food+=made
+    c.resources.materials+=(3+c.strength*.2+c.itemBoosts.metal*1.5)*prodMult*economicHabitat(c)
+    c.resources.tech+=.5*(c.intelligence/STAT_MAX)*(1+c.itemBoosts.research*.5)*(c.hero?.effect==='research'?c.hero.boost:1)*OFFLINE_GAIN_MULT*envRate(c)
       const foodNeeded = c.population * 0.4 * OFFLINE_GAIN_MULT;
-      if (c.resources.food >= foodNeeded) {
+      if(c.resources.food>=foodNeeded&&!(c.eco.short>=4&&habitatStep)) {
         c.resources.food -= foodNeeded;
         const growthRate = 0.02 * (c.morale / STAT_MAX) * (1 + c.itemBoosts.health * 0.2) * OFFLINE_GAIN_MULT;
-        growthRemainder += c.population * growthRate * stateGrowthMult(c);
-        const grew = Math.floor(growthRemainder);
+        if(!blocked(c)&&made>=foodNeeded)h.growthRemainder+=c.population*growthRate*stateGrowthMult(c)*envRate(c);
+        const grew = Math.floor(h.growthRemainder);
         c.population += grew;
-        growthRemainder -= grew;
+        h.growthRemainder -= grew;
         c.morale = clamp(c.morale + 1 * OFFLINE_GAIN_MULT, 0, STAT_MAX);
-      } else if (famineLossAccum < maxFamineLoss) {
+      } else {
+        c.resources.food=Math.max(0,c.resources.food-foodNeeded);if(h.famineLossAccum < maxFamineLoss){
         // Fome offline: bem mais suave, e com teto total — nunca extingue a colônia
         const wanted = Math.max(1, Math.floor(c.population * OFFLINE_FAMINE_LOSS));
-        const actualLoss = Math.min(wanted, maxFamineLoss - famineLossAccum, Math.max(0, c.population - OFFLINE_MIN_POP));
+        const actualLoss = Math.min(wanted, maxFamineLoss - h.famineLossAccum, Math.max(0, c.population - OFFLINE_MIN_POP));
         c.population -= actualLoss;
-        famineLossAccum += actualLoss;
+        h.famineLossAccum += actualLoss;
         if (actualLoss > 0) c.morale = clamp(c.morale - 1, 0, STAT_MAX);
+      }
       }
       // Se o teto de perda por fome já foi atingido, a colônia fica protegida
       // pelo resto do período offline — sem novas perdas de população.
@@ -2805,12 +2927,13 @@ function simulateOfflineTicks(gs, ticks, fromMs = Date.now() - ticks * TICK_MS) 
       if (newStage.id !== c.stage) {
         const upgraded = newStage.minPop > (STAGES.find(s => s.id === c.stage)?.minPop ?? -1);
         c.stage = newStage.id;
-        if (upgraded) {
+        if(upgraded&&stageIndexOf(c)>c.eco.peak){
+          c.eco.peak=stageIndexOf(c);grantPolitics(c);
           c.agriculture = clamp(c.agriculture * 1.20, 0, STAT_MAX);
           c.morale = clamp(c.morale * 1.10, 0, STAT_MAX);
           c.intelligence = clamp(c.intelligence * 1.10, 0, STAT_MAX);
           c.strength = clamp(c.strength * 1.10, 0, STAT_MAX);
-          touched = true;
+          h.touched = true;
         }
       }
 
@@ -2818,23 +2941,27 @@ function simulateOfflineTicks(gs, ticks, fromMs = Date.now() - ticks * TICK_MS) 
       if (c.techs.length < TECHS.length) {
         const next = TECHS[c.techs.length];
         const stageIdx = STAGES.findIndex(s => s.id === c.stage);
-        if (stageIdx >= c.techs.length && c.resources.tech >= next.cost) {
+        if (survey(c).short<4 && stageIdx >= c.techs.length && c.resources.tech >= next.cost) {
           c.resources.tech -= next.cost;
           c.techs.push(next.id);
           summary.techsUnlocked++;
-          touched = true;
+          h.touched = true;
         }
       }
     }
 
-    if (c.population > popBefore) summary.populationGained += c.population - popBefore;
-    if (famineLossAccum > 0) {
+  }
+  for(const [c,h] of snapshots){
+    c.births=h.growthRemainder;
+    if (c.population > h.popBefore) summary.populationGained += c.population - h.popBefore;
+    if (h.famineLossAccum > 0) {
       summary.faminesHit++;
-      summary.populationLost += famineLossAccum;
+      summary.populationLost += h.famineLossAccum;
     }
-    if (touched) summary.coloniesAffected++;
+    if (h.touched) summary.coloniesAffected++;
   }
 
+  summary.shipments=(gs.freight||0)-beforeFreight;
   summary.orders.push(...processNexusOrders(gs, fromMs + ticks * TICK_MS, false));
   return summary;
 }
@@ -2861,7 +2988,7 @@ function showOfflineSummary(elapsedMs, cappedMs, summary) {
     ['Créditos gerados','+'+nexusNumber(summary.creditsGained)],
     ['População ganha','+'+nexusNumber(summary.populationGained)],
     ['Colônias com evolução ou pesquisa',summary.coloniesAffected],
-    ['Tecnologias descobertas',summary.techsUnlocked],
+    ['Tecnologias descobertas',summary.techsUnlocked],['Remessas de insumos',summary.shipments||0],
     ['Perdas por fome em '+summary.faminesHit+' colônia(s)','−'+nexusNumber(summary.populationLost)]
   ];
   listEl.innerHTML = `
@@ -3173,7 +3300,7 @@ let showConnectionLines = true;
 // Modo Raio-X: quando true, drawMap() substitui toda a renderização detalhada do mapa
 // por uma visão simplificada de "radar" — cada colônia vira um ponto colorido pelo
 // estágio atual, e os filtros abaixo controlam quais colônias aparecem.
-let xrayMode = false;
+let xrayMode = false, radarCamera=null;
 let mapFilters = { race: 'all', stage: 'all', bond: 'all' };
 // Toggle global para mostrar/ocultar as fronteiras/zonas de influência (círculos ao
 // redor de colônias Fortaleza+). Ligado por padrão — mostra "quem domina qual
@@ -4005,7 +4132,7 @@ function drawColonyBorders(colonies, rect, visibleIds) {
 }
 
 function drawXrayView(rect, t) {
-  const visible = state.colonies.filter(c => c.alive && colonyPassesFilters(c));
+  const visible = state.colonies.filter(c => isAliveColony(c) && colonyPassesFilters(c));
   const visibleIds = new Set(visible.map(c => c.id));
 
   // Fronteiras no Raio-X: mesmos círculos de influência, só entre colônias que
@@ -4088,7 +4215,7 @@ function drawXrayView(rect, t) {
     const baseR = clamp(4 + stageIdx * 1.15, 4, 17);
     const zoomedR = clamp(baseR * Math.min(mapZoom, 1.6), 3.5, 24);
     const pulse = 1 + Math.sin(t * 2.2 + c.x * 0.05 + c.y * 0.03) * 0.12;
-    const r = zoomedR * pulse;
+    const r = Math.max(stageIdx>8?9:7,zoomedR*pulse);
 
     // Glow suave ao redor
     const glow = mapCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
@@ -4108,6 +4235,8 @@ function drawXrayView(rect, t) {
     mapCtx.lineWidth = 1;
     mapCtx.stroke();
 
+    mapCtx.save();mapCtx.textAlign='center';mapCtx.textBaseline='middle';mapCtx.font='800 '+Math.floor(Math.min(r*1.42,14))+'px system-ui';
+    mapCtx.fillStyle='#061022';mapCtx.fillText(stageIdx+1,p.x,p.y+.35);mapCtx.restore();
     // Pequeno indicador de vassalagem (anel dourado) ou senhoria (anel duplo)
     if (c.overlordId) {
       mapCtx.strokeStyle = 'rgba(255, 224, 102, 0.9)';
@@ -4289,7 +4418,7 @@ function drawMap() {
         mapCtx.setLineDash([]);
         if(rel==='friend' && mapZoom>.8){
           const f=(t*.095+Math.abs(c.x*.37+other.y*.21))%1;
-          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),Math.min(1.25,mapZoom*.48));
+          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),Math.min(1.25,mapZoom*.72));
         }
       }
     }
@@ -4395,7 +4524,7 @@ function drawMap() {
     // maintain their proportional size relative to colonies (not shrink to invisibility).
     // At any zoom, traveler size = baseSize * mapZoom (just like colony radius = stageRadius * mapZoom).
     // We add a tiny min so they're still visible when zoomed far out.
-    const trScale = Math.max(0.8, mapZoom);
+    const trScale = Math.min(6,Math.max(.45,mapZoom));
 
     // Trail behind (varies by type)
     const trailLen = tr.type === 'missile' ? 0.18 : tr.type === 'caravan' ? 0.08 : 0.10;
@@ -4411,7 +4540,7 @@ function drawMap() {
       trailGrad.addColorStop(0.4, 'rgba(255, 150, 50, 0.4)');
       trailGrad.addColorStop(1, 'rgba(255, 77, 109, 0.95)');
       mapCtx.strokeStyle = trailGrad;
-      mapCtx.lineWidth = 4 * trScale;
+      mapCtx.lineWidth = 1.5 * trScale;
       mapCtx.lineCap = 'round';
       mapCtx.beginPath();
       mapCtx.moveTo(tsp.x, tsp.y);
@@ -4429,33 +4558,9 @@ function drawMap() {
         mapCtx.arc(px + wobble, py - puffT * 4 * trScale, (2 + puffT * 2) * trScale, 0, TAU);
         mapCtx.fill();
       }
-      // Missile body — small elongated shape pointing forward
-      mapCtx.save();
-      mapCtx.translate(p.x, p.y);
-      mapCtx.rotate(angle);
-      mapCtx.scale(trScale, trScale);
-      // Body
-      mapCtx.fillStyle = '#ff4d6d';
-      mapCtx.beginPath();
-      mapCtx.ellipse(0, 0, 6, 2.5, 0, 0, TAU);
-      mapCtx.fill();
-      // Tip
-      mapCtx.fillStyle = '#ffd23f';
-      mapCtx.beginPath();
-      mapCtx.moveTo(6, 0);
-      mapCtx.lineTo(2, -2);
-      mapCtx.lineTo(2, 2);
-      mapCtx.closePath();
-      mapCtx.fill();
-      // Glow
-      mapCtx.fillStyle = 'rgba(255, 210, 63, 0.6)';
-      mapCtx.beginPath();
-      mapCtx.arc(-3, 0, 3, 0, TAU);
-      mapCtx.fill();
-      mapCtx.restore();
-
+      passage(mapCtx,1,p.x,p.y,angle,Math.min(106,23+trScale*13),t)
     } else {
-      flyby(mapCtx,tr.type==='migration'?2:1,p.x,p.y,angle,Math.min(54,18+trScale*7),t);
+      passage(mapCtx,0,p.x,p.y,angle,Math.min(114,25+trScale*14),t)
     }
   }
 
@@ -4486,7 +4591,7 @@ function drawMap() {
     }
 
     // Surface districts and atmospheric activity
-    globe(mapCtx,terrain(c),p.x,p.y,r,myStageIdx,t);
+    globe(mapCtx,terrain(c),p.x,p.y,r,myStageIdx,t,c);
     atmosphericFX(mapCtx,c,p,r,t);
 
     // Selected ring (white pulsing) — only for the currently-selected colony
@@ -4563,7 +4668,7 @@ function drawMap() {
     mapCtx.lineWidth = 3;
     mapCtx.fillStyle = score === 3 ? '#ffdf80' : '#f4f5ff';
     mapCtx.strokeText(c.name,p.x,y); mapCtx.fillText(c.name,p.x,y);
-    if (detail) { mapCtx.fillStyle='#b8c8e7'; mapCtx.strokeText(detail,p.x,y+12); mapCtx.fillText(detail,p.x,y+12); }
+    if (detail) { mapCtx.fillStyle=STAGES[myStageIdx].color; mapCtx.strokeText(detail,p.x,y+12); mapCtx.fillText(detail,p.x,y+12); }
   }
   mapCtx.restore();
 
@@ -4653,6 +4758,12 @@ function getStage(pop) {
 // Versão usada quando temos a colônia inteira — considera também megaascended.
 // NOTA: Apenas vassalos ATIVOS contam para requiresVassals. Pontes (vassalRole='bridge')
 // são aquisições políticas — não contam como vassalos produtores para evolução.
+function grantPolitics(c){
+ const lv=stageIndexOf(c)
+ if(lv>=3)c.hasUnlockedFederationRule=true
+ if(lv>=7)c.hasUnlockedMegaRule=true
+ if(lv>=10)c.hasUnlockedAscendedRule=true
+}
 function getStageForColony(c, colonies = state.colonies) {
   let s = STAGES[0];
   const activeVassalCount = (c.vassalIds || []).filter(id => {
@@ -4660,8 +4771,10 @@ function getStageForColony(c, colonies = state.colonies) {
     return isAliveColony(v) && v.vassalRole !== 'bridge';
   }).length;
   for (const st of STAGES) {
-    if (pop2(c) < st.minPop) continue;
-    if (st.requiresVassals && activeVassalCount < st.requiresVassals) continue;
+    if(pop2(c)<st.minPop)break;
+    const ahead=STAGES.indexOf(st)-stageIndexOf(c)
+    if(ahead>1||(ahead>0&&blocked(c)))break;
+    if (st.requiresVassals && activeVassalCount < st.requiresVassals) break;
     s = st;
   }
   return s;
@@ -4855,7 +4968,7 @@ function makeVassal(overlord, target, method) {
   target.memory[overlord.id] = 'friend';
   const methodIcon = method === 'war' ? '⚔️' : method === 'pressure' ? '🌀' : '🤝';
   const methodLabel = method === 'war' ? 'por guerra' : method === 'pressure' ? 'por pressão' : 'por aliança';
-  addLog(`${methodIcon} ${overlord.name} vassalizou ${target.name} ${methodLabel}.`, 'war');
+  addLog(`${methodIcon} ${overlord.name} vassalizou ${target.name} ${methodLabel}.`, 'war', [overlord, target], 'diplomacy');
   addMilestone(methodIcon, `${target.name} tornou-se vassala de ${overlord.name} (${methodLabel})`, 'stage');
   spawnParticles(target.x, target.y, '255, 224, 102', 25);
   spawnPulseRing(target.x, target.y, '#ffe066', 3);
@@ -4889,7 +5002,7 @@ function decideGhostRole(overlord, target) {
   if (!target.ghost) return;
   target.vassalRole = 'bridge';
   state.stats.vassalsAsBridge = (state.stats.vassalsAsBridge || 0) + 1;
-  addLog(`🌉 ${overlord.name} transformou ${target.name} em ponte estratégica — comércio, rota militar, saques e alcance político.`, 'trade');
+  addLog(`🌉 ${overlord.name} transformou ${target.name} em ponte estratégica — comércio, rota militar, saques e alcance político.`, 'trade', [overlord, target], 'diplomacy');
 }
 
 // [APOSENTADA] Reativação de fantasma como vassalo ativo foi removida da filosofia
@@ -5168,7 +5281,7 @@ function invertVassalage(oldOverlord, newOverlord) {
   newOverlord.vassalRole = null;
 
   // Notificação + visual
-  addLog(`INVERSÃO POLÍTICA: ${newOverlord.name} superou ${oldOverlord.name} e assumiu o comando da rede!`, 'war');
+  addLog(`INVERSÃO POLÍTICA: ${newOverlord.name} superou ${oldOverlord.name} e assumiu o comando da rede!`, 'war', [newOverlord, oldOverlord], 'diplomacy');
   addMilestone('🔄', `${newOverlord.name} virou senhora de ${oldOverlord.name} (sucessão por superioridade)`, 'stage');
   spawnParticles(newOverlord.x, newOverlord.y, '255, 224, 102', 50);
   spawnPulseRing(newOverlord.x, newOverlord.y, '#ffe066', 4);
@@ -5392,7 +5505,7 @@ function handleEmergencyEconomy(c, aliveNow) {
       }
       spawnTraveler(other.x, other.y, c.x, c.y, '#5eff9d', 0.005, 'caravan');
       if (Math.random() < 0.4) {
-        addLog(`🆘 ${c.name} recebeu ${tradeAmount} alimentos de ${other.name} (emergência).`, 'trade');
+        addLog(`🆘 ${c.name} recebeu ${tradeAmount} alimentos de ${other.name} (emergência).`, 'trade', [c, other]);
       }
       c.aidRequestCooldown = 8; // só pede ajuda a cada 8 ticks
       state.stats.trades++;
@@ -5426,7 +5539,7 @@ function handleEmergencyEconomy(c, aliveNow) {
       other.resources.food -= stolen;
       c.resources.food += stolen;
       spawnTraveler(other.x, other.y, c.x, c.y, '#6495ed', 0.006, 'caravan');
-      addLog(`🏴‍☠️ ${c.name} saqueou ${stolen} alimentos de ${other.name} em crise!`, 'war');
+      addLog(`🏴‍☠️ ${c.name} saqueou ${stolen} alimentos de ${other.name} em crise!`, 'war', [c, other]);
       // SAQUE EMERGENICIAL = HOSTILIDADE, NÃO GUERRA.
       // Usa 'hostile' em vez de 'enemy' para não contaminar a diplomacia cedo demais.
       // 'enemy' é reservado para guerra aberta (bloco principal de combate, Fortaleza+).
@@ -5478,6 +5591,7 @@ function tick() {
   // Roda antes do crescimento/produção para que os vassalos reativados já contem
   // como colônias vivas neste mesmo turno (voltam do estado de fantasma).
   updateVassalage();
+  advanceHabitat(state,10,false);
 
   for (const c of state.colonies) {
     if (!c.alive) continue;
@@ -5519,11 +5633,11 @@ function tick() {
     // Adaptação: +25% comida, -15% materiais (estoque de comida)
     // Expansão: -15% comida, +20% materiais (prepara guerra)
     const stateMult = stateProductionMult(c);
-    c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateMult.food * nexusFoodMultiplier(c);
-    c.resources.materials += (3 + c.strength * 0.2 + c.itemBoosts.metal * 1.5) * prodMult * stateMult.materials;
+    c.resources.food += (5 + c.agriculture * 0.3 + c.itemBoosts.agriculture * 2) * prodMult * stateMult.food * nexusFoodMultiplier(c)*economicHabitat(c);
+    c.resources.materials += (3 + c.strength * 0.2 + c.itemBoosts.metal * 1.5) * prodMult * stateMult.materials * economicHabitat(c);
 
     const techMult = (c.intelligence / STAT_MAX) * (1 + c.itemBoosts.research * 0.5) * (c.hero && c.hero.effect === 'research' ? c.hero.boost : 1);
-    c.resources.tech += 0.5 * techMult * stateMult.tech;
+    c.resources.tech += 0.5 * techMult * stateMult.tech * envRate(c);
 
     const foodNeeded = c.population * 0.4;
     if (c.resources.food >= foodNeeded) {
@@ -5536,11 +5650,12 @@ function tick() {
       // Desenvolvimento: crescimento normal
       const growthMult = stateGrowthMult(c);
       const growthRate = 0.02 * (c.morale / STAT_MAX) * (1 + c.itemBoosts.health * 0.2) * growthMult;
-      c.population = Math.floor(c.population * (1 + growthRate));
+      const growth=(c.births||0)+(blocked(c)?0:c.population*growthRate*envRate(c))
+      c.births=growth%1;c.population+=Math.floor(growth)
       const grew = c.population - prevPop;
       c.morale = clamp(c.morale + 1, 0, STAT_MAX);
       if (grew > 5 && Math.random() < 0.15) {
-        addLog(`📈 ${c.name}: população +${grew} (agora ${c.population}).`, 'trade');
+        addLog(`📈 ${c.name}: população +${grew} (agora ${c.population}).`, 'trade', [c], 'growth');
       }
     } else {
       // ===== Fome — taxa reduzida por estado (mas nunca zerada, preserva tensão) =====
@@ -5553,7 +5668,7 @@ function tick() {
       c.morale = clamp(c.morale - (c.morale <= 10 ? 2 : 5), 0, STAT_MAX);
       state.stats.deathsByFamine = (state.stats.deathsByFamine || 0) + lost;
       if (lost >= 5 && Math.random() < 0.25) {
-        addLog(`${c.name} enfrenta fome! ${lost} morreram, moral caiu para ${c.morale}.`, 'death');
+        addLog(`${c.name} enfrenta fome! ${lost} morreram, moral caiu para ${c.morale}.`, 'death', [c]);
       }
       c.pulseFlash = 0.6;
     }
@@ -5578,7 +5693,7 @@ function tick() {
       c.ghost = true;
       state.stats.coloniesDied++;
       state.stats.coloniesGhosted++;
-      addLog(`🪦 ${c.name} perdeu toda a população e tornou-se uma colônia em ruínas, isolada das demais.`, 'death');
+      addLog(`🪦 ${c.name} perdeu toda a população e tornou-se uma colônia em ruínas, isolada das demais.`, 'death', [c]);
       addMilestone('🪦', `${c.name} tornou-se uma colônia em ruínas`, 'death');
       spawnParticles(c.x, c.y, '150, 100, 100', 30);
       spawnPulseRing(c.x, c.y, '#666666', 3);
@@ -5608,14 +5723,18 @@ function tick() {
     // `megaascended` (que exige vassalos) além dos estágios por-população.
     const newStage = getStageForColony(c);
     if (newStage.id !== c.stage) {
+      const prior=stageIndexOf(c)
       const prevStageName = STAGES.find(s => s.id === c.stage).name;
       const reachedMegaAsc = newStage.id === 'megaascended' && c.stage !== 'megaascended';
       c.stage = newStage.id;
-      // Bônus moderado ao subir de estágio, focado em sustentação
+      if(stageIndexOf(c)>prior){
+      if(stageIndexOf(c)>survey(c).peak){
+      c.eco.peak=stageIndexOf(c)
   c.agriculture = clamp(c.agriculture * 1.20, 0, STAT_MAX);
   c.morale = clamp(c.morale * 1.10, 0, STAT_MAX);
   c.intelligence = clamp(c.intelligence * 1.10, 0, STAT_MAX);
   c.strength = clamp(c.strength * 1.10, 0, STAT_MAX);
+      }
       // ===== ESTABILIZAÇÃO PÓS-EVOLUÇÃO =====
       // Ao subir de estágio, a colônia entra automaticamente em 50 ticks de adaptação.
       // Durante esse período: guerra -70%, comércio +40%, fome -50%, crescimento -50%.
@@ -5633,18 +5752,18 @@ function tick() {
       // abaixo de Metrópole pode virar vassalo.
       if (newStage.id === 'metropolis' && !c.hasUnlockedFederationRule) {
         c.hasUnlockedFederationRule = true;
-        addLog(`🌐 ${c.name} desbloqueou a política de vassalos — pode governar outras colônias.`, 'tech');
+        addLog(`🌐 ${c.name} desbloqueou a política de vassalos — pode governar outras colônias.`, 'tech', [c], 'growth');
         addMilestone('🌐', `${c.name} entrou na era política: pode vassalizar outras colônias`, 'stage');
       }
       if (newStage.id === 'megastruct' && !c.hasUnlockedMegaRule) {
         c.hasUnlockedMegaRule = true;
-        addLog(`🏗️ ${c.name} desbloqueou a conversão de aliados em vassalos.`, 'tech');
+        addLog(`🏗️ ${c.name} desbloqueou a conversão de aliados em vassalos.`, 'tech', [c], 'growth');
       }
       if (newStage.id === 'megaascended' && !c.hasUnlockedAscendedRule) {
         c.hasUnlockedAscendedRule = true;
       }
-      addLog(`🏛️ ${c.name} evoluiu de ${prevStageName} para ${newStage.name}! População: ${c.population}.`, 'tech');
-      addLog(`📊 ${c.name} entrou em adaptação pós-evolução (50 turnos) — reorganizando economia.`, 'tech');
+      addLog(`🏛️ ${c.name} evoluiu de ${prevStageName} para ${newStage.name}! População: ${c.population}.`, 'tech', [c], 'growth');
+      addLog(`📊 ${c.name} entrou em adaptação pós-evolução (50 turnos) — reorganizando economia.`, 'tech', [c], 'growth');
       checkStageMilestone(c, newStage.id);
       spawnParticles(c.x, c.y, '255, 210, 63', 40);
       spawnPulseRing(c.x, c.y, '#ffd23f', 4);
@@ -5657,6 +5776,7 @@ function tick() {
         spawnPulseRing(c.x, c.y, '#ffe066', 6);
         flashScreen('#ffe066');
       }
+      }else addLog(c.name+' regrediu para '+newStage.name+'.','death',[c],'growth')
     }
 
     if (c.techs.length < TECHS.length) {
@@ -5666,11 +5786,11 @@ function tick() {
       // com a linha dos estágios, em vez de esgotar todas as tecnologias cedo demais.
       const stageIdx = STAGES.findIndex(s => s.id === c.stage);
       const techIdx = c.techs.length;
-      if (stageIdx >= techIdx && c.resources.tech >= next.cost) {
+      if (survey(c).short<4 && stageIdx >= techIdx && c.resources.tech >= next.cost) {
         c.resources.tech -= next.cost;
         c.techs.push(next.id);
         state.stats.techsDiscovered++;
-        addLog(`🔬 ${c.name} descobriu ${next.name}! (${c.techs.length}/${TECHS.length} tecnologias)`, 'tech');
+        addLog(`🔬 ${c.name} descobriu ${next.name}! (${c.techs.length}/${TECHS.length} tecnologias)`, 'tech', [c]);
         checkTechMilestone(c, next.id);
         spawnParticles(c.x, c.y, '255, 210, 63', 25);
         spawnPulseRing(c.x, c.y, '#b57bff', 3);
@@ -5682,7 +5802,7 @@ function tick() {
     if (!c.hero && c.population > 100 && Math.random() < 0.003) {
       c.hero = pick(HEROES);
       state.stats.heroesSpawned++;
-      addLog(`⭐ ${c.name}: um ${c.hero.name} nasceu! Bônus de ${c.hero.effect} (${c.hero.boost}x).`, 'hero');
+      addLog(`⭐ ${c.name}: um ${c.hero.name} nasceu! Bônus de ${({research:'pesquisa',tech:'tecnologia',military:'força',morale:'moral',all:'atributos'})[c.hero.effect]||c.hero.effect} (${c.hero.boost}x).`, 'hero', [c]);
       checkFirstHero(c);
       spawnParticles(c.x, c.y, '181, 123, 255', 30);
       spawnPulseRing(c.x, c.y, '#b57bff', 3.5);
@@ -5823,7 +5943,7 @@ function tick() {
           if (!nearest.memory) nearest.memory = {};
           if (nearest.memory[ally.id] !== 'enemy') nearest.memory[ally.id] = 'hostile';
         }
-        addLog(`🚨 Guerra regional: ${a.name} convocou apoio de ${regionalAllies.map(x => x.name).join(', ')} contra a invasão de ${nearest.name}.`, 'war');
+        addLog(`🚨 Guerra regional: ${a.name} convocou apoio de ${regionalAllies.map(x => x.name).join(', ')} contra a invasão de ${nearest.name}.`, 'war', [a, nearest, ...regionalAllies]);
       }
       // Spawn missile traveling from attacker to defender (slow, dramatic)
       spawnTraveler(a.x, a.y, nearest.x, nearest.y, '#ff4d6d', 0.004, 'missile');
@@ -5843,9 +5963,9 @@ function tick() {
           : '';
         if (persA.id === 'cannibals') {
           a.resources.food += loss * 2;
-          addLog(`🦷 ${a.name} devorou ${loss} de ${nearest.name}! Ganhou ${Math.floor(loss * 0.3)} população.${lootMsg}`, 'war');
+          addLog(`🦷 ${a.name} devorou ${loss} de ${nearest.name}! Ganhou ${Math.floor(loss * 0.3)} população.${lootMsg}`, 'war', [a, nearest]);
         } else {
-          addLog(`⚔️ ${a.name} atacou ${nearest.name}! ${loss} baixos, ${Math.floor(loss * 0.3)} recrutados.${lootMsg}`, 'war');
+          addLog(`⚔️ ${a.name} atacou ${nearest.name}! ${loss} baixos, ${Math.floor(loss * 0.3)} recrutados.${lootMsg}`, 'war', [a, nearest]);
         }
         nearest.pulseFlash = 1;
         spawnParticles(nearest.x, nearest.y, '255, 77, 109', 20);
@@ -5860,7 +5980,7 @@ function tick() {
             const supportGain = Math.floor(loss * 0.08);
             if (supportGain > 0) {
               root.population += supportGain;
-              addLog(`🌐 ${root.name} recebeu +${supportGain} população da vitória regional sobre ${nearest.name}.`, 'war');
+              addLog(`🌐 ${root.name} recebeu +${supportGain} população da vitória regional sobre ${nearest.name}.`, 'war', [root, nearest]);
             }
           }
         }
@@ -5878,7 +5998,7 @@ function tick() {
         a.memory[nearest.id] = 'enemy';
         nearest.memory[a.id] = 'enemy';
         state.stats.deathsByWar = (state.stats.deathsByWar || 0) + loss;
-        addLog(`⚔️ ${a.name} atacou ${nearest.name} mas foi repelido! ${loss} baixos em ${a.name}.`, 'war');
+        addLog(`⚔️ ${a.name} atacou ${nearest.name} mas foi repelido! ${loss} baixos em ${a.name}.`, 'war', [a, nearest]);
         a.pulseFlash = 0.8;
         spawnParticles(a.x, a.y, '255, 77, 109', 20);
       }
@@ -5900,7 +6020,7 @@ function tick() {
           state.stats.raids = (state.stats.raids || 0) + 1;
           spawnTraveler(nearest.x, nearest.y, a.x, a.y, '#6495ed', 0.005, 'caravan');
           const itemName = loot.stolenItem ? (ITEMS.find(i => i.effect === loot.stolenItem)?.name || loot.stolenItem) : null;
-          addLog(`🏴‍☠️ ${a.name} saqueou ${nearest.name}: +${loot.foodLoot} alimento, +${loot.matLoot} materiais${itemName ? `, roubou 1x ${itemName}` : ''}.`, 'war');
+          addLog(`🏴‍☠️ ${a.name} saqueou ${nearest.name}: +${loot.foodLoot} alimento, +${loot.matLoot} materiais${itemName ? `, roubou 1x ${itemName}` : ''}.`, 'war', [a, nearest]);
           nearest.pulseFlash = 0.5;
           spawnParticles(nearest.x, nearest.y, '100, 149, 237', 12);
         }
@@ -5943,7 +6063,7 @@ function tick() {
       state.stats.trades++;
       state.stats.foodTraded = (state.stats.foodTraded || 0) + amount;
       if (amount > 0 && Math.random() < 0.4) {
-        addLog(`🤝 ${a.name} enviou ${amount} alimentos para ${nearest.name}.`, 'trade');
+        addLog(`🤝 ${a.name} enviou ${amount} alimentos para ${nearest.name}.`, 'trade', [a, nearest]);
       }
     }
   }
@@ -5955,30 +6075,30 @@ function tick() {
         const lost = c.population - Math.floor(c.population * 0.7);
         c.population = Math.floor(c.population * 0.7);
         state.stats.deathsByPlague = (state.stats.deathsByPlague || 0) + lost;
-        addLog(`🦠 Praga em ${c.name}! ${lost} morreram.`, 'death');
+        addLog(`🦠 Praga em ${c.name}! ${lost} morreram.`, 'death', [c]);
         addMilestone('🦠', `Praga em ${c.name}: ${lost} mortos`, 'death');
         spawnParticles(c.x, c.y, '150, 100, 150', 25); spawnPulseRing(c.x, c.y, '#996699', 3); screenShake(); c.pulseFlash = 1;
       },
       () => {
         c.morale = clamp(c.morale + 20, 0, STAT_MAX); c.population += 20;
-        addLog(`🎉 Festival em ${c.name}! Moral +20, população +20.`, 'hero');
+        addLog(`🎉 Festival em ${c.name}! Moral +20, população +20.`, 'hero', [c], 'growth');
         spawnParticles(c.x, c.y, '255, 210, 63', 30); spawnPulseRing(c.x, c.y, '#ffd23f', 2.5); c.pulseFlash = 0.7;
       },
       () => {
         c.resources.food += 100;
-        addLog(`🌾 Colheita abundante em ${c.name}! +100 alimentos.`, 'trade');
+        addLog(`🌾 Colheita abundante em ${c.name}! +100 alimentos.`, 'trade', [c]);
         spawnPulseRing(c.x, c.y, '#5eff9d', 2);
       },
       () => {
         c.intelligence = clamp(c.intelligence + 10, 0, STAT_MAX);
-        addLog(`💡 Descoberta em ${c.name}! Inteligência +10 (agora ${c.intelligence}).`, 'tech');
+        addLog(`💡 Descoberta em ${c.name}! Inteligência +10 (agora ${c.intelligence}).`, 'tech', [c]);
         spawnParticles(c.x, c.y, '0, 255, 204', 18); c.pulseFlash = 0.6;
       },
       () => {
         const lost = c.population - Math.floor(c.population * 0.8);
         c.population = Math.floor(c.population * 0.8);
         state.stats.deathsByDisaster = (state.stats.deathsByDisaster || 0) + lost;
-        addLog(`🌋 Desastre natural em ${c.name}! ${lost} mortos.`, 'death');
+        addLog(`🌋 Desastre natural em ${c.name}! ${lost} mortos.`, 'death', [c]);
         addMilestone('🌋', `Desastre natural em ${c.name}: ${lost} mortos`, 'death');
         screenShake(); spawnPulseRing(c.x, c.y, '#ff4d4d', 3.5); c.pulseFlash = 1;
       }
@@ -6027,10 +6147,12 @@ function tick() {
   if (selectedColonyId || pinnedColonyId) updateColonyPopup();
 }
 
-function addLog(msg, type = 'info') {
-  state.log.unshift({ msg, type, turn: state.turn });
-  if (state.log.length > 100) state.log.pop();
-  updateLogPanel();
+function addLog(msg,type='info',participants=[],category=type){
+ state.eventSeq=(state.eventSeq||0)+1
+ const ids=participants.map(c=>typeof c==='string'?c:c?.id).filter(Boolean)
+ state.log.unshift({msg,type,category,ids,turn:state.turn,seq:state.eventSeq})
+ if(state.log.length>500)state.log.length=500
+ updateLogPanel()
 }
 
 // World history — major milestones that form the "story of the planet"
@@ -6144,7 +6266,7 @@ function sendItem(itemId) {
         c.personality = 'warriors';
         c.personalityName = 'Guerreiros';
         c.personalityIcon = '⚔️';
-        addLog(`⚔️ ${c.name} tornou-se Guerreiro!`, 'war');
+        addLog(`⚔️ ${c.name} tornou-se Guerreiro!`, 'war', [c]);
       }
       break;
     case 'research':
@@ -6162,7 +6284,7 @@ function sendItem(itemId) {
     state.stats.coloniesHelped = state.stats._helpedSet.length;
   }
 
-  addLog(`📦 Você enviou ${item.name} para ${c.name}.`, 'trade');
+  addLog(`📦 Você enviou ${item.name} para ${c.name}.`, 'trade', [c]);
   spawnParticles(c.x, c.y, '0, 255, 204', 20);
   spawnPulseRing(c.x, c.y, '#00ffcc', 2.5);
   c.pulseFlash = 0.7;
@@ -6197,21 +6319,22 @@ function normalizeDirectoryText(value) {
   return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+function aliveLabel(c,status){return isAliveColony(c)?envLabel(c)+' · '+climate(c)+'% · '+status:status}
 function directoryRows(colonies, query, sort) {
   const tokens = normalizeDirectoryText(query).trim().split(/\s+/).filter(Boolean);
   const rows = [];
   for (const c of colonies) {
     const alive = isAliveColony(c);
-    const stage = alive ? getStageForColony(c, colonies) : STAGES.find(s => s.id === c.stage) || STAGES[0];
+    const stage = STAGES.find(s => s.id === c.stage) || STAGES[0];
     const biome = BIOMES.find(b => b.id === c.biome) || { name: c.biomeName || 'Bioma desconhecido', color: '#b5adc7' };
     const species = RACES.find(r => r.id === c.race)?.name || c.raceName || '';
     const inputs = alive ? nexusColonyEconomy(c) : null;
     const critical = !!inputs && inputs.cover < 1 && inputs.net < 0;
     const alert = !!inputs && !critical && (inputs.cover < 1 || inputs.net < 0);
-    const status = !alive ? 'Ruínas' : critical ? 'Crítica' : alert ? 'Alerta' : 'Estável';
-    const haystack = normalizeDirectoryText([c.name, stage.name, biome.name, species, status].join(' '));
+    const status = !alive ? 'Ruínas' : survey(c).short>=4?'Crítica':blocked(c)?'Alerta':critical ? 'Crítica' : alert ? 'Alerta' : 'Estável';
+    const haystack = normalizeDirectoryText([c.name, stage.name, biome.name, species, aliveLabel(c,status)].join(' '));
     if (!tokens.every(token => haystack.includes(token))) continue;
-    rows.push({c, stage, biome, species, inputs, status, statusClass: !alive ? 'ruin' : critical ? 'critical' : alert ? 'alert' : 'stable',
+    rows.push({c, stage, biome, species, inputs, status, statusClass: !alive ? 'ruin' : survey(c).short>=4?'critical':blocked(c)?'alert':critical ? 'critical' : alert ? 'alert' : 'stable',
       rank: alive ? STAGES.indexOf(stage) + 1 : 0, population: alive ? Math.max(0, c.population) : 0,
       urgency: !alive ? -1 : critical ? 2 : alert ? 1 : 0});
   }
@@ -6241,7 +6364,7 @@ function updateColonyDirectory(force = false) {
       <span class="directory-identity"><span class="directory-era">${rank ? 'Nv. ' + rank + ' · ' : ''}${nexusEscape(stage.name)}</span>
       <span class="directory-biome">${nexusEscape(biome.name)}</span>
       ${species ? '<span>' + nexusEscape(species) + '</span>' : ''}
-      <span class="directory-status ${statusClass}">${status}</span></span>
+      <span class="directory-status ${statusClass}">${aliveLabel(c,status)}</span></span>
     </button>`).join('') || '<p class="directory-info">Nenhuma colônia encontrada. Tente outro termo.</p>';
   if (list.dataset.renderKey !== markup) { list.dataset.renderKey = markup; list.innerHTML = markup; }
 }
@@ -6282,13 +6405,48 @@ function updateFactoryPanel() {
   }
 }
 
-function updateLogPanel() {
-  const el = document.getElementById('logList');
-  if (!state) return;
-  el.innerHTML = state.log.slice(0, 50).map(l =>
-    `<div class="log-entry ${l.type}"><span class="time">T${l.turn}</span> ${l.msg}</div>`
-  ).join('');
+let journal=[],viewTurn=0,streaming=false,eventGroup='all',journalLimit=40;
+const logUI=id=>document.getElementById(id)
+function inspectEvents(id=''){
+ const sel=logUI('eventPlace')
+ sel.innerHTML='<option value="">Todos os planetas</option>'+state.colonies.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>'<option value="'+nexusEscape(c.id)+'">'+nexusEscape(c.name+' · '+c.biomeName+' · '+c.raceName+' · '+c.id.slice(-3))+'</option>').join('')
+ sel.value=id;streaming=false;eventGroup='all'
+ showEvents(true)
 }
+function matchesEvent(l){
+ const loc=logUI('eventPlace').value
+ if(loc&&!(l.ids?l.ids.includes(loc):l.msg.includes(state.colonies.find(c=>c.id===loc)?.name)))return false
+ return eventGroup==='all'||(l.category||l.type)===eventGroup
+}
+function showEvents(refresh){
+ if(refresh){journal=state.log.slice();viewTurn=state.eventSeq||0;journalLimit=40;logUI('logTab').scrollTop=0}
+ const rows=journal.filter(matchesEvent)
+ logUI('logList').innerHTML=rows.slice(0,journalLimit).map(l=>'<div class="log-entry '+l.type+'"><span class="time">T'+l.turn+'</span> '+nexusEscape(l.msg)+'</div>').join('')||'<p>Nenhum evento registrado neste filtro.</p>'
+ logUI('eventMore').hidden=rows.length<=journalLimit
+ logUI('eventLive').textContent=streaming?'Pausar lista':'Ao vivo'
+ logUI('eventLive').setAttribute('aria-pressed',streaming)
+ logUI('eventCount').textContent=rows.length+' registros · '+(streaming?'ao vivo':'leitura fixa')
+ document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===eventGroup))
+ updatePending()
+}
+function updatePending(){
+ const count=state.log.filter(l=>l.seq>viewTurn&&matchesEvent(l)).length
+ logUI('eventNew').textContent=count?'Ver novos ('+count+')':'Atualizar'
+}
+function updateLogPanel(){
+ if(!state||!logUI('logTab').classList.contains('active'))return
+ if(streaming)showEvents(true);else updatePending()
+}
+logUI('eventPlace').onchange=()=>showEvents(true)
+logUI('eventMore').onclick=()=>{journalLimit+=40;showEvents(false)}
+logUI('eventNew').onclick=()=>showEvents(true)
+logUI('eventLive').onclick=()=>{streaming=!streaming;showEvents(streaming)}
+logUI('logTab').onscroll=()=>{if(streaming&&logUI('logTab').scrollTop>6){streaming=false;showEvents(false)}}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('button')?.dataset
+ if(d?.group){eventGroup=d.group;showEvents(true)}
+ if(d?.events){selectedColonyId=pinnedColonyId=null;hideColonyPopup();switchTab('log');inspectEvents(d.events)}
+})
 
 function updateStatsPanel() {
   const el = document.getElementById('statsContent');
@@ -6593,7 +6751,7 @@ function queueNexusOrder(c, kind, now = Date.now()) {
   saveSilent();
   if (kind === 'convoy') launchNexusShip(order);
   else spawnPulseRing(c.x, c.y, NEXUS_TYPES[kind].color, 2);
-  addLog(NEXUS_TYPES[kind].icon + ' ' + NEXUS_TYPES[kind].title + ' programado para ' + nexusEscape(c.name) + '.', 'trade');
+  addLog(NEXUS_TYPES[kind].icon + ' ' + NEXUS_TYPES[kind].title + ' programado para ' + nexusEscape(c.name) + '.', 'trade', [c]);
   showToast(NEXUS_TYPES[kind].title + ' programado · ' + c.name, 'success');
   updateUI();
   return true;
@@ -6640,7 +6798,7 @@ function processNexusOrders(gs, now, active) {
     if (active) {
       const label = nexusReportLabel(r);
       showToast(r.colonyName + ' · ' + label, r.cancelled ? 'info' : 'success');
-      addLog(NEXUS_TYPES[order.kind].icon + ' ' + nexusEscape(r.colonyName + ': ' + label), 'trade');
+      addLog(NEXUS_TYPES[order.kind].icon + ' ' + nexusEscape(r.colonyName + ': ' + label), 'trade', [order.colonyId]);
       if (!r.cancelled) {
         spawnPulseRing(c.x, c.y, NEXUS_TYPES[order.kind].color, 2.5);
         spawnParticles(c.x, c.y, order.kind === 'farm' ? '255, 224, 138' : '98, 239, 183', 12);
@@ -6665,7 +6823,7 @@ function nexusColonyEconomy(c) {
   const pers = PERSONALITIES.find(p => p.id === c.personality) || PERSONALITIES[0];
   const race = RACES.find(r => r.id === c.race) || RACES[0];
   const prod = (5 + c.agriculture * .3 + c.itemBoosts.agriculture * 2) * pers.prod * race.bonuses.prod *
-    (1 + c.itemBoosts.industry * .1 + c.itemBoosts.mining * .1) * stateProductionMult(c).food * nexusFoodMultiplier(c);
+    (1 + c.itemBoosts.industry * .1 + c.itemBoosts.mining * .1) * stateProductionMult(c).food * nexusFoodMultiplier(c)*economicHabitat(c);
   const eat = c.population * .4, food = c.resources.food;
   const net = prod - eat, cover = food / Math.max(1, eat);
   const reason = net < 0 ? (cover < 1 ? 'Estoque crítico e produção abaixo do consumo' : 'O estoque está cobrindo um déficit de produção') :
@@ -7016,7 +7174,7 @@ function updateColonyPopup() {
   // de requisitos de evolução. Pontes não contam como vassalos produtores.
   const activeVassalCount = (c.vassalIds || []).filter(id => {
     const v = state.colonies.find(x => x.id === id);
-    return v && v.alive && v.vassalRole !== 'bridge';
+    return isAliveColony(v) && v.vassalRole !== 'bridge';
   }).length;
 
   // Mini history chart (sparkline)
@@ -7037,12 +7195,12 @@ function updateColonyPopup() {
         <div class="pop-name" style="color:${c.color}">${c.name}</div>
         <div class="pop-sub">${c.raceName || '—'} · ${c.biomeName} · ${c.resource} · ${c.personalityName}</div>
       </div>
-      <div class="pop-stage">${stage.name}</div>
+      <div class="pop-stage" style="--stage:${stage.color}">Nv. ${stageIdx+1} · ${stage.name}</div>
     </div>
     <canvas id="surface" width="640" height="680" aria-label="Vila na superfície da colônia em tempo real"></canvas>
-    <div class="surfaceSummary">${nexusNumber(c.population)} hab. · ${focusInfo.label}</div>
-    <button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button>
-    <div class="surfaceDetails">
+    <div class="surfaceSummary">${nexusNumber(c.population)} hab. · ${envLabel(c)} · ${climate(c)}%</div>
+    <div class="sectorActions"><button type="button" class="btn small" data-events="${nexusEscape(c.id)}">Eventos</button><button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button></div>
+    <div class="surfaceDetails">${profile(c)}<p class="surfaceSummary">${surfaces[c.biome].bed} · ${BIOMES.find(b=>b.id===c.biome).resources.join(" / ")}</p>
     <div class="pop-focus">
       <span>Trabalho atual: <b style="color:${focusInfo.color}">${focusInfo.label}</b></span>
       <span style="margin-left:auto;color:var(--dim);font-size:10px;">T+${c.age}</span>
@@ -7076,7 +7234,7 @@ function updateColonyPopup() {
       <div class="pop-stat"><span class="k">🔬 Techs</span><span class="v">${c.techs.length}/${TECHS.length}</span></div>
     </div>
     <div class="pop-bar-row">
-      <div class="pop-bar-label"><span>📈 Evolução ${nextStage ? '→ ' + nextStage.name : '· MÁXIMO'}${nextStage && nextStage.requiresVassals ? ` <span style="color:#ffe066;font-size:9px;">(exige ${nextStage.requiresVassals} vassalo${nextStage.requiresVassals > 1 ? 's' : ''} ativo${nextStage.requiresVassals > 1 ? 's' : ''} · você tem ${activeVassalCount})</span>` : ''}</span><span>${evoPct.toFixed(0)}%</span></div>
+      <div class="pop-bar-label"><span>📈 ${blocked(c)&&nextStage?"Bloqueada":"Evolução"} ${nextStage ? '→ ' + nextStage.name : '· MÁXIMO'}${nextStage && nextStage.requiresVassals ? ` <span style="color:#ffe066;font-size:9px;">(exige ${nextStage.requiresVassals} vassalo${nextStage.requiresVassals > 1 ? 's' : ''} ativo${nextStage.requiresVassals > 1 ? 's' : ''} · você tem ${activeVassalCount})</span>` : ''}</span><span>${evoPct.toFixed(0)}%</span></div>
       <div class="pop-bar"><div style="width:${evoPct}%;background:linear-gradient(90deg,#5eff9d,#00ffcc);"></div></div>
       ${nextStage && nextStage.requiresVassals && activeVassalCount < nextStage.requiresVassals ? `
         <div style="font-size:9px;color:#ff8c42;margin-top:2px;">⚠️ Faltam ${nextStage.requiresVassals - activeVassalCount} vassalo(s) ativo(s) para evoluir para ${nextStage.name}. (Pontes 🌉 não contam.)</div>
@@ -7364,7 +7522,7 @@ function setupMapInput() {
     STAGES.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = s.name;
+      opt.textContent = (STAGES.indexOf(s)+1)+' · '+s.name;
       filterStageSel.appendChild(opt);
     });
   }
@@ -7373,7 +7531,7 @@ function setupMapInput() {
     STAGES.forEach(s => {
       const item = document.createElement('div');
       item.className = 'xl-item';
-      item.innerHTML = `<span class="xl-dot" style="background:${s.color};color:${s.color}"></span>${s.name}`;
+      item.innerHTML = `<span class="xl-dot" style="background:${s.color}">${STAGES.indexOf(s)+1}</span>${s.name}`;
       xrayLegend.appendChild(item);
     });
   }
@@ -7382,12 +7540,20 @@ function setupMapInput() {
     btnToggleXray.addEventListener('click', () => {
       try { playClickSound(); } catch (e) {}
       xrayMode = !xrayMode;
+      if(xrayMode){radarCamera={z:mapZoom,x:mapOffset.x,y:mapOffset.y};centerMapOnWorld()}
+      else if(radarCamera){mapZoom=radarCamera.z;mapOffset.x=radarCamera.x;mapOffset.y=radarCamera.y;radarCamera=null}
       btnToggleXray.setAttribute('aria-pressed', String(xrayMode));
       btnToggleXray.classList.toggle('xray-on', xrayMode);
-      if (mapFiltersPanel) mapFiltersPanel.classList.toggle('visible', xrayMode);
-      if (xrayLegend) xrayLegend.classList.toggle('visible', xrayMode);
+      document.getElementById('radarTabs').classList.toggle('visible',xrayMode)
+      setRadar('')
     });
   }
+  function setRadar(name){
+   for(const el of [mapFiltersPanel,xrayLegend])el.classList.toggle('visible',name===el.id)
+   document.querySelectorAll('[data-radar]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.radar===name))
+  }
+  document.querySelectorAll('[data-radar]').forEach(b=>b.onclick=()=>setRadar(b.getAttribute('aria-pressed')==='true'?'':b.dataset.radar))
+
   if (filterRaceSel) filterRaceSel.addEventListener('change', () => { mapFilters.race = filterRaceSel.value; });
   if (filterStageSel) filterStageSel.addEventListener('change', () => { mapFilters.stage = filterStageSel.value; });
   if (filterBondSel) filterBondSel.addEventListener('change', () => { mapFilters.bond = filterBondSel.value; });
@@ -7487,13 +7653,14 @@ function switchTab(tabId) {
   const panel = document.getElementById('bottomPanel');
   // Preserva zoom e ponto de observação; só o tamanho do canvas muda.
   panel.classList.toggle('collapsed', tabId === 'map');
+  if(xrayMode)centerMapOnWorld()
   resizeCanvases();
   // Refresh the tab content on demand
   if (tabId === 'orders') updateOrdersPanel();
   else if (tabId === 'colonies') updateColonyDirectory(true);
   else if (tabId === 'stats') updateStatsPanel();
   else if (tabId === 'history') updateHistoryPanel();
-  else if (tabId === 'log') updateLogPanel();
+  else if (tabId === 'log') inspectEvents();
   else if (tabId === 'factory') updateFactoryPanel();
 }
 
@@ -7509,6 +7676,12 @@ function startGame(savedState = null, colonyCount = 50) {
   localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlot));
   const isLoadedSave = !!savedState;
   state = savedState || newGameState(colonyCount);
+  for(const c of state.colonies){
+    const b=BIOMES.find(x=>x.id===c.biome)||BIOMES.find(x=>x.name===c.biomeName)||BIOMES[1];
+    const r=RACES.find(x=>x.id===c.race)||RACES[0]
+    c.biome=b.id;c.biomeName=b.name;c.race=r.id;c.raceName=r.name;c.raceColor=r.color;c.raceIcon=r.icon;
+    if(!b.resources.includes(c.resource))c.resource=b.resources[0];survey(c)
+  }
   nexusHiddenAt = null;
   nexusExpand = false;
   nexusState(state);
@@ -8322,7 +8495,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.1.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 3.2.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------

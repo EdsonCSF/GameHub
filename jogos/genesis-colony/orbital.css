@@ -128,3 +128,30 @@
 #offlineStatsList .row:nth-child(5) .v{color:#ff988b}
 #offlineBackdrop .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #offlineBackdrop .btn{font:650 13px system-ui;letter-spacing:0;text-transform:none;min-height:42px;padding:5px}
+
+#colonyPopup:not(.expanded) .pop-sub{display:block;font:12px/1.35 system-ui;color:#c0e3f5;margin-top:3px}
+#colonyPopup .pop-stage{color:var(--stage);border-color:var(--stage)}
+#colonyPopup .sectorActions{display:flex;align-items:center;justify-content:center;gap:10px;margin:7px auto}
+#colonyPopup .sectorActions button{flex:1;margin:0;min-height:36px}
+#eventTools{background:#06162b;position:sticky;top:-10px;padding:6px 0;z-index:2;font:12px system-ui}
+#eventTools>div{display:flex;gap:5px;align-items:center}
+#eventTools .groups{flex-wrap:wrap;margin:6px 0}
+#eventPlace{min-width:0;flex:1;width:100%}
+#eventTools button,#eventMore,#eventPlace,#radarTabs button{font:600 12px system-ui;color:#cbe7ff;background:#0c2844;padding:7px;border:1px solid #275274;border-radius:9px}
+#eventTools button[aria-pressed=true],#radarTabs button[aria-pressed=true]{background:#67e7da;color:#071634}
+#eventTools #eventNew{color:#87ffe6}
+#eventCount{color:#9fc2d8;margin-left:auto}
+#logList{font:13px/1.45 system-ui;margin-top:5px}
+#logList .log-entry{font:inherit;padding:8px}
+#mapContainer #xrayLegend,#mapContainer #mapFiltersPanel{display:none;top:89px;bottom:auto;left:8px;max-height:calc(100% - 96px);overflow:auto;pointer-events:auto;touch-action:pan-y;z-index:42;background:#06142df7}
+#mapContainer #xrayLegend.visible,#mapContainer #mapFiltersPanel.visible{display:flex}
+#mapContainer #xrayLegend{flex-direction:column;flex-wrap:nowrap;gap:6px;font:12px system-ui;align-items:flex-start}
+#xrayLegend .xl-item{color:#f0f7ff}
+#xrayLegend .xl-dot{display:grid;place-items:center;width:18px;height:18px;font:bold 11px system-ui;color:#061022;box-shadow:none;forced-color-adjust:none}
+#radarTabs{display:none;position:absolute;left:8px;top:49px;gap:4px;z-index:43}
+#radarTabs.visible{display:flex}
+#radarTabs button{padding:6px 10px}
+#logList .log-entry{animation:none}
+.hab{font:12px/1.5 system-ui;text-align:left;color:#c0d8f5;background:#0d2640;padding:10px;border-radius:10px;margin:8px 0}
+.hab strong,.hab b{color:#83f3d8}.hab p{margin:6px 0;color:white}
+#mapContainer #xrayLegend .xl-item{flex-shrink:0}

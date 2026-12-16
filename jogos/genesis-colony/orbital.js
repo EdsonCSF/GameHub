@@ -3,11 +3,49 @@ const worlds = new Image(), districts = new Image();
 worlds.src='worlds.webp';
 districts.src='districts.webp';
 const districtFrames=[[25,25,565,510],[640,47,595,470],[12,555,600,585],[628,521,615,650]];
-const terrainByRace={human:[0,8],alien:[6,2],robot:[7,3],synth:[2,4],lithoid:[1,5]};
-function terrain(c){
-  return (terrainByRace[c.race] || [0,6])[Math.abs(Math.floor(c.x*97+c.y*71))%2];
+const habitats=new Image(),transit=new Image();
+habitats.src='habitats.webp'; transit.src='transit.webp';
+const surfaces={
+ mountain:{tile:9,bed:'Terraço de rocha',stream:['#a7aebb','#8094ae','#506777'],mark:'#bee0ff'},
+ forest:{tile:10,bed:'Fundação florestal',stream:['#65d9dd','#238fb7','#11578c'],mark:'#aaff88'},
+ swamp:{tile:11,bed:'Plataforma elevada',stream:['#abd658','#427872','#254952'],mark:'#dbec61'},
+ desert:{tile:5,bed:'Base térmica de arenito',stream:['#edb868','#b87343','#97522c'],mark:'#ffdc73'},
+ ice:{tile:3,bed:'Base isolada',stream:['#f4ffff','#b6eaff','#69bad6'],mark:'#e5ffff'},
+ volcano:{tile:4,bed:'Plataforma refratária',stream:['#c73919','#ff781d','#ffdc4f'],mark:'#ff963a'}
+};
+function terrain(c){return surfaces[c.biome].tile}
+const architecture={human:'#85eaff',alien:'#a1fc66',robot:'#609aff',synth:'#ff6ab7',lithoid:'#ffc279'};
+const modules=['central','estufa','industria','torre'];
+// Independent, optional art layers. Existing district sprites remain the fallback.
+const districtArt={bases:{},tops:{}};
+function district(g,c,k,x,y,w){
+ const key=modules[k],base=districtArt.bases[c.biome]?.[key],top=districtArt.tops[c.race]?.[key];
+ g.save();g.translate(x,y);g.scale(w,w);
+ if(base?.naturalWidth)g.drawImage(base,-.5,-.5,1,1);
+ else{
+  const [soil,dark,light]=palettes[c.biome];
+  const n={forest:10,swamp:8,ice:6,volcano:8,mountain:5,desert:6}[c.biome];
+  for(const [offset,col] of [[.045,dark],[0,soil]]){
+   g.beginPath();
+   for(let i=0;i<n;i++)g.lineTo(.49*Math.cos(i*2*Math.PI/n),.25+offset+.19*Math.sin(i*2*Math.PI/n));
+   g.closePath();g.fillStyle=col;g.fill();g.strokeStyle=light;g.lineWidth=.014;g.stroke()
+  }
+ }
+ if(top?.naturalWidth)g.drawImage(top,-.5,-.5,1,1);
+ else g.drawImage(districts,...districtFrames[k],-.5,-.5,1,1);
+ g.fillStyle=architecture[c.race];g.fillRect(-.14,.395,.28,.035);g.restore()
 }
-function globe(g,id,x,y,r,level,clock){
+function passage(g,k,x,y,a,w,t){
+ if(!transit.naturalWidth)return
+ const [u,v,b,h]=[[0,160,620,352],[628,202,605,262],[0,793,617,294],[617,803,637,268]][k]
+ g.save();g.translate(x,y);g.rotate(a)
+ g.drawImage(transit,u*768/1254,v*768/1254,b*768/1254,h*768/1254,-w/2,-w*h/b/2,w,w*h/b)
+ g.globalCompositeOperation='lighter'
+ if(!k)for(let side of [-1,1])flare(g,-w*.444,w*.138*side,w*(.097+.022*Math.sin(t*18)),'#46ebff')
+ else flare(g,(k===1?-.33:.26)*w,0,w*(.104+.013*Math.cos(t*15)),k===3?'#77ffcb':'#ff9820')
+ g.restore()
+}
+function globe(g,id,x,y,r,level,clock,c={biome:'forest',race:'human'}){
   g.save();
   g.translate(x,y);
   g.beginPath();g.arc(0,0,r,0,Math.PI*2);
@@ -15,7 +53,8 @@ function globe(g,id,x,y,r,level,clock){
   if(r>23){g.shadowColor='#329ff9';g.shadowBlur=12}
   g.fill();g.shadowBlur=0;
   g.save();g.clip();
-  if(worlds.naturalWidth) g.drawImage(worlds,id%3*418+10,Math.floor(id/3)*418+10,398,398,-r,-r,r*2,r*2);
+  if(id>=9&&habitats.naturalWidth)g.drawImage(habitats,(id-9)*384+9,9,366,366,-r,-r,r*2,r*2);
+  else if(id<9&&worlds.naturalWidth) g.drawImage(worlds,id%3*418+10,Math.floor(id/3)*418+10,398,398,-r,-r,r*2,r*2);
   g.restore();
   if(level>=0 && r>=13 && districts.naturalWidth){
     // Successive tiers add districts, then orbital infrastructure.
@@ -30,7 +69,7 @@ function globe(g,id,x,y,r,level,clock){
     g.stroke();
     for(const [k,u,v,size] of visible.sort((a,b)=>a[2]-b[2])){
       const w=size*r;
-      g.drawImage(districts,...districtFrames[k],u*r-w/2,v*r-w/2,w,w);
+      district(g,c,k,u*r,v*r,w);
       g.fillStyle='rgba(255,220,131,'+(.65+.35*Math.sin(clock*3+u*6))+')';
       g.fillRect(u*r,v*r+w*.25,2,2);
     }
@@ -44,7 +83,7 @@ function globe(g,id,x,y,r,level,clock){
   g.restore();
 }
 function cargo(g,x,y,a,s){
-  flyby(g,1,x,y,a,s*32,performance.now()/1000);
+  passage(g,0,x,y,a,Math.max(14,s*30),performance.now()/1000);
 }
 function telemetry(g,c,p,r,level,rect,zones){
   const w=139,h=88;
@@ -61,8 +100,8 @@ function telemetry(g,c,p,r,level,rect,zones){
     g.beginPath();g.roundRect(0,0,w,h,[13,4]);g.fill();g.stroke();
     g.textAlign='left';g.textBaseline='alphabetic';
     g.font='bold 13px system-ui';g.fillStyle='#fff';g.fillText(c.name,9,17,86);
-    g.fillStyle='#ffce80';g.font='bold 10px system-ui';g.fillText('NV '+(level+1),100,16);
-    g.fillStyle='#9be8ff';g.fillText(STAGES[level].name,9,32,121);
+    g.fillStyle=STAGES[level].color;g.font='bold 10px system-ui';g.fillText('NV '+(level+1),100,16);
+    g.fillStyle=STAGES[level].color;g.fillText(STAGES[level].name+' · '+c.biomeName,9,32,121);
     g.font='11px system-ui';g.fillStyle='#dfefff';
     g.fillText(nexusNumber(c.population)+' hab. · '+(race?.name||c.race),9,49,120);
     g.fillText((FOCUS_LABELS[c.focus]||FOCUS_LABELS.gather).label,9,64,120);
@@ -108,9 +147,9 @@ const geography=document.createElement('canvas');
 geography.width=640;geography.height=680;
 let geographyKey='';
 const palettes={
- forest:['#629948','#296342','#97d254'],swamp:['#688745','#235c4c','#acbd48'],
+ forest:['#629948','#296342','#97d254'],swamp:['#52745a','#234c47','#bdcf43'],
  ice:['#9bbfcd','#407194','#ddffff'],volcano:['#675061','#382e46','#ee723e'],
- mountain:['#7f927e','#324d59','#88b489'],desert:['#d29754','#8f5137','#efcc72']
+ mountain:['#858697','#343745','#ced5d9'],desert:['#d29754','#8f5137','#efcc72']
 };
 function oval(g,x,y,w,h,color){
   g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();
@@ -129,7 +168,7 @@ function landscape(c){
   }
   for(let y=0;y<680;y+=3){
     const x=brook(y,c),w=26+6*Math.sin(y*.04);
-    for(const [m,col] of [[12,dark],[8,'#e3c281'],[3,'#72e7da'],[0,'#2198ba'],[-9,'#176a9d']]){
+    const [rim,water,core]=surfaces[c.biome].stream;for(const [m,col] of [[12,dark],[8,soil],[3,rim],[0,water],[-9,core]]){
       g.fillStyle=col;g.fillRect(x-w-m,y,(w+m)*2,4);
     }
   }
@@ -139,7 +178,7 @@ function landscape(c){
     if(x>146&&x<588&&y>90&&y<588)continue;
     const d=6+rand()*14;
     oval(g,x+4,y+6,d,d*.8,'#06162744');
-    if(c.biome==='volcano'||c.biome==='desert'||(x>480&&y<165)){
+    if(!['forest','swamp'].includes(c.biome)||(x>480&&y<165)){
       oval(g,x,y,d,d*.8,dark);oval(g,x-3,y-4,d*.74,d*.53,soil);
       g.fillStyle=light;g.fillRect(x-6,y-9,7,4);
     }else{
@@ -156,13 +195,13 @@ function landscape(c){
   }
   for(let i=-54;i<55;i+=9){
     const x=brook(333,c)+i;
-    g.fillStyle='#4f3025';g.fillRect(x,308,9,51);g.fillStyle='#ac6946';g.fillRect(x,310,8,46);
+    g.fillStyle=dark;g.fillRect(x,308,9,51);g.fillStyle=['forest','desert','swamp'].includes(c.biome)?'#ac6946':'#586578';g.fillRect(x,310,8,46);
     g.fillStyle='#ffce84';g.fillRect(x,311,7,3);
   }
   for(let i=0;i<17;i++){
     const x=530+rand()*51,y=113+rand()*79;
     oval(g,x,y,15,11,'#364355');oval(g,x-3,y-4,11,8,'#96a6b6');
-    g.fillStyle='#70faff';g.fillRect(x-6,y-9,5,8);
+    g.fillStyle=surfaces[c.biome].mark;g.fillRect(x-6,y-9,5,8);
   }
   // Landing pad and striped beacons
   oval(g,527,563,56,45,'#152438');oval(g,527,560,50,40,'#607487');
@@ -177,7 +216,7 @@ function village(g,c,t){
   for(let i=0;i<57;i++){
     const y=(i*61+t*31)%680;
     if(Math.abs(y-333)>27){
-      g.fillStyle='#adffff99';g.fillRect(brook(y,c)+16*Math.sin(i*11),y,7,2);
+      g.fillStyle=surfaces[c.biome].mark+'aa';g.fillRect(brook(y,c)+16*Math.sin(i*11),y,7,2);
     }
   }
   const yieldRatio=Math.min(1,c.resources.food/Math.max(1,c.population*2));
@@ -196,7 +235,7 @@ function village(g,c,t){
   if(level>=3)active[0]=[3,350,242,157];
   if(districts.naturalWidth)for(const [k,x,y,w] of active){
     oval(g,x+6,y+w*.26,w*.43,w*.2,'#00112455');
-    g.drawImage(districts,...districtFrames[k],x-w/2,y-w/2,w,w);
+    district(g,c,k,x,y,w);
     if(k===2)for(let j=0;j<9;j++){
       const f=(j*.11+t*.36)%1;
       oval(g,x-15+23*f,y-w*.31-49*f,4+8*f,4+7*f,'rgba(238,247,255,'+(.47*(1-f))+')');
@@ -204,10 +243,10 @@ function village(g,c,t){
   }
   // Habitation expands at population thresholds even within the same era.
   for(let i=0;i<Math.min(9,Math.ceil(c.population/24));i++){
-    const x=170+i%3*44+(i>=6?226:0),y=86+Math.floor(i%6/3)*35+(i>=6?485:0);
+    const x=170+i%3*44+(i>=6?140:0),y=86+Math.floor(i%6/3)*35+(i>=6?485:0);
     g.fillStyle='#2f3946';g.fillRect(x-2,y+3,38,32);
     g.fillStyle=level<2?'#aa582e':'#387289';g.fillRect(x,y,34,24);
-    g.fillStyle=level<2?'#f69d4f':'#9fe3ff';g.fillRect(x,y,34,10);
+    g.fillStyle=architecture[c.race];g.fillRect(x,y,34,10);
     g.fillStyle='#ffe992';g.fillRect(x+6,y+25,7,5);g.fillRect(x+23,y+25,7,5);
   }
   const paths={
@@ -227,7 +266,7 @@ function village(g,c,t){
     g.fillStyle='#112035';g.fillRect(x-5,y+stride,4,6);g.fillRect(x+1,y-stride,4,6);
     g.fillStyle=['#ffd468','#54eeff','#f87a52','#e6ebfa'][i%4];g.fillRect(x-6,y-9,12,11);
     oval(g,x,y-11,7,6,'#1e3147');oval(g,x-1,y-13,6,5,'#f7f5df');
-    g.fillStyle='#2998b5';g.fillRect(x-4,y-13,8,4);
+    g.fillStyle=architecture[c.race];g.fillRect(x-4,y-13,8,4);
     if(u>1){g.fillStyle='#ab6c2f';g.fillRect(x+4,y-6,8,8);g.fillStyle='#ffe691';g.fillRect(x+4,y-6,8,2)}
   }
   const target=(paths[c.focus]||paths.gather).at(-1);
@@ -241,8 +280,9 @@ function village(g,c,t){
     const arrives=tr.tx===c.x&&tr.ty===c.y;
     if(!arrives&&!(tr.sx===c.x&&tr.sy===c.y))continue;
     const f=arrives?tr.progress:1-tr.progress;
-    if(tr.type!=='missile')cargo(g,51+476*f,40+520*f,arrives?.83:3.97,4-f*1.35);
+    if(tr.type!=='missile')cargo(g,51+476*f,40+520*f,arrives?.83:3.97,3.3-f*1.1);
     else if(arrives&&f>.67) {
+      passage(g,1,120+260*f,45+220*f,.7,93,t);
       g.fillStyle='rgba(255,73,29,'+(.2*Math.abs(Math.sin(t*8)))+')';g.fillRect(0,0,640,680);
     }
   }
@@ -288,7 +328,7 @@ function inspectVillage(popup,c){
       ((a.tx===c.x&&a.ty===c.y)||(a.sx===c.x&&a.sy===c.y)));
     const info={
       fields:'Lavoura · '+nexusNumber(Math.floor(c.resources.food))+' de comida',
-      mine:'Extração · '+nexusNumber(Math.floor(c.resources.materials))+' materiais',
+      mine:c.resource+' · '+nexusNumber(Math.floor(c.resources.materials))+' materiais',
       pad:'Transporte · '+flights.length+' em trânsito',
       homes:'Moradias · '+nexusNumber(c.population)+' hab. · Moral '+c.morale,
       core:'Pesquisa · '+c.techs.length+' tecnologias · '+Math.floor(c.resources.tech)+' pontos'
@@ -299,7 +339,7 @@ function inspectVillage(popup,c){
     const box=el.getBoundingClientRect();
     const x=(e.clientX-box.left)*640/box.width,y=(e.clientY-box.top)*680/box.height;
     const sector=x>463&&y>505?'pad':x<262&&y>370&&y<490?'fields':
-      x>406&&y<306?'mine':(x<312&&y<145)||(x>378&&y>548)?'homes':
+      x>406&&y<306?'mine':(x<312&&y<145)||(x>295&&y>548)?'homes':
       Math.hypot(x-350,y-240)<85?'core':'';
     popup.dataset.sector=popup.dataset.sector===sector?'':sector;
     refresh();
@@ -365,15 +405,15 @@ function orbitalTraffic(g,rect,t,dx,dy){
     flare(g,x,y,depth*1.7,"#a8dfff");
   }
   g.globalCompositeOperation="source-over";
-  for(const [k,period,duration,start,row,angle] of [[0,26,12,2,.23,-.22],[2,17,6,10,.78,3.48],[3,15,3.8,13,.34,.56],[1,32,14,21,.64,2.93]]){
+  for(const [k,period,duration,start,row,angle] of [[0,26,12,2,.23,-.22],[2,17,6,10,.78,3.48],[3,15,3.8,13,.34,.56],[1,32,14,21,.64,2.93],[4,21,5,3,.56,-.32],[5,24,4,15,.45,2.7]]){
     const f=((t+start)%period)/duration;
     if(f>1)continue;
-    const w=Math.min(160,rect.width*[.31,.23,.16,.35][k]);
+    const w=Math.min(160,rect.width*[.31,.23,.16,.35,.3,.32][k]);
     const d=(f-.5)*(rect.width+3*w);
     const x=rect.width/2+d*Math.sign(Math.cos(angle))+driftX*(k+1)*.33;
     const y=rect.height*row+d*Math.sin(angle)+driftY*(k+1)*.33;
     g.globalAlpha=k===3?.88:.77;
-    flyby(g,k,x,y,angle,w,t);
+    if(k>3)passage(g,k-2,x,y,angle,w,t);else flyby(g,k,x,y,angle,w,t);
   }
   g.restore();
 }
