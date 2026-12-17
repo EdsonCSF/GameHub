@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.0.0</title>
+<title>Genesis Colony — Administração orbital 4.1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1850,9 +1850,9 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=400"><script src="orbital.js?v=400"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=410"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
-<link rel="stylesheet" href="office.css?v=400"></head>
+<link rel="stylesheet" href="office.css?v=410"></head>
 <body>
 <div id="app">
 
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.0.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.1.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2012,10 +2012,11 @@
     </div>
 
     <div id="bottomPanel">
+      <div id="readingHead"><strong id="readingTitle"></strong><span id="readingTurn"></span></div>
       <nav id="tabs" aria-label="Telas do NEXUS-7">
         <button type="button" class="tab active" data-tab="map" aria-controls="mapTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg><span>Mapa</span></button>
         <button type="button" class="tab" data-tab="colonies" aria-controls="coloniesTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>Colônias</span></button>
-        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Agora</span></button>
+        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Ao vivo</span></button>
         <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span>Arquivo</span></button>
         <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v16H4a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2z M11 4h9a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-9"/></svg><span>História</span></button>
         <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Dados</span></button>
@@ -2049,7 +2050,7 @@
       </div>
 
       <div class="tab-content" data-tab="log" id="logTab">
-        <div id="eventTools"><div><select id="eventPlace" aria-label="Planeta"></select><button id="eventLive">Ao vivo</button></div><div class="groups"><button data-group="all">Tudo</button><button data-group="habitat">Habitat</button><button data-group="war">Conflitos</button><button data-group="trade">Comércio</button><button data-group="growth">Evolução</button><button data-group="tech">Ciência</button><button data-group="death">Crises</button><button data-group="hero">Heróis</button><button data-group="diplomacy">Política</button></div><div><button id="eventNew">Atualizar</button><span id="eventCount"></span></div></div><div id="logList"></div><button id="eventMore">Ver anteriores</button>
+        <div id="dossier" hidden><canvas width="112" height="112"></canvas><b></b></div><div id="eventTools"><div><select id="eventPlace" aria-label="Planeta"></select><button id="eventLive">Ao vivo</button></div><div class="groups"><button data-group="all">Tudo</button><button data-group="habitat">Habitat</button><button data-group="war">Conflitos</button><button data-group="trade">Comércio</button><button data-group="growth">Evolução</button><button data-group="tech">Ciência</button><button data-group="death">Crises</button><button data-group="hero">Heróis</button><button data-group="diplomacy">Política</button></div><div><button id="eventNew">Atualizar</button><span id="eventCount"></span></div></div><div id="logList"></div><button id="eventMore">Ver anteriores</button>
       </div>
 
       <div class="tab-content" data-tab="history" id="historyTab">
@@ -2075,7 +2076,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.0.0 · Genesis Colony</span>
+      <span>v4.1.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2912,6 +2913,7 @@ function produce(gs,c,away){
  if(c.stabilizationTicks>0)c.stabilizationTicks--
  updateEconomicState(c)
  const m=stateProductionMult(c),o=output(c),a=c.resources
+ if(!away)recordProduction(c,o,m)
  a.materials+=o.mats*m.materials
  a.tech+=o.science*m.tech
  a.food+=o.food*m.food
@@ -4395,6 +4397,22 @@ function drawXrayView(rect, t) {
   }
 }
 
+function advanceTraffic(t,visible){
+  for(let i=travelers.length-1;i>=0;i--){
+    const tr=travelers[i]
+    tr.progress = flightProgress(tr,t);
+    if(tr.nexusFinish && !tr.progress)continue;
+    if (tr.progress >= 1) {
+      // Arrive: spawn burst
+      if(tr.type!=='missile')recordDock(tr,t);
+      if(visible&&tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
+      if(visible)spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
+      if(tr.nextPort?.alive)spawnTraveler(tr.tx,tr.ty,tr.nextPort.x,tr.nextPort.y,tr.color,'caravan')
+      travelers.splice(i, 1);
+      continue;
+    }
+  }
+}
 function drawMap() {
   if (!state) return;
   const rect = mapCanvas.getBoundingClientRect();
@@ -4626,16 +4644,7 @@ function drawMap() {
   // At high zoom (close up), sprites grow slightly so they don't look tiny next to big colonies.
   for (let i = travelers.length - 1; i >= 0; i--) {
     const tr = travelers[i];
-    tr.progress = flightProgress(tr,t);
-    if(tr.nexusFinish && !tr.progress)continue;
-    if (tr.progress >= 1) {
-      // Arrive: spawn burst
-      if(tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
-      spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
-      if(tr.nextPort?.alive)spawnTraveler(tr.tx,tr.ty,tr.nextPort.x,tr.nextPort.y,tr.color,'caravan')
-      travelers.splice(i, 1);
-      continue;
-    }
+    if(!tr.progress)continue;
     const sx = tr.sx + (tr.tx - tr.sx) * tr.progress;
     const sy = tr.sy + (tr.ty - tr.sy) * tr.progress;
     const p = worldToScreen(sx, sy);
@@ -4756,13 +4765,7 @@ function drawMap() {
       mapCtx.textBaseline = 'alphabetic';
     }
 
-    // ===== Side badges (icons to the right of the colony, side by side) =====
-    if(r>18){
-      const signals=[c.hero?'◆':'',c.overlordId?'▽':'',c.vassalIds?.length?'♛':'',
-        myStageIdx===highestStageIdx&&myStageIdx?'✦':''].join('');
-      mapCtx.save();mapCtx.fillStyle='#ffcf71';mapCtx.font='bold 13px system-ui';mapCtx.textAlign='center';
-      mapCtx.fillText(signals,p.x,p.y-r-15);mapCtx.restore();
-    }
+    mapAlert(mapCtx,c,p,r,labelZones);
     // A silhueta do povoado fica livre; a era vai na legenda, nunca sobre a construção.
     const selected = c.id === selectedColonyId;
     const favorite = favoriteColonyIds.has(c.id);
@@ -4849,13 +4852,15 @@ function spawnTraveler(sx, sy, tx, ty, color, type = 'trade') {
 }
 
 function renderLoop() {
-  drawStarfield();
+  const obscured=document.getElementById('gameScreen').classList.contains('reading')||document.getElementById('colonyPopup').classList.contains('show')
+  if(!obscured)drawStarfield();
   // Only draw menu background if the start screen is visible
   const startVisible = document.getElementById('startScreen').style.display !== 'none';
   if (startVisible) {
     drawMenuBg();
   }
-  drawMap();
+  if(state)advanceTraffic(performance.now()/1000,!obscured)
+  if(!obscured)drawMap();
   renderSurface();
   animFrame = requestAnimationFrame(renderLoop);
 }
@@ -6168,7 +6173,7 @@ function tick() {
   if (state.turn - state.lastSave >= 15) saveSilent();
 
   updateUI();
-  if (selectedColonyId || pinnedColonyId) updateColonyPopup();
+  if (selectedColonyId || pinnedColonyId) updateColonyPopup(true);
 }
 
 function addLog(msg,type='info',participants=[],category=type){
@@ -6324,6 +6329,7 @@ function sendItem(itemId) {
 // ---------- UI UPDATES ----------
 function updateUI() {
   if (!state) return;
+  document.getElementById('readingTurn').textContent='T '+state.turn+' · '+nexusNumber(state.credits)+' créditos';
   document.getElementById('statTurn').textContent = state.turn;
   // CORREÇÃO: colônias vivas = alive E não-ghost. Fantasmas/ruínas diminuem a contagem
   // até serem reativadas (pelo sistema de vassalagem ou outro mecanismo futuro).
@@ -6399,7 +6405,7 @@ document.getElementById('directoryList').addEventListener('click', event => {
   const button = event.target.closest('[data-directory-open]');
   if (!button || !state) return;
   const c = state.colonies.find(x => String(x.id) === button.dataset.directoryOpen);
-  if (c) { pinnedColonyId = null; showColonyPopup(c.id); centerOnColony(c); }
+  if (c) { switchTab('map');pinnedColonyId = null; showColonyPopup(c.id); centerOnColony(c); }
 });
 
 // updateColonyPanel is now a no-op — colony details are shown in the floating popup only.
@@ -6444,7 +6450,7 @@ function matchesEvent(l){
  return eventGroup==='all'||(l.category||l.type)===eventGroup
 }
 function showEvents(refresh){
- if(refresh){journal=state.log.slice();viewTurn=state.eventSeq||0;journalLimit=40;logUI('logTab').scrollTop=0}
+ if(refresh){drawDossier(logUI('eventPlace').value);journal=state.log.slice();viewTurn=state.eventSeq||0;journalLimit=40;logUI('logTab').scrollTop=0}
  const rows=journal.filter(matchesEvent)
  logUI('logList').innerHTML=rows.slice(0,journalLimit).map(l=>'<div class="log-entry '+l.type+'"><span class="time">T'+l.turn+'</span> '+nexusEscape(l.msg)+'</div>').join('')||'<p>Nenhum evento registrado neste filtro.</p>'
  logUI('eventMore').hidden=rows.length<=journalLimit
@@ -6722,7 +6728,7 @@ function updateStatsPanel() {
       const id = row.dataset.colonyId;
       const c = state.colonies.find(x => x.id === id);
       if (c && c.alive) {
-        showColonyPopup(id);
+        switchTab('map');showColonyPopup(id);
         centerOnColony(c);
       }
     });
@@ -6899,7 +6905,7 @@ function debt(c){
 function officeSummary(c){
  const s=supervision(c)
  return `<div class="nsummary"><button data-plan="${c.id}">Gerir</button> ${num(c.population)} hab. · capacidade local ${num(output(c).cap)}
- ${s.lord?`<br><b style="color:${s.color}">Torre de ${s.label}</b> ${s.count?' · '+num(s.count)+' supervisores e '+num(c.population-s.count)+' nativos':''}`:''}
+ ${s.lord?`<br><b style="color:#a6e4f4">Torre de ${s.label}</b> ${s.count?' · '+num(s.count)+' supervisores e '+num(c.population-s.count)+' nativos':''}`:''}
  ${c.loan?'<br>'+debt(c):''}</div>`
 }
 function officeFilter(c){
@@ -6998,7 +7004,7 @@ function setupOffice(){
   if(d.plan||d.mode){hideColonyPopup();selectedWork=d.plan||selectedWork;mode=d.mode||'works';switchTab('factory');byId('factoryTab').scrollTop=0}
   if(d.page)switchTab(d.page)
   if(d.list){filterMode=d.list;byId('groupFilter').value=d.list;byId('directoryQuery').value='';switchTab('colonies')}
-  if(d.see){pinnedColonyId=null;centerOnColony(find(d.see));showColonyPopup(d.see)}
+  if(d.see){switchTab('map');pinnedColonyId=null;centerOnColony(find(d.see));showColonyPopup(d.see)}
   if(d.build)startWork(find(d.id),d.build)
   if(d.nexusKind)queueNexusOrder(find(d.colonyId),d.nexusKind)
   if(d.goal){state.goal=state.goal===d.goal?null:d.goal;saveSilent();updateUI()}
@@ -7248,12 +7254,12 @@ function hideColonyPopup() {
   document.getElementById('colonyModalBackdrop').classList.remove('show');
 }
 
-function updateColonyPopup() {
+function updateColonyPopup(refresh=false) {
   const popup = document.getElementById('colonyPopup');
   const targetId = pinnedColonyId || selectedColonyId;
   if (!targetId) { popup.classList.remove('show'); return; }
   const c = state.colonies.find(x => x.id === targetId);
-  if (!c || !c.alive) { popup.classList.remove('show'); return; }
+  if (!c || !c.alive) { hideColonyPopup(); return; }
 
   if (c.ghost) {
     const overlord = c.overlordId ? state.colonies.find(x => x.id === c.overlordId) : null;
@@ -7344,6 +7350,17 @@ function updateColonyPopup() {
     return `${x},${y}`;
   }).join(' ');
 
+  const liveCanvas=popup.querySelector('#surface')
+  // Keep the canvas and touch controls attached across ordinary ticks.
+  if(refresh&&liveCanvas&&!popup.classList.contains('expanded')&&!popup.dataset.guide&&popup.dataset.identity===c.id+'|'+c.stage+'|'+c.race){
+    popup.querySelector('.nsummary').outerHTML=officeSummary(c)
+    popup.querySelector('.brief').outerHTML=planetBrief(c)
+    if(!popup.dataset.sector)popup.querySelector('.surfaceSummary').textContent=nexusNumber(c.population)+' hab. · '+envLabel(c)+' · '+climate(c)+'%'
+    else popup.refreshSector?.()
+    return
+  }
+  popup.dataset.identity=c.id+'|'+c.stage+'|'+c.race
+  const scroll=popup.scrollTop
   popup.innerHTML = `
     <button class="pop-close" id="popCloseBtn">×</button>
     <div class="pop-header">
@@ -7353,10 +7370,11 @@ function updateColonyPopup() {
       </div>
       <div class="pop-stage" style="--stage:${stage.color}">Nv. ${stageIdx+1} · ${stage.name}</div>
     </div>
+    ${planetBrief(c)}
     ${officeSummary(c)}
     <canvas id="surface" width="640" height="680" aria-label="Vila na superfície da colônia em tempo real"></canvas>
     <div class="surfaceSummary">${nexusNumber(c.population)} hab. · ${envLabel(c)} · ${climate(c)}%</div>
-    <div class="sectorActions"><button type="button" class="btn small" data-events="${nexusEscape(c.id)}">Eventos</button><button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button></div>
+    <div id="fieldReport"></div><div class="sectorActions"><button type="button" class="btn small" data-events="${nexusEscape(c.id)}">Eventos</button><button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button></div>
     <div class="surfaceDetails">${profile(c)}<p class="surfaceSummary">${surfaces[c.biome].bed} · ${BIOMES.find(b=>b.id===c.biome).resources.join(" / ")}</p>
     <div class="pop-focus">
       <span>Trabalho atual: <b style="color:${focusInfo.color}">${focusInfo.label}</b></span>
@@ -7437,9 +7455,13 @@ function updateColonyPopup() {
     <button class="pop-pin" id="popPinBtn">${favoriteColonyIds.has(c.id) ? '⭐ DESFAVORITAR' : '☆ FAVORITAR'}</button></div>
   `;
 
+  if(liveCanvas)popup.querySelector('#surface').replaceWith(liveCanvas)
   inspectVillage(popup,c);
+  renderSurface()
+  popup.scrollTop=scroll
   popup.querySelector('#detailToggle').onclick=e=>{
     const open=popup.classList.toggle('expanded');
+    if(open){updateColonyPopup();popup.scrollTop=0;return}
     e.target.setAttribute('aria-expanded',open);
     e.target.textContent=open?'Recolher':'Detalhar';
     popup.scrollTop=0;
@@ -7501,12 +7523,14 @@ function showToast(msg, type = 'info') {
 }
 
 function screenShake() {
+  if(document.querySelector('#colonyPopup.show,#gameScreen.reading'))return
   const el = document.getElementById('mapContainer');
   el.classList.add('shake');
   setTimeout(() => el.classList.remove('shake'), 400);
 }
 
 function flashScreen(color) {
+  if(document.querySelector('#colonyPopup.show,#gameScreen.reading'))return
   const el = document.getElementById('mapContainer');
   const prev = el.style.boxShadow;
   el.style.boxShadow = `inset 0 0 100px ${color}`;
@@ -7801,6 +7825,14 @@ function centerOnColonyIfNeeded(c) {
 }
 
 function switchTab(tabId) {
+  const reading=tabId!=='map'
+  document.getElementById('gameScreen').classList.toggle('reading',reading)
+  if(reading) {
+    hideColonyPopup()
+    selectedColonyId=pinnedColonyId=null
+    const title=document.getElementById('readingTitle')
+    title.textContent=({orders:'Ao vivo',factory:'Projetos',colonies:'Colônias'})[tabId]||'Arquivo'
+  }
   document.querySelectorAll('.tab').forEach(t => {
     const active = t.dataset.tab === tabId;
     t.classList.toggle('active', active);
@@ -7810,15 +7842,14 @@ function switchTab(tabId) {
   const panel = document.getElementById('bottomPanel');
   // Preserva zoom e ponto de observação; só o tamanho do canvas muda.
   panel.classList.toggle('collapsed', tabId === 'map');
-  if(xrayMode)centerMapOnWorld()
-  resizeCanvases();
+  if(!reading){resizeCanvases();if(xrayMode)centerMapOnWorld()}
   // Refresh the tab content on demand
   if(["log","history","stats"].includes(tabId))document.querySelector('.tab[data-tab="log"]').classList.add("active");
   if (tabId === 'orders') updateOrdersPanel();
   else if (tabId === 'colonies') updateColonyDirectory(true);
   else if (tabId === 'stats') updateStatsPanel();
   else if (tabId === 'history') updateHistoryPanel();
-  else if (tabId === 'log') inspectEvents();
+  else if (tabId === 'log') inspectEvents(logUI('eventPlace').value);
   else if (tabId === 'factory') updateFactoryPanel();
 }
 
@@ -8488,7 +8519,7 @@ Você é uma IA antiga observando um planeta com dezenas de colônias alienígen
 • 🟣 Heróis/Tech: anéis roxos pulsando
 
 CENTRAL DE GESTÃO
-• Agora mostra até três prioridades. Toque em Gerir no planeta para investir.
+• Ao vivo mostra até três prioridades. Toque em Gerir no planeta para investir.
 • Em Projetos, fixe uma meta e autorize um plano opcional de até 30 mil créditos.
 • O Banco empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Projetos → Banco.
 • A bandeira marca a raça supervisora. A luz dourada indica cobrança do NEXUS.
@@ -8662,7 +8693,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.0.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.1.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
