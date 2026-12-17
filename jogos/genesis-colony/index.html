@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.2.0</title>
+<title>Genesis Colony — Administração orbital 4.3.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1852,7 +1852,7 @@
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
 </style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=420"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
-<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=420"></head>
+<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=430"></head>
 <body>
 <div id="app">
 
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.2.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.3.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1996,11 +1996,16 @@
     <div id="ringHint"></div><button id="ringAid"></button>
     <dialog id="aidDialog" aria-labelledby="aidTitle"><b id="aidTitle"></b><p id="aidEffect"></p><strong id="aidCost"></strong><p id="aidFunds"></p><div class="ringControls"><button id="aidCancel">Cancelar</button><button id="aidConfirm">Confirmar</button></div></dialog>
    </div>
+   <div class="ringControls tools"><button id="ringProjects">Projetos ›</button><button id="ringLoans">Empréstimos ›</button></div>
    <div class="ringControls"><button id="ringBack">Voltar ao mapa</button><button id="ringEnter">Ver superfície</button></div>
   </div>
  </div>
 </section>
-
+<dialog id="manageDialog" class="nx" aria-labelledby="manageName">
+ <header><button id="manageBack">‹ Arco</button><b id="manageName"></b></header>
+ <div class="nbar"><button data-pane="help">Apoio</button><button data-pane="work">Projetos</button><button data-pane="loan">Crédito</button></div>
+ <div id="manageBody"></div>
+</dialog>
       <canvas id="mapCanvas"></canvas>
       <div id="tooltip"></div>
       <div id="toast"></div>
@@ -2041,7 +2046,7 @@
       <nav id="tabs" aria-label="Telas do NEXUS-7">
         <button type="button" class="tab active" data-tab="map" aria-controls="mapTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg><span>Mapa</span></button>
         <button type="button" class="tab" data-tab="colonies" aria-controls="coloniesTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>Colônias</span></button>
-        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Ao vivo</span></button>
+        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Alertas</span></button>
         <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span>Arquivo</span></button>
         <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v16H4a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2z M11 4h9a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-9"/></svg><span>História</span></button>
         <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Dados</span></button>
@@ -2101,7 +2106,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.2.0 · Genesis Colony</span>
+      <span>v4.3.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2997,6 +3002,20 @@ function bankNote(gs,c,text){
  gs.bank.entries.length=Math.min(40,gs.bank.entries.length)
 }
 function outstanding(gs){return gs.colonies.reduce((s,c)=>s+(c.loan?.balance||0),0)}
+function creditRoom(gs){
+ return Math.min(Math.floor(gs.credits/2)-outstanding(gs),gs.credits-(gs.plan?.reserve||0))
+}
+function loanRequest(gs,c){
+ if(!isAliveColony(c)||c.loan||c.age<40||gs.cycle<(c.readyLoan||0)||gs.builds.some(q=>q.id===c.id&&q.type==='green')||output(c).cap>c.population*1.06)return null
+ const amount=Math.min(6000,600+300*stageIndexOf(c))
+ return {amount,total:amount+Math.round(amount*.10),gain:Math.max(6,Math.ceil(c.population*.05))}
+}
+function lend(gs,c,{amount,total,gain}){
+ gs.credits-=amount;gs.bank.lent+=amount
+ c.green=(c.green||0)+gain
+ c.loan={principal:amount,total,balance:total,due:gs.cycle+240,bound:false}
+ bankNote(gs,c,'Crédito de '+amount+' • estufa +'+gain+' por turno')
+}
 function finance(gs){
  const b=gs.bank
  for(const c of gs.colonies){
@@ -3014,23 +3033,15 @@ function finance(gs){
   }
   if(gs.cycle>=l.due&&!l.bound){l.bound=true;b.defaults++;bankNote(gs,c,'Vassala do NEXUS • faltam '+l.balance+' cr.')}
  }
- if(gs.noLoans)return
+ if(gs.noLoans||gs.manualLoans)return
  // Uma reserva comum inclusive quando há vários pedidos no mesmo ciclo.
- let room=Math.min(Math.floor(gs.credits/2)-outstanding(gs),gs.credits-(gs.plan?.reserve||0))
+ let room=creditRoom(gs)
  const n=gs.colonies.length
  for(let j=0;j<n&&room>=600;j++){
   const c=gs.colonies[(j+b.cursor)%n]
-  if(!isAliveColony(c)||c.loan||gs.cycle<(c.readyLoan||0)||gs.builds.some(q=>q.id===c.id&&q.type==='green'))continue
-  const o=output(c)
-  if(o.cap>c.population*1.06||c.age<40)continue
-  const amount=Math.min(6000,600+300*stageIndexOf(c))
-  const total=amount+Math.round(amount*.10)
-  if(total>room)continue
-  const gain=Math.max(6,Math.ceil(c.population*.05))
-  gs.credits-=amount;room-=total;b.lent+=amount
-  c.green=(c.green||0)+gain
-  c.loan={principal:amount,total,balance:total,due:gs.cycle+240,bound:false}
-  bankNote(gs,c,'Crédito de '+amount+' • estufa +'+gain+' por turno')
+  const q=loanRequest(gs,c)
+  if(!q||q.total>room)continue
+  lend(gs,c,q);room-=q.total
  }
  b.cursor=(b.cursor+1)%n
 }
@@ -6952,7 +6963,7 @@ function debt(c){
 }
 function officeSummary(c){
  const s=supervision(c)
- return `<div class="nsummary"><button data-plan="${c.id}">Gerir</button> ${num(c.population)} hab. · capacidade local ${num(output(c).cap)}
+ return `<div class="nsummary"><button data-manage="${c.id}">Gerir</button> ${num(c.population)} hab. · capacidade local ${num(output(c).cap)}
  ${s.lord?`<br><b style="color:#a6e4f4">Torre de ${s.label}</b> ${s.count?' · '+num(s.count)+' supervisores e '+num(c.population-s.count)+' nativos':''}`:''}
  ${c.loan?'<br>'+debt(c):''}</div>`
 }
@@ -6977,11 +6988,11 @@ function advice(c){
  return {msg,next,urgent,type,pending,score:(pending?-100:0)+(urgent?60:0)+(favoriteColonyIds.has(c.id)?25:0)+(a.net<0?15:0)+(c.population>=o.cap?8:0)+c.population/(next?.minPop||1e8)}
 }
 function progressCard(c){
- const {msg,next,urgent,type,pending}=advice(c)
+ const {msg,next,urgent}=advice(c)
  return `<article class="${urgent?'hot':''}"><div class="row"><b>${esc(c.name)}</b><span>${next?next.name+' · '+num(c.population)+' / '+num(next.minPop):'Ascensão completa'}</span></div>
  <progress value="${c.population}" max="${next?.minPop||c.population}"></progress><p>${msg}</p>
- <button class="go" data-plan="${c.id}">${pending?'Ver andamento':type==='convoy'?'Ver socorro':'Avaliar '+WORKS[type][0].toLowerCase()}</button>
- <button data-see="${c.id}">Ver planeta</button></article>`
+ <button class="go" data-manage="${c.id}">Administrar planeta ›</button>
+ ${loanRequest(state,c)?`<button data-request="${c.id}">Pedido de crédito ›</button>`:''}</article>`
 }
 function updateOrdersPanel(){
  if(!state||!byId('ordersTab').classList.contains('active'))return
@@ -6993,14 +7004,20 @@ function updateOrdersPanel(){
  ${first?progressCard(first.c):''}<div class="row"><h4>Outras prioridades</h4><button data-list="risk">Déficit · ${aliveColonies().filter(c=>nexusColonyEconomy(c).net<0).length}</button></div>
  ${list.slice(0,2).map(x=>progressCard(x.c)).join('')}`
 }
+function loanMode(){
+ return `<p>Crédito para todas as colônias · ${state.noLoans?'pausado':state.manualLoans?'manual':'automático'}</p>
+ <button data-manual="toggle">${state.manualLoans?'Voltar ao automático':'Avaliar pedidos manualmente'}</button>
+ <button data-bank="toggle">${state.noLoans?'Reativar':'Pausar'} novos empréstimos</button>`
+}
 function bankView(){
  const b=state.bank,loans=state.colonies.filter(c=>c.loan).sort((a,b)=>Number(b.loan.bound)-Number(a.loan.bound))
- return `<article><div class="ey">CRÉDITO AUTOMÁTICO</div><h3>${num(outstanding(state))} cr. a receber</h3>
+ return `<article><div class="ey">BANCO NEXUS</div><h3>${num(outstanding(state))} cr. a receber</h3>
  <p>${loans.length} contratos · ${loans.filter(c=>c.loan.bound).length} vassalas do jogador · ${b.paid} quitados</p>
  <p>Emprestado ${num(b.lent)} · recebido ${num(b.received)} · baixas ${num(b.loss)}</p>
  <small>Quando falta capacidade, qualquer colônia ativa pode financiar uma estufa. Novos contratos, incluindo juros, ficam dentro de metade do caixa disponível antes da rodada, descontadas as dívidas abertas.</small>
  <small>Juros únicos de 10%. Cada ciclo equivale a 1,5 s em 1× e 5 s offline. A cada 40 ciclos, exporta materiais a 1 cr. por unidade. Após 240 ciclos, a devedora vira vassala e entrega tributos até quitar. A torre dourada indica cobrança. Ruínas dão baixa no saldo.</small>
- <button data-bank="toggle">${state.noLoans?'Reativar':'Pausar'} novos empréstimos</button></article>
+ ${loanMode()}</article>
+ <h4>Pedidos de estufa</h4>${aliveColonies().filter(c=>loanRequest(state,c)).map(c=>`<button data-request="${c.id}">${esc(c.name)} · ${num(loanRequest(state,c).amount)} cr. ›</button>`).join('')||'Nenhum pedido pendente.'}
  <h4>Contratos em aberto</h4>${loans.map(c=>`<article><button data-see="${c.id}">${esc(c.name)}</button> ${debt(c)}<progress value="${c.loan.total-c.loan.balance}" max="${c.loan.total}"></progress></article>`).join('')||'Nenhuma dívida ativa.'}
  <h4>Movimentações recentes</h4>${ledger()}`
 }
@@ -7049,7 +7066,7 @@ function setupOffice(){
   const button=e.target.closest('button')
   if(!button||!state)return
   const d=button.dataset,find=id=>state.colonies.find(c=>c.id===id)
-  if(d.plan||d.mode){hideColonyPopup();selectedWork=d.plan||selectedWork;mode=d.mode||'works';switchTab('factory');byId('factoryTab').scrollTop=0}
+  if(d.mode){hideColonyPopup();mode=d.mode;switchTab('factory');byId('factoryTab').scrollTop=0}
   if(d.page)switchTab(d.page)
   if(d.list){filterMode=d.list;byId('groupFilter').value=d.list;byId('directoryQuery').value='';switchTab('colonies')}
   if(d.see){switchTab('map');pinnedColonyId=null;centerOnColony(find(d.see));showColonyPopup(d.see)}
@@ -7064,6 +7081,8 @@ function setupOffice(){
     showToast('Tratado firmado • '+target.name,'success')
    }
   }
+  if(d.manual){state.manualLoans=!state.manualLoans;saveSilent();updateUI()}
+  if(d.manage||d.request){hideColonyPopup();switchTab('map');ringHUD.show(find(d.manage||d.request));if(d.request)byId('ringLoans').click()}
   if(d.bank){state.noLoans=!state.noLoans;saveSilent();updateUI()}
  })
 }
@@ -7882,7 +7901,7 @@ function switchTab(tabId) {
     hideColonyPopup()
     selectedColonyId=pinnedColonyId=null
     const title=document.getElementById('readingTitle')
-    title.textContent=({orders:'Ao vivo',factory:'Projetos',colonies:'Colônias'})[tabId]||'Arquivo'
+    title.textContent=({orders:'Alertas e prioridades',factory:'Projetos',colonies:'Colônias'})[tabId]||'Arquivo'
   }
   document.querySelectorAll('.tab').forEach(t => {
     const active = t.dataset.tab === tabId;
@@ -8573,9 +8592,9 @@ Você é uma IA antiga observando um planeta com dezenas de colônias alienígen
 • 🟣 Heróis/Tech: anéis roxos pulsando
 
 CENTRAL DE GESTÃO
-• Ao vivo mostra até três prioridades. Toque em Gerir no planeta para investir.
+• Alertas reúne três prioridades. Toque em Administrar planeta para abrir o arco, escolher um apoio, iniciar projetos ou avaliar pedidos.
 • Em Projetos, fixe uma meta e autorize um plano opcional de até 30 mil créditos.
-• O Banco empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Projetos → Banco.
+• O Banco permite aprovação manual ou empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Projetos → Banco.
 • A bandeira marca a raça supervisora. A luz dourada indica cobrança do NEXUS.
 • Uma Metrópole independente pode financiar um tratado para avançar.
 
@@ -8747,7 +8766,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.2.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.3.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -9189,7 +9208,7 @@ const ringHUD=(()=>{
   byId('ringSubtitle').textContent='Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '+c.raceName
   byId('ringRead').style.setProperty('--hue',color(sector))
   byId('ringTopic').textContent=chosen[1]
-  byId('ringStat').textContent=chosen[2]
+  byId('ringStat').textContent=(chosen[0]>=1?['Meta populacional atingida · ','Pontos completos · ','Força máxima · ','Afinidade máxima · '][sector]:'')+chosen[2]
   byId('ringHint').textContent=chosen[3]
   byId('ringHint').classList.toggle('warning',!!chosen[4]||!!war&&sector===2)
   byId('ringPercent').textContent=pct(chosen[0])
@@ -9215,12 +9234,14 @@ const ringHUD=(()=>{
  }
  function show(c,i=0){
   if(!isAliveColony(c))return
+  if(current!==c)panel.scrollTop=0
   current=c;sector=i;lastKey='';panel.hidden=false
   map.classList.add('withOrbit')
   animate()
  }
  function close(){
   if(dialog.open)dialog.close()
+  if(sheet.open)sheet.close()
   current=null;panel.hidden=true;map.classList.remove('withOrbit')
  }
  function nearest(){
@@ -9265,7 +9286,7 @@ const ringHUD=(()=>{
   const b=document.createElement('button')
   b.id='slice'+i;b.className='ringButton'
   b.innerHTML='<span><small></small><strong></strong></span><i><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></i>'
-  b.onclick=()=>show(current,i)
+  b.onclick=()=>{show(current,i);byId('ringRead').scrollIntoView({block:'nearest'})}
   byId('ringFace').appendChild(b)
  }
  byId('ringArt').onclick=e=>{
@@ -9279,14 +9300,14 @@ const ringHUD=(()=>{
  byId('ringNext').onclick=()=>move(1)
  byId('ringEnter').onclick=inspect
  byId('ringToggle').onclick=()=>{const c=nearest();if(c)show(c);else showToast('Nenhuma colônia visível','info')}
- document.addEventListener('keydown',e=>{if(current&&!dialog.open&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true)
+ document.addEventListener('keydown',e=>{if(current&&!sheet.open&&!dialog.open&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true)
  // Only take surplus. Deliveries use the NEXUS fleet, independent of regional trade.
  function offer(c,k){
   const e=survey(c),next=STAGES[stageIndexOf(c)+1],tech=TECHS[c.techs.length]
   if(!k){
    if(!next)return {stop:'Última era alcançada'}
    if(blocked(c))return {redirect:3,title:'Resolver no Habitat'}
-   if(next.requiresVassals&&getStageForColony(c).id===c.stage&&c.population>=next.minPop)
+   if(stageIndexOf(c)>=3&&STAGES.indexOf(getStageForColony(c))<=stageIndexOf(c)&&c.population>=next.minPop)
     return {project:true,title:'Ver tratado de proteção'}
    if(c.population>=next.minPop)return {stop:'Aguardando mudança de era'}
    if(output(c).cap>=next.minPop&&c.resources.food<c.population*4)return ration(c)
@@ -9297,12 +9318,12 @@ const ringHUD=(()=>{
    if(!tech)return {stop:'Todas as tecnologias descobertas'}
    if(e.short>=4)return {redirect:3,title:'Recuperar abastecimento'}
    const gain=Math.min(Math.ceil(tech.cost*.15),tech.cost-c.resources.tech)
-   if(gain<=0)return {stop:'Pontos completos · aguarde a descoberta'}
+   if(gain<=0)return {stop:c.techs.length>stageIndexOf(c)?'Avance de era para liberar a descoberta.':'Descoberta no próximo turno.'}
    return {good:'Enxofre',title:'Financiar pesquisa',effect:'+'+num(gain)+' pontos para '+tech.name,apply:()=>c.resources.tech+=gain}
   }
   if(k===2){
    const gain=Math.min(10,STAT_MAX-c.strength)
-   if(gain<=0)return {stop:'Força máxima'}
+   if(gain<=0)return {good:'Ferro',title:'Equipar tropas',effect:'+30% do poder militar base',apply:()=>c.itemBoosts.military++}
    return {good:'Ferro',title:'Reforçar defesa',effect:'+'+num(gain)+' de força militar',apply:()=>c.strength+=gain}
   }
   const i=e.needs.find(i=>e.stock[i]<demand(c))
@@ -9310,34 +9331,121 @@ const ringHUD=(()=>{
    const qty=demand(c)*4
    return {good:GOODS[i],qty,title:'Repor '+GOODS[i],effect:'+'+qty+' de '+GOODS[i]+' · consumo no próximo ciclo de abastecimento',apply:()=>e.stock[i]+=qty}
   }
-  if(climate(c)>=100||climate(c)>=45&&nexusColonyEconomy(c).net<0)return ration(c)
+  if(climate(c)>=100||climate(c)>=45&&nexusColonyEconomy(c).net<0)return c.resources.food>=Math.max(500,c.population*72)?{stop:'Reserva de comida cheia'}:ration(c)
   const gain=Math.min(12,100-climate(c))
   return {good:'Areia',title:'Construir biodomo',effect:'+'+gain+' pontos de afinidade com o bioma',apply:()=>e.fit+=gain}
  }
  function ration(c){
-  const gain=Math.max(60,Math.ceil(c.population*4))
+  const gain=Math.min(Math.max(60,Math.ceil(c.population*4)),Math.floor(Math.max(500,c.population*72)-c.resources.food))
+  if(gain<=0)return {stop:'Reserva de comida cheia'}
   return {good:'Cogumelos',title:'Enviar rações',effect:'+'+num(gain)+' de comida no estoque',apply:()=>c.resources.food+=gain}
  }
  const aid=byId('ringAid'),dialog=byId('aidDialog')
- function refreshAid(c){
-  const o=offer(c,sector),wait=(c.helpAfter||0)-state.cycle
-  aid.textContent=o.stop||(!o.redirect&&!o.project&&wait>0?'Novo apoio em '+wait+' ciclos':o.title+'  ›')
-  aid.disabled=!!o.stop||!o.redirect&&!o.project&&wait>0
+ const sheet=byId('manageDialog'),body=byId('manageBody')
+ let pane='',lastSheet=0
+ function backup(c,k){
+  const gain=50*(stageIndexOf(c)+1)
+  if((k===0||k===2)&&!ration(c).stop&&offer(c,k).good!=='Cogumelos')return ration(c)
+  return {good:k===1?'Ferro':'Madeira',title:k===1?'Fornecer equipamentos':'Reforçar infraestrutura',effect:'+'+num(gain)+' materiais para obras locais',apply:()=>c.resources.materials+=gain}
  }
- function quote(c,k){
-  const o=offer(c,k)
+ function refreshAid(c){
+  const o=offer(c,sector)
+  aid.textContent=(o.stop?'Ver opções de apoio':o.project||o.redirect?o.title:'Ajudar · '+o.title)+' ›'
+  const bank=byId('ringLoans'),pending=loanRequest(state,c)
+  bank.textContent=c.loan?'Ver dívida ›':pending?'Pedido de crédito ›':'Empréstimos ›'
+  bank.classList.toggle('pending',!!pending)
+  if(sheet.open&&!dialog.open&&!body.matches(':has(button:active)')&&performance.now()-lastSheet>950)renderSheet()
+ }
+ function quote(c,k,extra=false){
+  const o=extra?backup(c,k):offer(c,k)
   if(!o.good)return null
   const idx=GOODS.indexOf(o.good),qty=o.qty||4,price=150*(stageIndexOf(c)+1)
   const spare=d=>survey(d).stock[idx]-reserve(d,idx)
   const d=[c,...aliveColonies().filter(d=>d!==c&&!fronts(c).includes(d)&&!fronts(d).includes(c)&&d.memory[c.id]!=='hostile'&&c.memory[d.id]!=='hostile').sort((a,b)=>spare(b)-spare(a))].find(d=>spare(d)>=qty)
   return {...o,d,qty,price,idx,key:JSON.stringify([c.id,o.good,o.effect,d?.id,qty,price])}
  }
- aid.onclick=()=>{
-  const c=current,k=sector,o=offer(c,k)
-  if(o.redirect)return show(c,o.redirect)
-  if(o.project){close();selectedWork=c.id;mode='works';switchTab('factory');byId('factoryTab').scrollTop=0;return}
-  const q=quote(c,k)
-  if(!q)return
+ function openPane(id){
+  pane=id;renderSheet()
+  if(!sheet.open)sheet.showModal()
+  body.scrollTop=0
+ }
+ function renderSheet(){
+  lastSheet=performance.now()
+  const c=current,k=sector,wait=Math.max(0,(c.helpAfter||0)-state.cycle)
+  byId('manageName').textContent=c.name
+  sheet.querySelectorAll('[data-pane]').forEach(b=>b.classList.toggle('on',b.dataset.pane===pane))
+  let html=`<small>${num(state.credits)} cr. disponíveis · ${num(c.resources.materials)} materiais locais</small>`
+  if(pane==='help'){
+   const o=offer(c,k),v=metrics(c)[k]
+   html+=`<article><h3>${labels[k]} · ${pct(v[0])}</h3>${esc(v[1])} · ${esc(v[2])}<p class="warn">${esc(v[3])}</p></article>`
+   if(o.redirect)html+='<button class="go" data-habitat>Resolver no Habitat ›</button>'
+   if(o.project)html+=diplomacy(c)
+   if(o.stop)html+='<p>'+o.stop+'</p>'
+   if(k===1&&TECHS[c.techs.length]&&c.techs.length>stageIndexOf(c))html+='<button data-evolve>Ver requisitos de evolução ›</button>'
+   if(wait)html+='<p class="warn">Próximo envio em '+wait+' ciclos. Projetos continuam disponíveis.</p>'
+   for(const extra of [false,true]){
+    const q=quote(c,k,extra)
+    if(!q||extra&&q.title===o.title)continue
+    const reason=!q.d?'Sem excedente':state.credits<q.price?'Créditos insuficientes':wait?'Em espera':'Revisar envio ›'
+    html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good} · ${reason}</button>`
+   }
+   html+='<h4>Outras opções</h4>'+workCards(c,[['green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
+  }else if(pane==='work'){
+   html+=`<article><h3>Obras · ${state.builds.length+state.nexusOrders.length}/2 na fila global</h3>
+   ${state.builds.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.id)?.name||'Ruínas')+' · '+q.name+' · '+Math.max(0,Math.ceil((q.finish-Date.now())/1000))+' s</p>').join('')}
+   ${state.nexusOrders.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.colonyId)?.name||'Ruínas')+' · '+NEXUS_TYPES[q.kind].title+' · '+nexusDurationLeft(q,Date.now())+' s</p>').join('')}
+   <small>Laboratório nv. ${c.lab||0} · Pesquisa base +${output(c).science.toFixed(1)}/turno</small></article>
+   ${workCards(c,['lab','green','plant','route','city','science'])}
+   <h4>Abastecimento</h4><div class="grid">${nexusOrderButtons(c,Date.now())}</div>${diplomacy(c)}
+   <article><button data-goal="${c.id}">${state.goal===c.id?'Soltar objetivo':'Fixar objetivo'}</button>
+   ${state.plan?routePlan(state.plan):'<p>Estufas e laboratórios automáticos com reserva de 5.000 cr.</p><button data-auto="'+c.id+'">Autorizar até 30.000 cr.</button>'}</article>`
+  }else{
+   const q=loanRequest(state,c),room=creditRoom(state)
+   html+='<article><h3>'+ (c.loan?'Contrato ativo':q?'Pedido de estufa':'Sem pedido no momento')+'</h3>'
+   if(c.loan)html+=debt(c)
+   else if(q)html+=`<p>${num(c.population)} hab. · capacidade ${num(output(c).cap)}</p><p>+${q.gain} comida/turno · retorno de ${num(q.total)} cr. com juros de 10% em até 240 ciclos.</p>
+    <button class="go" data-lend="${q.amount}" ${state.noLoans||room<q.total?'disabled':''}>${state.noLoans?'Crédito pausado':room<q.total?'Limite insuficiente':'Emprestar '+num(q.amount)+' cr.'}</button>
+    <button data-defer>Adiar 240 ciclos</button>`
+   else html+='<p>A colônia pode pedir uma estufa quando estiver perto do limite de população, após 40 ciclos de idade, sem obra de estufa ou carência.</p>'
+   html+='</article><small>Limite disponível de '+num(Math.max(0,room))+' cr. com juros. Dívidas vencidas geram vassalagem até a quitação.</small><article>'+loanMode()+'<small>No automático, o banco avalia novos pedidos a cada 40 ciclos. No manual, você decide pelo arco ou pelo Banco.</small></article>'
+  }
+  if(body.dataset.snapshot!==html){
+   const focus=body.contains(document.activeElement)?Array.from(body.querySelectorAll('button')).indexOf(document.activeElement):-1
+   body.dataset.snapshot=html;body.innerHTML=html
+   if(focus>=0)body.querySelectorAll('button')[focus]?.focus({preventScroll:true})
+  }
+ }
+ function workCards(c,types){
+  return '<div class="grid">'+types.map(type=>{
+   const q=quoteWork(c,type)
+   return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${q.name} · ${q.seconds} s</b><small>${q.effect}</small>${num(q.cost)} cr. + ${num(q.mat)} materiais<br><span class="warn">${q.reason||'Iniciar obra ›'}</span></button>`
+  }).join('')+'</div>'
+ }
+ aid.onclick=()=>openPane('help')
+ byId('ringProjects').onclick=()=>openPane('work')
+ byId('ringLoans').onclick=()=>openPane('loan')
+ byId('manageBack').onclick=()=>sheet.close()
+ sheet.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b||!current)return
+  const d=b.dataset,c=current
+  if(d.pane)return openPane(d.pane)
+  if('evolve' in d){show(c,0);return openPane('help')}
+  if('habitat' in d){show(c,3);return openPane('help')}
+  if('extra' in d)return review(!!Number(d.extra))
+  if(d.lend||'defer' in d){
+   const q=loanRequest(state,c)
+   if(q){
+    if(!d.lend)c.readyLoan=state.cycle+240
+    else if(!state.noLoans&&q.amount===Number(d.lend)&&creditRoom(state)>=q.total)lend(state,c,q)
+    saveSilent();updateUI()
+   }
+  }
+  requestAnimationFrame(()=>{if(sheet.open){renderSheet();lastKey=''}})
+ }
+ function review(extra){
+  const c=current,k=sector,q=quote(c,k,extra)
+  if(!q||c.helpAfter>state.cycle)return
   const go=byId('aidConfirm')
   byId('aidTitle').textContent=q.title+' · '+c.name
   byId('aidEffect').textContent=q.effect
@@ -9347,10 +9455,10 @@ const ringHUD=(()=>{
   go.onclick=()=>{
    dialog.close()
    if(c!==current||!isAliveColony(c)||k!==sector)return
-   const fresh=quote(c,k)
+   const fresh=quote(c,k,extra)
    if(fresh?.key!==q.key||!fresh.d||state.credits<q.price||c.helpAfter>state.cycle)return showToast('Condições mudaram. Confira o apoio de novo.','info')
    state.credits-=q.price;fresh.d.eco.stock[q.idx]-=q.qty
-   fresh.apply();c.helpAfter=state.cycle+40
+   sheet.close();fresh.apply();c.helpAfter=state.cycle+40
    addLog('Apoio a '+c.name+' · '+q.effect+' · '+q.qty+' de '+q.good+' de '+q.d.name+' · '+q.price+' cr.','trade',[c,q.d])
    lastKey='';saveSilent();updateUI();showToast(q.effect,'success')
   }
