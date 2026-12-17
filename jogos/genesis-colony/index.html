@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.1.1</title>
+<title>Genesis Colony — Administração orbital 4.1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=411"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=412"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 <link rel="stylesheet" href="office.css?v=410"></head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.1.1 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.1.2 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2076,7 +2076,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.1.1 · Genesis Colony</span>
+      <span>v4.1.2 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -4702,7 +4702,7 @@ function drawMap() {
   const labelCandidates = [];
   const highestStageIdx = state.colonies.reduce((top, col) => isAliveColony(col)
     ? Math.max(top, STAGES.findIndex(s => s.id === col.stage)) : top, 0);
-  const flagOwner=leadingColony()
+  const podium=topColonies()
   // Draw colonies
   for (const c of state.colonies) {
     if (!c.alive) continue;
@@ -4767,7 +4767,7 @@ function drawMap() {
     }
 
     mapAlert(mapCtx,c,p,r,labelZones);
-    orbitalMarks(mapCtx,c,p,r,t,flagOwner===c);
+    orbitalMarks(mapCtx,c,p,r,t,podium.indexOf(c)+1);
     // A silhueta do povoado fica livre; a era vai na legenda, nunca sobre a construção.
     const selected = c.id === selectedColonyId;
     const favorite = favoriteColonyIds.has(c.id);
@@ -8695,7 +8695,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.1.1
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.1.2
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------

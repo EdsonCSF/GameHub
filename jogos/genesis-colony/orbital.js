@@ -130,7 +130,7 @@ function cargo(g,x,y,a,s){
   passage(g,0,x,y,a,Math.max(14,s*30),performance.now()/1000);
 }
 function telemetry(g,c,p,r,level,rect,zones){
-  const badges=orbitLabels(c,c===leadingColony())
+  const badges=orbitLabels(c,topColonies().indexOf(c)+1)
   const w=139,h=88+badges.length*18;
   const status=STATE_LABELS[c.economicState]||STATE_LABELS.development;
   const race=RACES.find(a=>a.id===c.race);
@@ -155,7 +155,7 @@ function telemetry(g,c,p,r,level,rect,zones){
     g.fillText(war.length?'Contra '+war[0].name+(war.length>1?' +'+(war.length-1):''):status.label,21,79,110);
     g.fillStyle='#ffda86';g.font='600 10px system-ui'
     badges.forEach((label,i)=>{
-      const color=({'⚑':'#ffda69','◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[label[0]]
+      const color=({'⚑':['','#62efa0','#ffda69','#ff7278'][topColonies().indexOf(c)+1],'◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[label[0]]
       g.fillStyle=color+'1c';g.beginPath();g.roundRect(6,85+i*18,127,16,4);g.fill()
       g.fillStyle=color;g.fillText(label,10,97+i*18,119)
     })
@@ -520,9 +520,9 @@ function fronts(c){
 }
 function planetBrief(c){
  const war=fronts(c),lord=owner33(c)
- const tags=[...orbitLabels(c,c===leadingColony()),
+ const tags=[...orbitLabels(c,topColonies().indexOf(c)+1),
    stageIndexOf(c)>0&&!aliveColonies().some(a=>stageIndexOf(a)>stageIndexOf(c))&&'Era mais avançada']
- return '<div class="brief">'+(war.length?'<strong>EM GUERRA · '+war.map(v=>nexusEscape(v.name)).join(', ')+'</strong>':'')+tags.filter(Boolean).map(v=>'<span style="display:inline-block;background:#15314b;border-radius:6px;padding:3px 6px;margin:2px;color:'+(({'⚑':'#ffda69','◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[v[0]]||'#bccee9')+'">'+nexusEscape(v)+'</span>').join('')+'</div>'
+ return '<div class="brief">'+(war.length?'<strong>EM GUERRA · '+war.map(v=>nexusEscape(v.name)).join(', ')+'</strong>':'')+tags.filter(Boolean).map(v=>'<span style="display:inline-block;background:#15314b;border-radius:6px;padding:3px 6px;margin:2px;color:'+(({'⚑':['','#62efa0','#ffda69','#ff7278'][topColonies().indexOf(c)+1],'◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[v[0]]||'#bccee9')+'">'+nexusEscape(v)+'</span>').join('')+'</div>'
 }
 function mapAlert(g,c,p,r,zones){
  const war=fronts(c).length,critical=c.economicState==='survival'
@@ -605,7 +605,7 @@ function recordProduction(c,o,m){
 function recordDock(tr,t){
  const c=state.colonies.find(v=>v.x===tr.tx&&v.y===tr.ty)
  if(c){
-  docks.set(c,{t,relay:!!tr.nextPort})
+  docks.set(c,{tr,t,relay:!!tr.nextPort})
   if(!tr.nextPort)dispatch(c).pending.add('pad')
  }
 }
@@ -766,18 +766,15 @@ function dispatch(c){
  return dispatches.get(c)
 }
 
-// Rank once per map frame. Stable IDs resolve an otherwise exact tie.
-function leadingColony(){
- return aliveColonies().reduce((best,c)=>{
-  if(!best)return c
-  const diff=stageIndexOf(c)-stageIndexOf(best)||c.techs.length-best.techs.length||
-    c.population-best.population||String(best.id).localeCompare(String(c.id))
-  return diff>0?c:best
- },null)
+const flags=new Image()
+flags.src='podium.webp'
+function topColonies(){
+ return aliveColonies().sort((a,b)=>stageIndexOf(b)-stageIndexOf(a)||b.techs.length-a.techs.length||
+   b.population-a.population||String(a.id).localeCompare(String(b.id))).slice(0,3)
 }
 function orbitLabels(c,leader){
  const lord=owner33(c)
- return [leader&&'⚑ Líder da galáxia',c.hero&&'◆ Herói · '+c.hero.name,
+ return [leader&&'⚑ '+leader+'º da galáxia',c.hero&&'◆ Herói · '+c.hero.name,
    lord&&'▽ Sob domínio de '+lord.name,c.vassalIds?.length&&'♛ Vassalos · '+c.vassalIds.length].filter(Boolean)
 }
 function orbitalMarks(g,c,p,r,t,leader){
@@ -792,11 +789,17 @@ function orbitalMarks(g,c,p,r,t,leader){
   }
   g.fillStyle='white';g.beginPath();g.arc(rad*Math.cos(a+1.2),rad*Math.sin(a+1.2),2,0,7);g.fill()
  }
- if(leader){
-  g.translate(-r*.72,-r*.65);g.scale(r<22?.7:1, r<22?.7:1)
-  g.lineWidth=2;g.strokeStyle='#301d08';g.fillStyle='#ffcf47'
-  g.beginPath();g.moveTo(0,4);g.lineTo(0,-23);g.lineTo(26,-23);g.lineTo(20,-15);g.lineTo(26,-6);g.lineTo(0,-6);g.closePath();g.stroke();g.fill()
-  g.fillRect(-1,-24,2,29);g.fillStyle='#43270c';g.font='900 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('1',10,-14)
+ if(leader&&flags.naturalWidth){
+  g.translate(-r*.73,-r*.65)
+  const size=Math.min(1.2,Math.max(.72,r/42))
+  g.scale(size,size)
+  g.fillStyle='#101626';g.fillRect(-2,-29,4,34)
+  g.fillStyle='#e9efff';g.fillRect(-1,-29,2,34)
+  const phase=(t*3.4+leader)%4,frames=[0,1,2,1,0],i=Math.floor(phase)
+  const frame=k=>g.drawImage(flags,[7,165,322][k],[28,178,329][leader-1],151,125,-2,-32,36,30)
+  frame(frames[i])
+  g.globalAlpha=phase-i
+  frame(frames[i+1])
  }
  g.restore()
 }
@@ -807,23 +810,28 @@ function localFreight(g,c,t,local,dock){
  let bay=portFlights.get(c)
  if(!bay){bay={seen:new WeakSet(),legs:[]};portFlights.set(c,bay)}
  const duration=9
- for(const tr of local){
+ // Keep a recent arrival even when the orbital leg has already been removed.
+ const recent=dock&&t-dock.t<duration
+ for(const tr of recent?[...local,dock.tr]:local){
   if(tr.type==='missile'||bay.seen.has(tr))continue
-  const arrival=tr.tx===c.x&&tr.ty===c.y
-  const remaining=(1-tr.progress)/tr.rate
-  if(arrival&&remaining>duration)continue
+  const arrival=tr===dock?.tr||(tr.tx===c.x&&tr.ty===c.y)
+  if(arrival&&(1-tr.progress)/tr.rate>duration)continue
   bay.seen.add(tr)
-  const start=arrival?Math.max(tr.launched??t+remaining-duration,t+remaining-duration):(tr.launched??t)
-  if(t-start<duration)bay.legs.push({start,arrival})
+  bay.legs.push({start:t,arrival})
  }
- bay.legs=bay.legs.filter(l=>t-l.start<duration)
- if(!bay.legs.length){
+ bay.legs=bay.legs.filter(l=>t-l.start<duration+(l.arrival?2.6:0))
+ const landing=bay.legs.some(l=>l.arrival&&t-l.start>=duration)
+ const flying=bay.legs.filter(l=>t-l.start<duration)
+ if(!flying.length||landing){
   if(transit.naturalWidth)g.drawImage(transit,0,98,380,216,497,542,59,34)
-  return dock&&t-dock.t<2.6?(dock.relay?'Porto · Transbordo':'Porto · Descarga'):'Porto · Nave estacionada'
  }
- for(const leg of bay.legs){
-  const u=Math.max(0,(t-leg.start)/duration),f=leg.arrival?u:1-u
+ for(const leg of flying){
+  const u=Math.min(1,Math.max(0,(t-leg.start)/duration)),f=leg.arrival?u:1-u
   cargo(g,51+476*f,40+519*f,leg.arrival?.829:Math.PI+.829,3.3-1.33*f)
  }
- return 'Porto · '+(bay.legs.some(l=>l.arrival)?'Aproximação':'Decolagem')
+ const status=[]
+ if(flying.some(l=>l.arrival))status.push('Aproximação')
+ if(flying.some(l=>!l.arrival))status.push('Decolagem')
+ if(landing)status.push(dock?.relay?'Transbordo':'Descarga')
+ return 'Porto · '+(status.join(' / ')||'Nave estacionada')
 }
