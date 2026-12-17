@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.3.0</title>
+<title>Genesis Colony — Administração orbital 4.4.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1852,7 +1852,7 @@
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
 </style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=420"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
-<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=430"></head>
+<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
 <body>
 <div id="app">
 
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.3.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.4.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1976,12 +1976,14 @@
     </div>
 
     <div id="mapContainer"><section id="ringView" hidden aria-label="Estado orbital">
+ <dialog id="aidDialog" aria-labelledby="aidTitle"><b id="aidTitle"></b><p id="aidEffect"></p><strong id="aidCost"></strong><p id="aidFunds"></p><div class="ringControls"><button id="aidCancel">Cancelar</button><button id="aidConfirm">Confirmar</button></div></dialog>
  <div id="ringLayout">
   <div id="ringBody">
+   <div id="orbitFilters"><button data-orbit="all">Todos</button><button data-orbit="fav">Favoritos</button><button data-orbit="top" title="Por estágio, tecnologias e população">Top 10</button><output id="orbitCount"></output></div>
    <header>
-    <button id="ringPrev" aria-label="Planeta anterior">‹</button>
-    <div><h2 id="ringName"></h2><div id="ringSubtitle"></div></div>
-    <button id="ringNext" aria-label="Próximo planeta">›</button>
+    <button id="ringPrev" aria-label="Planeta anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><div class="planetTitle"><h2 id="ringName"></h2><button id="orbitStar" aria-label="Favoritar planeta">☆</button></div><div id="ringSubtitle"></div></div>
+    <button id="ringNext" aria-label="Próximo planeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
    </header>
    <div id="ringFace">
     <canvas id="ringArt" width="720" height="720"></canvas>
@@ -1994,18 +1996,19 @@
     <b id="ringTopic"></b>
     <div id="ringStat"></div>
     <div id="ringHint"></div><button id="ringAid"></button>
-    <dialog id="aidDialog" aria-labelledby="aidTitle"><b id="aidTitle"></b><p id="aidEffect"></p><strong id="aidCost"></strong><p id="aidFunds"></p><div class="ringControls"><button id="aidCancel">Cancelar</button><button id="aidConfirm">Confirmar</button></div></dialog>
+    
    </div>
+<dialog id="manageDialog" class="nx" aria-labelledby="manageName">
+ <b hidden id="manageName"></b>
+ <div class="nbar"><button data-pane="help">Apoio</button><button data-pane="work">Projetos</button><button data-pane="loan">Crédito</button><button id="manageBack" aria-label="Recolher painel">⌄</button></div>
+ <div id="manageBody"></div>
+</dialog>
    <div class="ringControls tools"><button id="ringProjects">Projetos ›</button><button id="ringLoans">Empréstimos ›</button></div>
    <div class="ringControls"><button id="ringBack">Voltar ao mapa</button><button id="ringEnter">Ver superfície</button></div>
   </div>
  </div>
 </section>
-<dialog id="manageDialog" class="nx" aria-labelledby="manageName">
- <header><button id="manageBack">‹ Arco</button><b id="manageName"></b></header>
- <div class="nbar"><button data-pane="help">Apoio</button><button data-pane="work">Projetos</button><button data-pane="loan">Crédito</button></div>
- <div id="manageBody"></div>
-</dialog>
+
       <canvas id="mapCanvas"></canvas>
       <div id="tooltip"></div>
       <div id="toast"></div>
@@ -2050,7 +2053,7 @@
         <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span>Arquivo</span></button>
         <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v16H4a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2z M11 4h9a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-9"/></svg><span>História</span></button>
         <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Dados</span></button>
-        <button type="button" class="tab" data-tab="factory" aria-controls="factoryTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11l6 4V9l6 4V4h4l2 17z M7 18h1 M12 18h1 M17 18h1"/></svg><span>Projetos</span></button>
+        <button type="button" class="tab" data-tab="favorites" aria-controls="ringView" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg><span>Favoritos</span></button>
       </nav>
 
       <div class="tab-content active" data-tab="map" id="mapTab">
@@ -2106,7 +2109,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.3.0 · Genesis Colony</span>
+      <span>v4.4.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -7066,7 +7069,7 @@ function setupOffice(){
   const button=e.target.closest('button')
   if(!button||!state)return
   const d=button.dataset,find=id=>state.colonies.find(c=>c.id===id)
-  if(d.mode){hideColonyPopup();mode=d.mode;switchTab('factory');byId('factoryTab').scrollTop=0}
+  if(d.mode){if(ringHUD.visible)selectedWork=byId('manageDialog').dataset.planet;hideColonyPopup();mode=d.mode;switchTab('factory');byId('factoryTab').scrollTop=0}
   if(d.page)switchTab(d.page)
   if(d.list){filterMode=d.list;byId('groupFilter').value=d.list;byId('directoryQuery').value='';switchTab('colonies')}
   if(d.see){switchTab('map');pinnedColonyId=null;centerOnColony(find(d.see));showColonyPopup(d.see)}
@@ -8593,8 +8596,9 @@ Você é uma IA antiga observando um planeta com dezenas de colônias alienígen
 
 CENTRAL DE GESTÃO
 • Alertas reúne três prioridades. Toque em Administrar planeta para abrir o arco, escolher um apoio, iniciar projetos ou avaliar pedidos.
-• Em Projetos, fixe uma meta e autorize um plano opcional de até 30 mil créditos.
-• O Banco permite aprovação manual ou empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Projetos → Banco.
+• Toque na estrela do arco para favoritar. Top 10 ordena por estágio, tecnologias e população.
+• No arco, em Projetos, fixe uma meta e autorize um plano opcional de até 30 mil créditos.
+• O Banco permite aprovação manual ou empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Crédito → Banco.
 • A bandeira marca a raça supervisora. A luz dourada indica cobrança do NEXUS.
 • Uma Metrópole independente pode financiar um tratado para avançar.
 
@@ -8671,6 +8675,7 @@ document.getElementById('btnOpenDirectory').addEventListener('click', () => swit
 document.querySelectorAll('.tab').forEach(t => {
   t.addEventListener('click', () => {
     playClickSound();
+    if(t.dataset.tab==='favorites')return ringHUD.favorites()
     switchTab(t.dataset.tab);
   });
 });
@@ -8766,7 +8771,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.3.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.4.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -9203,7 +9208,7 @@ const ringHUD=(()=>{
  function refresh(c,values){
   const stage=stageIndexOf(c),war=fronts(c).length,chosen=values[sector]
   const color=i=>i===2&&war?'#ff6879':palette[i]
-  refreshAid(c)
+  navigation(c);refreshAid(c)
   byId('ringName').textContent=c.name
   byId('ringSubtitle').textContent='Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '+c.raceName
   byId('ringRead').style.setProperty('--hue',color(sector))
@@ -9225,7 +9230,13 @@ const ringHUD=(()=>{
  let data,lastTickAt=-1000
  function animate(){
   if(!current||panel.hidden)return
-  if(!isAliveColony(current)||!state||!state.colonies.includes(current)){close();return}
+  if(!state||!state.colonies.includes(current)){close();return}
+  if(!isAliveColony(current)){
+   if(dialog.open)dialog.close()
+   const next=planets()[0]
+   if(next)show(next,sector);else close()
+   return
+  }
   const now=performance.now(),key=[current.id,state.turn,sector].join('|')
   if(key!==lastKey||now-lastTickAt>=500){
    data=metrics(current);refresh(current,data);lastKey=key;lastTickAt=now
@@ -9234,14 +9245,16 @@ const ringHUD=(()=>{
  }
  function show(c,i=0){
   if(!isAliveColony(c))return
-  if(current!==c)panel.scrollTop=0
+  if(current!==c||sector!==i){panel.scrollTop=0;body.scrollTop=0;lastSheet=-2000}
   current=c;sector=i;lastKey='';panel.hidden=false
   map.classList.add('withOrbit')
   animate()
  }
  function close(){
   if(dialog.open)dialog.close()
-  if(sheet.open)sheet.close()
+  collapse()
+  if(current&&group==='fav'&&state){group='all';navigation(current)}
+  group='all' 
   current=null;panel.hidden=true;map.classList.remove('withOrbit')
  }
  function nearest(){
@@ -9249,9 +9262,55 @@ const ringHUD=(()=>{
   const distance=c=>{const p=worldToScreen(c.x,c.y);return Math.hypot(p.x-w/2,p.y-h/2)}
   return aliveColonies().filter(c=>!xrayMode||colonyPassesFilters(c)).sort((a,b)=>distance(a)-distance(b))[0]
  }
+ let group='all'
+ function planets(){
+  const live=aliveColonies()
+  if(group==='top')return live.sort((a,b)=>stageIndexOf(b)-stageIndexOf(a)||b.techs.length-a.techs.length||b.population-a.population||String(a.id).localeCompare(String(b.id))).slice(0,10)
+  return live.filter(c=>group!=='fav'||favoriteColonyIds.has(c.id)).sort((a,b)=>a.name.localeCompare(b.name))
+ }
+ function navigation(c){
+  const list=planets(),i=list.indexOf(c),fav=favoriteColonyIds.has(c.id)
+  byId('orbitCount').textContent=i<0?'— / '+list.length:(i+1)+' / '+list.length
+  for(const id of ['ringPrev','ringNext'])byId(id).disabled=list.length<2&&i>=0
+  const star=byId('orbitStar')
+  star.textContent=fav?'★':'☆'
+  star.setAttribute('aria-pressed',String(fav))
+  star.setAttribute('aria-label',fav?'Remover dos favoritos':'Favoritar planeta')
+  for(const b of panel.querySelectorAll('[data-orbit]'))b.setAttribute('aria-pressed',String(group===b.dataset.orbit))
+  for(const b of document.querySelectorAll('#tabs [data-tab=map],#tabs [data-tab=favorites]')){
+   const active=b.dataset.tab===(group==='fav'?'favorites':'map')
+   b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
+  }
+ }
+ function selectGroup(key){
+  group=key
+  let live=planets()
+  if(!live.length){
+   group='all';live=planets()
+   showToast('Toque na estrela ao lado do nome para criar seus favoritos.','info')
+  }
+  if(live.length)show(group==='top'?live[0]:live.includes(current)?current:live[0],current?sector:0)
+ }
+ function favorites(){
+  if(!current)switchTab('map')
+  selectGroup('fav')
+ }
+ for(const b of panel.querySelectorAll('[data-orbit]'))b.onclick=()=>selectGroup(b.dataset.orbit)
+ byId('orbitStar').onclick=()=>{
+  const i=planets().indexOf(current),id=current.id
+  if(favoriteColonyIds.has(id))favoriteColonyIds.delete(id)
+  else favoriteColonyIds.add(id)
+  saveFavorites()
+  if(group==='fav'){
+   const rest=planets()
+   if(rest.length)return show(rest[i%rest.length],sector)
+   group='all';showToast('Lista vazia. Mostrando todos os planetas.','info')
+  }
+  navigation(current)
+ }
  function move(n){
-  const live=aliveColonies().sort((a,b)=>a.name.localeCompare(b.name))
-  show(live[(live.indexOf(current)+n+live.length)%live.length],sector)
+  const live=planets(),i=live.indexOf(current)
+  if(live.length)show(live[i<0?(n>0?0:live.length-1):(i+n+live.length)%live.length],sector)
  }
  function inspect(){
   const c=current;close()
@@ -9286,13 +9345,13 @@ const ringHUD=(()=>{
   const b=document.createElement('button')
   b.id='slice'+i;b.className='ringButton'
   b.innerHTML='<span><small></small><strong></strong></span><i><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></i>'
-  b.onclick=()=>{show(current,i);byId('ringRead').scrollIntoView({block:'nearest'})}
+  b.onclick=()=>{show(current,i);openPane('help')}
   byId('ringFace').appendChild(b)
  }
  byId('ringArt').onclick=e=>{
   const b=e.currentTarget.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2
   if(Math.hypot(x,y)<b.width*.24){inspect();return}
-  show(current,Math.floor(((Math.atan2(y,x)+Math.PI*2.5)%(Math.PI*2))/(Math.PI/2)))
+  show(current,Math.floor(((Math.atan2(y,x)+Math.PI*2.5)%(Math.PI*2))/(Math.PI/2)));openPane('help')
  }
  byId('ringWar').onclick=()=>show(current,2)
  byId('ringBack').onclick=close
@@ -9300,7 +9359,7 @@ const ringHUD=(()=>{
  byId('ringNext').onclick=()=>move(1)
  byId('ringEnter').onclick=inspect
  byId('ringToggle').onclick=()=>{const c=nearest();if(c)show(c);else showToast('Nenhuma colônia visível','info')}
- document.addEventListener('keydown',e=>{if(current&&!sheet.open&&!dialog.open&&e.key==='Escape'){e.stopImmediatePropagation();close()}},true)
+ document.addEventListener('keydown',e=>{if(current&&!dialog.open&&e.key==='Escape'){e.stopImmediatePropagation();sheet.open?collapse():close()}},true)
  // Only take surplus. Deliveries use the NEXUS fleet, independent of regional trade.
  function offer(c,k){
   const e=survey(c),next=STAGES[stageIndexOf(c)+1],tech=TECHS[c.techs.length]
@@ -9366,42 +9425,45 @@ const ringHUD=(()=>{
  }
  function openPane(id){
   pane=id;renderSheet()
-  if(!sheet.open)sheet.showModal()
+  panel.classList.add('expanded')
+  if(!sheet.open)sheet.show()
+  panel.scrollTop=0
   body.scrollTop=0
  }
  function renderSheet(){
   lastSheet=performance.now()
   const c=current,k=sector,wait=Math.max(0,(c.helpAfter||0)-state.cycle)
-  byId('manageName').textContent=c.name
+  panel.style.setProperty('--accent',k===2&&fronts(c).length?'#ff8391':palette[k])
+  sheet.dataset.planet=c.id;byId('manageName').textContent=c.name
   sheet.querySelectorAll('[data-pane]').forEach(b=>b.classList.toggle('on',b.dataset.pane===pane))
-  let html=`<small>${num(state.credits)} cr. disponíveis · ${num(c.resources.materials)} materiais locais</small>`
+  let html=`<small class="funds">${num(state.credits)} cr. · ${num(c.resources.materials)} materiais locais</small>`
   if(pane==='help'){
    const o=offer(c,k),v=metrics(c)[k]
-   html+=`<article><h3>${labels[k]} · ${pct(v[0])}</h3>${esc(v[1])} · ${esc(v[2])}<p class="warn">${esc(v[3])}</p></article>`
+   html+=`<div class="need"><b>${esc(v[1])}</b> · ${esc(v[2])}<div class="warn">${esc(v[3])}</div></div>`
    if(o.redirect)html+='<button class="go" data-habitat>Resolver no Habitat ›</button>'
    if(o.project)html+=diplomacy(c)
-   if(o.stop)html+='<p>'+o.stop+'</p>'
+   if(o.stop&&!v[4])html+='<p>'+o.stop+'</p>'
    if(k===1&&TECHS[c.techs.length]&&c.techs.length>stageIndexOf(c))html+='<button data-evolve>Ver requisitos de evolução ›</button>'
    if(wait)html+='<p class="warn">Próximo envio em '+wait+' ciclos. Projetos continuam disponíveis.</p>'
    for(const extra of [false,true]){
     const q=quote(c,k,extra)
     if(!q||extra&&q.title===o.title)continue
     const reason=!q.d?'Sem excedente':state.credits<q.price?'Créditos insuficientes':wait?'Em espera':'Revisar envio ›'
-    html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good} · ${reason}</button>`
+    html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good}<span class="action">${reason}</span></button>`
    }
-   html+='<h4>Outras opções</h4>'+workCards(c,[['green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
+   html+='<h4>Projetos relacionados</h4>'+workCards(c,[['green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
   }else if(pane==='work'){
-   html+=`<article><h3>Obras · ${state.builds.length+state.nexusOrders.length}/2 na fila global</h3>
+   html+=`<div class="need"><button class="global" data-mode="queue">Fila geral ›</button><b>Obras · ${state.builds.length+state.nexusOrders.length}/2</b>
    ${state.builds.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.id)?.name||'Ruínas')+' · '+q.name+' · '+Math.max(0,Math.ceil((q.finish-Date.now())/1000))+' s</p>').join('')}
    ${state.nexusOrders.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.colonyId)?.name||'Ruínas')+' · '+NEXUS_TYPES[q.kind].title+' · '+nexusDurationLeft(q,Date.now())+' s</p>').join('')}
-   <small>Laboratório nv. ${c.lab||0} · Pesquisa base +${output(c).science.toFixed(1)}/turno</small></article>
+   <small>Laboratório nv. ${c.lab||0} · Pesquisa base +${output(c).science.toFixed(1)}/turno</small></div>
    ${workCards(c,['lab','green','plant','route','city','science'])}
    <h4>Abastecimento</h4><div class="grid">${nexusOrderButtons(c,Date.now())}</div>${diplomacy(c)}
    <article><button data-goal="${c.id}">${state.goal===c.id?'Soltar objetivo':'Fixar objetivo'}</button>
    ${state.plan?routePlan(state.plan):'<p>Estufas e laboratórios automáticos com reserva de 5.000 cr.</p><button data-auto="'+c.id+'">Autorizar até 30.000 cr.</button>'}</article>`
   }else{
    const q=loanRequest(state,c),room=creditRoom(state)
-   html+='<article><h3>'+ (c.loan?'Contrato ativo':q?'Pedido de estufa':'Sem pedido no momento')+'</h3>'
+   html+='<article><button class="global" data-mode="bank">Banco ›</button><h3>'+ (c.loan?'Contrato ativo':q?'Pedido de estufa':'Sem pedido no momento')+'</h3>'
    if(c.loan)html+=debt(c)
    else if(q)html+=`<p>${num(c.population)} hab. · capacidade ${num(output(c).cap)}</p><p>+${q.gain} comida/turno · retorno de ${num(q.total)} cr. com juros de 10% em até 240 ciclos.</p>
     <button class="go" data-lend="${q.amount}" ${state.noLoans||room<q.total?'disabled':''}>${state.noLoans?'Crédito pausado':room<q.total?'Limite insuficiente':'Emprestar '+num(q.amount)+' cr.'}</button>
@@ -9418,13 +9480,18 @@ const ringHUD=(()=>{
  function workCards(c,types){
   return '<div class="grid">'+types.map(type=>{
    const q=quoteWork(c,type)
-   return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${q.name} · ${q.seconds} s</b><small>${q.effect}</small>${num(q.cost)} cr. + ${num(q.mat)} materiais<br><span class="warn">${q.reason||'Iniciar obra ›'}</span></button>`
+   return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${q.name} · ${q.seconds} s</b><small>${q.effect}</small>${num(q.cost)} cr. + ${num(q.mat)} materiais<span class="action">${q.reason||'Iniciar obra ›'}</span></button>`
   }).join('')+'</div>'
  }
  aid.onclick=()=>openPane('help')
  byId('ringProjects').onclick=()=>openPane('work')
  byId('ringLoans').onclick=()=>openPane('loan')
- byId('manageBack').onclick=()=>sheet.close()
+ function collapse(){
+  if(sheet.open)sheet.close()
+  panel.classList.remove('expanded')
+  panel.scrollTop=0
+ }
+ byId('manageBack').onclick=collapse
  sheet.onclick=e=>{
   const b=e.target.closest('button')
   if(!b||!current)return
@@ -9458,14 +9525,14 @@ const ringHUD=(()=>{
    const fresh=quote(c,k,extra)
    if(fresh?.key!==q.key||!fresh.d||state.credits<q.price||c.helpAfter>state.cycle)return showToast('Condições mudaram. Confira o apoio de novo.','info')
    state.credits-=q.price;fresh.d.eco.stock[q.idx]-=q.qty
-   sheet.close();fresh.apply();c.helpAfter=state.cycle+40
+   collapse();fresh.apply();c.helpAfter=state.cycle+40
    addLog('Apoio a '+c.name+' · '+q.effect+' · '+q.qty+' de '+q.good+' de '+q.d.name+' · '+q.price+' cr.','trade',[c,q.d])
    lastKey='';saveSilent();updateUI();showToast(q.effect,'success')
   }
   dialog.showModal()
  }
  byId('aidCancel').onclick=()=>dialog.close()
- return {show,close,animate,compact,hit,progress,limited,metrics,pct,clear:()=>{hits=[]},mark:(c,x,y,w,h)=>hits.unshift({c,x,y,w,h}),get visible(){return !!current}}
+ return {favorites,show,close,animate,compact,hit,progress,limited,metrics,pct,clear:()=>{hits=[]},mark:(c,x,y,w,h)=>hits.unshift({c,x,y,w,h}),get visible(){return !!current}}
 })()
 
 setupOffice();
