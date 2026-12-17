@@ -131,7 +131,7 @@ function cargo(g,x,y,a,s){
 }
 function telemetry(g,c,p,r,level,rect,zones){
   const badges=orbitLabels(c,topColonies().indexOf(c)+1)
-  const w=139,h=88+badges.length*18;
+  const w=139,h=134+badges.length*18;
   const status=STATE_LABELS[c.economicState]||STATE_LABELS.development;
   const race=RACES.find(a=>a.id===c.race);
   const war=fronts(c);
@@ -153,12 +153,17 @@ function telemetry(g,c,p,r,level,rect,zones){
     g.fillStyle=war.length?'#ff6171':c.economicState==='survival'?'#ffbc53':'#60fff0'
     g.beginPath();g.arc(13,75,3,0,7);g.fill()
     g.fillText(war.length?'Contra '+war[0].name+(war.length>1?' +'+(war.length-1):''):status.label,21,79,110);
+    g.fillStyle=blocked(c)?'#ffbf79':'#65f3ff'
+    g.fillText('Evolução · '+ringHUD.pct(ringHUD.progress(c))+(ringHUD.limited(c)?' · Bloqueio':''),9,96,122)
     g.fillStyle='#ffda86';g.font='600 10px system-ui'
     badges.forEach((label,i)=>{
       const color=({'⚑':['','#62efa0','#ffda69','#ff7278'][topColonies().indexOf(c)+1],'◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[label[0]]
-      g.fillStyle=color+'1c';g.beginPath();g.roundRect(6,85+i*18,127,16,4);g.fill()
-      g.fillStyle=color;g.fillText(label,10,97+i*18,119)
+      g.fillStyle=color+'1c';g.beginPath();g.roundRect(6,104+i*18,127,16,4);g.fill()
+      g.fillStyle=color;g.fillText(label,10,116+i*18,119)
     })
+    g.fillStyle='#125568';g.beginPath();g.roundRect(5,h-29,w-10,24,5);g.fill()
+    g.font='bold 11px system-ui';g.fillStyle='#affff1';g.fillText('Abrir órbita   ›',30,h-13)
+    ringHUD.mark(c,x,y,w,h)
     g.restore();return true;
   }
   return false;
@@ -780,15 +785,7 @@ function orbitLabels(c,leader){
 function orbitalMarks(g,c,p,r,t,leader){
  const danger=fronts(c).length
  g.save();g.translate(p.x,p.y)
- if(r>=18){
-  const a=t*.28,rad=r+5
-  g.lineCap='round';g.strokeStyle=danger?'#ff505e':c.economicState==='survival'?'#ffbc53':'#60fff0'
-  for(let j=0;j<12;j++){
-   g.globalAlpha=(j+1)/12;g.lineWidth=1+j*.12
-   g.beginPath();g.arc(0,0,rad,a+j*.1,a+(j+1)*.1);g.stroke()
-  }
-  g.fillStyle='white';g.beginPath();g.arc(rad*Math.cos(a+1.2),rad*Math.sin(a+1.2),2,0,7);g.fill()
- }
+ ringHUD.compact(g,c,r,t,!!danger)
  if(leader&&flags.naturalWidth){
   g.translate(-r*.73,-r*.65)
   const size=Math.min(1.2,Math.max(.72,r/42))

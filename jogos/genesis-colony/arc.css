@@ -1,0 +1,60 @@
+#ringView[hidden],#ringWar[hidden]{display:none}
+#mapContainer.withOrbit{container-type:size}
+#mapContainer.withOrbit>:is(#mapActions,#zoomControls,#mapFiltersPanel,#xrayLegend,#radarTabs,#tooltip){display:none!important}
+#ringView{position:absolute;inset:0;z-index:45;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 43%,#0b2c5680,#04112385 51%,#020b1bf7),url(sky.webp) center 46%/cover;color:#e9f6ff;font:13px/1.35 system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:center}
+#ringLayout{margin:auto;max-width:510px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px;gap:8px}
+#ringBody,#ringBottom{width:100%}
+#ringView header{display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:8px}
+#ringName{font:800 21px/1.22 system-ui;color:white;margin:0;letter-spacing:-.4px;text-transform:none;overflow-wrap:anywhere}
+#ringSubtitle{font:500 12px/1.5 system-ui;color:#b2d2e9;margin-top:2px}
+#ringView button{background:#061c33df;color:#d0f4ff;border:1px solid #5589b577;cursor:pointer;touch-action:manipulation;text-transform:none;font:650 13px system-ui;letter-spacing:0;padding:0}
+#ringView header button{height:40px;min-width:40px;border-radius:50%;font-size:24px;line-height:1}
+#ringFace{width:min(100%,max(278px,calc(100cqh - 255px)));aspect-ratio:1;position:relative;margin:auto;container-type:inline-size}
+#ringArt{width:100%;height:100%;display:block;cursor:pointer}
+#ringView .ringButton{position:absolute;border:0;background:none;width:33%;height:32%;display:flex;align-items:center;flex-direction:column;color:var(--hue);text-shadow:0 1px 4px black}
+#ringView .ringButton span{position:absolute;background:#051224df;min-width:70%;border:1px solid color-mix(in srgb,var(--hue) 42%,transparent);border-radius:10px 3px;padding:4px 6px}
+.ringButton strong,.ringButton small{display:block;line-height:1.16}
+.ringButton small{font-weight:600;font-size:clamp(11px,3.4cqw,14px);color:#e0f0fc}
+.ringButton strong{font-weight:800;font-size:clamp(15px,5cqw,22px);font-variant-numeric:tabular-nums}
+.ringButton i{position:absolute;width:10cqw;height:10cqw;min-height:29px;min-width:29px;background:#041629;box-shadow:0 0 0 3px #061326;display:grid;place-items:center;border:1.6px solid var(--hue);border-radius:50%}
+.ringButton svg{width:58%;height:58%;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#ringView .ringButton[aria-pressed=true] i{background:var(--hue);color:#02182d;box-shadow:0 0 14px var(--hue),0 0 0 2px #061326}
+#ringView .ringButton[aria-pressed=true] span{border-color:var(--hue);box-shadow:inset 0 0 16px color-mix(in srgb,var(--hue) 20%,transparent)}
+#slice0,#slice1{right:0}#slice2,#slice3{left:0}
+#slice0,#slice3{top:0}#slice2,#slice1{bottom:0}
+:is(#slice0,#slice1) i{left:3%}:is(#slice2,#slice3) i{right:3%}
+:is(#slice0,#slice3) i{bottom:1%}:is(#slice2,#slice1) i{top:1%}
+:is(#slice0,#slice1) span{right:3%}:is(#slice2,#slice3) span{left:3%}
+:is(#slice0,#slice3) span{top:2%}:is(#slice2,#slice1) span{bottom:2%}
+#ringView #ringWar{position:absolute;left:50%;top:3%;transform:translateX(-50%);color:#fff;background:#921c33;border-color:#ff6e80;border-radius:6px;padding:4px;font-size:10px}
+#ringRead{border:1px solid #41618196;border-left:3px solid var(--hue);background:linear-gradient(108deg,#0d2942ef,#041125ed);padding:10px 12px;text-align:left;border-radius:5px 14px;font-size:12px;color:#c4d9ee}
+#ringPercent{color:var(--hue);float:right;font-size:24px;line-height:1.2}
+#ringTopic{font-size:15px;display:block;line-height:1.4;color:white}
+#ringHint{color:var(--hue);margin-top:3px;clear:both}
+#ringHint.warning{color:#ffc77e}
+.ringControls{display:flex;gap:9px;padding-top:8px}
+#ringView .ringControls button{min-height:42px;flex:1;border-radius:12px 4px}
+#ringView #ringEnter{background:linear-gradient(115deg,#78ffef,#25d9cd);border-color:#aafff9;color:#052335}
+#mapActions #ringToggle{border-color:#63e2efb0;color:#75ffff}
+@media(max-width:400px){#mapActions button{font-size:11px;padding:4px 7px}}
+@container (min-width:625px) and (max-height:575px){
+ #ringLayout{max-width:820px;flex-direction:row}
+ #ringBottom{width:39%}#ringBody{width:60%}
+ #ringFace{width:min(100%,max(264px,calc(100cqh - 76px)))}
+}
+@container (max-height:490px) and (max-width:624px){
+ #ringLayout{gap:3px;padding:4px 7px}
+ #ringFace{width:min(100%,max(250px,calc(100cqh - 210px)))}
+ #ringRead{padding:5px 9px}#ringName{font-size:17px}
+ #ringView .ringControls button{min-height:36px}.ringControls{padding-top:4px}
+ #ringView .ringButton span{padding:2px 4px}
+}
+
+#ringView #ringAid{display:block;width:100%;border-color:var(--hue);color:var(--hue);margin-top:6px;min-height:34px;background:#041727}
+#ringView button:disabled{opacity:.65;cursor:default}
+#aidDialog{width:min(90vw,340px);margin:auto;background:#071c34;color:#cce2fb;border:1px solid var(--hue);border-radius:15px;padding:18px;font:14px/1.45 system-ui}
+#aidDialog::backdrop{background:#020817ca}
+#aidTitle{color:white;font-size:17px}
+#aidDialog p{margin:10px 0}
+#aidCost{color:var(--hue)}
+#ringView #aidConfirm{background:var(--hue);color:#05192e}
