@@ -14,7 +14,7 @@ const surfaces={
  volcano:{tile:4,bed:'Plataforma refratária',stream:['#c73919','#ff781d','#ffdc4f'],mark:'#ff963a'}
 };
 const atlas33={}
-for(const [name,n] of Object.entries({crew:5,buildings:5,terrain:3,stages:4})){
+for(const [name,n] of Object.entries({roads:2,crew:5,buildings:5,terrain:3,stages:4})){
  const img=new Image();img.src=name+'.webp';atlas33[name]={img,n}
 }
 function sprite33(g,name,k,x,y,w,h=w){
@@ -27,10 +27,10 @@ function sprite33(g,name,k,x,y,w,h=w){
 }
 function faction(c){return ['human','alien','robot','synth','lithoid'].indexOf(c.race)*5}
 function foundation(c){return ['mountain','forest','swamp','desert','ice','volcano'].indexOf(c.biome)}
-function owner33(c){return c.overlordId&&state?.colonies.find(v=>v.id===c.overlordId&&v.alive)}
+function owner33(c){return (c.overlordId&&state?.colonies.find(v=>v.id===c.overlordId&&v.alive))||(c.loan?.bound?{race:'synth',name:'NEXUS',raceName:'Cobrança orbital'}:null)}
 function structure(g,c,name,k,x,y,w){
- sprite33(g,'terrain',foundation(c),x,y+w*.29,w*1.21,w*.71)
- sprite33(g,name,k,x,y,w)
+ sprite33(g,'terrain',foundation(c),x,y+w*.21,w*1.22,w*.96)
+ sprite33(g,name,k,x,y-w*.075,w*.84)
 }
 function terrain(c){
  const variants={forest:[10,0,10,8],swamp:[11,6],mountain:[9,9,7],desert:[5,5,1],ice:[3],volcano:[4]}[c.biome]
@@ -41,27 +41,33 @@ function lots(c){
  const l=Math.max(0,stageIndexOf(c)),r=faction(c),o=owner33(c),num=x=>nexusNumber(Math.floor(x))
  const a=[]
  function add(id,x,y,w,name,k,label,desc){a.push({id,x,y,w,name,k,label,desc})}
- add('cross',brook(333,c),333,121,'stages',13,'Travessia','Ponte local sobre o canal · '+c.biomeName)
+ add('cross',brook(333,c),333,121,'roads',1,'Travessia','Ponte local sobre o canal · '+c.biomeName)
  add('land',352,245,128,'stages',l,eras[l],'Marco de evolução · Nv. '+(l+1)+' · '+STAGES[l].name)
- add('core',348,86,103,'buildings',r+3,'Central de pesquisa',num(c.resources.tech)+' pontos · '+c.techs.length+' tecnologias')
+ add('core',348,86,103,'buildings',r+3,'Central de pesquisa · Lab '+(c.lab||0),num(c.resources.tech)+' pontos · '+c.techs.length+' tecnologias')
  add('mine',555,137,107,'buildings',r+1,'Mina · '+c.resource,num(c.resources.materials)+' materiais · Extração '+survey(c).skill+'%')
  add('cart',552,223,54,'stages',15,'Vagonete','Transporte da mina · '+c.resource)
  add('tools',253,278,58,'stages',14,'Ferramentas','Oficina de manutenção · '+num(c.resources.materials)+' materiais em estoque')
  add('pad',527,563,116,'stages',12,'Porto de carga',travelers.filter(a=>a.progress>0&&a.type!=='missile'&&((a.tx===c.x&&a.ty===c.y)||(a.sx===c.x&&a.sy===c.y))).length+' transportes em trânsito')
  for(let j=0;j<2+Math.min(2,nexusFarmLevel(c));j++)add('farm',164+j%2*64,395+Math.floor(j/2)*61,68,'terrain',6+(foundation(c)+j)%3,'Lavouras',num(c.resources.food)+' de comida · Agricultura +'+nexusFarmLevel(c))
  for(let i=0;i<Math.min(9,Math.ceil(c.population/24));i++)add('homes',170+i%3*47+(i>=6?50:0),65+Math.floor(i%6/3)*50+(i>=6?494:0),52,'buildings',r,'Moradias',num(c.population)+' hab. · Moral '+num(c.morale))
- if(l>=1)add('grow',296,421,88,'buildings',r+2,'Estufa','Cultivo protegido · '+num(c.resources.food)+' de comida')
- if(l>=2)add('plant',462,236,84,'stages',11,'Indústria','Processamento · '+num(c.resources.materials)+' materiais')
+ if(l>=1||c.green)add('grow',296,421,88,'buildings',r+2,'Estufa +'+(c.green||0),'Cultivo protegido · '+num(c.resources.food)+' de comida')
+ if(l>=2||c.plant)add('plant',462,236,84,'stages',11,'Indústria +'+(c.plant||0),'Processamento · '+num(c.resources.materials)+' materiais')
  if(o)add('watch',558,417,107,'buildings',faction(o)+4,'Torre de supervisão',o.name+' · '+o.raceName+' · '+(c.vassalRole==='bridge'?'Ponte':'Vassalagem'))
  return a
 }
 function city33(g,c,t){
  const all=lots(c),sel=g.canvas.closest?.('#colonyPopup')?.dataset.sector
  for(const {x,y,w,name,k,id} of all){
-   if(id===sel)oval(g,x,y+w*.23,w*.65,w*.47,'#56ffff99')
-   if(id==='cross'){g.save();g.translate(x,y);g.rotate(.39);sprite33(g,name,k,0,0,w,w*.82);g.restore()}
-   else if(['pad','tools','farm','cart'].includes(id))sprite33(g,name,k,x,y,w)
-   else structure(g,c,name,k,x,y+(id==='mine'?Math.sin(t*12):0),w)
+   if(id==='cross')continue
+   if(['pad','tools','farm','cart'].includes(id))sprite33(g,name,k,x,y,w)
+   else structure(g,c,name,k,x,y,w)
+   if(id==='mine')for(let j=0;j<22;j++){
+     const f=(t*1.7+j*.618)%1,dx=Math.sin(31*j)*36*f
+     g.globalAlpha=1-f
+     flare(g,x-14+dx,y+23-92*f*(1-f)+12*f,2+j%4,j%3?'#ffb546':'#fff8b5')
+     if(j%3===0)oval(g,x-14+dx,y+19-33*f,3+6*f,3+5*f,'#c6ac8066')
+   }
+   g.globalAlpha=1
    if(['watch','core','mine','land'].includes(id))flare(g,x,y-w*.31,6+3*Math.sin(t*4+x),id==='watch'?'#ffc124':'#5dffff')
    if(id==='plant')for(let j=0;j<9;j++){
       const f=(j/9+t*.32)%1
@@ -212,32 +218,36 @@ function landscape(c){
       g.fillStyle=col;g.fillRect(x-w-m,y,(w+m)*2,4);
     }
   }
-  for(let i=0;i<800;i++){
+  for(let i=0;i<470;i++){
     const x=rand()*640,y=rand()*680;
     if(Math.abs(x-brook(y,c))<38||Math.abs(y-333)<34)continue;
     if(x>146&&x<588&&y>90&&y<588)continue;
     const d=6+rand()*14;
-    oval(g,x+4,y+6,d,d*.8,'#06162744');
-    if(!['forest','swamp'].includes(c.biome)||(x>480&&y<165)){
-      oval(g,x,y,d,d*.8,dark);oval(g,x-3,y-4,d*.74,d*.53,soil);
-      g.fillStyle=light;g.fillRect(x-6,y-9,7,4);
-    }else{
-      g.fillStyle='#563d31';g.fillRect(x-3,y,6,12);
-      oval(g,x,y-6,d,d,dark);oval(g,x-3,y-11,d*.84,d*.76,soil);
-      oval(g,x-5,y-15,d*.59,d*.5,light);
+    sprite33(g,'roads',['forest','swamp'].includes(c.biome)?3:2,x,y,d*3.7)
+  }
+  const road=atlas33.roads.img
+  if(!road.naturalWidth)return
+  const k=road.width/1254
+  function street(x,y,len,vertical=false){
+    if(len<=0)return
+    g.save();g.translate(x,y);if(vertical)g.rotate(Math.PI/2)
+    for(let j=0;j<len;j+=88){
+      const w=Math.min(88,len-j)
+      g.drawImage(road,36*k,232*k,546*k*w/88,199*k,j,-15,w,30)
     }
+    g.restore()
   }
-  for(const [width,col] of [[36,'#58443288'],[29,'#c79a61'],[20,'#e3ba7e']]){
-    g.strokeStyle=col;g.lineWidth=width;g.lineJoin='round';
-    g.beginPath();g.moveTo(0,333);g.lineTo(640,333);g.moveTo(351,576);g.lineTo(351,122);
-    g.moveTo(202,333);g.lineTo(202,158);g.lineTo(504,158);g.lineTo(504,502);
-    g.lineTo(202,502);g.lineTo(202,333);g.stroke();
-  }
+  street(202,158,344);street(202,502,302)
+  street(202,143,374,true);street(504,143,376,true)
+  street(351,112,65,true);street(351,299,267,true)
+  const cx=brook(333,c)
+  street(0,333,cx-55);street(cx+55,333,640-cx-55)
+  g.drawImage(road,638*k,170*k,593*k,324*k,cx-58,305,116,56)
 }
 function village(g,c,t){
   const level=Math.max(0,STAGES.findIndex(s=>s.id===c.stage));
   const key=[c.id,c.x,c.y,c.biome].join('/');
-  if(geographyKey!==key){landscape(c);geographyKey=key}
+  if(geographyKey!==key){landscape(c);geographyKey=atlas33.roads.img.naturalWidth?key:""}
   g.drawImage(geography,0,0);
   for(let i=0;i<57;i++){
     const y=(i*61+t*31)%680;
@@ -256,29 +266,30 @@ function village(g,c,t){
     war:[[351,333],[504,333],[631,333]],port:[[351,333],[351,502],[504,502],[526,539]]
   };
   const routes=Object.values(paths);
-  const count=Math.min(c.population,48,Math.ceil(Math.sqrt(c.population)*1.8));
+  const count=Math.min(c.population,24,Math.ceil(Math.sqrt(c.population)*1.8));
   for(let i=0;i<count;i++){
     const path=i%3===0?(paths[c.focus]||paths.gather):routes[i%routes.length];
-    const u=(t*(.12+(i%5)*.016)+i*.618)%2;
-    const f=(1-Math.abs(1-u))*(path.length-1),j=Math.min(path.length-2,Math.floor(f));
-    const a=path[j],b=path[j+1],x=a[0]+(b[0]-a[0])*(f-j)+Math.sin(i)*9,y=a[1]+(b[1]-a[1])*(f-j)+Math.cos(i)*9;
-    const stride=Math.sin(t*12+i)*3;
+    const lens=path.slice(1).map(([x,y],j)=>Math.hypot(x-path[j][0],y-path[j][1]))
+    const total=lens.reduce((a,b)=>a+b),u=(t*(29+i%5*3)/total+i*.618)%2
+    let rem=(1-Math.abs(1-u))*total,j=0
+    while(j<lens.length-1&&rem>lens[j])rem-=lens[j++]
+    const a=path[j],b=path[j+1],x=a[0]+(b[0]-a[0])*rem/lens[j]+Math.sin(i)*7,y=a[1]+(b[1]-a[1])*rem/lens[j]+Math.cos(i)*7
+
     oval(g,x+2,y+4,9,5,'#06132266');
     const job=path===paths.mine?0:path===paths.farm?1:path===paths.gather||path===paths.explore?3:2
-    g.save();g.translate(x,y-12-Math.abs(stride));if((b[0]-a[0])*(u<1?1:-1)<0)g.scale(-1,1)
-    sprite33(g,'crew',faction(c)+job,0,0,34);g.restore()
+    g.save();g.translate(x,y-11);if((b[0]-a[0])*(u<1?1:-1)<0)g.scale(-1,1)
+    const gait=Math.sin(t*8+i)*1.8
+    for(const side of [-1,1]){
+      g.save();g.beginPath();g.rect(side<0?-17:0,6,17,11);g.clip()
+      sprite33(g,'crew',faction(c)+job,side*gait,0,34);g.restore()
+    }
+    g.beginPath();g.rect(-17,-17,34,23);g.clip();sprite33(g,'crew',faction(c)+job,0,0,34);g.restore()
   }
   const phase=t%18
-  g.save();g.translate(18+604*(1-Math.abs(phase/9-1)),337+Math.sin(t*11));if(phase>9)g.scale(-1,1)
-  sprite33(g,'crew',faction(c)+4,0,0,68);g.restore()
+  g.save();g.translate(18+604*(1-Math.abs(phase/9-1)),333);if(phase>9)g.scale(-1,1)
+  sprite33(g,'crew',faction(c)+4,0,0,51);g.restore()
 
-  const target=(paths[c.focus]||paths.gather).at(-1);
-  for(let i=0;i<14;i++){
-    const f=(t*.63+i*.131)%1;
-    g.globalAlpha=1-f;g.fillStyle=c.focus==='farm'?'#beff72':'#ffe38a';
-    g.fillRect(target[0]+Math.sin(i*44)*f*35,target[1]-f*52,4,4);
-  }
-  g.globalAlpha=1;
+
   for(const tr of travelers){if(!tr.progress)continue;
     const arrives=tr.tx===c.x&&tr.ty===c.y;
     if(!arrives&&!(tr.sx===c.x&&tr.sy===c.y))continue;
