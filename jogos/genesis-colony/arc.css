@@ -58,3 +58,35 @@
 #aidDialog p{margin:10px 0}
 #aidCost{color:var(--hue)}
 #ringView #aidConfirm{background:var(--hue);color:#05192e}
+#ringView #ringAid{background:linear-gradient(115deg,color-mix(in srgb,var(--hue),white 28%),var(--hue));color:#06152b;min-height:42px;border-radius:9px;font-weight:800;box-shadow:0 3px 0 color-mix(in srgb,var(--hue),black 48%)}
+#ringView .tools button{background:linear-gradient(#164168,#0e2c4e);border-color:#4d97bf;color:white}
+#ringView .tools .pending{color:#ffd582;border-color:#ffc460}
+#ringView .ringButton span{background:linear-gradient(140deg,#163656,#061729);border-color:var(--hue)}
+.ringButton small:after{content:' ›';color:var(--hue)}
+#ringView button:active,#manageDialog button:active{filter:brightness(1.35)}
+#ringFace{width:min(100%,max(245px,calc(100cqh - 306px)))}
+@container (min-width:625px) and (max-height:575px){#ringFace{width:min(100%,max(264px,calc(100cqh - 76px)))}}
+#manageDialog{width:min(94vw,530px);margin:auto;border:1px solid #51ccdf99;border-radius:19px;background:linear-gradient(145deg,#102944,#061224 56%);padding:14px;max-height:90dvh;overflow:hidden}
+#manageDialog[open]{display:flex;flex-direction:column}
+#manageDialog::backdrop{background:#010611c9}
+#manageDialog header{display:flex;align-items:center;gap:14px;font-size:18px}
+#manageDialog header b{color:white}
+#manageDialog .nbar button{flex:1}
+#manageDialog button{min-height:42px}
+#manageDialog .choice{width:100%;text-align:left;line-height:1.55;border-color:#3a8699}
+#manageBody{overflow:auto;overscroll-behavior:contain;min-height:0}
+#manageBody h4{margin:13px 0 6px}
+@container (max-width:624px) and (max-height:650px){
+ #ringLayout{gap:4px;padding:5px 8px}
+ #ringRead{padding:7px 10px}
+ #ringFace{width:min(100%,max(236px,calc(100cqh - 318px)))}
+ #ringView .ringButton span{min-height:42px}
+ #ringView .ringControls{padding-top:6px}
+}
+@container (min-width:625px) and (max-height:350px){
+ #ringLayout{padding:4px 8px}
+ #ringFace{width:max(190px,calc(100cqh - 60px))}
+ #ringRead{padding:5px 9px}
+ #ringView .ringControls{padding-top:5px}
+ #ringView .ringControls button{min-height:36px}
+}
