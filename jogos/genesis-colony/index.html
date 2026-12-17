@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.4.0</title>
+<title>Genesis Colony — Administração orbital 4.4.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=420"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=441"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 <link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.4.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.4.1 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2109,7 +2109,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.4.0 · Genesis Colony</span>
+      <span>v4.4.1 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -3464,6 +3464,27 @@ function buildLightningNetwork() {
 }
 let mapOffset = { x: 0, y: 0 };
 let mapZoom = 1;
+let zoomTarget=null
+// Keep the gesture anchor until a pan, reset or new zoom changes the focus.
+function focusedPlanet(rect,x=rect.width/2,y=rect.height/2){
+ if(mapZoom<1.5||!state||xrayMode)return null
+ let best=null,min=Infinity
+ for(const c of state.colonies){
+  if(!isAliveColony(c))continue
+  const p=worldToScreen(c.x,c.y),dx=p.x-x,dy=p.y-y
+  if(p.x<0||p.y<0||p.x>rect.width||p.y>rect.height)continue
+  const d=dx*dx+dy*dy
+  if(d<min){min=d;best=c}
+ }
+ return best
+}
+function mapFocus(rect){
+ if(zoomTarget&&state.colonies.includes(zoomTarget)&&isAliveColony(zoomTarget)&&mapZoom>=1.5){
+  const p=worldToScreen(zoomTarget.x,zoomTarget.y)
+  if(p.x>=0&&p.x<=rect.width&&p.y>=0&&p.y<=rect.height)return zoomTarget
+ }
+ return focusedPlanet(rect)
+}
 let mapDrag = null;
 // Tracks the previous frame's camera offset/zoom so background layers can shift
 // by a fraction of the pan/zoom delta — this is what actually creates the parallax
@@ -3628,6 +3649,7 @@ function screenToWorld(sx, sy) {
 }
 
 function centerMapOnWorld() {
+  zoomTarget=null
   if (!state) return;
   const rect = mapCanvas.getBoundingClientRect();
   if (rect.width === 0 || rect.height === 0) return;
@@ -3639,6 +3661,7 @@ function centerMapOnWorld() {
 }
 
 function centerOnColony(c) {
+  zoomTarget=null
   const rect = mapCanvas.getBoundingClientRect();
   if (rect.width === 0) return;
   // Only zoom in if the colony would be too small to see clearly;
@@ -3657,6 +3680,7 @@ function zoomBy(factor, cx, cy) {
   const after = worldToScreen(before.x, before.y);
   mapOffset.x += mx - after.x;
   mapOffset.y += my - after.y;
+  zoomTarget=focusedPlanet(rect,mx,my)
 }
 
 // Convert any CSS color to rgba string with given alpha
@@ -4534,6 +4558,7 @@ function drawMap() {
   // um radar com pontos coloridos por estágio. O fundo (estrelas/nebulosas/grid/vinheta)
   // continua igual — só o conteúdo do "primeiro plano" muda.
   if (xrayMode) {
+    ringHUD.clear();zoomTarget=null
     drawXrayView(rect, t);
     return;
   }
@@ -4759,9 +4784,9 @@ function drawMap() {
   const highestStageIdx = state.colonies.reduce((top, col) => isAliveColony(col)
     ? Math.max(top, STAGES.findIndex(s => s.id === col.stage)) : top, 0);
   ringHUD.clear()
-  const podium=topColonies()
-  // Draw colonies
-  for (const c of state.colonies) {
+  const podium=topColonies(),focus=mapFocus(rect)
+  const drawOrder=focus?[...state.colonies.filter(c=>c!==focus),focus]:state.colonies
+  for (const c of drawOrder) {
     if (!c.alive) continue;
     const stage = STAGES.find(s => s.id === c.stage) || STAGES[0];
     const p = worldToScreen(c.x, c.y);
@@ -4812,7 +4837,7 @@ function drawMap() {
     // Favorite indicator — gold star above the colony (always visible, makes favorited colonies easy to find)
     if (favoriteColonyIds.has(c.id)) {
       // Reduzido para combinar com os ícones laterais menores e não poluir o mapa.
-      mapCtx.font = `${Math.max(10, r * 0.55 + 2)}px sans-serif`;
+      mapCtx.font = `${clamp(r * 0.55 + 2,10,24)}px sans-serif`;
       mapCtx.textAlign = 'center';
       mapCtx.textBaseline = 'middle';
       // Glow behind star
@@ -4843,11 +4868,19 @@ function drawMap() {
   mapCtx.textAlign = 'center';
   mapCtx.textBaseline = 'alphabetic';
   mapCtx.lineJoin = 'round';
+  const priority=labelCandidates.find(v=>v.c===focus)
+  if(priority){
+    const {c,p,r,myStageIdx}=priority
+    const top=byId('mapActions').offsetHeight+14
+    if(!telemetry(mapCtx,c,p,r+9,myStageIdx,rect,labelZones,top))
+      compactFocusCard(mapCtx,c,p,r,myStageIdx,rect,labelZones,top)
+  }
   for (const {c,p,r,myStageIdx,y,score,detail} of labelCandidates.sort((a,b)=>b.score-a.score)) {
-    if(r>=45 && telemetry(mapCtx,c,p,r+9,myStageIdx,rect,labelZones))continue;
+    if(c===focus)continue
+    if(!focus && r>=45 && telemetry(mapCtx,c,p,r+9,myStageIdx,rect,labelZones))continue;
     const w = Math.max(mapCtx.measureText(c.name+" ›").width, detail ? mapCtx.measureText(detail).width : 0) + 10;
     const box = [p.x - w/2, y-11, p.x+w/2, y+(detail?14:3)];
-    if (score < 4 && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
+    if ((focus || score < 4) && (box[0]<0 || box[1]<0 || box[2]>rect.width || box[3]>rect.height ||
         labelZones.some(z => box[0]<z[2] && box[2]>z[0] && box[1]<z[3] && box[3]>z[1]))) continue;
     ringHUD.mark(c,box[0],box[1]-2,w,box[3]-box[1]+5)
     labelZones.push(box);
@@ -7619,7 +7652,7 @@ function setupMapInput() {
     if (!mapDrag) return;
     const dx = e.clientX - mapDrag.x;
     const dy = e.clientY - mapDrag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 5) mapDrag.moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > 5) {mapDrag.moved = true;zoomTarget=null}
     mapOffset.x = mapDrag.ox + dx;
     mapOffset.y = mapDrag.oy + dy;
   });
@@ -7645,6 +7678,7 @@ function setupMapInput() {
       const t = e.touches[0];
       mapDrag = { x: t.clientX, y: t.clientY, ox: mapOffset.x, oy: mapOffset.y, moved: false, startTime: Date.now() };
     } else if (e.touches.length === 2) {
+      mapDrag=null
       lastTouchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
     }
   }, { passive: true });
@@ -7653,7 +7687,7 @@ function setupMapInput() {
       const t = e.touches[0];
       const dx = t.clientX - mapDrag.x;
       const dy = t.clientY - mapDrag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 5) mapDrag.moved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 5) {mapDrag.moved = true;zoomTarget=null}
       mapOffset.x = mapDrag.ox + dx;
       mapOffset.y = mapDrag.oy + dy;
     } else if (e.touches.length === 2) {
@@ -8771,7 +8805,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.4.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.4.1
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -9193,6 +9227,7 @@ const ringHUD=(()=>{
   globe(g,terrain(c),0,0,83,stageIndexOf(c),t,c)
   atmosphericFX(g,c,{x:0,y:0},83,t)
   if(war)stroke(g,87,0,Math.PI*2,'#ff6278',2)
+  if(rank)podiumFlag(g,-51,-43,1.52,t,rank)
   const moving=t*.29
   stroke(g,92,moving-1.12,moving,'#96edff94',1.5)
   g.shadowColor='#67eaff';g.shadowBlur=12;dot(g,...point(moving,92),2.6,'#edffff');g.shadowBlur=0
@@ -9210,7 +9245,7 @@ const ringHUD=(()=>{
   const color=i=>i===2&&war?'#ff6879':palette[i]
   navigation(c);refreshAid(c)
   byId('ringName').textContent=c.name
-  byId('ringSubtitle').textContent='Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '+c.raceName
+  byId('ringSubtitle').textContent=(rank?rank+'º · ':'')+'Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '+c.raceName
   byId('ringRead').style.setProperty('--hue',color(sector))
   byId('ringTopic').textContent=chosen[1]
   byId('ringStat').textContent=(chosen[0]>=1?['Meta populacional atingida · ','Pontos completos · ','Força máxima · ','Afinidade máxima · '][sector]:'')+chosen[2]
@@ -9227,7 +9262,7 @@ const ringHUD=(()=>{
    btn.setAttribute('aria-label',labels[i]+' '+pct(v[0]))
   }
  }
- let data,lastTickAt=-1000
+ let data,lastTickAt=-1000,rank=0
  function animate(){
   if(!current||panel.hidden)return
   if(!state||!state.colonies.includes(current)){close();return}
@@ -9239,7 +9274,7 @@ const ringHUD=(()=>{
   }
   const now=performance.now(),key=[current.id,state.turn,sector].join('|')
   if(key!==lastKey||now-lastTickAt>=500){
-   data=metrics(current);refresh(current,data);lastKey=key;lastTickAt=now
+   rank=topColonies().indexOf(current)+1;data=metrics(current);refresh(current,data);lastKey=key;lastTickAt=now
   }
   draw(current,data,reduced.matches?0:now/1000)
  }
@@ -9258,6 +9293,7 @@ const ringHUD=(()=>{
   current=null;panel.hidden=true;map.classList.remove('withOrbit')
  }
  function nearest(){
+  if(!xrayMode&&mapZoom>=1.5)return mapFocus({width:map.clientWidth,height:map.clientHeight})
   const w=map.clientWidth,h=map.clientHeight
   const distance=c=>{const p=worldToScreen(c.x,c.y);return Math.hypot(p.x-w/2,p.y-h/2)}
   return aliveColonies().filter(c=>!xrayMode||colonyPassesFilters(c)).sort((a,b)=>distance(a)-distance(b))[0]
