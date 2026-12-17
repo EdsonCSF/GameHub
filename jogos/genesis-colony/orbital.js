@@ -129,15 +129,15 @@ function globe(g,id,x,y,r,level,clock,c={biome:'forest',race:'human'}){
 function cargo(g,x,y,a,s){
   passage(g,0,x,y,a,Math.max(14,s*30),performance.now()/1000);
 }
-function telemetry(g,c,p,r,level,rect,zones){
+function telemetry(g,c,p,r,level,rect,zones,top=54){
   const badges=orbitLabels(c,topColonies().indexOf(c)+1)
   const w=139,h=134+badges.length*18;
   const status=STATE_LABELS[c.economicState]||STATE_LABELS.development;
   const race=RACES.find(a=>a.id===c.race);
   const war=fronts(c);
   for(const [x,y] of [[p.x+r+7,p.y-44],[p.x-r-w-7,p.y-44],[p.x-w/2,p.y+r+10],[p.x-w/2,p.y-r-h-9]]){
-    if(x<4||x+w>rect.width-4||y<54||y+h>rect.height-4||
-      (x+w>rect.width-55&&y+h>rect.height-154)||
+    if(x<4||x+w>rect.width-4||y<top||y+h>rect.height-4||
+      (x+w>rect.width-60&&y+h>rect.height-160)||
       zones.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]))continue;
     zones.push([x,y,x+w,y+h]);
     g.save();g.translate(Math.round(x),Math.round(y));
@@ -167,6 +167,39 @@ function telemetry(g,c,p,r,level,rect,zones){
     g.restore();return true;
   }
   return false;
+}
+
+// Rank legal positions by overlap, then distance. Reserve the hit box before other labels.
+function compactFocusCard(g,c,p,r,level,rect,zones,top){
+ const w=Math.min(182,rect.width-74),h=58
+ const bottom=rect.height-h-6
+ const left=6,right=rect.width-w-6
+ const cx=p.x-w/2,cy=p.y-h/2
+ let best=null
+ for(const [ax,ay] of [[cx,p.y+r+18],[cx,p.y-r-h-20],[p.x+r+16,cy],[p.x-r-w-16,cy],
+   [left,top],[right,top],[left,bottom],[right,bottom],[cx,top],[cx,bottom]]){
+  const y=Math.round(clamp(ay,top,bottom))
+  const x=Math.round(clamp(ax,left,right-(y+h>rect.height-160?56:0)))
+  const tx=clamp(p.x,x,x+w),ty=clamp(p.y,y,y+h),distance=Math.hypot(tx-p.x,ty-p.y)
+  const overlap=zones.reduce((area,[l,t,b,d])=>area+Math.max(0,Math.min(x+w,b)-Math.max(x,l))*Math.max(0,Math.min(y+h,d)-Math.max(y,t)),0)
+  const score=overlap+Math.max(0,r+9-distance)*500+distance
+  if(!best||score<best.score)best={x,y,tx,ty,score}
+ }
+ const {x,y,tx,ty}=best
+ zones.push([x-3,y-3,x+w+3,y+h+3])
+ ringHUD.mark(c,x,y,w,h)
+ g.save()
+ const a=Math.atan2(ty-p.y,tx-p.x)
+ g.strokeStyle='#73ffed';g.lineWidth=1.5
+ g.beginPath();g.arc(p.x,p.y,r+11,0,Math.PI*2);g.stroke()
+ g.beginPath();g.moveTo(p.x+(r+11)*Math.cos(a),p.y+(r+11)*Math.sin(a));g.lineTo(tx,ty);g.stroke()
+ g.translate(x,y);g.fillStyle='#05162cf7';g.beginPath();g.roundRect(0,0,w,h,10);g.fill();g.stroke()
+ g.textAlign='left';g.fillStyle='#fff';g.font='bold 13px system-ui';g.fillText(c.name,9,16,w-53)
+ g.fillStyle='#87fbed';g.font='bold 11px system-ui';g.fillText('Nv. '+(level+1),w-41,16)
+ g.fillStyle='#c9def6';g.font='11px system-ui';g.fillText(STAGES[level].name+' · '+nexusNumber(c.population)+' hab.',9,31,w-18)
+ g.fillStyle='#73ffed';g.beginPath();g.roundRect(5,36,w-10,18,6);g.fill()
+ g.textAlign='center';g.fillStyle='#052439';g.font='bold 11px system-ui';g.fillText('Abrir órbita  ›',w/2,49)
+ g.restore()
 }
 
 function orbitalRadius(stage){
@@ -786,9 +819,12 @@ function orbitalMarks(g,c,p,r,t,leader){
  const danger=fronts(c).length
  g.save();g.translate(p.x,p.y)
  ringHUD.compact(g,c,r,t,!!danger)
- if(leader&&flags.naturalWidth){
-  g.translate(-r*.73,-r*.65)
-  const size=Math.min(1.2,Math.max(.72,r/42))
+ if(leader)podiumFlag(g,-r*.73,-r*.65,Math.min(1.2,Math.max(.72,r/42)),t,leader)
+ g.restore()
+}
+function podiumFlag(g,x,y,size,t,leader){
+ if(flags.naturalWidth){
+  g.save();g.translate(x,y)
   g.scale(size,size)
   g.fillStyle='#101626';g.fillRect(-2,-29,4,34)
   g.fillStyle='#e9efff';g.fillRect(-1,-29,2,34)
@@ -797,8 +833,8 @@ function orbitalMarks(g,c,p,r,t,leader){
   frame(frames[i])
   g.globalAlpha=phase-i
   frame(frames[i+1])
+  g.restore()
  }
- g.restore()
 }
 
 // The local approach always follows the port corridor. Its clock never changes trade timing.
