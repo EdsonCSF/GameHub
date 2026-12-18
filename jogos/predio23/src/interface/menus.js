@@ -1,12 +1,12 @@
 function modal(title,body,options){mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><p>'+body+'</p></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<240)return;beep();fn()};panel.firstChild.append(b)}}
 function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:'predio23'},location.origin);panel.style.display='none';mode=m;keys={};zones=[]}
 function menu(){show('menu');draw(performance.now())}
-function select(){floors(Math.min(20,Math.floor(Math.floor(nextId()/3)/5)*5))}
+function select(){city()}
 function resume(){show('play')}
 function pause(){drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Reiniciar',again],['Ajustes',()=>options(pause)],['Sair do andar',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Sair',menu]])]])}
 function options(ret){
  const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.10.0',[['Voltar',()=>options(ret)]])]])
+ modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.20.0',[['Voltar',()=>options(ret)]])]])
 }
 let floorPage=0
 let born=0; function floors(page){born=performance.now();

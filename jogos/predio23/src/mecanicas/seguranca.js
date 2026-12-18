@@ -9,13 +9,13 @@ function beam(id){return 120+74*Math.sin(time*1.45+id)}
 function hidden(){return crouch&&!j&&Math.abs(x-49)<26&&guards.includes(p)}
 function scan(dt){
  if(p===terminal&&power&&Math.abs(x-120)<25){power=false;beep(310,.4)}
- if(time<frozen)return false
+ if(time<frozen||time<smoke)return false
  let seen=power&&!crouch&&((drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24)||(cameras.includes(p)&&Math.abs(x-beam(p))<42)||(laser===p&&Math.abs(x-120)<55))
  exposure=Math.min(1,Math.max(0,exposure+dt*(seen?(log.tools.shield?1.125:2.25)*[.6,1,1.4][log.difficulty]:-2)))
  if(exposure>.2)silent=false
  for(let id of guards){
   let a=patrol[id],prev=a.x,dist=x-a.x
-  let sees=id===p&&!hidden()&&a.dir*dist>0&&Math.abs(dist)<(crouch?45:114)
+  let sees=id===p&&!hidden()&&a.dir*dist>0&&Math.abs(dist)<(crouch?45:level>=9?158:114)
   a.heat=Math.max(0,Math.min(1,a.heat+dt*(sees?3:-.75)))
   if(a.heat>.5&&p===id&&!hidden())a.dir=Math.sign(dist)||a.dir
   if(a.heat>.5||exposure>.2)silent=false

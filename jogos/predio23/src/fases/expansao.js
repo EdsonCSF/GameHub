@@ -12,7 +12,9 @@ log.difficulty??=1
 const dayKey=()=>new Date(Date.now()-10800000).toISOString().slice(0,10)
 const again=()=>start(level,sector,special)
 function story(title,art,who,line,fn){
- modal(title,'<div class="scene" style="background-image:url(assets/salas/'+art+'.webp)"></div><b>'+who+'</b> · '+line,[['Continuar',fn],['Menu',menu]])
+ if(duel)return cut(title,who,line,4+Object.keys(encounters).indexOf(String(duel)),fn)
+ if(level===13&&sector===0)return cut(title,who,line,2,fn)
+ modal(title,'<div class="scene" style="background-image:url(assets/salas/'+art+'.webp)"></div>'+portrait(who)+'<b>'+who+'</b> · '+line,[['Continuar',fn],['Menu',menu]])
 }
 function expanded(){
  emp=fighting()&&log.people[level]?2:1;frozen=0;charge=secretsWon()>=10?2:1;swap=-1;phase=held=0;deadline=[210,150,105][log.difficulty];interference=10
@@ -25,7 +27,7 @@ function expanded(){
  }
  if(duel){
   const [name,art,who,line]=encounters[duel]
-  story(here()+' • '+name,art,who,line+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
+  story(here()+' • '+name,art,who,line+({7:' Agache sob os feixes e passe pela escuta.',11:' Salte ou use EMP.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
  }
  if(special){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])
@@ -75,15 +77,16 @@ function marker(id,X,Y){
 function specialMove(i){
  if(mode!=='edit'||!charge)return
  if(i===-1){swap=swap===-1?-2:-1;return}
- if(i===lift||board[i]<0||i===swap){swap=-1;return}
+ if(board[i]===lockId||i===lift||board[i]<0||i===swap){swap=-1;return}
  if(swap===-2){swap=i;return}
  slide={i,b:swap,t:0,other:board[swap]}
  moves++;undo=null;swap=-1;charge--;noise(board[i],120,2);beep(310);resume()
 }
-function extraTitle(){
+function extraTitle(){if(special.type==='custom')return 'Laboratório'
  return special.type==='daily'?'Diário · '+special.day:special.type==='secret'?'Secreta '+special.n:special.type==='lab'?'Treino':'Infinito · '+special.n
 }
 function extraFinish(){
+ if(special.type==='custom'){log.designs??={};log.designs[level+'-'+special.code]=true;save();return modal('ROTA VALIDADA','Concluída em '+moves+' movimentos.',[['Laboratório',()=>builder(special.code,level)],['Menu',menu]])}
  const rec=log.extra,key=special.type==='daily'?special.day:'S'+special.n
  if(special.type==='infinite')rec.streak=Math.max(rec.streak||0,special.n)
  else if(special.type!=='lab')rec[key]=Math.min(rec[key]??Infinity,moves)
@@ -101,7 +104,7 @@ function lab(){
 function extras(){
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
  modal('EXTRAS','Andares '+count(log.wins)+'/69 · Chefes '+count(log.bosses)+'/6 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
- ['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
+ ['Laboratório',()=>builder()],['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
 function captured(message){
@@ -110,7 +113,7 @@ function captured(message){
 let emp=true,frozen=0
 function pulseEMP(){
  if(!emp||slide||mode!=='edit')return
- emp--;frozen=time+6;swap=-1;exposure=0;beep(155,.5);resume()
+ emp--;frozen=time+6+rank("pulse")*2;swap=-1;exposure=0;beep(155,.5);resume()
 }
 function achievements(){
  const total=Object.values(log.wins).reduce((s,v)=>s+v.stars,0)

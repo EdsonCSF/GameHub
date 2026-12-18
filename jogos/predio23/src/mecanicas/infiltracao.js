@@ -20,12 +20,12 @@ function noise(id,pos,range){
 }
 function lure(){
  if(!bait||mode!=='play'||slide)return
- bait--;noise(p,face>0?222:18,2);beep(1220,.24)
+ bait--;if(op()==="B"&&p===target())completeOp();noise(p,face>0?222:18,2);beep(1220,.24)
 }
 function missionTick(){
  if(Math.abs(x-120)<26){
   if(p===documentRoom&&!found){found=true;beep(700)}
-  if(p===workerRoom&&!rescued){rescued=true;emp=1;beep(960)}
+  if(p===workerRoom&&!rescued){rescued=true;emp=Math.max(emp,1);beep(960)}
  }
  if(j>0)landing=-1
  else if(landing<0){landing=time+.14;if(!log.tools.boots)noise(p,x,1)}

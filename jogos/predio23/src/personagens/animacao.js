@@ -27,7 +27,7 @@ function walkSheet(guard){
 }
 function char(id,X,Y,f,agent,distance){
  g.save();g.translate(X,Y);g.scale(f,1);g.imageSmoothingEnabled=false
- let guard=id===4,moving=guard?time>=frozen&&!(agent.listen>time&&Math.abs(agent.target-agent.x)<1):id<3&&(!j||distance!=null)
+ if(id!==4&&log.color)g.filter="hue-rotate("+[0,160,35,270][log.color]+"deg)";let guard=id===4,moving=guard?time>=frozen&&!(agent.listen>time&&Math.abs(agent.target-agent.x)<1):id<3&&(!j||distance!=null)
  if(moving){
   let sheet=sheets[+guard]??=walkSheet(guard)
   let frame=Math.floor((distance??(guard?agent.walk||0:walkDistance))/7)%8

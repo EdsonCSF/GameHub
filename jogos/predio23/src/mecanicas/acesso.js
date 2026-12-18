@@ -17,7 +17,8 @@ function equipment(){
  relay=level>=2&&sector===0?board.find(a=>a>=0&&a!==8&&a!==lift&&a!==terminal&&!chips.includes(a)&&!guards.includes(a)):-1
 }
 function allowed(i,b=board.indexOf(-1)){
- if(i===lift||i===b||board[i]<0||i%4!==b%4&&i>>2!==b>>2)return false
+ if(board[i]===lockId||i===lift||i===b||board[i]<0||i%4!==b%4&&i>>2!==b>>2)return false
+ for(let k=Math.min(i,b)+ (i%4===b%4?4:1);k<Math.max(i,b);k+=i%4===b%4?4:1)if(board[k]===-2)return false
  const step=i%4===b%4?4:1
  if(sector===1&&level>=2&&Math.abs(i-b)>step)return false
  return !(lift>Math.min(i,b)&&lift<Math.max(i,b)&&(step===1||lift%4===i%4))
@@ -31,7 +32,7 @@ function accessTick(dt){
   if(opening>=1)finish()
  }else opening=0
 }
-function canLeave(){return !marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power)}
+function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power)}
 function hint(){
  if(sector===1&&!found)return 'Pegue o arquivo'
  if(sector===1&&!decoded)return 'Abra a mochila'
@@ -42,7 +43,7 @@ function hint(){
  return toStreet()?'Saia para a rua':'Entre no elevador'
 }
 function elevator(X,Y){
- const ready=canLeave()||(!chips.length&&relay<0&&!marks.length&&(terminal<0||!power)&&(!sector||(sector===1?decoded:rescued)))
+ const ready=canLeave()||(!op()&&!chips.length&&relay<0&&!marks.length&&(terminal<0||!power)&&(!sector||(sector===1?decoded:rescued)))
  const light=ready?cyan:'#ffab59'
  g.save();g.translate(X+120,Y+125)
  rect(-62,-122,124,122,'#080e26','#8499b8')

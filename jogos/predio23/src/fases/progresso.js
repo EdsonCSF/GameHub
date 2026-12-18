@@ -25,9 +25,13 @@ const reports=[
  'A última gravação prova que ÍRIS mantinha os sobreviventes vivos.'
 ]
 let sector=0, runId, documentRoom, rescued, workerRoom, found, silent, laser, bait, pulse, landing
+const saveKey=()=>slot===1?'predio23.campaign':'predio23.slot'+slot
+let slot=1
+try{slot=[1,2,3].includes(+localStorage.p23profile)?+localStorage.p23profile:1}catch{}
+if(slot!==1){best={};medals={}}
 let log={wins:{},docs:{},people:{},parts:0,tools:{},ends:{}}
 try{
- const data=localStorage.getItem('predio23.campaign')
+ const data=localStorage.getItem(saveKey())
  if(data)log=JSON.parse(data)
  else for(let n=1;n<=23;n++)if(best[n]){log.wins[(n-1)*3]={stars:medals[n]||1,moves:best[n]};log.parts++}
 }catch{}
@@ -38,30 +42,30 @@ const play=id=>start(1+Math.floor(id/3),id%3)
 function nextId(){for(let i=0;i<69;i++)if(!log.wins[i]||pendingBoss(i))return i;return 68}
 function unlocked(n){return n===1||!!best[n]||!!log.wins[(n-1)*3]||!!log.wins[n*3-4]&&!pendingBoss(n*3-4)}
 function save(){
- try{localStorage.setItem('predio23.campaign',JSON.stringify(log));return true}catch{return false}
+ try{const k=saveKey(),s=JSON.stringify(log),old=localStorage.getItem(k);if(old&&old!==s)localStorage.setItem(k+'.bak',old);localStorage.setItem(k,s);return true}catch{return false}
 }
 function sectors(n){
  const id=(n-1)*3
  modal(site(n),'1º → 2º '+(annexId(n)?hasAnnex(n)?'→ 2S opcional ':'→ ? ':'')+'→ 3º '+(encounters[n]?'→ 4º ':'')+'→ rua<br>★ Concluir · ★ Sem alerta · ★ Dentro da meta de movimentos',
- [0,1,2].map(k=>[(k+1)+'º '+floorName(k)+' · '+limit(n,k)+' mov. '+('★'.repeat(log.wins[id+k]?.stars||0)),!k||log.wins[id+k-1]?()=>play(id+k):null]).concat(hasAnnex(n)?[['2S • Secreto',()=>startHidden(n)]]:[],encounters[n]?[['4º '+encounters[n][0],log.wins[id+2]?()=>startBoss(n):null]]:[],[['Voltar',()=>floors(floorPage)]]))
+ [0,1,2].map(k=>[(k+1)+'º '+floorName(k)+' · '+limit(n,k)+' mov. '+('★'.repeat(log.wins[id+k]?.stars||0)),!k||log.wins[id+k-1]?()=>play(id+k):null]).concat(hasAnnex(n)?[['2S • Secreto',()=>startHidden(n)]]:[],encounters[n]?[['4º '+encounters[n][0],log.wins[id+2]?()=>startBoss(n):null]]:[],[['Voltar',city]]))
 }
 function workshop(ret=menu){
  const tools=[['pip',2,'PIP','Localiza a próxima sala no M-23'],['boots',3,'Botas','Abafam passos e quedas'],['decoy',4,'Isca dupla','Duas distrações por andar'],['shield',5,'Blindagem','Dobra a tolerância aos sensores']]
  modal('OFICINA • '+log.parts+(log.parts===1?' peça':' peças'),'Conclua um andar inédito para obter uma peça.',
- tools.map(([k,c,n,d])=>[n,!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();workshop(ret)}:null]).concat([['Coleção',()=>archive(ret)],['Voltar',ret]]))
+ tools.map(([k,c,n,d])=>[n,!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();workshop(ret)}:null]).concat([['Evolução',()=>upgrades(()=>workshop(ret))],['Equipe',()=>staff(()=>workshop(ret))],['Coleção',()=>archive(ret)],['Voltar',ret]]))
  tools.forEach(([k,c,n,d],i)=>{
   let b=panel.querySelectorAll('button')[i]
   b.className='gear'
   b.innerHTML='<i style="--i:'+(3+i)+'"></i> '+n+'<small>'+d+'</small><strong>'+(log.tools[k]?'✓ Equipado':c+' peças')+'</strong>'
  })
- panel.firstChild.classList.add('workshop')
+ panel.firstChild.classList.add('workshop');renderBase(ret)
 }
  
 function archive(ret,n=1){
  modal('DOSSIÊ • '+count(log.docs)+'/23 · Resgates '+count(log.people)+'/23',site(n)+' · '+(log.people[n]?'Técnico salvo':'Sem resgate')+'<br>'+(log.docs[n]?reports[n-1]:'Recupere a prova no 2º andar.')+'<br>Finais '+count(log.ends)+'/4',[['◀',n>1?()=>archive(ret,n-1):null],['Voltar',ret],['▶',n<23?()=>archive(ret,n+1):null]])
 }
 function ending(){
- const close=(title,text)=>{log.ends[title]=1;save();modal(title,text,[['Menu',menu],['Dossiê',()=>archive(menu,23)]])}
+ const close=(title,text)=>{log.ends[title]=1;save();cut(title,'Lia',text,3,()=>archive(menu,23),'Dossiê')}
  modal('ÍRIS • A última escolha','Lia espera no terraço. O núcleo ainda controla as portas.<br>Para revelar a verdade, reúna as 23 evidências. Cinco fases secretas liberam a evacuação.',[
  ['Evacuar',Object.keys(log.extra).filter(k=>/^S[0-9]+$/.test(k)).length>=5?()=>close('Rede livre','Lia une os cinco canais secretos. Os técnicos abrem todas as rotas de emergência e evacuam os prédios antes do bloqueio.'):null],['Fugir',()=>close('A fuga','Nico e Lia escapam pela cobertura. No prédio vazio, uma câmera volta a se mover.')],
  ['Desligar',()=>close('Desligamento','Lia abre as saídas de emergência. Nico corta a energia e a torre fica em silêncio.')],
@@ -70,11 +74,11 @@ function ending(){
 function finish(){if(annex()||special?.type==='boss')return additionalWin();if(special)return extraFinish();
  const old=log.wins[runId],stars=1+Number(silent)+Number(moves<=limit(level,sector))
  if(!old)log.parts++
- log.wins[runId]={stars:Math.max(stars,old?.stars||0),moves:Math.min(moves,old?.moves??Infinity)}
+ log.wins[runId]={seconds:Math.min(Math.floor(time),old?.seconds??Infinity),stars:Math.max(stars,old?.stars||0),moves:Math.min(moves,old?.moves??Infinity)}
  if(discovered)log.hidden[level]=true
  if(sector===1)log.docs[level]=1
  if(sector===2)log.people[level]=1
- if(sector===0){best[level]=log.wins[runId].moves;medals[level]=log.wins[runId].stars;try{localStorage.predio23=JSON.stringify(best);localStorage.p23medals=JSON.stringify(medals)}catch{}}
+ if(sector===0){best[level]=log.wins[runId].moves;medals[level]=log.wins[runId].stars;if(slot===1)try{localStorage.predio23=JSON.stringify(best);localStorage.p23medals=JSON.stringify(medals)}catch{}}
  const ok=save()
  beep(960,.4)
  modal(place(runId),'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do 4º andar.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Subir ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
