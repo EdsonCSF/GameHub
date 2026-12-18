@@ -1,12 +1,12 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'gummy-hub:' + scope.pathname + ':';
-const cacheName = prefix + 'arcade-0.5.2';
+const cacheName = prefix + 'arcade-0.5.3';
 const url = path => new URL(path, scope).href;
 const home = url('./');
 const html = url('./index.html');
 const files = new Set([
   "install-hub.js",
-  "jogos/predio23/cover.webp",
+  "jogos/predio23/assets/interface/cover.webp",
   "manifest.webmanifest",
   "arcade/app.js",
   "arcade/game-footer.js",

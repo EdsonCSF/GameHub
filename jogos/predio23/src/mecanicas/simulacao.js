@@ -1,0 +1,8 @@
+let impact=0,foot=0;function guard(id){return patrol[id].x}
+function step(dt){if(mode!='play')return;if(slide){slide.t+=dt*3;if(slide.t>=1){let {i,b}=slide;board[b]=board[i];board[i]=-1;slide=null;beep(240);if(sound)note(115,.16,.28,32);impact=time+.16}return}
+time+=dt;if(time>foot&&!j&&(keys.r||keys.l)){foot=time+.21;if(sound)note(p%2?124:82,.08,.075,41)}inv-=dt;let dir=(keys.r||0)-(keys.l||0);if(dir)face=dir;let i=board.indexOf(p);x+=dir*(crouch?104:218)*dt;v-=780*dt;j=Math.max(0,j+v*dt);if(!j)v=0
+if(x<0){if(i%4&&board[i-1]>=0){p=board[--i];x+=240}else x=0}
+if(x>240){if(i%4<3&&board[i+1]>=0){p=board[++i];x-=240}else x=240}
+if(chips.includes(p)&&Math.abs(x-120)<26){chips=chips.filter(a=>a!=p);beep(840,.23)}
+if(scan(dt))return; if(!hidden()&&guards.includes(p)&&Math.abs(x-guard(p))<20&&j<32&&inv<=0){beep(72,.4);modal('NICO FOI VISTO','Pule um pouco antes do encontro ou tire o guarda do caminho.',[['Tentar de novo',()=>start(level)],['Menu',menu]]);return}
+if(i==3&&x>168&&!chips.length&&(terminal<0||!power))finish()}

@@ -1,0 +1,1 @@
+function beep(f=450,d=.1){if(!sound||!window.AudioContext)return;audio??=new AudioContext;audio.resume();let o=audio.createOscillator(),a=audio.createGain();o.frequency.value=f;o.type='triangle';a.gain.setValueAtTime(.13,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(a).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}
