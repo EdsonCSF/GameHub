@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.4.1</title>
+<title>Genesis Colony — Administração orbital 4.6.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1850,7 +1850,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=441"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=461"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 <link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
 <body>
@@ -1908,7 +1908,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.4.1 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.6.1 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -1961,11 +1961,11 @@
       </div>
     </div>
     <div id="topBar">
-      <div class="nexus-hud-brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>GENESIS COLONY<small>NEXUS-7 • Comando orbital</small></span></div>
-      <div class="stat"><span class="label">Turno</span><span class="value" id="statTurn">0</span></div>
-      <div class="stat success"><span class="label">Colônias</span><span class="value" id="statColonies">0</span></div>
-      <div class="stat"><span class="label">Pop.</span><span class="value" id="statPop">0</span></div>
-      <div class="stat"><span class="label">Créditos</span><span class="value" id="statCredits">0</span></div>
+      <div class="nexus-hud-brand"><b class="gcIcon art1" aria-hidden="true"></b><span>GENESIS COLONY<small>NEXUS-7 • Comando orbital</small></span></div>
+      <div class="stat"><span class="label">⏱ Turno</span><span class="value" id="statTurn">0</span></div>
+      <div class="stat success"><span class="label">🪐 Colônias</span><span class="value" id="statColonies">0</span></div>
+      <div class="stat"><span class="label">👥 Pop.</span><span class="value" id="statPop">0</span></div>
+      <div class="stat"><span class="label">💰 Créditos</span><span class="value" id="statCredits">0</span></div>
       <div id="speedControls">
         <button class="speedBtn active" data-speed="1">1x</button>
         <button class="speedBtn" data-speed="2">2x</button>
@@ -2047,13 +2047,13 @@
     <div id="bottomPanel">
       <div id="readingHead"><strong id="readingTitle"></strong><span id="readingTurn"></span></div>
       <nav id="tabs" aria-label="Telas do NEXUS-7">
-        <button type="button" class="tab active" data-tab="map" aria-controls="mapTab" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg><span>Mapa</span></button>
-        <button type="button" class="tab" data-tab="colonies" aria-controls="coloniesTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg><span>Colônias</span></button>
-        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4z M8 6V3h8v3 M8 13l2 2 5-5"/></svg><span>Alertas</span></button>
-        <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg><span>Arquivo</span></button>
-        <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v16H4a2 2 0 0 0-2 2V6a2 2 0 0 1 2-2z M11 4h9a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-9"/></svg><span>História</span></button>
-        <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16 M6 16v-4 M12 16V8 M18 16V4"/></svg><span>Dados</span></button>
-        <button type="button" class="tab" data-tab="favorites" aria-controls="ringView" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg><span>Favoritos</span></button>
+        <button type="button" class="tab active" data-tab="map" aria-controls="mapTab" aria-pressed="true"><b class="gcIcon art0" aria-hidden="true"></b><span>Mapa</span></button>
+        <button type="button" class="tab" data-tab="colonies" aria-controls="coloniesTab" aria-pressed="false"><b class="gcIcon art1" aria-hidden="true"></b><span>Colônias</span></button>
+        <button type="button" class="tab" data-tab="orders" aria-controls="ordersTab" aria-pressed="false"><b class="gcIcon art2" aria-hidden="true"></b><span>Alertas</span></button>
+        <button type="button" class="tab" data-tab="log" aria-controls="logTab" aria-pressed="false"><b class="gcIcon art4" aria-hidden="true"></b><span>Arquivo</span></button>
+        <button type="button" class="tab" data-tab="history" aria-controls="historyTab" aria-pressed="false"><b class="gcIcon art4" aria-hidden="true"></b><span>História</span></button>
+        <button type="button" class="tab" data-tab="stats" aria-controls="statsTab" aria-pressed="false"><b class="gcIcon art31" aria-hidden="true"></b><span>Dados</span></button>
+        <button type="button" class="tab" data-tab="favorites" aria-controls="ringView" aria-pressed="false"><b class="gcIcon art3" aria-hidden="true"></b><span>Favoritos</span></button>
       </nav>
 
       <div class="tab-content active" data-tab="map" id="mapTab">
@@ -2061,7 +2061,7 @@
           <span>OBSERVAÇÃO · AO VIVO</span>
           <h2>Mapa orbital</h2>
           <p>As construções mostram a era de cada colônia. Aproxime para ver a atividade e toque no planeta para abrir seus dados.</p>
-          <button type="button" id="btnOpenDirectory"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M5 16c-3 0-3-2 0-4 5-4 13-7 15-4s-4 8-8 9"/></svg> Comparar colônias</button>
+          <button type="button" id="btnOpenDirectory"><b class="gcIcon art45" aria-hidden="true"></b> Comparar colônias</button>
         </section>
       </div>
 
@@ -2109,7 +2109,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.4.1 · Genesis Colony</span>
+      <span>v4.6.1 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2256,7 +2256,7 @@ const RACES = [
   {
     id: 'lithoid',
     name: 'Litóides',
-    icon: '🪨',
+    icon: '🗿',
     color: '#69604a',         // orange
     description: 'Seres de pedra. Muito resistentes, longevos, mas lentos.',
     bonuses: { morale: 5, trade: 0.8, aggro: 0.6, prod: 1.1, intelligence: -10 }
@@ -2927,6 +2927,7 @@ function prepareEconomy(gs){
  gs.routes ??= []
  for(const c of gs.colonies){
   c.history ??= {pop:[],morale:[],food:[]}
+  if(c.ghost&&!c.memorial)archiveWorld(c,gs,true)
   c.peakEra ??= Math.max(0,stageIndexOf(c))
   unlock(c);census(gs,c)
  }
@@ -2951,6 +2952,7 @@ function eraChange(c){
  c.stage=next.id
  if(idx>c.peakEra){
   c.peakEra=idx
+  ;(c.eraRecords??=[]).push([idx,c.age])
   for(const key of ['agriculture','morale','intelligence','strength'])c[key]=Math.min(STAT_MAX,c[key]*(key==='agriculture'?1.2:1.1))
   c.stabilizationTicks=50
   c.economicState='stabilization'
@@ -3250,9 +3252,7 @@ const menuBgCanvas = document.getElementById('menuBg');
 const menuBgCtx = menuBgCanvas ? menuBgCanvas.getContext('2d') : null;
 let stars = [];
 let menuPlanets = null;  // animated planets/nebulae on the start screen
-let particles = [];      // explosion / event particles
 let travelers = [];      // animated traders / warriors / resources moving along routes
-let pulseRings = [];     // expanding rings for evolution/tech events
 let veinNetworks = new Map(); // colony.id -> branching "lava crack" segments (computed once, reused every frame)
 let lightningNetworks = new Map(); // colony.id -> jagged lightning-bolt branches for the storm skin
 let planetFeatures = new Map(); // colony.id -> cached surface features (craters/spots/storm) per planet skin
@@ -4145,99 +4145,10 @@ function drawDistantGalaxy(rect, t) {
   mapCtx.restore();
 }
 
-// Desenha uma colônia fantasma: uma lua pálida e cheia de crateras, isolada, com uma
-// lápide 🪦 no centro do planeta (a única "construção" que resta) e o nome dela
-// levemente esmaecido logo acima. Nenhum ícone lateral, nenhum anel orbital e
-// nenhuma linha de relação são desenhados — ela existe sozinha no mapa.
-function drawGhostColony(c, p, r, t) {
-  const key = 'ghost_' + c.id;
-  let feat = planetFeatures.get(key);
-  if (!feat) {
-    const seedInt = Math.abs(Math.floor(c.x * 97.31 + c.y * 57.77)) >>> 0;
-    feat = buildPlanetFeatures(seedInt, 'moon_craters');
-    planetFeatures.set(key, feat);
-  }
-
-  // Aura fria e bem fraca — sem cor, só um leve halo pálido
-  const auraR = r * 2.2;
-  const aura = mapCtx.createRadialGradient(p.x, p.y, r * 0.6, p.x, p.y, auraR);
-  aura.addColorStop(0, 'rgba(180, 190, 200, 0.14)');
-  aura.addColorStop(1, 'rgba(180, 190, 200, 0)');
-  mapCtx.fillStyle = aura;
-  mapCtx.beginPath();
-  mapCtx.arc(p.x, p.y, auraR, 0, TAU);
-  mapCtx.fill();
-
-  // Corpo — lua cinzenta cheia de crateras
-  mapCtx.save();
-  mapCtx.beginPath();
-  mapCtx.arc(p.x, p.y, r, 0, TAU);
-  mapCtx.clip();
-
-  const light = 46;
-  const baseGrad = mapCtx.createRadialGradient(p.x - r * 0.4, p.y - r * 0.4, 0, p.x, p.y, r * 1.1);
-  baseGrad.addColorStop(0, `hsl(220, 5%, ${light}%)`);
-  baseGrad.addColorStop(0.55, `hsl(220, 5%, ${light - 20}%)`);
-  baseGrad.addColorStop(1, `hsl(220, 7%, ${light - 36}%)`);
-  mapCtx.fillStyle = baseGrad;
-  mapCtx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
-
-  for (const cr of feat.craters) {
-    const cx = p.x + cr.x * r, cy = p.y + cr.y * r, cRad = cr.rad * r;
-    mapCtx.fillStyle = `hsla(220, 5%, ${light - 38}%, 0.5)`;
-    mapCtx.beginPath(); mapCtx.arc(cx + cRad * 0.15, cy + cRad * 0.15, cRad, 0, TAU); mapCtx.fill();
-    const cg = mapCtx.createRadialGradient(cx - cRad * 0.3, cy - cRad * 0.3, 0, cx, cy, cRad);
-    cg.addColorStop(0, `hsla(220, 5%, ${light - 20}%, 0.9)`);
-    cg.addColorStop(1, `hsla(220, 5%, ${light}%, 0.15)`);
-    mapCtx.fillStyle = cg;
-    mapCtx.beginPath(); mapCtx.arc(cx, cy, cRad, 0, TAU); mapCtx.fill();
-  }
-
-  // Brilho pálido e frio que varre a superfície bem devagar
-  const sweepAng = t * 0.06;
-  const swx = p.x + Math.cos(sweepAng) * r * 0.5;
-  const swy = p.y + Math.sin(sweepAng) * r * 0.5;
-  const sweepGrad = mapCtx.createRadialGradient(swx, swy, 0, swx, swy, r * 0.9);
-  sweepGrad.addColorStop(0, 'hsla(200, 25%, 80%, 0.10)');
-  sweepGrad.addColorStop(1, 'hsla(200, 25%, 80%, 0)');
-  mapCtx.fillStyle = sweepGrad;
-  mapCtx.beginPath(); mapCtx.arc(p.x, p.y, r, 0, TAU); mapCtx.fill();
-
-  mapCtx.restore();
-
-  // Contorno frio e fino
-  mapCtx.strokeStyle = 'rgba(200, 210, 220, 0.22)';
-  mapCtx.lineWidth = 1;
-  mapCtx.beginPath();
-  mapCtx.arc(p.x, p.y, r, 0, TAU);
-  mapCtx.stroke();
-
-  // 🪦 Lápide OU 🌉 Ponte — depende se a ruína foi capturada como ponte estratégica
-  const isBridge = c.vassalRole === 'bridge';
-  const centerIcon = isBridge ? '◇' : '†';
-  const centerPulse = 1 + Math.sin(t * (isBridge ? 1.2 : 0.8)) * (isBridge ? 0.08 : 0.05);
-  const centerSize = Math.max(10, r * 0.95) * centerPulse;
-  mapCtx.font = `${centerSize}px sans-serif`;
-  mapCtx.textAlign = 'center';
-  mapCtx.textBaseline = 'middle';
-  if (isBridge) {
-    // Ponte: brilho azul-pálido atrás do ícone 🌉
-    mapCtx.fillStyle = 'rgba(180, 200, 255, 0.35)';
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, r * 0.7, 0, TAU);
-    mapCtx.fill();
-    mapCtx.fillStyle = 'rgba(0,0,0,0.35)';
-    mapCtx.fillText(centerIcon, p.x + 1, p.y + 1);
-    mapCtx.fillStyle = 'rgba(220, 230, 255, 0.98)';
-    mapCtx.fillText(centerIcon, p.x, p.y);
-  } else {
-    mapCtx.fillStyle = 'rgba(0,0,0,0.35)';
-    mapCtx.fillText(centerIcon, p.x + 1, p.y + 1);
-    mapCtx.fillStyle = 'rgba(255,255,255,0.95)';
-    mapCtx.fillText(centerIcon, p.x, p.y);
-  }
-  mapCtx.textBaseline = 'alphabetic';
-
+function drawGhostColony(c,p,r,t){
+  const isBridge=c.vassalRole==='bridge'
+  ruinedWorld(mapCtx,p.x,p.y,r,t,isBridge)
+  mapCtx.textBaseline='alphabetic'
   // Nome esmaecido acima
   const labelSize = Math.max(9, 11 * Math.min(mapZoom, 1.3));
   mapCtx.font = `700 ${labelSize}px sans-serif`;
@@ -4477,7 +4388,7 @@ function drawXrayView(rect, t) {
   }
 }
 
-function advanceTraffic(t,visible){
+function advanceTraffic(t){
   for(let i=travelers.length-1;i>=0;i--){
     const tr=travelers[i]
     tr.progress = flightProgress(tr,t);
@@ -4485,8 +4396,7 @@ function advanceTraffic(t,visible){
     if (tr.progress >= 1) {
       // Arrive: spawn burst
       if(tr.type!=='missile')recordDock(tr,t);
-      if(visible&&tr.type==='missile') impacts.push({x:tr.tx,y:tr.ty,time:t});
-      if(visible)spawnParticles(tr.tx, tr.ty, tr.color === '#ff4d6d' ? '255, 77, 109' : tr.color === '#5eff9d' ? '94, 255, 157' : '255, 255, 255', 10);
+      else signalAt(tr.tx,tr.ty,'Impacto','#ff7545',true)
       if(tr.nextPort?.alive)spawnTraveler(tr.tx,tr.ty,tr.nextPort.x,tr.nextPort.y,tr.color,'caravan')
       travelers.splice(i, 1);
       continue;
@@ -4834,23 +4744,9 @@ function drawMap() {
       }
     }
 
-    // Favorite indicator — gold star above the colony (always visible, makes favorited colonies easy to find)
-    if (favoriteColonyIds.has(c.id)) {
-      // Reduzido para combinar com os ícones laterais menores e não poluir o mapa.
-      mapCtx.font = `${clamp(r * 0.55 + 2,10,24)}px sans-serif`;
-      mapCtx.textAlign = 'center';
-      mapCtx.textBaseline = 'middle';
-      // Glow behind star
-      mapCtx.fillStyle = 'rgba(255, 210, 63, 0.4)';
-      mapCtx.fillText('★', p.x, p.y - r - 6);
-      mapCtx.fillStyle = '#ffd23f';
-      mapCtx.fillText('★', p.x, p.y - r - 6);
-      mapCtx.textBaseline = 'alphabetic';
-    }
-
-
-    mapAlert(mapCtx,c,p,r,labelZones);
+    const alertWidth=mapAlert(mapCtx,c,p,r,labelZones);
     orbitalMarks(mapCtx,c,p,r,t,podium.indexOf(c)+1);
+    mapSpecies(mapCtx,c,p,r,labelZones,rect,alertWidth);
     // A silhueta do povoado fica livre; a era vai na legenda, nunca sobre a construção.
     const selected = c.id === selectedColonyId;
     const favorite = favoriteColonyIds.has(c.id);
@@ -4862,7 +4758,7 @@ function drawMap() {
     }
   }
 
-  renderImpacts(t);
+
   mapCtx.save();
   mapCtx.font = '700 11px system-ui, sans-serif';
   mapCtx.textAlign = 'center';
@@ -4893,55 +4789,10 @@ function drawMap() {
   }
   mapCtx.restore();
 
-  // Pulse rings (evolution / tech / hero events)
-  for (let i = pulseRings.length - 1; i >= 0; i--) {
-    const pr = pulseRings[i];
-    pr.life -= 0.018;
-    if (pr.life <= 0) { pulseRings.splice(i, 1); continue; }
-    pr.r += pr.speed;
-    const sp = worldToScreen(pr.x, pr.y);
-    mapCtx.strokeStyle = hexA(pr.color, pr.life * 0.7);
-    mapCtx.lineWidth = 2 + pr.life * 2;
-    mapCtx.beginPath();
-    mapCtx.arc(sp.x, sp.y, pr.r * mapZoom, 0, TAU);
-    mapCtx.stroke();
-  }
-
-  // Particles (event bursts)
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.life -= 0.022;
-    if (p.life <= 0) { particles.splice(i, 1); continue; }
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.05;
-    p.vx *= 0.98;
-    mapCtx.fillStyle = `rgba(${p.color}, ${p.life})`;
-    mapCtx.beginPath();
-    mapCtx.arc(p.x, p.y, p.r * p.life, 0, TAU);
-    mapCtx.fill();
-  }
-}
-
-function spawnParticles(x, y, color, count = 15) {
-  const p = worldToScreen(x, y);
-  for (let i = 0; i < count; i++) {
-    particles.push({
-      x: p.x, y: p.y,
-      vx: (Math.random() - 0.5) * 4,
-      vy: (Math.random() - 0.5) * 4 - 1,
-      r: Math.random() * 3 + 1,
-      life: 1,
-      color
-    });
-  }
-}
-
-function spawnPulseRing(x, y, color, speed = 2.5) {
-  pulseRings.push({ x, y, r: 4, speed, color, life: 1 });
 }
 
 function spawnTraveler(sx, sy, tx, ty, color, type = 'trade') {
+  if(type!=='missile')signalAt(sx,sy,'Partida','#70cfff')
   travelers.push({ sx, sy, tx, ty, progress: 0, launched: performance.now()/1000, rate: flightRate(sx,sy,tx,ty,type), color, type });
 }
 
@@ -4954,7 +4805,7 @@ function renderLoop() {
   if (startVisible) {
     drawMenuBg();
   }
-  if(state)advanceTraffic(performance.now()/1000,!obscured)
+  if(state)advanceTraffic(performance.now()/1000)
   if(!obscured)drawMap();
   renderSurface();
   animFrame = requestAnimationFrame(renderLoop);
@@ -5194,8 +5045,8 @@ function makeVassal(overlord, target, method) {
   const methodLabel = method === 'war' ? 'por guerra' : method === 'pressure' ? 'por pressão' : 'por aliança';
   addLog(`${methodIcon} ${overlord.name} vassalizou ${target.name} ${methodLabel}.`, 'war', [overlord, target], 'diplomacy');
   addMilestone(methodIcon, `${target.name} tornou-se vassala de ${overlord.name} (${methodLabel})`, 'stage');
-  spawnParticles(target.x, target.y, '255, 224, 102', 25);
-  spawnPulseRing(target.x, target.y, '#ffe066', 3);
+  signalAt(target.x, target.y,'Expansão','#65faff');
+
   target.pulseFlash = 0.8;
   spawnTraveler(overlord.x, overlord.y, target.x, target.y, '#ffe066', 'caravan');
   return true;
@@ -5224,6 +5075,8 @@ function tryVassalizeByWar(winner, loser, regionalBonus = 0) {
 // o peso real da morte. A função reactivateGhostAsVassal() foi aposentada.
 function decideGhostRole(overlord, target) {
   if (!target.ghost) return;
+  archiveWorld(target,state,true);
+  target.memorial.bridge={turn:state.turn,name:overlord.name};
   target.vassalRole = 'bridge';
   state.stats.vassalsAsBridge = (state.stats.vassalsAsBridge || 0) + 1;
   addLog(`🌉 ${overlord.name} transformou ${target.name} em ponte estratégica — comércio, rota militar, saques e alcance político.`, 'trade', [overlord, target], 'diplomacy');
@@ -5507,10 +5360,10 @@ function invertVassalage(oldOverlord, newOverlord) {
   // Notificação + visual
   addLog(`INVERSÃO POLÍTICA: ${newOverlord.name} superou ${oldOverlord.name} e assumiu o comando da rede!`, 'war', [newOverlord, oldOverlord], 'diplomacy');
   addMilestone('🔄', `${newOverlord.name} virou senhora de ${oldOverlord.name} (sucessão por superioridade)`, 'stage');
-  spawnParticles(newOverlord.x, newOverlord.y, '255, 224, 102', 50);
-  spawnPulseRing(newOverlord.x, newOverlord.y, '#ffe066', 4);
-  spawnParticles(oldOverlord.x, oldOverlord.y, '255, 224, 102', 30);
-  spawnPulseRing(oldOverlord.x, oldOverlord.y, '#ffd23f', 3);
+  signalAt(newOverlord.x, newOverlord.y,'Novo domínio','#65faff');
+
+  signalAt(oldOverlord.x, oldOverlord.y,'Domínio perdido','#65faff');
+
   spawnTraveler(newOverlord.x, newOverlord.y, oldOverlord.x, oldOverlord.y, '#ffe066', 'caravan');
   flashScreen('#ffe066');
   return true;
@@ -5849,13 +5702,14 @@ function tick() {
       // lápide 🪦 no centro. Fica visível no mapa para sempre, mas sem produção, sem
       // crescimento e sem nenhuma ligação (comércio/guerra) com as demais colônias.
       c.population = 0;
+      archiveWorld(c,state);
       c.ghost = true;
       state.stats.coloniesDied++;
       state.stats.coloniesGhosted++;
       addLog(`🪦 ${c.name} perdeu toda a população e tornou-se uma colônia em ruínas, isolada das demais.`, 'death', [c]);
       addMilestone('🪦', `${c.name} tornou-se uma colônia em ruínas`, 'death');
-      spawnParticles(c.x, c.y, '150, 100, 100', 30);
-      spawnPulseRing(c.x, c.y, '#666666', 3);
+      signalAt(c.x, c.y,'Extinção','#ff7755');
+
       // Remove from current-game favorites (but keep name in localStorage so it can be restored if a new colony with the same name appears)
       favoriteColonyIds.delete(c.id);
       if (selectedColonyId === c.id) {
@@ -5888,15 +5742,15 @@ function tick() {
       addLog(`🏛️ ${c.name} evoluiu de ${prevStageName} para ${newStage.name}! População: ${c.population}.`, 'tech', [c], 'growth');
       addLog(`📊 ${c.name} entrou em adaptação pós-evolução (50 turnos) — reorganizando economia.`, 'tech', [c], 'growth');
       checkStageMilestone(c, newStage.id);
-      spawnParticles(c.x, c.y, '255, 210, 63', 40);
-      spawnPulseRing(c.x, c.y, '#ffd23f', 4);
+      signalAt(c.x, c.y,'Evolução','#ffd46b');
+
       c.pulseFlash = 1;
       screenShake();
       if (reachedMegaAsc) {
         state.stats.megaAscensions = (state.stats.megaAscensions || 0) + 1;
         addMilestone('👑', `Mega Federação Ascendida: ${c.name} unifica o planeta sob sua rede de domínio`, 'stage');
-        spawnParticles(c.x, c.y, '255, 224, 102', 80);
-        spawnPulseRing(c.x, c.y, '#ffe066', 6);
+        signalAt(c.x, c.y,'Ascensão','#ffd46b');
+
         flashScreen('#ffe066');
       }
        
@@ -5915,8 +5769,8 @@ function tick() {
         state.stats.techsDiscovered++;
         addLog(`🔬 ${c.name} descobriu ${next.name}! (${c.techs.length}/${TECHS.length} tecnologias)`, 'tech', [c]);
         checkTechMilestone(c, next.id);
-        spawnParticles(c.x, c.y, '255, 210, 63', 25);
-        spawnPulseRing(c.x, c.y, '#b57bff', 3);
+        signalAt(c.x, c.y,'Pesquisa','#65faff');
+
         c.pulseFlash = 0.8;
         flashScreen('#ffd23f');
       }
@@ -5927,8 +5781,8 @@ function tick() {
       state.stats.heroesSpawned++;
       addLog(`⭐ ${c.name}: um ${c.hero.name} nasceu! Bônus de ${({research:'pesquisa',tech:'tecnologia',military:'força',morale:'moral',all:'atributos'})[c.hero.effect]||c.hero.effect} (${c.hero.boost}x).`, 'hero', [c]);
       checkFirstHero(c);
-      spawnParticles(c.x, c.y, '181, 123, 255', 30);
-      spawnPulseRing(c.x, c.y, '#b57bff', 3.5);
+      signalAt(c.x, c.y,'Herói','#ffd46b');
+
       c.pulseFlash = 0.9;
     }
 
@@ -6091,8 +5945,8 @@ function tick() {
           addLog(`⚔️ ${a.name} atacou ${nearest.name}! ${loss} baixos, ${Math.floor(loss * 0.3)} recrutados.${lootMsg}`, 'war', [a, nearest]);
         }
         nearest.pulseFlash = 1;
-        spawnParticles(nearest.x, nearest.y, '255, 77, 109', 20);
-        spawnPulseRing(nearest.x, nearest.y, '#ff4d6d', 4);
+        signalAt(nearest.x, nearest.y,'Ataque','#ff7755');
+
         screenShake();
         flashScreen('#ff4d6d');
         // Guerra regional vitoriosa "alimenta" a região: parte dos recrutas vai
@@ -6123,7 +5977,7 @@ function tick() {
         state.stats.deathsByWar = (state.stats.deathsByWar || 0) + loss;
         addLog(`⚔️ ${a.name} atacou ${nearest.name} mas foi repelido! ${loss} baixos em ${a.name}.`, 'war', [a, nearest]);
         a.pulseFlash = 0.8;
-        spawnParticles(a.x, a.y, '255, 77, 109', 20);
+        signalAt(a.x, a.y,'Repelido','#ff7755');
       }
       continue;
     }
@@ -6145,7 +5999,7 @@ function tick() {
           const itemName = loot.stolenItem ? (ITEMS.find(i => i.effect === loot.stolenItem)?.name || loot.stolenItem) : null;
           addLog(`🏴‍☠️ ${a.name} saqueou ${nearest.name}: +${loot.foodLoot} alimento, +${loot.matLoot} materiais${itemName ? `, roubou 1x ${itemName}` : ''}.`, 'war', [a, nearest]);
           nearest.pulseFlash = 0.5;
-          spawnParticles(nearest.x, nearest.y, '100, 149, 237', 12);
+          signalAt(nearest.x, nearest.y,'Intercâmbio','#65faff');
         }
         continue;
       }
@@ -6200,22 +6054,22 @@ function tick() {
         state.stats.deathsByPlague = (state.stats.deathsByPlague || 0) + lost;
         addLog(`🦠 Praga em ${c.name}! ${lost} morreram.`, 'death', [c]);
         addMilestone('🦠', `Praga em ${c.name}: ${lost} mortos`, 'death');
-        spawnParticles(c.x, c.y, '150, 100, 150', 25); spawnPulseRing(c.x, c.y, '#996699', 3); screenShake(); c.pulseFlash = 1;
+        signalAt(c.x, c.y,'Praga','#ff7755'); screenShake(); c.pulseFlash = 1;
       },
       () => {
         c.morale = clamp(c.morale + 20, 0, STAT_MAX); c.population += 20;
         addLog(`🎉 Festival em ${c.name}! Moral +20, população +20.`, 'hero', [c], 'growth');
-        spawnParticles(c.x, c.y, '255, 210, 63', 30); spawnPulseRing(c.x, c.y, '#ffd23f', 2.5); c.pulseFlash = 0.7;
+        signalAt(c.x, c.y,'Festival','#ffd46b'); c.pulseFlash = 0.7;
       },
       () => {
         c.resources.food += 100;
         addLog(`🌾 Colheita abundante em ${c.name}! +100 alimentos.`, 'trade', [c]);
-        spawnPulseRing(c.x, c.y, '#5eff9d', 2);
+        signalAt(c.x,c.y,'Colheita','#5eff9d');
       },
       () => {
         c.intelligence = clamp(c.intelligence + 10, 0, STAT_MAX);
         addLog(`💡 Descoberta em ${c.name}! Inteligência +10 (agora ${nexusNumber(c.intelligence)}).`, 'tech', [c]);
-        spawnParticles(c.x, c.y, '0, 255, 204', 18); c.pulseFlash = 0.6;
+        signalAt(c.x, c.y,'Descoberta','#65faff'); c.pulseFlash = 0.6;
       },
       () => {
         const lost = c.population - Math.floor(c.population * 0.8);
@@ -6223,7 +6077,7 @@ function tick() {
         state.stats.deathsByDisaster = (state.stats.deathsByDisaster || 0) + lost;
         addLog(`🌋 Desastre natural em ${c.name}! ${lost} mortos.`, 'death', [c]);
         addMilestone('🌋', `Desastre natural em ${c.name}: ${lost} mortos`, 'death');
-        screenShake(); spawnPulseRing(c.x, c.y, '#ff4d4d', 3.5); c.pulseFlash = 1;
+        screenShake(); signalAt(c.x,c.y,'Desastre','#ff7755',true); c.pulseFlash = 1;
       }
     ];
     pick(events)();
@@ -6409,8 +6263,8 @@ function sendItem(itemId) {
   }
 
   addLog(`📦 Você enviou ${item.name} para ${c.name}.`, 'trade', [c]);
-  spawnParticles(c.x, c.y, '0, 255, 204', 20);
-  spawnPulseRing(c.x, c.y, '#00ffcc', 2.5);
+  signalAt(c.x, c.y,'Ajuda enviada','#65faff');
+
   c.pulseFlash = 0.7;
   flashScreen('#00ffcc');
   playSendSound();
@@ -6544,10 +6398,15 @@ function matchesEvent(l){
  if(loc&&!(l.ids?l.ids.includes(loc):l.msg.includes(state.colonies.find(c=>c.id===loc)?.name)))return false
  return eventGroup==='all'||(l.category||l.type)===eventGroup
 }
+function journalMessage(l){
+ const text=nexusEscape(l.msg)
+ if(/^\p{Extended_Pictographic}/u.test(text))return text
+ return gameItem(({trade:21,war:12,tech:14,growth:9,death:26,hero:54,politics:55})[l.category||l.type]??4)+' '+text
+}
 function showEvents(refresh){
  if(refresh){drawDossier(logUI('eventPlace').value);journal=state.log.slice();viewTurn=state.eventSeq||0;journalLimit=40;logUI('logTab').scrollTop=0}
  const rows=journal.filter(matchesEvent)
- logUI('logList').innerHTML=rows.slice(0,journalLimit).map(l=>'<div class="log-entry '+l.type+'"><span class="time">T'+l.turn+'</span> '+nexusEscape(l.msg)+'</div>').join('')||'<p>Nenhum evento registrado neste filtro.</p>'
+ logUI('logList').innerHTML=rows.slice(0,journalLimit).map(l=>'<div class="log-entry '+l.type+'"><span class="time">T'+l.turn+'</span><span>'+journalMessage(l)+'</span></div>').join('')||'<p>Nenhum evento registrado neste filtro.</p>'
  logUI('eventMore').hidden=rows.length<=journalLimit
  logUI('eventLive').textContent=streaming?'Pausar lista':'Ao vivo'
  logUI('eventLive').setAttribute('aria-pressed',streaming)
@@ -6877,7 +6736,7 @@ function queueNexusOrder(c, kind, now = Date.now()) {
   state.nexusOrders.push(order);
   saveSilent();
   if (kind === 'convoy') launchNexusShip(order);
-  else spawnPulseRing(c.x, c.y, NEXUS_TYPES[kind].color, 2);
+  else signalAt(c.x,c.y,'Em andamento',NEXUS_TYPES[kind].color);
   addLog(NEXUS_TYPES[kind].icon + ' ' + NEXUS_TYPES[kind].title + ' programado para ' + nexusEscape(c.name) + '.', 'trade', [c]);
   showToast(NEXUS_TYPES[kind].title + ' programado · ' + c.name, 'success');
   updateUI();
@@ -6927,8 +6786,8 @@ function processNexusOrders(gs, now, active) {
       showToast(r.colonyName + ' · ' + label, r.cancelled ? 'info' : 'success');
       addLog(NEXUS_TYPES[order.kind].icon + ' ' + nexusEscape(r.colonyName + ': ' + label), 'trade', [order.colonyId]);
       if (!r.cancelled) {
-        spawnPulseRing(c.x, c.y, NEXUS_TYPES[order.kind].color, 2.5);
-        spawnParticles(c.x, c.y, order.kind === 'farm' ? '255, 224, 138' : '98, 239, 183', 12);
+
+        signalAt(c.x, c.y,'Concluído','#65faff');
         c.pulseFlash = .8;
       }
     }
@@ -7367,23 +7226,27 @@ function updateColonyPopup(refresh=false) {
   if (c.ghost) {
     const overlord = c.overlordId ? state.colonies.find(x => x.id === c.overlordId) : null;
     const isBridge = c.vassalRole === 'bridge';
+    const token=[c.id,c.vassalRole,c.overlordId].join('/')
+    if(refresh&&popup.querySelector('.legacyWorld')&&popup.dataset.memorial===token)return
+    popup.dataset.memorial=token
     popup.innerHTML = `
       <button class="pop-close" id="popCloseBtn">×</button>
       <div class="pop-header">
         <div>
-          <div class="pop-name" style="color:#b8c0cc;">${isBridge ? '◇' : '†'} ${c.name}</div>
+          <div class="pop-name" style="color:#b8c0cc;">${c.name}</div>
           <div class="pop-sub">
             ${isBridge
               ? `Ponte estratégica · ${overlord ? `vassala de <b style="color:${overlord.color}">${overlord.name}</b>` : 'sem senhora'}`
               : 'Colônia em ruínas · isolada · população extinta'}
           </div>
         </div>
-        <div class="pop-stage">${isBridge ? '🌉 Ponte' : '🪦 Ruína'}</div>
+        <div class="pop-stage">${isBridge ? 'Ponte' : 'Ruína'}</div>
       </div>
+      ${memorialPanel(c)}
       ${isBridge ? `
         <div style="margin-top:10px;padding:12px;background:linear-gradient(135deg,rgba(180,200,255,0.10),rgba(150,170,220,0.06));border:1px solid rgba(180,200,255,0.35);border-radius:6px;font-size:12px;line-height:1.6;color:var(--text);">
           <div style="font-size:13px;color:#b8c8ff;font-weight:700;margin-bottom:6px;letter-spacing:1px;">🌉 PONTE ESTRATÉGICA</div>
-          Esta ruína foi absorvida como <b style="color:#b8c8ff;">infraestrutura geopolítica</b> pela senhora.
+          Esta ruína conecta os territórios de quem a controla.
           Não volta a produzir nem a crescer — mas cumpre funções táticas vitais:
           <ul style="margin:8px 0 0 18px;padding:0;color:var(--dim);font-size:11px;line-height:1.7;">
             <li>🛣️ <b style="color:var(--text)">Alcance de ataque</b> — permite invadir áreas distantes</li>
@@ -7399,7 +7262,7 @@ function updateColonyPopup(refresh=false) {
         ` : ''}
       ` : `
         <div style="margin-top:10px;padding:10px;background:rgba(150,160,180,0.08);border:1px solid rgba(150,160,180,0.25);border-radius:6px;font-size:12px;line-height:1.5;color:var(--dim);">
-          Esta colônia perdeu toda a sua população e virou uma lápide silenciosa no espaço.
+          A população foi extinta.
           Ela continua no mapa, mas está isolada — sem comércio, guerras, itens ou aliados.
           <br><br>
           <span style="color:var(--dim);font-size:11px;">Pode ser capturada por uma senhora (Federação+) e transformada em ponte estratégica.</span>
@@ -7468,7 +7331,7 @@ function updateColonyPopup(refresh=false) {
     <button class="pop-close" id="popCloseBtn">×</button>
     <div class="pop-header">
       <div>
-        <div class="pop-name" style="color:${c.color}">${c.name}</div>
+        <div class="pop-name colonyName" style="color:${c.color}"><span>${nexusEscape(c.name)}</span>${speciesPortrait(c)}</div>
         <div class="pop-sub">${c.raceName || '—'} · ${c.biomeName} · ${c.resource} · ${c.personalityName}</div>
       </div>
       <div class="pop-stage" style="--stage:${stage.color}">Nv. ${stageIdx+1} · ${stage.name}</div>
@@ -7987,8 +7850,6 @@ function startGame(savedState = null, colonyCount = 50) {
   selectedColonyId = null;
   pinnedColonyId = null;
   travelers = [];
-  pulseRings = [];
-  particles = [];
   veinNetworks.clear();
   lightningNetworks.clear();
   planetFeatures.clear();
@@ -8183,8 +8044,6 @@ function returnToMenu() {
   pinnedColonyId = null;
   favoriteColonyIds = new Set();
   travelers = [];
-  pulseRings = [];
-  particles = [];
   hideColonyPopup();
   gameSpeed = 1; // SEMPRE volta em 1x — pause não persiste entre sessões
   document.getElementById('gameScreen').classList.remove('active');
@@ -8605,53 +8464,23 @@ document.getElementById('btnSsCancel').addEventListener('click', () => {
 
 document.getElementById('btnHow').addEventListener('click', () => {
   try { playOpenModalSound(); } catch (e) {}
-  alert(`🌌 GENESIS COLONY v2 — Como Jogar
-
-Você é uma IA antiga observando um planeta com dezenas de colônias alienígenas.
-
-🎯 OBJETIVO: Influenciar o destino das civilizações.
-
-🖱️ CONTROLES:
-• Arraste o mapa para navegar
-• Pinça (mobile), scroll (desktop) ou botões +/− para zoom
-• Toque em uma colônia → abre um PAINEL FLUTUANTE com tudo
-• Use o MINIMAPA (canto inferior esquerdo) para navegar rápido
-• 📌 FIXAR fixa o painel numa colônia específica
-• Espaço = pausar · +/- = velocidade · 1-4 = abas
-
-🎨 NOVO: As colônias agora têm:
-• Anéis orbitais (quanto maior o estágio, mais anéis)
-• Trabalhadores visíveis orbitando (cor = atividade atual)
-• Glow pulsante que reage a eventos
-• 🟢 Comércio: caravanas verdes viajando entre colônias
-• 🔴 Guerra: guerreiros vermelhos cruzando o mapa
-• 🟡 Evolução: anéis dourados expandindo
-• 🟣 Heróis/Tech: anéis roxos pulsando
-
-CENTRAL DE GESTÃO
-• Alertas reúne três prioridades. Toque em Administrar planeta para abrir o arco, escolher um apoio, iniciar projetos ou avaliar pedidos.
-• Toque na estrela do arco para favoritar. Top 10 ordena por estágio, tecnologias e população.
-• No arco, em Projetos, fixe uma meta e autorize um plano opcional de até 30 mil créditos.
-• O Banco permite aprovação manual ou empresta automaticamente com 10% de juros. Ao vencer, a dívida gera vassalagem até a quitação. Pause novos contratos em Crédito → Banco.
-• A bandeira marca a raça supervisora. A luz dourada indica cobrança do NEXUS.
-• Uma Metrópole independente pode financiar um tratado para avançar.
-
-🏭 SUA FÁBRICA:
-• Você recebe créditos a cada turno
-• Use-os para enviar recursos às colônias
-• Cada recurso afeta uma característica diferente
-
-📦 RECURSOS:
-🌱 Sementes → +Agricultura
-🔧 Ferramentas → +Mineração
-📚 Livros → +Pesquisa
-🗡️ Armas → +Militar (torna agressivo!)
-💊 Medicina → Cura população
-...e mais!
-
-⚠️ As colônias têm autonomia. Elas guerreiam, comerciam, evoluem e morrem. Você não controla ninguém — apenas influencia.
-
-Boa observação, IA.`);
+  let guide=document.getElementById('flightManual')
+  if(!guide){
+    guide=document.createElement('dialog')
+    guide.id='flightManual'
+    const entries=[
+     [0,'Explore a galáxia','Arraste para navegar. Use dois dedos, a roda do mouse ou os botões de zoom para aproximar. Toque em Abrir órbita na ficha do planeta.'],
+     [1,'Acompanhe a colônia','Toque em Evolução, Pesquisa, Força ou Habitat para ver o que limita a colônia. A estrela salva o planeta nos favoritos. As bandeiras marcam os três líderes.'],
+     [2,'Atenda aos alertas','Abra Alertas para escolher uma prioridade. Na órbita, use Projetos para definir uma meta ou envie ajuda para suprir uma necessidade.'],
+     [21,'Visite a superfície','Veja os moradores e as naves de carga. O porto indica chegadas, saídas e transbordos. Toque em uma construção para consultar a atividade local.'],
+     [5,'Administre os créditos','O banco permite aprovar empréstimos ou automatizar o crédito. Dívidas vencidas podem levar à vassalagem até a quitação.'],
+     [4,'Consulte o passado','No Arquivo, filtre os eventos por planeta. Toque numa ruína de anel violeta para ver seu memorial. O segundo anel azul indica uma ponte estratégica.']
+    ]
+    guide.innerHTML='<header>Como operar<button aria-label="Fechar">×</button></header>'+entries.map(([id,title,text])=>'<section>'+gameItem(id)+'<div><strong>'+title+'</strong>'+text+'</div></section>').join('')
+    document.body.append(guide)
+    guide.querySelector('button').onclick=()=>guide.close()
+  }
+  guide.showModal()
 });
 
 // ===== Botão "Sair" (barra superior) — abre modal Salvar/Continuar/Cancelar =====
@@ -8735,7 +8564,7 @@ document.getElementById('btnMusic').addEventListener('click', () => {
   playClickSound();
   toggleMusic();
   // Update button icon
-  document.getElementById('btnMusic').textContent = musicPlaying ? '♫' : '×';
+  document.getElementById('btnMusic').textContent = musicPlaying ? '♫' : '🔇';
 });
 function updateSpeedButtons() {
   document.querySelectorAll('.speedBtn').forEach(b => {
@@ -8805,7 +8634,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.4.1
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.6.1
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- AUDIO SYSTEM (Web Audio API — ambient music + SFX) ----------
@@ -9147,11 +8976,7 @@ const ringHUD=(()=>{
  const panel=byId('ringView'),map=byId('mapContainer')
  const palette=['#5aebff','#ffce66','#b69bff','#66efa2']
  const labels=['Evolução','Pesquisa','Força','Habitat']
- const icons=[
-  'M4 13 12 5l8 8M4 20l8-8 8 8',
-  'M8 3h8m-6 0v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 15h8',
-  'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM9 11l3 3 4-5',
-  'M4 18C1 5 13 6 20 3c1 13-6 20-16 15ZM3 21 15 10']
+ const icons=[31,15,13,9]
  const pct=v=>v>=1?'100%':Math.min(99,Math.round(100*clamp(v,0,1)))+'%'
  function progress(c){
   const i=stageIndexOf(c),next=STAGES[i+1]
@@ -9245,7 +9070,12 @@ const ringHUD=(()=>{
   const color=i=>i===2&&war?'#ff6879':palette[i]
   navigation(c);refreshAid(c)
   byId('ringName').textContent=c.name
-  byId('ringSubtitle').textContent=(rank?rank+'º · ':'')+'Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '+c.raceName
+  const subtitle=byId('ringSubtitle')
+  const title=(rank?rank+'º · ':'')+'Nv. '+(stage+1)+' · '+STAGES[stage].name+' · '
+  if(subtitle.dataset.identity!==title+c.race){
+   subtitle.dataset.identity=title+c.race
+   subtitle.innerHTML=nexusEscape(title)+'<span class="raceLabel">'+speciesPortrait(c)+nexusEscape(c.raceName)+'</span>'
+  }
   byId('ringRead').style.setProperty('--hue',color(sector))
   byId('ringTopic').textContent=chosen[1]
   byId('ringStat').textContent=(chosen[0]>=1?['Meta populacional atingida · ','Pontos completos · ','Força máxima · ','Afinidade máxima · '][sector]:'')+chosen[2]
@@ -9380,7 +9210,7 @@ const ringHUD=(()=>{
  for(let i=0;i<4;i++){
   const b=document.createElement('button')
   b.id='slice'+i;b.className='ringButton'
-  b.innerHTML='<span><small></small><strong></strong></span><i><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></i>'
+  b.innerHTML='<span><small></small><strong></strong></span><i>'+gameItem(icons[i])+'</i>'
   b.onclick=()=>{show(current,i);openPane('help')}
   byId('ringFace').appendChild(b)
  }
@@ -9580,5 +9410,123 @@ currentMusicAudio = getMenuMusicAudio();
 renderLoop();
 
 </script>
-</body>
-</html>
+<!-- ICON ATLAS -->
+<style>
+#logList .log-entry{display:grid;grid-template-columns:5.3em 1fr;align-items:start;gap:7px;line-height:1.45;padding:10px 8px;background:#09203299;border-radius:7px;margin:5px 0}
+#logList .time{font-size:.9em;color:#9bc9e4;background:#143049;border-radius:4px;padding:2px;text-align:center;overflow-wrap:anywhere}
+#logList .gcIcon{margin-right:3px;color:#86e3ff}
+#logList .war .gcIcon,#logList .death .gcIcon{color:#ff897d}
+#logList .trade .gcIcon{color:#7cf6c0}
+#logList .tech .gcIcon{color:#ffd377}
+.gcIcon{display:inline-block;width:1.14em;height:1.14em;vertical-align:-.19em;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}.ruinPortrait{display:block;width:min(36%,145px);margin:16px auto;border-radius:50%;outline:2px solid #c892ff;box-shadow:0 0 26px #a053ff88}</style>
+<style>
+.gcIcon{display:inline-block;flex:none;width:1.48em;height:1.48em;vertical-align:-.39em;background-image:url(relics.webp);background-repeat:no-repeat;background-size:600% 1200%;pointer-events:none}
+#logList .gcIcon,.legacyWorld .gcIcon{width:1.8em;height:1.8em;vertical-align:-.55em}.inactiveStar{filter:grayscale(1);opacity:.78}
+#tabs .gcIcon,.nexus-hud-brand .gcIcon{width:30px;height:30px}
+#tabs .tab.active .gcIcon{filter:drop-shadow(0 0 5px #20dafa80)}
+#topBar .stat .label::before{display:none!important}
+#topBar .label .gcIcon{width:19px;height:19px}
+#topBar .stat .label{gap:2px}
+#orbitStar .gcIcon{width:80%;height:80%;vertical-align:middle}
+.ringButton i .gcIcon{width:84%;height:84%}
+.legacyWorld{font-size:12px;color:#cfdbfb;line-height:1.55;background:linear-gradient(130deg,#251945,#071b35);border:1px solid #966cec88;padding:12px;border-radius:13px;margin:10px 0}
+.legacyRow{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.legacyWorld .ruinPortrait{width:72px;margin:3px 0 3px 3px}
+.legacyWorld strong{display:block;font-size:15px;color:#fff}
+.legacyWorld small{font-weight:bold;letter-spacing:1px;color:#c6acff;font-size:10px}
+.legacyWorld ul{list-style:none;padding:0;margin:8px 0 0}
+.legacyWorld li{padding:5px 0;border-top:1px solid #ffffff21}
+.legacyWorld li b:first-child{color:#86eaff}
+.art0{background-position:0.00000% 0.00000%}
+.art1{background-position:20.00000% 0.00000%}
+.art2{background-position:40.00000% 0.00000%}
+.art3{background-position:60.00000% 0.00000%}
+.art4{background-position:80.00000% 0.00000%}
+.art5{background-position:100.00000% 0.00000%}
+.art6{background-position:0.00000% 9.09091%}
+.art7{background-position:20.00000% 9.09091%}
+.art8{background-position:40.00000% 9.09091%}
+.art9{background-position:60.00000% 9.09091%}
+.art10{background-position:80.00000% 9.09091%}
+.art11{background-position:100.00000% 9.09091%}
+.art12{background-position:0.00000% 18.18182%}
+.art13{background-position:20.00000% 18.18182%}
+.art14{background-position:40.00000% 18.18182%}
+.art15{background-position:60.00000% 18.18182%}
+.art16{background-position:80.00000% 18.18182%}
+.art17{background-position:100.00000% 18.18182%}
+.art18{background-position:0.00000% 27.27273%}
+.art19{background-position:20.00000% 27.27273%}
+.art20{background-position:40.00000% 27.27273%}
+.art21{background-position:60.00000% 27.27273%}
+.art22{background-position:80.00000% 27.27273%}
+.art23{background-position:100.00000% 27.27273%}
+.art24{background-position:0.00000% 36.36364%}
+.art25{background-position:20.00000% 36.36364%}
+.art26{background-position:40.00000% 36.36364%}
+.art27{background-position:60.00000% 36.36364%}
+.art28{background-position:80.00000% 36.36364%}
+.art29{background-position:100.00000% 36.36364%}
+.art30{background-position:0.00000% 45.45455%}
+.art31{background-position:20.00000% 45.45455%}
+.art32{background-position:40.00000% 45.45455%}
+.art33{background-position:60.00000% 45.45455%}
+.art34{background-position:80.00000% 45.45455%}
+.art35{background-position:100.00000% 45.45455%}
+.art36{background-position:0.00000% 54.54545%}
+.art37{background-position:20.00000% 54.54545%}
+.art38{background-position:40.00000% 54.54545%}
+.art39{background-position:60.00000% 54.54545%}
+.art40{background-position:80.00000% 54.54545%}
+.art41{background-position:100.00000% 54.54545%}
+.art42{background-position:0.00000% 63.63636%}
+.art43{background-position:20.00000% 63.63636%}
+.art44{background-position:40.00000% 63.63636%}
+.art45{background-position:60.00000% 63.63636%}
+.art46{background-position:80.00000% 63.63636%}
+.art47{background-position:100.00000% 63.63636%}
+.art48{background-position:0.00000% 72.72727%}
+.art49{background-position:20.00000% 72.72727%}
+.art50{background-position:40.00000% 72.72727%}
+.art51{background-position:60.00000% 72.72727%}
+.art52{background-position:80.00000% 72.72727%}
+.art53{background-position:100.00000% 72.72727%}
+.art54{background-position:0.00000% 81.81818%}
+.art55{background-position:20.00000% 81.81818%}
+.art56{background-position:40.00000% 81.81818%}
+.art57{background-position:60.00000% 81.81818%}
+.art58{background-position:80.00000% 81.81818%}
+.art59{background-position:100.00000% 81.81818%}
+.art60{background-position:0.00000% 90.90909%}
+.art61{background-position:20.00000% 90.90909%}
+.art62{background-position:40.00000% 90.90909%}
+.art63{background-position:60.00000% 90.90909%}
+.art64{background-position:80.00000% 90.90909%}
+.art65{background-position:100.00000% 90.90909%}
+.art66{background-position:0.00000% 100.00000%}
+.art67{background-position:20.00000% 100.00000%}
+.art68{background-position:40.00000% 100.00000%}
+.art69{background-position:60.00000% 100.00000%}
+.art70{background-position:80.00000% 100.00000%}
+.art71{background-position:100.00000% 100.00000%}
+#flightManual{width:min(92vw,470px);max-height:85dvh;border:1px solid #328da9;border-radius:18px;padding:0 18px 12px;background:#071b30;color:#b7d1e7;font:14px/1.48 system-ui;margin:auto;text-align:left}
+#flightManual::backdrop{background:#02061ad9}
+#flightManual header{position:sticky;top:0;background:#071b30;color:#fff;font:bold 20px system-ui;padding:12px 0;display:flex;justify-content:space-between;align-items:center}
+#flightManual button{font-size:24px;color:#87ffef;background:#143753;border:0;border-radius:9px;width:40px;height:40px}
+#flightManual section{display:flex;gap:12px;border-top:1px solid #25516d;padding:12px 0}
+#flightManual strong{display:block;color:#7af9e5;font-size:15px}
+#flightManual .gcIcon{width:38px;height:38px}
+#colonyPopup .colonyName{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.colonyName span{overflow-wrap:anywhere}
+.raceLabel{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle}
+.racePortrait{background:#031625;border:1px solid var(--species);border-radius:50%;box-shadow:0 0 8px color-mix(in srgb,var(--species) 30%,transparent);width:32px;height:32px;display:inline-grid;place-items:center;flex:none}
+.racePortrait .gcIcon{width:100%;height:100%;border-radius:50%}
+#ringSubtitle .racePortrait{width:26px;height:26px}
+#ringSubtitle{line-height:1.3}
+#ringView header>div{min-width:0}
+@media(max-width:355px){#ringSubtitle{font-size:10px}.colonyName .racePortrait{width:27px;height:27px}}
+@container (max-height:550px) and (max-width:624px){
+ #ringView:not(.expanded) #ringFace{width:clamp(186px,calc(100cqh - 355px),224px)}
+ #ringView:not(.expanded) #ringLayout{gap:3px;padding-block:3px}
+}
+</style><script>applyArt()</script></body></html>

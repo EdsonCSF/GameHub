@@ -48,8 +48,11 @@ function lots(c){
  add('cart',552,223,54,'stages',15,'Vagonete','Transporte da mina · '+c.resource)
  add('tools',253,278,58,'stages',14,'Ferramentas','Oficina de manutenção · '+num(c.resources.materials)+' materiais em estoque')
  add('pad',527,563,116,'stages',12,'Porto de carga',travelers.filter(a=>a.progress>0&&a.type!=='missile'&&((a.tx===c.x&&a.ty===c.y)||(a.sx===c.x&&a.sy===c.y))).length+' transportes em trânsito')
- for(let j=0;j<2+Math.min(2,nexusFarmLevel(c));j++)add('farm',164+j%2*64,395+Math.floor(j/2)*61,68,'terrain',6+(foundation(c)+j)%3,'Lavouras',num(c.resources.food)+' de comida · Agricultura +'+nexusFarmLevel(c))
- for(let i=0;i<Math.min(9,Math.ceil(c.population/24));i++)add('homes',170+i%3*47+(i>=6?50:0),65+Math.floor(i%6/3)*50+(i>=6?494:0),52,'buildings',r,'Moradias',num(c.population)+' hab. · Moral '+num(c.morale))
+ for(let j=0;j<2+Math.min(2,nexusFarmLevel(c));j++)add('farm',160+j%2*80,395+Math.floor(j/2)*61,58,'terrain',6+(foundation(c)+j)%3,'Lavouras',num(c.resources.food)+' de comida · Agricultura +'+nexusFarmLevel(c))
+ for(let i=0;i<Math.min(9,Math.ceil(c.population/24),2+l*2);i++)add('homes',177+i%3*47+(i>=6?53:0),65+Math.floor(i%6/3)*50+(i>=6?494:0),52,'buildings',r,'Moradias',num(c.population)+' hab. · Moral '+num(c.morale))
+ const blocks=[[407,112],[455,112],[407,66],[455,66],[397,557],[443,557],[397,604],[443,604],[399,384],[454,384],[399,444],[454,444]]
+ for(const [x,y] of blocks.slice(0,Math.min(Math.max(0,(l-2)*2),Math.floor(c.population/240))))
+   add('homes',x,y,47,'buildings',r,'Moradias',num(c.population)+' hab. · Bairro residencial')
  if(l>=1||c.green)add('grow',296,421,88,'buildings',r+2,'Estufa +'+(c.green||0),'Cultivo protegido · '+num(c.resources.food)+' de comida')
  if(l>=2||c.plant)add('plant',462,236,84,'stages',11,'Indústria +'+(c.plant||0),'Processamento · '+num(c.resources.materials)+' materiais')
  if(o)add('watch',558,417,107,'buildings',faction(o)+4,'Torre de supervisão',o.name+' · '+o.raceName+' · '+(c.vassalRole==='bridge'?'Ponte':'Vassalagem'))
@@ -106,7 +109,8 @@ function globe(g,id,x,y,r,level,clock,c={biome:'forest',race:'human'}){
   if(r>23){g.shadowColor='#329ff9';g.shadowBlur=12}
   g.fill();g.shadowBlur=0;
   g.save();g.clip();
-  if(id>=9&&habitats.naturalWidth)g.drawImage(habitats,(id-9)*384+9,9,366,366,-r,-r,r*2,r*2);
+  if(axialSurface(g,id,r,clock,c)){}
+  else if(id>=9&&habitats.naturalWidth)g.drawImage(habitats,(id-9)*384+9,9,366,366,-r,-r,r*2,r*2);
   else if(id<9&&worlds.naturalWidth) g.drawImage(worlds,id%3*418+10,Math.floor(id/3)*418+10,398,398,-r,-r,r*2,r*2);
   g.restore();
   if(level>=0 && r>=11 && atlas33.stages.img.naturalWidth){
@@ -117,7 +121,7 @@ function globe(g,id,x,y,r,level,clock,c={biome:'forest',race:'human'}){
     structure(g,c,'stages',level,0,-.04*r,r*1.06)
     if(o)structure(g,c,'buildings',faction(o)+4,r*.58,-.35*r,r*.71)
 
-    if(level>=4){
+    if(level>=4&&g===mapCtx){
       for(let j=0;j<1+Math.floor((level-4)/3);j++){
         const a=clock*.36+j*2.1;
         cargo(g,1.13*r*Math.cos(a),1.13*r*Math.sin(a),a+1.57,Math.min(1.5,r/80));
@@ -159,7 +163,8 @@ function telemetry(g,c,p,r,level,rect,zones,top=54){
     badges.forEach((label,i)=>{
       const color=({'⚑':['','#62efa0','#ffda69','#ff7278'][topColonies().indexOf(c)+1],'◆':'#cbb1ff','▽':'#7eeaff','♛':'#93efbf'})[label[0]]
       g.fillStyle=color+'1c';g.beginPath();g.roundRect(6,104+i*18,127,16,4);g.fill()
-      g.fillStyle=color;g.fillText(label,10,116+i*18,119)
+      paintItem(g,{'⚑':35,'◆':54,'▽':69,'♛':7}[label[0]],15,112+i*18,15)
+      g.fillStyle=color;g.fillText(label.slice(2),25,116+i*18,102)
     })
     g.fillStyle='#125568';g.beginPath();g.roundRect(5,h-29,w-10,24,5);g.fill()
     g.font='bold 11px system-ui';g.fillStyle='#affff1';g.fillText('Abrir órbita   ›',30,h-13)
@@ -204,17 +209,6 @@ function compactFocusCard(g,c,p,r,level,rect,zones,top){
 
 function orbitalRadius(stage){
   return Math.max(Math.max(15,stage.radius)*mapZoom,Math.min(18,7+STAGES.indexOf(stage)*1.4));
-}
-function atmosphericFX(g,c,p,r,t){
-  if(r<18)return;
-  const danger=c.economicState==='survival'||Object.values(c.lastWarTurn||{}).some(v=>state.turn-v<=15);
-  g.save();g.translate(p.x,p.y);
-  g.fillStyle=danger?'#ff8254':c.focus==='farm'?'#a6ff94':'#ffd390';
-  for(let i=0;i<12;i++){
-    const f=(t*.54+i*.37)%1;
-    g.globalAlpha=1-f;g.fillRect(Math.sin(i*7)*r*.42+f*7,r*(.32-f*.78),2,2);
-  }
-  g.restore();
 }
 function renderSurface(){
   const now=performance.now()/1000;
@@ -264,7 +258,7 @@ function landscape(c){
   for(let i=0;i<470;i++){
     const x=rand()*640,y=rand()*680;
     if(Math.abs(x-brook(y,c))<38||Math.abs(y-333)<34)continue;
-    if(x>146&&x<588&&y>90&&y<588)continue;
+    if(x>130&&x<607&&y>22&&y<642)continue;
     const d=6+rand()*14;
     sprite33(g,'roads',['forest','swamp'].includes(c.biome)?3:2,x,y,d*3.7)
   }
@@ -280,15 +274,21 @@ function landscape(c){
     }
     g.restore()
   }
-  street(202,158,344);street(202,502,302)
-  street(202,143,374,true);street(504,143,419,true)
+  const level=stageIndexOf(c)
+  street(202,158,344)
+  if(level>=1)street(level>=5?188:202,502,level>=5?316:302)
+  if(level>=3)street(490,41,117,true)
+  if(level>=5)street(188,502,74,true)
+  if(level>=7)street(351,566,62,true)
+  if(level>=8)street(351,414,153)
+  street(202,143,level>=1?374:248,true);street(504,143,419,true)
   street(351,112,65,true);street(351,299,267,true)
   const cx=brook(333,c)
   street(0,333,cx-55);street(cx+55,333,640-cx-55)
   g.drawImage(road,638*k,170*k,593*k,324*k,cx-58,305,116,56)
 }
 function village(g,c,t){
-  const key=[c.id,c.x,c.y,c.biome].join('/');
+  const key=[c.id,c.x,c.y,c.biome,stageIndexOf(c)].join('/');
   if(geographyKey!==key){landscape(c);geographyKey=atlas33.roads.img.naturalWidth?key:""}
   g.drawImage(geography,0,0);
   channel(g,c,t)
@@ -375,7 +375,7 @@ function inspectVillage(popup,c){
  btn.onclick=()=>{popup.dataset.cityScroll=0;open(!popup.dataset.guide);popup.scrollTop=0}
 }
 
-const fleet=new Image(), fire=new Image(), earth=new Image(), impacts=[];
+const fleet=new Image(), fire=new Image(), earth=new Image();
 fleet.src='fleet.webp';fire.src='bursts.webp';
 function flare(g,x,y,r,colour){
   const glow=g.createRadialGradient(x,y,0,x,y,r);
@@ -392,13 +392,6 @@ function eruption(g,x,y,w,age){
     g.globalAlpha=1;
   }
   g.restore();
-}
-function renderImpacts(t){
-  for(let i=impacts.length-1;i>=0;i--){
-    const e=impacts[i],p=worldToScreen(e.x,e.y);
-    if(t-e.time>1)impacts.splice(i,1);
-    else eruption(mapCtx,p.x,p.y,Math.min(85,24+mapZoom*18),t-e.time);
-  }
 }
 const frames=[[0,8,627,166],[0,178,627,137],[66,320,477,144],[0,470,627,155]];
 function flyby(g,k,x,y,a,w,t){
@@ -564,7 +557,7 @@ function planetBrief(c){
 }
 function mapAlert(g,c,p,r,zones){
  const war=fronts(c).length,critical=c.economicState==='survival'
- if(!war&&!critical)return
+ if(!war&&!critical)return 0
  g.save()
  g.strokeStyle=war?'#ff515f':'#ffb460';g.lineWidth=war?3:2
  g.beginPath();g.arc(p.x,p.y,r+3,0,Math.PI*2);g.stroke()
@@ -576,16 +569,19 @@ function mapAlert(g,c,p,r,zones){
   g.beginPath();g.roundRect(x,y-9,w,18,7);g.fill();g.lineWidth=1;g.stroke()
   g.fillStyle='white';g.fillText(text,p.x,y)
   zones.push([x,y-10,x+w,y+10])
+  g.restore();return w
  }
- g.restore()
+ g.restore();return 0
 }
 function drawDossier(id){
  const d=document.getElementById('dossier'),c=state.colonies.find(v=>v.id===id)
  d.hidden=!c
  if(!c)return
  const g=d.querySelector('canvas').getContext('2d')
- g.clearRect(0,0,112,112);globe(g,terrain(c),56,56,46,Math.max(0,stageIndexOf(c)),0,c)
- d.querySelector('b').textContent=c.name+' · '+c.biomeName
+ g.clearRect(0,0,112,112)
+ if(c.ghost)ruinedWorld(g,56,56,46,0,c.vassalRole==='bridge')
+ else globe(g,terrain(c),56,56,46,Math.max(0,stageIndexOf(c)),0,c)
+ d.querySelector('b').textContent=c.name+' · '+(c.ghost?(c.vassalRole==='bridge'?'Ponte estratégica':'Ruína'):c.biomeName)
 }
 
 const channels=new Image()
@@ -643,6 +639,7 @@ function recordProduction(c,o,m){
 function recordDock(tr,t){
  const c=state.colonies.find(v=>v.x===tr.tx&&v.y===tr.ty)
  if(c){
+  signalAt(c.x,c.y,tr.nextPort?"Transbordo":"Entrega","#7bfac0")
   docks.set(c,{tr,t,relay:!!tr.nextPort})
   if(!tr.nextPort)dispatch(c).pending.add('pad')
  }
@@ -664,8 +661,8 @@ function route(points,speed,dwell,elapsed){
  return {x:x+(u-x)*f,y:y+(v-y)*f,flip:(u-x||v-y)*(back?-1:1)<0,
   moving:left<legs[k]&&left>0,working:!back&&clock>=duration,back,duration}
 }
-function operator(g,c,job,p,t,chief=false){
- const size=chief?45:36,walk=p.moving?Math.sin(t*10)*2.1:0
+function operator(g,c,job,p,t,chief=false,citizen=false){
+ const size=chief?45:citizen?32:36,walk=p.moving?Math.sin(t*10)*2.1:0
  oval(g,p.x,p.y+2,11,4,'#06132266')
  g.save();g.translate(p.x,p.y-size*.35);if(p.flip)g.scale(-1,1)
  const draw=()=>sprite33(g,'crew',faction(c)+job,0,0,size)
@@ -731,7 +728,7 @@ function workScene(g,c,t){
  const s=shifts.get(c),lord=owner33(c),dock=docks.get(c)
  let note=''
  const local=travelers.filter(tr=>tr.progress>0&&((tr.tx===c.x&&tr.ty===c.y)||(tr.sx===c.x&&tr.sy===c.y)))
- note=localFreight(g,c,t,local,dock)
+ residents(g,c,t)
  for(const tr of local)if(tr.type==='missile'&&tr.tx===c.x&&tr.ty===c.y&&tr.progress>.67){
   passage(g,1,120+260*tr.progress,45+220*tr.progress,.7,93,t)
  }
@@ -792,6 +789,7 @@ function workScene(g,c,t){
  }
  if(lord)note=supervise(g,c,lord,t)+(note?' · '+note:'')
  else rounds.delete(c)
+ note=[note,localFreight(g,c,t,local,dock)].filter(Boolean).join(' · ')
  const report=document.getElementById('fieldReport')
  if(report){
   const msg=note||(s?'Produção por turno · '+s.farm.toFixed(1)+' comida · '+s.mine.toFixed(1)+' materiais · '+s.core.toFixed(1)+' ciência':'')
@@ -819,7 +817,7 @@ function orbitalMarks(g,c,p,r,t,leader){
  const danger=fronts(c).length
  g.save();g.translate(p.x,p.y)
  ringHUD.compact(g,c,r,t,!!danger)
- if(leader)podiumFlag(g,-r*.73,-r*.65,Math.min(1.2,Math.max(.72,r/42)),t,leader)
+ if(leader)podiumFlag(g,-r*.73,-r*.47,Math.min(1.2,Math.max(.39,r/54)),t,leader)
  g.restore()
 }
 function podiumFlag(g,x,y,size,t,leader){
@@ -842,15 +840,17 @@ const portFlights=new WeakMap()
 function localFreight(g,c,t,local,dock){
  let bay=portFlights.get(c)
  if(!bay){bay={seen:new WeakSet(),legs:[]};portFlights.set(c,bay)}
- const duration=9
+ const duration=5
  // Keep a recent arrival even when the orbital leg has already been removed.
- const recent=dock&&t-dock.t<duration
+ const recent=dock&&t-dock.t<2.6
  for(const tr of recent?[...local,dock.tr]:local){
   if(tr.type==='missile'||bay.seen.has(tr))continue
   const arrival=tr===dock?.tr||(tr.tx===c.x&&tr.ty===c.y)
   if(arrival&&(1-tr.progress)/tr.rate>duration)continue
   bay.seen.add(tr)
-  bay.legs.push({start:t,arrival})
+  if(!arrival&&tr.progress/tr.rate>duration)continue
+  const start=tr===dock?.tr?dock.t-duration:arrival?t-Math.max(0,duration-(1-tr.progress)/tr.rate):t-tr.progress/tr.rate
+  bay.legs.push({start,arrival})
  }
  bay.legs=bay.legs.filter(l=>t-l.start<duration+(l.arrival?2.6:0))
  const landing=bay.legs.some(l=>l.arrival&&t-l.start>=duration)
@@ -858,13 +858,267 @@ function localFreight(g,c,t,local,dock){
  if(!flying.length||landing){
   if(transit.naturalWidth)g.drawImage(transit,0,98,380,216,497,542,59,34)
  }
- for(const leg of flying){
+ // One representative per closely spaced group, with full counts below.
+ const last=[-Infinity,-Infinity]
+ for(const leg of flying.sort((a,b)=>a.start-b.start)){
+  const lane=Number(leg.arrival)
+  if(leg.start-last[lane]<.94)continue
+  last[lane]=leg.start
   const u=Math.min(1,Math.max(0,(t-leg.start)/duration)),f=leg.arrival?u:1-u
-  cargo(g,51+476*f,40+519*f,leg.arrival?.829:Math.PI+.829,3.3-1.33*f)
+  const dx=leg.arrival?476:-63,dy=619
+  const x=527-dx*(1-f),y=559-dy*(1-f)
+  g.save();g.globalAlpha=Math.min(1,Math.abs(y-559)/55)
+  cargo(g,x,y,Math.atan2(dy,dx)+(leg.arrival?0:Math.PI),2.75-.85*f)
+  g.restore()
  }
  const status=[]
- if(flying.some(l=>l.arrival))status.push('Aproximação')
- if(flying.some(l=>!l.arrival))status.push('Decolagem')
+ if(flying.some(l=>l.arrival))status.push(flying.filter(l=>l.arrival).length+' chegando')
+ if(flying.some(l=>!l.arrival))status.push(flying.filter(l=>!l.arrival).length+' saindo')
  if(landing)status.push(dock?.relay?'Transbordo':'Descarga')
  return 'Porto · '+(status.join(' / ')||'Nave estacionada')
+}
+
+const ruinImage=new Image()
+ruinImage.src='ruins.webp'
+function ruinedWorld(g,x,y,r,t,bridge){
+ g.save();g.translate(x,y)
+ const pulse=.5+.5*Math.sin(2*t),aura=g.createRadialGradient(0,0,r*.92,0,0,r*1.38)
+ aura.addColorStop(0,'#deabff');aura.addColorStop(.32,'#9e44ff88');aura.addColorStop(1,'#7200ff00')
+ g.globalAlpha=.64+.36*pulse;g.fillStyle=aura;g.fillRect(-1.4*r,-1.4*r,r*2.8,r*2.8)
+ g.globalAlpha=1
+ if(ruinImage.naturalWidth)g.drawImage(ruinImage,-r,-r,r*2,r*2)
+ g.lineWidth=Math.max(1.6,r*.024);g.strokeStyle='#ce8dff'
+ g.beginPath();g.arc(0,0,r*1.025,0,Math.PI*2);g.stroke()
+ if(bridge){
+  g.strokeStyle='#61f7ff';g.setLineDash([r*.25,r*.09]);g.lineDashOffset=-t*r*.18
+  g.beginPath();g.arc(0,0,r*1.1,0,Math.PI*2);g.stroke()
+ }
+ g.restore()
+}
+function residents(g,c,t){
+ const level=Math.max(0,stageIndexOf(c))
+ const paths=[[west,east],[west,topWest,topEast],[topWest,west,[202,380]],[topEast,east,[504,502]], [hub,[351,500]]]
+ if(level>=1)paths.push([[202,502],[504,502]])
+ if(level>=3)paths.push([[490,48],[490,158],topEast,east])
+ if(level>=5)paths.push([[188,565],[188,502],[351,502],hub])
+ if(level>=7)paths.push([[351,614],hub])
+ if(level>=8)paths.push([[351,414],[504,414],east])
+ const n=Math.max(0,Math.min(36,c.population-(crews.get(c)?.size||0),Math.floor(Math.log2(1+c.population)*1.25+level*1.3)))
+ for(let i=0;i<n;i++){
+  const p=route(paths[i%paths.length],24+i%9,1,t+i*7.73)
+  p.working=false
+  p.y+=i%2?10:-8;p.x+=(i%3-1)*8
+  operator(g,c,i%4,p,t+i,false,true)
+ }
+}
+const signals=new WeakMap()
+function signalAt(x,y,label,color,blast=false){
+ const c=state?.colonies.find(v=>v.x===x&&v.y===y)
+ if(!c)return
+ const time=performance.now()/1000
+ const priority=blast?4:['Ataque','Evolução','Ascensão','Repelido'].includes(label)?3:['Partida','Entrega','Transbordo'].includes(label)?1:2
+ const active=(signals.get(c)||[]).filter(e=>time-e.time<3.2&&label!==e.label)
+ active.unshift({time,label,color,blast,priority})
+ signals.set(c,active.sort((a,b)=>b.priority-a.priority).slice(0,5))
+}
+function atmosphericFX(g,c,p,r,t){
+ if(r<12)return
+ const now=performance.now()/1000
+ const events=signals.get(c)||[]
+ const e=events.find(v=>now-v.time<3.2)
+ g.save();g.translate(p.x,p.y)
+ g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.clip()
+ const tint=architecture[c.race]||'#75ffff'
+ if(r>24){
+  for(const [x,y] of [[-.49,-.47],[0,-.26],[.53,.19]].slice(0,Math.min(3,stageIndexOf(c)+1))){
+   g.globalAlpha=.55+.4*Math.sin(t*3+x*8)
+   flare(g,x*r,y*r,r*.1,tint)
+  }
+  g.globalAlpha=1
+  const phase=(t*.36)%1
+  const stripe=g.createLinearGradient(0,-r,0,r)
+  stripe.addColorStop(0,tint+'00');stripe.addColorStop(.55,tint+'36');stripe.addColorStop(1,tint+'00')
+  g.fillStyle=stripe;g.fillRect(-r,r*(phase*2-1),2*r,.04*r)
+ }
+ if(e){
+  const age=now-e.time,f=(age%1.05)/1.05
+  if(e.blast){
+   eruption(g,-r*.25,-r*.07,1.3*r,age*.78)
+   eruption(g,r*.32,r*.13,r,age*.85-.29)
+  }else{
+   g.globalAlpha=1-f;g.strokeStyle=e.color;g.lineWidth=Math.max(1,r*.033)
+   g.beginPath();g.ellipse(0,r*(.38-.5*f),r*(.1+.9*f),r*.25,0,0,Math.PI*2);g.stroke()
+   for(let i=0;i<9;i++){
+    const a=i*2.4,f2=(f+i*.29)%1
+    g.globalAlpha=Math.sin(f2*Math.PI)
+    flare(g,r*.53*Math.cos(a),r*(.34-f2*.94),r*.075,e.color)
+   }
+  }
+  if(r>=42){
+   g.globalAlpha=Math.min(1,(3.2-age)*3)
+   g.font='bold '+Math.min(17,r*.16)+'px sans-serif';g.textAlign='center';g.textBaseline='middle'
+   const w=Math.min(1.3*r,g.measureText(e.label).width+14)
+   g.fillStyle='#031027ee';g.beginPath();g.roundRect(-w/2,.53*r,w,.25*r,5);g.fill()
+   g.fillStyle=e.color;g.fillText(e.label,0,.66*r,w-5)
+  }
+ }
+ g.restore()
+}
+
+// Unwrap visible latitudes into a panorama. Cache projection geometry per size.
+// A second pass across the same biome supplies the unseen hemisphere.
+const axialMaps=new Map(), axialFrames=new WeakMap(), axialTextures=new Map()
+const lowMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function axialSurface(g,id,r,t,c){
+ const image=id>=9?habitats:worlds
+ if(!image.naturalWidth||r<12||lowMotion.matches||!Number.isFinite(c.x))return false
+ let tex=axialTextures.get(id)
+ if(tex===false)return false
+ if(!tex){
+  const raw=document.createElement('canvas');raw.width=raw.height=512
+  const b=raw.getContext('2d')
+  if(id>=9)b.drawImage(image,(id-9)*384+9,9,366,366,0,0,512,512)
+  else b.drawImage(image,id%3*418+10,Math.floor(id/3)*418+10,398,398,0,0,512,512)
+  let pixels
+  try{pixels=new Uint32Array(b.getImageData(0,0,512,512).data.buffer)}
+  catch{axialTextures.set(id,false);return false}
+  tex=new Uint32Array(1024*512)
+  for(let y=0;y<512;y++){
+   for(let j=0;j<1024;j++){
+    const angle=j*Math.PI/512
+    const back=Math.max(0,-Math.cos(angle))
+    const row=Math.floor(y+back*Math.min(y,511-y)*.35*Math.sin(angle*5+y*.012))
+    const col=Math.floor(256+247*Math.sqrt(1-((row-255.5)/256)**2)*Math.sin(angle+back*.38))
+    tex[y*1024+j]=pixels[row*512+col]
+   }
+  }
+  axialTextures.set(id,tex)
+ }
+ const n=r<40?80:r<77?160:r<150?288:448
+ let uv=axialMaps.get(n)
+ if(!uv){
+  uv=new Uint32Array(n*n*2)
+  for(let y=0;y<n;y++){
+   const half=Math.sqrt(1-((y+.5)*2/n-1)**2)
+   for(let x=0;x<n;x++){
+    const k=2*(y*n+x)
+    uv[k]=Math.round(Math.asin(clamp(((x+.5)*2/n-1)/half,-1,1))*512/Math.PI)
+    uv[k+1]=Math.floor((y+.5)*512/n)*1024
+   }
+  }
+  axialMaps.set(n,uv)
+ }
+ let f=axialFrames.get(c)
+ if(!f||f.paper.width!==n||f.id!==id){
+  const paper=document.createElement('canvas');paper.width=paper.height=n
+  const ctx=paper.getContext('2d'),frame=ctx.createImageData(n,n)
+  f={paper,ctx,frame,id,out:new Uint32Array(frame.data.buffer)}
+  axialFrames.set(c,f)
+ }
+ const speed=1/(54+Math.abs(c.x*13+c.y)%29)
+ const shift=Math.floor(t*speed*1024)
+ if(f.shift!==shift&&(f.at==null||Math.abs(t-f.at)>(r<40?.18:.04))){
+  for(let i=0;i<n*n;i++)f.out[i]=tex[uv[i*2+1]+((uv[i*2]-shift)&1023)]
+  f.ctx.putImageData(f.frame,0,0);f.shift=shift;f.at=t
+ }
+ g.drawImage(f.paper,-r,-r,2*r,2*r)
+ const light=g.createRadialGradient(-.28*r,-.28*r,.32*r,0,0,r)
+ light.addColorStop(0,'#ffffff08');light.addColorStop(.78,'#06102220')
+ light.addColorStop(.96,'#00102b66');light.addColorStop(1,'#68dfff91')
+ g.fillStyle=light;g.fillRect(-r,-r,2*r,2*r)
+ return true
+}
+function archiveWorld(c,gs,legacy=false){
+ if(c.memorial)return
+ const last=stageIndexOf(c)
+ const peak=Math.max(last,c.peakEra??-1)
+ const death=legacy?gs.log?.find(l=>l.ids?.includes(c.id)&&l.msg.includes('tornou-se uma colônia em ruínas'))?.turn??gs.worldHistory?.find(l=>l.text===c.name+' tornou-se uma colônia em ruínas')?.turn:gs.turn
+ const traces=(gs.log||[]).filter(l=>l.ids?.includes(c.id)&&(!death||l.turn<=death)&&/evoluiu de |descobriu |nasceu!|Praga em |Desastre natural/.test(l.msg)).slice(0,3).reverse().map(l=>[l.turn,l.msg])
+ c.memorial={name:c.name,race:c.raceName,people:c.personalityName,last,peak,eras:c.eraRecords||[],death,age:c.age,techs:c.techs?.length,hero:c.hero?.name,legacy,traces}
+}
+function memorialPanel(c){
+ archiveWorld(c,state,true)
+ const m=c.memorial,s=nexusEscape
+ const era=i=>STAGES[i]?'Nv. '+(i+1)+' · '+s(STAGES[i].name):'Sem registro'
+ const lines=m.traces.map(([turn,msg])=>'<li><b>T'+s(turn)+'</b> '+s(msg)+'</li>')
+ if(m.eras?.length)lines.unshift("<li><b>Avanços por idade</b><br>"+m.eras.map(([level,age])=>s(age)+" ciclos · "+era(level)).join("<br>")+"</li>")
+ if(m.death!=null)lines.push('<li><b>T'+s(m.death)+'</b> Extinção da civilização</li>')
+ if(m.bridge)lines.push('<li><b>T'+s(m.bridge.turn)+'</b> Ponte estratégica de '+s(m.bridge.name)+'</li>')
+ return `<section class="legacyWorld"><div class="legacyRow"><img class="ruinPortrait" src="${ruinImage.src}" alt=""><div><small>MEMORIAL · NOME ORIGINAL</small><strong>${s(m.name)}</strong>${[m.race,m.people].filter(Boolean).map(s).join(' · ')}</div></div>
+ <small>${m.legacy?'MAIOR NÍVEL REGISTRADO':'AUGE DA CIVILIZAÇÃO'}</small>
+ <strong>${era(m.peak)}</strong>
+ ${m.last!==m.peak?'Último estágio · '+era(m.last)+'<br>':''}
+ ${[m.age!=null?s(m.age)+' ciclos de vida':'',m.techs!=null?s(m.techs)+' tecnologias':'',m.hero?'Herói · '+s(m.hero):''].filter(Boolean).join(' · ')}
+ ${lines.length?'<ul>'+lines.join('')+'</ul>':''}
+ ${m.death==null?'<div>Turno da extinção desconhecido</div>':''}</section>`
+}
+const relicAtlas=new Image()
+relicAtlas.src='relics.webp'
+function paintItem(g,i,x,y,w){
+ if(relicAtlas.naturalWidth)g.drawImage(relicAtlas,i%6*128,Math.floor(i/6)*128,128,128,x-w/2,y-w/2,w,w)
+}
+function gameItem(i){
+ return '<b aria-hidden="true" class="gcIcon art'+i+'"></b>'
+}
+function applyArt(){
+ const items={}
+ const groups=['🗺','🌍🌐🪐','🚨⚠🆘❌','★☆⭐✨','📚','💰🪙','👥','👑♛🔱','⚙','🌱','🏭','🏘🏠🌆','⚔🗡','🛡💪','🔬','🧪','🧬','⚡','🌾🍽','⛏🪓','📦','🛸','🚀','💎','🔩','💊❤','💀☠🪦👻','🏆🎉','🔭','💥','📡','📊📈','👽','🤖👾','🔧','🏴🏁⚑','⏱','👤🧑','🩻','🗿','🔮🪬','🎯','🌉🛣','🏗','🔩','🔎🔍','🔥','🌳','♫♩','🔇','🗑','🧭','🌋','🌌🌀','🎖◆','🏛','🏰','🦠','💡','⏳😴','🕊','🚚🛒','🤝','🎭','🧠','🪨','🍞','🧰','🖱','🔗▽','♻🔄','📅']
+ groups.forEach((s,i)=>{for(const key of s)items[key]=i})
+ Object.assign(items,{'👤':6,'🤖':24,'🧑🏻‍🚀':37,'♩̸':49,'🦷':26,'😊':6,'📌':35,'🎨':23,'⏸':36,'🔴':2,'🟡':5,'🟢':9,'🟣':23,'⚖':55,'▶':22})
+ const pattern=/🧑🏻‍🚀|♩̸|[♫♩★☆⚑♛◆▽]|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*/gu
+ function visit(node){
+  if(node.nodeType===1){
+   if(node.matches('svg,script,style,textarea,input,canvas,.gcIcon'))return
+   for(const child of [...node.childNodes])visit(child)
+  }else if(node.nodeType===3&&node.isConnected){
+   const value=node.data
+   pattern.lastIndex=0
+   if(!pattern.test(value))return
+   const out=document.createDocumentFragment()
+   let end=0
+   pattern.lastIndex=0
+   for(const match of value.matchAll(pattern)){
+    const key=match[0].replaceAll('\uFE0F','')
+    out.append(value.slice(end,match.index))
+    if(node.parentElement?.closest('option,title')){end=match.index+match[0].length;continue}
+    const icon=document.createElement('b')
+    icon.className='gcIcon art'+(items[key]??items[Array.from(key)[0]]??4)+(key==='☆'?' inactiveStar':'')
+    icon.setAttribute('aria-hidden','true')
+    out.append(icon)
+    end=match.index+match[0].length
+   }
+   out.append(value.slice(end));node.replaceWith(out)
+  }
+ }
+ visit(document.body)
+ new MutationObserver(records=>{
+  for(const rec of records){
+   if(rec.type==='characterData')visit(rec.target)
+   else for(const node of rec.addedNodes)if(node.isConnected)visit(node)
+  }
+ }).observe(document.body,{childList:true,characterData:true,subtree:true})
+}
+
+const portraits={human:37,alien:32,robot:33,synth:38,lithoid:39}
+const speciesHue={...architecture,human:'#ebf4ff',alien:'#98ff61',lithoid:'#ffad53'}
+function speciesPortrait(c){
+ return '<span class="racePortrait" style="--species:'+speciesHue[c.race]+'" aria-hidden="true">'+gameItem(portraits[c.race])+'</span>'
+}
+function mapSpecies(g,c,p,r,zones,rect,alertWidth){
+ const sz=clamp(r*.63,15,34),half=sz/2
+ const fav=favoriteColonyIds.has(c.id),gap=alertWidth?alertWidth/2+half+4:fav?half+1:0
+ const y=p.y-r-(alertWidth?17:half+6)
+ const x=p.x+(p.x-gap-half<2?gap:-gap)
+ if(y+half<0||x+half<0||x-half>rect.width)return
+ g.save()
+ g.fillStyle='#021428';g.strokeStyle=speciesHue[c.race];g.lineWidth=1.25
+ g.beginPath();g.arc(x,y,half,0,Math.PI*2);g.fill();g.stroke()
+ paintItem(g,portraits[c.race],x,y,sz)
+ zones.push([x-half-1,y-half-1,x+half+1,y+half+1])
+ if(fav){
+  const sx=x>p.x?p.x-gap:p.x+gap
+  paintItem(g,3,sx,y,sz)
+  zones.push([sx-half,y-half,sx+half,y+half])
+ }
+ g.restore()
 }
