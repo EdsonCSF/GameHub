@@ -11,7 +11,15 @@
 <link rel="icon" type="image/png" href="./arcade/meleka-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./arcade/meleka-180.png">
 <script src="./install-hub.js" defer></script>
-<link rel="stylesheet" href="arcade/style.css"></head>
+<link rel="stylesheet" href="arcade/style.css"><style>
+[data-game="predio23"] .banner::after {
+ content:""; position:absolute; inset:2px auto 2px 2px; width:48%;
+ border-radius:18px 0 0 18px; pointer-events:none;
+ background:url("jogos/predio23/assets/interface/menu.webp") no-repeat 0 14% / 275% auto;
+ mask-image:linear-gradient(to right,black 83%,transparent);
+}
+</style>
+</head>
 <body data-page="home">
 <header>
 <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
