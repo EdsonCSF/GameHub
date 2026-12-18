@@ -26,3 +26,11 @@ function distribuir(){
  decor=[]
  for(const id of board)if(id>=0)decor[id]=salas.pop()
 }
+const fixtures=new Image()
+fixtures.src='assets/salas/modulos.svg'
+imgs.push(fixtures)
+function furnishing(id,X,Y){
+ const kind=[2,6,12,14,15,17].includes(level)?0:[3,9,11,16,18,19].includes(level)?1:2
+ if(id===lift||decor[id]===8||id%3!==sector&&id!==8)return
+ g.drawImage(fixtures,80*kind,0,80,112,X+(id%2?167:4),Y+34,65,91)
+}

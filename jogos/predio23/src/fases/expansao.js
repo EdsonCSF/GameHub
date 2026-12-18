@@ -15,12 +15,17 @@ function story(title,art,who,line,fn){
  modal(title,'<div class="scene" style="background-image:url(assets/salas/'+art+'.webp)"></div><b>'+who+'</b> · '+line,[['Continuar',fn],['Menu',menu]])
 }
 function expanded(){
- emp=true;frozen=0;charge=1;swap=-1;phase=held=0;deadline=[210,150,105][log.difficulty];interference=10
- duel=sector===2&&encounters[level]&&(!special||special.type==='lab')?level:0
- marks=board.filter(a=>a>=0&&a!==8&&!guards.includes(a)&&a!==terminal).slice(0,({7:3,11:1,15:2,22:1,23:3})[duel]||0)
+ emp=fighting()&&log.people[level]?2:1;frozen=0;charge=secretsWon()>=10?2:1;swap=-1;phase=held=0;deadline=[210,150,105][log.difficulty];interference=10
+ duel=sector===2&&encounters[level]&&fighting()?level:0
+ marks=board.filter(a=>a>=0&&a!==lift&&a!==8&&!guards.includes(a)&&a!==terminal).slice(0,({7:3,11:1,15:2,22:1,23:3})[duel]||0)
+ if(annex()){
+  marks=board.filter(a=>a>=0&&a!==lift&&a!==8&&!guards.includes(a)&&a!==terminal).slice(0,2)
+  modal(here(),'Religue os dois canais em ordem e escape. A primeira vitória rende três peças e aproxima o final de evacuação.',[['Jogar',resume],['Menu',menu]])
+  return true
+ }
  if(duel){
   const [name,art,who,line]=encounters[duel]
-  story(label(runId)+' • '+name,art,who,line,resume);return true
+  story(here()+' • '+name,art,who,line+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
  }
  if(special){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])
@@ -29,12 +34,12 @@ function expanded(){
  return false
 }
 function goal(){
- if(duel===19)return 'Colapso · '+Math.ceil(deadline-time)+' s'
+ if(duel===19)return hint()+' · '+Math.ceil(deadline-time)+'s'
  if(!marks.length)return ''
  if(duel===11)return 'MK no canto inferior ↘'
  if(duel===15)return phase?'Segundo · '+Math.ceil(deadline-time)+' s':'Ative os dois relés'
  if(duel===22)return 'Trava '+Math.floor(held*50)+'% · '+Math.ceil(interference-time)+'s'
- return (duel===23?'Núcleo ':'Relé ')+(phase+1)+'/3'
+ return (duel===23?'Núcleo ':'Relé ')+(phase+1)+'/'+marks.length
 }
 function events(dt){
  if(duel===19&&time>=deadline){modal('COLAPSO','A torre cedeu. Recolha cartões para ganhar tempo.',[['Repetir',again],['Menu',menu]]);return true}
@@ -47,8 +52,8 @@ function events(dt){
  if(duel===22){
   held=at&&!keys.l&&!keys.r?held+dt:0
   if(time>=interference){
-   let b=board.indexOf(-1),r=board.findIndex((id,k)=>id>=0&&id!==p&&(k%4===b%4||k>>2===b>>2))
-   board[b]=board[r];board[r]=-1;interference=time+10;undo=null;beep(90)
+   let b=board.indexOf(-1),r=board.findIndex((id,k)=>id>=0&&id!==p&&allowed(k,b)&&(k%4===b%4||k>>2===b>>2))
+   if(r>=0){board[b]=board[r];board[r]=-1};interference=time+10;undo=null;beep(90)
   }
   if(held>=2){marks=[];beep(800)}
   return
@@ -70,10 +75,10 @@ function marker(id,X,Y){
 function specialMove(i){
  if(mode!=='edit'||!charge)return
  if(i===-1){swap=swap===-1?-2:-1;return}
- if(board[i]<0||i===swap){swap=-1;return}
+ if(i===lift||board[i]<0||i===swap){swap=-1;return}
  if(swap===-2){swap=i;return}
- ;[board[i],board[swap]]=[board[swap],board[i]]
- moves++;undo=null;swap=-1;charge=0;noise(board[i],120,2);beep(310);resume()
+ slide={i,b:swap,t:0,other:board[swap]}
+ moves++;undo=null;swap=-1;charge--;noise(board[i],120,2);beep(310);resume()
 }
 function extraTitle(){
  return special.type==='daily'?'Diário · '+special.day:special.type==='secret'?'Secreta '+special.n:special.type==='lab'?'Treino':'Infinito · '+special.n
@@ -88,15 +93,15 @@ function extraFinish(){
 }
 function endless(n=1,seed=Math.floor(Math.random()*900000)){start(Math.min(23,3+n),n%3,{type:'infinite',n,seed})}
 function secrets(){
- modal('ARQUIVOS OCULTOS','Cada duas evidências liberam uma fase. '+count(log.docs)+'/23',Array.from({length:10},(_,i)=>['S'+(i+1)+(log.extra['S'+(i+1)]!=null?' ✓':''),count(log.docs)>=2*i+2?()=>start(4+i*2,i%3,{type:'secret',n:i+1,seed:4701+i*151}):null]).concat([['Voltar',extras]]))
+ modal('ARQUIVOS OCULTOS','Após decifrar, volte à sala inicial marcada 2S. Conclua o 2º andar para salvar. '+secretsWon()+'/10',Array.from({length:10},(_,i)=>['P'+annexes[i]+' • 2S'+(log.extra['S'+(i+1)]!=null?' ✓':''),hasAnnex(annexes[i])?()=>startHidden(annexes[i]):null]).concat([['Voltar',extras]]))
 }
 function lab(){
- modal('TREINO • CONFRONTOS','Teste qualquer confronto sem alterar a campanha.',Object.entries(encounters).map(([n,a])=>[a[0],()=>start(+n,2,{type:'lab',seed:0})]).concat([['Voltar',extras]]))
+ modal('TREINO • CONFRONTOS','Vença o 4º andar de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
 }
 function extras(){
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
- modal('EXTRAS','Campanha '+count(log.wins)+'/69 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Treino sem bloqueios. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Cada poder vale uma vez por setor.',[
- ['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',()=>endless()],['Diário',()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed})],
+ modal('EXTRAS','Andares '+count(log.wins)+'/69 · Chefes '+count(log.bosses)+'/6 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
+ ['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
 function captured(message){
@@ -105,10 +110,10 @@ function captured(message){
 let emp=true,frozen=0
 function pulseEMP(){
  if(!emp||slide||mode!=='edit')return
- emp=false;frozen=time+6;swap=-1;exposure=0;beep(155,.5);resume()
+ emp--;frozen=time+6;swap=-1;exposure=0;beep(155,.5);resume()
 }
 function achievements(){
  const total=Object.values(log.wins).reduce((s,v)=>s+v.stars,0)
- const rows=[['Primeiro acesso',count(log.wins),1],['Investigador',count(log.docs),23],['Todos a salvo',count(log.people),23],['Engenheiro',total,207],['Mecânico',count(log.tools),4],['Arquivista',Object.keys(log.extra).filter(k=>k.startsWith('S')).length,10],['Sem fim',log.extra.streak||0,10],['Três destinos',count(log.ends),3]]
+ const rows=[['Primeiro acesso',count(log.wins),1],['Investigador',count(log.docs),23],['Todos a salvo',count(log.people),23],['Engenheiro',total,207],['Mecânico',count(log.tools),4],['Arquivista',Object.keys(log.extra).filter(k=>k.startsWith('S')).length,10],['Sem fim',log.extra.streak||0,10],['Quatro destinos',count(log.ends),4]]
  modal('CONQUISTAS',rows.map(([s,a,b])=>(a>=b?'★ ':'◇ ')+s+' · '+Math.min(a,b)+'/'+b).join('<br>'),[['Voltar',extras]])
 }

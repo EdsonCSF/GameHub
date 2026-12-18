@@ -3,7 +3,10 @@ function ambient(a,X,Y){
  if(a===9||a===13)rect(X+8,Y+(time*48)%121,222,2,"#80ffff55")
  if(a===11)for(let i=1;i<16;i++)rect(X+20+(i*73)%195,Y+116-(time*53+i*47)%110,2,3,"#ffd768")
  if(a===14||a===15){g.save();g.globalAlpha=.14+.11*Math.sin(t);g.fillStyle=a===14?cyan:"#ff124a";g.beginPath();g.arc(X+120,Y+64,31+Math.sin(t)*6,0,7);g.fill();g.restore()}
- if(a==8){g.save();g.translate(X+153,Y+66);g.rotate(t);for(let i=0;i<6;i++){g.rotate(Math.PI/3);rect(4,-4,28,8,'#45b5ca90')}g.restore()}
+ if(a===8){
+  g.save();g.translate(X+165,Y+88);g.scale(1,1.05);g.beginPath();g.arc(0,0,23,0,7);g.clip();g.rotate(t)
+  g.drawImage(imgs[9],306,62,102,102,-23.5,-23.5,47,47);g.restore()
+ }
  for(let i=0;i<7;i++){
  let f=(t*.35+i/7)%1
  if(a==5||a==8){g.fillStyle='rgba(225,245,255,'+(.12*(1-f))+')';g.beginPath();g.arc(X+36+8*Math.sin(i+t),Y+110-60*f,3+10*f,0,7);g.fill()}

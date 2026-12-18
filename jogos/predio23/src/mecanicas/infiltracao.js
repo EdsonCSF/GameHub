@@ -1,12 +1,12 @@
 function setupMission(){
- const free=board.filter(id=>id>=0&&id!==8&&id!==terminal&&!guards.includes(id)&&!chips.includes(id))
+ const free=board.filter(id=>id>=0&&id!==lift&&id!==8&&id!==terminal&&!guards.includes(id)&&!chips.includes(id))
  documentRoom=sector===1?free[0]:-1
  workerRoom=sector===2?free.at(-1):-1
  found=rescued=false;silent=true;bait=log.tools.decoy?2:1;pulse=null;landing=0
  laser=level>=8&&sector?chips.at(-1):-1
 }
 function targetRoom(){
- return !found&&documentRoom>=0?documentRoom:!rescued&&workerRoom>=0?workerRoom:chips[0]??(power&&terminal>=0?terminal:board[3])
+ return !found&&documentRoom>=0?documentRoom:!rescued&&workerRoom>=0?workerRoom:chips[0]??(power&&terminal>=0?terminal:lift)
 }
 function noise(id,pos,range){
  const i=board.indexOf(id)
@@ -25,7 +25,7 @@ function lure(){
 function missionTick(){
  if(Math.abs(x-120)<26){
   if(p===documentRoom&&!found){found=true;beep(700)}
-  if(p===workerRoom&&!rescued){rescued=true;beep(960)}
+  if(p===workerRoom&&!rescued){rescued=true;emp=1;beep(960)}
  }
  if(j>0)landing=-1
  else if(landing<0){landing=time+.14;if(!log.tools.boots)noise(p,x,1)}
@@ -33,8 +33,10 @@ function missionTick(){
 function props(id,X,Y){
  if(id===documentRoom&&!found||id===workerRoom&&!rescued){
   const doc=id===documentRoom
-  rect(X+97,Y+56,46,47,'#03182eeb',cyan)
-  txt(doc?'DOC':'SOS',X+120,Y+80,19,cyan)
+  rect(X+77,Y+30,86,24,'#03182eeb',cyan)
+  txt(doc?'ARQUIVO':'AJUDA',X+120,Y+42,15,cyan)
+  if(!doc)char(5,X+120,Y+124,-1)
+  icon(doc?1:2,X+(doc?120:150),Y+78,43)
  }
  if(id===laser&&power&&time>=frozen){
   rect(X+66,Y+78,108,3,'#ff405b')

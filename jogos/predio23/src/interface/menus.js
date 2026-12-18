@@ -3,10 +3,10 @@ function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:
 function menu(){show('menu');draw(performance.now())}
 function select(){floors(Math.min(20,Math.floor(Math.floor(nextId()/3)/5)*5))}
 function resume(){show('play')}
-function pause(){drag=null;modal('PAUSA • '+level,'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Reiniciar',again],['Ajustes',()=>options(pause)],['Menu',menu]])}
+function pause(){drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Reiniciar',again],['Ajustes',()=>options(pause)],['Sair do andar',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Sair',menu]])]])}
 function options(ret){
  const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.9.0',[['Voltar',()=>options(ret)]])]])
+ modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.10.0',[['Voltar',()=>options(ret)]])]])
 }
 let floorPage=0
 let born=0; function floors(page){born=performance.now();
@@ -14,9 +14,9 @@ let born=0; function floors(page){born=performance.now();
  let s='',opts=[['Voltar',menu]]
  for(let n=Math.min(23,page+5);n>page;n--){
  let open=unlocked(n),label=String(n).padStart(2,'0')
- s+='<button class="floor" '+(open?'onclick="if(performance.now()-born>260)sectors('+n+')"':'disabled')+' style="background-position:0 '+(n%3*50)+'%"><b>'+label+' · '+names[n-1]+'</b><span>'+(log.wins[(n-1)*3]?[0,1,2].filter(k=>log.wins[(n-1)*3+k]).length+'/3':open?'JOGAR ›':'BLOQUEADO')+'</span></button>'
+ s+='<button class="floor" '+(open?'onclick="if(performance.now()-born>260)sectors('+n+')"':'disabled')+' style="background-position:0 '+(n%3*50)+'%"><b>'+site(n)+'</b><span>'+(log.wins[(n-1)*3]?[0,1,2].filter(k=>log.wins[(n-1)*3+k]).length+(log.bosses[n]?1:0)+(log.extra['S'+annexId(n)]!=null?1:0)+'/'+(3+Number(!!encounters[n])+Number(!!hasAnnex(n))):open?'JOGAR ›':'BLOQUEADO')+'</span></button>'
  }
- if(page>0)opts.push(['↓ Descer',()=>floors(page-5)])
- if(page<20)opts.push(['↑ Subir',()=>floors(page+5)])
- modal('ANDARES',s,opts)
+ if(page>0)opts.push(['Anteriores',()=>floors(page-5)])
+ if(page<20)opts.push(['Próximos',()=>floors(page+5)])
+ modal('PRÉDIOS • Nova Aurora',s,opts)
 }

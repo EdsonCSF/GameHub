@@ -2,7 +2,7 @@ let crouch=false, cameras=[], terminal=-1, power=true, exposure=0, patrol={}
 function security(){
  crouch=false;power=true;exposure=0;patrol={}
  cameras=level>=4?chips.slice(0,level<10?1:2):[]
- terminal=level>=6?board.find(id=>id>=0&&id!==8&&!guards.includes(id)&&!chips.includes(id)):-1
+ terminal=level>=6?board.find(id=>id>=0&&id!==lift&&id!==8&&!guards.includes(id)&&!chips.includes(id)):-1
  for(const id of guards)patrol[id]={x:120,dir:1,heat:0}
 }
 function beam(id){return 120+74*Math.sin(time*1.45+id)}
@@ -10,10 +10,11 @@ function hidden(){return crouch&&!j&&Math.abs(x-49)<26&&guards.includes(p)}
 function scan(dt){
  if(p===terminal&&power&&Math.abs(x-120)<25){power=false;beep(310,.4)}
  if(time<frozen)return false
- let seen=power&&!crouch&&((cameras.includes(p)&&Math.abs(x-beam(p))<42)||(laser===p&&Math.abs(x-120)<55))
+ let seen=power&&!crouch&&((drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24)||(cameras.includes(p)&&Math.abs(x-beam(p))<42)||(laser===p&&Math.abs(x-120)<55))
  exposure=Math.min(1,Math.max(0,exposure+dt*(seen?(log.tools.shield?1.125:2.25)*[.6,1,1.4][log.difficulty]:-2)))
+ if(exposure>.2)silent=false
  for(let id of guards){
-  let a=patrol[id],dist=x-a.x
+  let a=patrol[id],prev=a.x,dist=x-a.x
   let sees=id===p&&!hidden()&&a.dir*dist>0&&Math.abs(dist)<(crouch?45:114)
   a.heat=Math.max(0,Math.min(1,a.heat+dt*(sees?3:-.75)))
   if(a.heat>.5&&p===id&&!hidden())a.dir=Math.sign(dist)||a.dir
@@ -23,6 +24,7 @@ function scan(dt){
    a.x+=a.dir*Math.min(Math.abs(a.target-a.x),dt*98)
   }else a.x+=a.dir*dt*((48+75*a.heat)*[.72,1,1.25][log.difficulty])
   if(a.x<22||a.x>218){a.dir=a.x<22?1:-1;a.x=Math.max(22,Math.min(218,a.x))}
+  a.walk=(a.walk||0)+Math.abs(prev-a.x)
  }
  if(exposure>=1){beep(74,.45);captured('Agache para atravessar os sensores.');return true}
 }

@@ -27,3 +27,10 @@ article{max-height:98%;overflow:auto;touch-action:pan-y}
 article.workshop{width:95%;padding:2% 1% 2% 37%;background:linear-gradient(90deg,transparent 22%,#071127 41%),url(../assets/interface/oficina.webp) left center/55% 100% no-repeat,#071127;font-size:calc(18 * var(--unit))}
 .workshop button{font-size:.94em}
 .scene{height:calc(186 * var(--unit));margin:.4em auto;background-size:cover;background-position:center;border:2px solid #48d8ec;animation:pop .5s ease-out}
+.entry{display:inline-flex;vertical-align:top;flex-direction:column;align-items:center;width:31%;margin:1%;padding:.55em;background:linear-gradient(#153753,#081c37);border:1px solid #437293;border-radius:.4em;font-size:.89em;min-height:10.4em}
+.entry i,.workshop button i{display:inline-block;width:2.6em;height:2.6em;background:url(../assets/itens/kits.svg) calc(var(--i)*100% / 7) center/800% 100%;vertical-align:middle}
+.entry strong{color:#ffd461}
+.entry b{color:cyan;font-size:1.2em}
+article.workshop button.gear{width:47%;vertical-align:top;min-height:7em;padding:.35em;opacity:1}
+.gear small{display:block;color:#b5d8ed}
+article *{touch-action:pan-y}
