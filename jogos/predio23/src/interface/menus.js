@@ -3,10 +3,10 @@ function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:
 function menu(){show('menu');draw(performance.now())}
 function select(){floors(Math.min(20,Math.floor(Math.floor(nextId()/3)/5)*5))}
 function resume(){show('play')}
-function pause(){drag=null;modal('PAUSA • '+level,'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Reiniciar',()=>play(runId)],['Ajustes',()=>options(pause)],['Menu',menu]])}
+function pause(){drag=null;modal('PAUSA • '+level,'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Reiniciar',again],['Ajustes',()=>options(pause)],['Menu',menu]])}
 function options(ret){
  const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.6.0',[['Voltar',()=>options(ret)]])]])
+ modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.9.0',[['Voltar',()=>options(ret)]])]])
 }
 let floorPage=0
 let born=0; function floors(page){born=performance.now();

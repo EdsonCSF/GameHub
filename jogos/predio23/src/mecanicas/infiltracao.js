@@ -36,7 +36,7 @@ function props(id,X,Y){
   rect(X+97,Y+56,46,47,'#03182eeb',cyan)
   txt(doc?'DOC':'SOS',X+120,Y+80,19,cyan)
  }
- if(id===laser&&power){
+ if(id===laser&&power&&time>=frozen){
   rect(X+66,Y+78,108,3,'#ff405b')
   rect(X+61,Y+73,7,13,'#ff405b')
  }

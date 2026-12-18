@@ -26,3 +26,4 @@ article{max-height:98%;overflow:auto;touch-action:pan-y}
 .floor b{background:#08142be8;padding:.2em}
 article.workshop{width:95%;padding:2% 1% 2% 37%;background:linear-gradient(90deg,transparent 22%,#071127 41%),url(../assets/interface/oficina.webp) left center/55% 100% no-repeat,#071127;font-size:calc(18 * var(--unit))}
 .workshop button{font-size:.94em}
+.scene{height:calc(186 * var(--unit));margin:.4em auto;background-size:cover;background-position:center;border:2px solid #48d8ec;animation:pop .5s ease-out}

@@ -61,7 +61,7 @@ function ending(){
  ['Desligar',()=>close('Desligamento','Lia abre as saídas de emergência. Nico corta a energia e a torre fica em silêncio.')],
  ['Divulgar',count(log.docs)==23?()=>close('A verdade','PIP transmite as provas. ÍRIS libera os bloqueios. A cidade ouve as vozes que a Vértice apagou.'):null]])
 }
-function finish(){
+function finish(){if(special)return extraFinish();
  const old=log.wins[runId],stars=1+Number(silent)+Number(moves<=level+6)
  if(!old)log.parts++
  log.wins[runId]={stars:Math.max(stars,old?.stars||0),moves:Math.min(moves,old?.moves??Infinity)}
