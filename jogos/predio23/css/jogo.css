@@ -20,3 +20,9 @@ canvas{height:100%}
 #panel{background:#020620c9}
 footer{position:absolute;bottom:0;width:100%;padding:.52em 0;background:#02091af5;text-align:center;color:#daeaff;font:600 calc(16 * var(--unit)) Arial;border-top:1px solid #23728c}
 footer a,footer b{color:#58fff5}
+.stars{color:#ffcf43;display:inline-block;font-size:1.7em;animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.25);opacity:0}}
+article{max-height:98%;overflow:auto;touch-action:pan-y}
+.floor b{background:#08142be8;padding:.2em}
+article.workshop{width:95%;padding:2% 1% 2% 37%;background:linear-gradient(90deg,transparent 22%,#071127 41%),url(../assets/interface/oficina.webp) left center/55% 100% no-repeat,#071127;font-size:calc(18 * var(--unit))}
+.workshop button{font-size:.94em}

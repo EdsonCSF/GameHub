@@ -13,7 +13,7 @@ const temas = [
 let decor=[]
 function distribuir(){
  const [inicio,nome,pool]=temas.filter(([n])=>level>=n).pop()
- let seed=level*937
+ let seed=level*937+sector*97
  function shuffle(list){
   for(let i=list.length-1;i>0;i--){
    seed=(seed*16807)%2147483647

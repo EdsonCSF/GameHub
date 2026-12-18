@@ -1,0 +1,49 @@
+function setupMission(){
+ const free=board.filter(id=>id>=0&&id!==8&&id!==terminal&&!guards.includes(id)&&!chips.includes(id))
+ documentRoom=sector===1?free[0]:-1
+ workerRoom=sector===2?free.at(-1):-1
+ found=rescued=false;silent=true;bait=log.tools.decoy?2:1;pulse=null;landing=0
+ laser=level>=8&&sector?chips.at(-1):-1
+}
+function targetRoom(){
+ return !found&&documentRoom>=0?documentRoom:!rescued&&workerRoom>=0?workerRoom:chips[0]??(power&&terminal>=0?terminal:board[3])
+}
+function noise(id,pos,range){
+ const i=board.indexOf(id)
+ pulse={id,pos,end:time+.5}
+ for(const guard of guards){
+  const k=board.indexOf(guard),a=patrol[guard]
+  if(Math.abs((i>>2)-(k>>2))+Math.abs(i%4-k%4)>range)continue
+  a.target=i%4===k%4?pos:i%4<k%4?28:212
+  a.listen=time+1+range*.65
+ }
+}
+function lure(){
+ if(!bait||mode!=='play'||slide)return
+ bait--;noise(p,face>0?222:18,2);beep(1220,.24)
+}
+function missionTick(){
+ if(Math.abs(x-120)<26){
+  if(p===documentRoom&&!found){found=true;beep(700)}
+  if(p===workerRoom&&!rescued){rescued=true;beep(960)}
+ }
+ if(j>0)landing=-1
+ else if(landing<0){landing=time+.14;if(!log.tools.boots)noise(p,x,1)}
+}
+function props(id,X,Y){
+ if(id===documentRoom&&!found||id===workerRoom&&!rescued){
+  const doc=id===documentRoom
+  rect(X+97,Y+56,46,47,'#03182eeb',cyan)
+  txt(doc?'DOC':'SOS',X+120,Y+80,19,cyan)
+ }
+ if(id===laser&&power){
+  rect(X+66,Y+78,108,3,'#ff405b')
+  rect(X+61,Y+73,7,13,'#ff405b')
+ }
+ if(pulse?.id===id&&pulse.end>time){
+  g.strokeStyle=gold;g.beginPath();g.arc(X+pulse.pos,Y+89,8+(pulse.end-time)*52,0,7);g.stroke()
+ }
+ if(log.tools.pip&&mode==='edit'&&id===targetRoom()){
+  rect(X+83,Y+7,74,24,'#062536',gold);txt('PIP ▼',X+120,Y+19,16,gold)
+ }
+}
