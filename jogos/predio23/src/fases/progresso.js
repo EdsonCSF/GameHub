@@ -46,8 +46,8 @@ function save(){
 }
 function sectors(n){
  const id=(n-1)*3
- modal(site(n),'1º → 2º '+(annexId(n)?hasAnnex(n)?'→ 2S opcional ':'→ ? ':'')+'→ 3º '+(encounters[n]?'→ 4º ':'')+'→ rua<br>★ Concluir · ★ Sem alerta · ★ Dentro da meta de movimentos',
- [0,1,2].map(k=>[(k+1)+'º '+floorName(k)+' · '+limit(n,k)+' mov. '+('★'.repeat(log.wins[id+k]?.stars||0)),!k||log.wins[id+k-1]?()=>play(id+k):null]).concat(hasAnnex(n)?[['2S • Secreto',()=>startHidden(n)]]:[],encounters[n]?[['4º '+encounters[n][0],log.wins[id+2]?()=>startBoss(n):null]]:[],[['Voltar',city]]))
+ modal(site(n),floorAt(n,0)+' → '+floorAt(n,1)+' '+(annexId(n)?hasAnnex(n)?'→ 2S opcional ':'→ ? ':'')+'→ '+floorAt(n,2)+' '+(encounters[n]?'→ Térreo ':'')+'→ rua<br>★ Concluir · ★ Sem alerta · ★ Dentro da meta de movimentos',
+ [0,1,2].map(k=>[floorAt(n,k)+' '+floorName(k)+' · '+limit(n,k)+' mov. '+('★'.repeat(log.wins[id+k]?.stars||0)),!k||log.wins[id+k-1]?()=>play(id+k):null]).concat(hasAnnex(n)?[['2S • Secreto',()=>startHidden(n)]]:[],encounters[n]?[['Térreo · '+encounters[n][0],log.wins[id+2]?()=>startBoss(n):null]]:[],[['Voltar',city]]))
 }
 function workshop(ret=menu){
  const tools=[['pip',2,'PIP','Localiza a próxima sala no M-23'],['boots',3,'Botas','Abafam passos e quedas'],['decoy',4,'Isca dupla','Duas distrações por andar'],['shield',5,'Blindagem','Dobra a tolerância aos sensores']]
@@ -62,7 +62,7 @@ function workshop(ret=menu){
 }
  
 function archive(ret,n=1){
- modal('DOSSIÊ • '+count(log.docs)+'/23 · Resgates '+count(log.people)+'/23',site(n)+' · '+(log.people[n]?'Técnico salvo':'Sem resgate')+'<br>'+(log.docs[n]?reports[n-1]:'Recupere a prova no 2º andar.')+'<br>Finais '+count(log.ends)+'/4',[['◀',n>1?()=>archive(ret,n-1):null],['Voltar',ret],['▶',n<23?()=>archive(ret,n+1):null]])
+ modal('DOSSIÊ • '+count(log.docs)+'/23 · Resgates '+count(log.people)+'/23',site(n)+' · '+(log.people[n]?'Técnico salvo':'Sem resgate')+'<br>'+(log.docs[n]?reports[n-1]:'Recupere a prova na investigação.')+'<br>Finais '+count(log.ends)+'/4',[['◀',n>1?()=>archive(ret,n-1):null],['Voltar',ret],['▶',n<23?()=>archive(ret,n+1):null]])
 }
 function ending(){
  const close=(title,text)=>{log.ends[title]=1;save();cut(title,'Lia',text,3,()=>archive(menu,23),'Dossiê')}
@@ -81,5 +81,5 @@ function finish(){if(annex()||special?.type==='boss')return additionalWin();if(s
  if(sector===0){best[level]=log.wins[runId].moves;medals[level]=log.wins[runId].stars;if(slot===1)try{localStorage.predio23=JSON.stringify(best);localStorage.p23medals=JSON.stringify(medals)}catch{}}
  const ok=save()
  beep(960,.4)
- modal(place(runId),'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do 4º andar.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Subir ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
+ modal(place(runId),'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do térreo.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Descer ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
 }

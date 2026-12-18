@@ -27,7 +27,7 @@ function expanded(){
  }
  if(duel){
   const [name,art,who,line]=encounters[duel]
-  story(here()+' • '+name,art,who,line+({7:' Agache sob os feixes e passe pela escuta.',11:' Salte ou use EMP.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
+  story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use EMP.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
  }
  if(special){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])
@@ -46,9 +46,9 @@ function goal(){
 function events(dt){
  if(duel===19&&time>=deadline){modal('COLAPSO','A torre cedeu. Recolha cartões para ganhar tempo.',[['Repetir',again],['Menu',menu]]);return true}
  if(!marks.length)return
- const at=marks[phase]===p&&Math.abs(x-120)<31&&!j
+ const at=!hidden()&&marks[phase]===p&&Math.abs(x-120)<31&&!j
  if(duel===11){
-  if(board[11]===marks[0]&&p!==marks[0]){marks=[];beep(210)}
+  if(board[3]===marks[0]&&p!==marks[0]){marks=[];beep(210)}
   return
  }
  if(duel===22){
@@ -91,15 +91,15 @@ function extraFinish(){
  if(special.type==='infinite')rec.streak=Math.max(rec.streak||0,special.n)
  else if(special.type!=='lab')rec[key]=Math.min(rec[key]??Infinity,moves)
  save()
- const next=special.type==='infinite'?['Subir',()=>endless(special.n+1,special.seed+991)]:['Repetir',again]
+ const next=special.type==='infinite'?['Descer',()=>endless(special.n+1,special.seed+991)]:['Repetir',again]
  modal(extraTitle(),'Concluído em '+moves+' movimentos · '+Math.floor(time)+' s',[next,['Extras',extras],['Menu',menu]])
 }
 function endless(n=1,seed=Math.floor(Math.random()*900000)){start(Math.min(23,3+n),n%3,{type:'infinite',n,seed})}
 function secrets(){
- modal('ARQUIVOS OCULTOS','Após decifrar, volte à sala inicial marcada 2S. Conclua o 2º andar para salvar. '+secretsWon()+'/10',Array.from({length:10},(_,i)=>['P'+annexes[i]+' • 2S'+(log.extra['S'+(i+1)]!=null?' ✓':''),hasAnnex(annexes[i])?()=>startHidden(annexes[i]):null]).concat([['Voltar',extras]]))
+ modal('ARQUIVOS OCULTOS','Após decifrar, volte à sala inicial marcada 2S. Conclua a investigação para salvar. '+secretsWon()+'/10',Array.from({length:10},(_,i)=>['P'+annexes[i]+' • 2S'+(log.extra['S'+(i+1)]!=null?' ✓':''),hasAnnex(annexes[i])?()=>startHidden(annexes[i]):null]).concat([['Voltar',extras]]))
 }
 function lab(){
- modal('TREINO • CONFRONTOS','Vença o 4º andar de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
+ modal('TREINO • CONFRONTOS','Vença o chefe no térreo de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
 }
 function extras(){
  let d=dayKey(),seed=Number(d.replaceAll('-',''))

@@ -6,14 +6,21 @@ const kit=new Image()
 kit.src='assets/itens/kits.svg'
 imgs.push(kit)
 function icon(i,X,Y,w=40){g.drawImage(kit,i*40,0,40,40,X-w/2,Y-w/2,w,w)}
+function duelSafeLift(){
+ const preferred=level===3||level===5?[2,1,0]:level===11&&fighting()?[0,1,2]:[3,2,1,0]
+ return preferred.find(i=>board[i]>=0)
+}
+let arrival=0
 function prepareAccess(seed){
- lift=runId===0?3:[3,4,0,7,1,2][(runId+seed)%6]
+ arrival=.85
+ lift=duelSafeLift()
  if(board[lift]<0)lift=lift===3?0:3
  used=opening=0;decoded=false
 }
 function equipment(){
  required=chips.length
  drone=level>=2&&(sector===1||level>=5)?chips.at(-1):-1
+ if(cameras.includes(drone))drone=board.find(id=>id>=0&&id!==lift&&id!==8&&id!==terminal&&!cameras.includes(id)&&!guards.includes(id))??-1
  relay=level>=2&&sector===0?board.find(a=>a>=0&&a!==8&&a!==lift&&a!==terminal&&!chips.includes(a)&&!guards.includes(a)):-1
 }
 function allowed(i,b=board.indexOf(-1)){
@@ -58,7 +65,7 @@ function elevator(X,Y){
   g.restore()
  }
  rect(-53,-118,106,23,'#040f23',light)
- txt(toStreet()?'↓ RUA':'▲ ELEV.',0,-106,17,light)
+ txt(toStreet()?'↓ RUA':'▼ ELEV.',0,-106,17,light)
  rect(-44,-3,88,3,light)
  rect(60,-66,29,38,'#061325',light)
  txt(used+'/'+required,74,-47,13,light)
@@ -83,16 +90,16 @@ function bag(){
  ['Retomar',()=>show(ret)],...(found&&!decoded?[['Decifrar',()=>{decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()}]]:[]),['Oficina',()=>workshop(()=>show(ret))],['Coleção',()=>archive(()=>show(ret),level)]])
 }
 const floorName=k=>['Acesso','Investigação','Resgate'][k]
-const place=id=>site(1+Math.floor(id/3))+' · '+(id%3+1)+'º andar'
+const place=id=>site(1+Math.floor(id/3))+' · '+floorAt(1+Math.floor(id/3),id%3)
 let tripStart=0
 function transit(dest=''){
  if(level===23&&fighting())return ending()
  route=dest||(sector===2&&!fighting()&&encounters[level]?'boss':'next')
  show('trip');tripStart=performance.now()
 }
-function destination(){return route==='secret'?'2S':route==='boss'?'4º':(sector+2)+'º'}
+function destination(){return route==='secret'?'2S':route==='boss'?'Térreo':floorAt(level,sector+1)}
 function journey(t){
- const street=toStreet(),elapsed=t-tripStart,u=Math.max(0,Math.min(1,(elapsed-(street?1200:0))/2200)),f=u*u*(3-2*u)
+ const street=toStreet(),elapsed=t-tripStart,u=Math.max(0,Math.min(1,elapsed/2400)),f=u*u*(3-2*u)
  rect(0,0,960,530,'#040f24')
  if(street){
   g.drawImage(imgs[0],620,75,1000,400,0,0,960,340)
@@ -111,39 +118,57 @@ function journey(t){
   }
   rain(t);rect(0,366,960,38,'#162442')
   for(let a=220;a<750;a+=50)rect(a,381,28,4,gold)
-  if(elapsed<1200){
-   const step=Math.floor(elapsed/100)
-   rect(95,164,90,197,'#081a2a')
-   for(let i=0;i<12;i++)rect(105+i*5,188+i*16,15,4,gold)
-   char(1,108+step*5,188+step*16,1,null,step*7)
-  }else char(u<1?1:3,140+680*f,367,1,null,680*f)
-  txt((elapsed<1200?'ESCADA DE EMERGÊNCIA  •  ':'RUA  •  ')+site(level)+'  →  '+site(level+1),480,55,26,cyan)
- }else{
-  g.drawImage(imgs[1],0,0,960,404)
-  rect(0,0,960,410,'#030d20cf')
-  rect(230,23,500,380,'#172842','#839abb')
-  rect(252,85,456,310,'#07152b',cyan)
-  for(let i=0;i<6;i++)rect(255,88+(i*50+f*300)%300,450,4,'#284766')
-  rect(256,91,448,300,'#081328ce')
-  rect(268,257,425,8,'#8fa3bf')
-  g.save();g.translate(480,390);g.scale(3.3,3.3);char(3,0,0,1);g.restore()
-  for(let s of [-1,1]){
-   let w=Math.min(1,Math.sin(Math.PI*u)*2.5)*224
-   if(w>0){g.save();g.translate(480,0);g.scale(s,1);g.beginPath();g.rect(224-w,90,w,300);g.clip()
-   let dx=224-w
-   let metal=g.createLinearGradient(dx,0,dx+224,0)
-   ;['#283657','#6a88a6','#344469','#536385','#121f3d'].forEach((c,i)=>metal.addColorStop(i/4,c))
-   rect(dx,90,224,300,metal,'#0c1228');rect(dx+6,95,4,290,cyan)
-   rect(dx+35,125,160,121,'#15283f','#9bbacf')
-   for(let a=0;a<5;a++)rect(dx+39,128+a*24,152,3,'#60788b')
-   rect(dx+36,265,158,7,gold);rect(dx+35,361,162,5,'#181c37');g.restore()}
+  char(u<1?1:3,140+680*f,367,1,null,680*f)
+  txt('RUA  •  '+site(level)+'  →  '+site(level+1),480,55,26,cyan)
+  if(u===1){
+   const h=Math.min(1,(elapsed-2400)/850)
+   rect(795,310-114*h,50,56,'#132647',cyan)
+   txt('▲',820,337-114*h,22,cyan)
+   rect(0,0,960,410,'rgba(2,9,27,'+h+')')
   }
-  rect(260,33,440,43,'#061327')
-  const stop=f<.6?floorCode():destination()
-  txt('▲  '+stop+'  •  '+(stop==='2S'?'Secreto':stop==='4º'?'Chefe':floorName(parseInt(stop)-1)),480,55,23,cyan)
-  const stops=[...(encounters[level]?['4º']:[]),'3º',...(hasAnnex(level)?['2S']:[]),'2º','1º']
-  stops.forEach((s,i)=>{let active=s===stop;rect(768,84+i*62,60,52,active?'#075263':'#09162e',active?cyan:'#596980');txt(s,798,110+i*62,21,active?cyan:'white')})
+ }else{
+  const phase=(start,len)=>Math.min(1,Math.max(0,(elapsed-start)/len))
+  const walk=phase(0,760),close=phase(760,410),ride=phase(1170,1140),open=phase(2310,390),out=phase(2700,650)
+  const travel=ride*ride*(3-2*ride)
+  g.drawImage(imgs[3],0,0,960,410)
+  rect(0,0,960,410,'#050e22cc')
+  for(let i=0;i<9;i++){
+   const y=(i*58+522-travel*464)%522-58
+   rect(0,y,960,6,'#385373')
+   rect(0,y+7,960,2,'#111f3b')
+   for(let xx of [164,760])rect(xx,y+16,9,26,cyan)
+  }
+  rect(296,28,368,369,'#172c44','#718ba0')
+  rect(310,40,340,54,'#040e1e',cyan)
+  txt('▼  '+(ride<.52?floorCode():destination()),480,67,27,cyan)
+  g.drawImage(imgs[10],326,104,308,277)
+  rect(326,104,308,277,'#061124a8')
+  rect(0,381,960,29,'#0b1a2e')
+  rect(317,381,326,5,open>0?cyan:gold)
+  if(close<1||open>0){
+   g.save();g.translate(180+300*walk+317*out,381);g.scale(2.25,2.25)
+   char(walk<1||out>0?1:3,0,0,1,null,145*(walk+out));g.restore()
+  }
+  const width=154*(close-open)
+  if(width>0)for(let s of [-1,1]){
+   g.save();g.translate(480,104);g.scale(s,1)
+   const grad=g.createLinearGradient(0,0,154,0)
+   ;['#293449','#65778d','#263c5c','#344662'].forEach((color,i)=>grad.addColorStop(i/3,color))
+   rect(154-width,0,width,277,grad,'#081324')
+   rect(154-width,2,3,273,cyan)
+   g.restore()
+  }
+  if(ride>0&&ride<1)for(let i=0;i<3;i++)txt('▼',480,161+43*i,25,Math.floor(ride*9)%3===i?cyan:'#1d3049')
  }
- txt(street?'Destino • '+place(runId+1):site(level)+'   •   Elevador   '+floorCode()+' → '+destination(),480,429,22,gold)
- btn(u<1?'Pular viagem':street?'Entrar no prédio':'Sair do elevador',325,458,310,56,leaveFloor,true)
+ txt(street?'Elevador de acesso  •  '+place(runId+1):site(level)+'  •  '+floorCode()+'  ↓  '+destination(),480,435,22,gold)
+ if(elapsed>=(street?3250:3350))return leaveFloor()
+ btn('Pular animação',340,463,280,53,leaveFloor)
+}
+function enterRoom(X,Y){
+ const u=1-arrival/.85, gap=Math.min(1,u*4,4*(1-u))*32
+ g.save();g.beginPath();g.rect(X,Y,240,125);g.clip()
+ rect(X,Y+32,68,93,'#08142a',cyan)
+ for(let i=0;i<2;i++)rect(X+2+i*(32+gap),Y+34,32-gap,90,'#354e72')
+ char(1,X-20+83*Math.min(1,u*1.22),Y+125,1,null,74*u)
+ g.restore()
 }

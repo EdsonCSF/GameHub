@@ -23,17 +23,20 @@ function staff(ret){
 function styleNico(){
  modal('ARMÁRIO','Uniforme de serviço', ['Original','Gelo','Cobre','Violeta'].map((s,i)=>[s,()=>{log.color=i;save();menu()}]).concat([['Voltar',extras]]))
 }
-function city(){
- modal('NOVA AURORA','Selecione um prédio para ver os andares.',sites.map((s,i)=>[site(i+1),unlocked(i+1)?()=>sectors(i+1):null]).concat([['Voltar',menu]]))
+let districtPage=0
+function city(page=districtPage){
+ districtPage=typeof page==='number'?page:districtPage
+ const firstCity=districtPage*8
+ modal('NOVA AURORA','Página '+(districtPage+1)+'/3 · Escolha o prédio',sites.map((s,i)=>[site(i+1),unlocked(i+1)?()=>sectors(i+1):null]).slice(firstCity,firstCity+8).concat([['◀',districtPage?()=>city(districtPage-1):null],['Voltar',menu],['▶',districtPage<2?()=>city(districtPage+1):null]]))
  panel.firstChild.classList.add('city')
- sites.forEach((s,i)=>{
-  let b=panel.querySelectorAll('button')[i]
+ sites.slice(firstCity,firstCity+8).forEach((s,j)=>{let i=firstCity+j
+  let b=panel.querySelectorAll('button')[j]
   b.style.background='linear-gradient(0deg,#020921 8%,transparent),url('+imgs[1+i%9].src+') center/cover'
   b.style.borderColor=palettes[i];b.textContent+=(log.bosses[i+1]?' ★':log.wins[i*3+2]?' ✓':'')
  })
 }
 function briefing(){
- const lines={2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','Deixei uma cópia do registro no Arquivo. A segurança escuta nossos passos.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Abra Ações no manipulador.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
+ const lines={3:['Otávio','Use ESCONDER junto ao armário azul. Espere o guarda passar e toque em SAIR. Pular não evita a captura.'],2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','A câmera vê mesmo agachado. Use EMP ou M-23 → Ações → Fumaça. Sob o drone, agache.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Abra Ações no manipulador.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
  const [who,line]=lines[level]||['PIP','Leitura dos módulos concluída.']
  const msg=job.code.split('').map((s,i)=>(i+1)+'. '+ops[s].join(' · ')).join('<br>')
  story(here(),['arquivo','seguranca','laboratorio','oficina','servidores'][level%5],who,(sector===0?line+'<br>':'')+msg+'<br>Depois · '+hint(),resume)
@@ -89,9 +92,9 @@ function gamepad(){
  const tap=i=>now[i]&&!padState[i]
  if(mode==='play'){
  for(const [i,k] of [[14,'l'],[15,'r']]){if(now[i])keys[k]=1;else if(padState[i])delete keys[k]}
- for(const [i,k] of [[0,'jump'],[1,'duck'],[2,'bait'],[3,'q'],[9,'pause'],[8,'bag']])if(tap(i))action(k)
+ for(const [i,k] of [[0,'jump'],[1,'duck'],[2,'bait'],[3,'q'],[9,'pause'],[8,'bag']])if(tap(i))action(k==='duck'&&(hidden()||atLocker())?'locker':k)
  }else if(mode==='edit'){
- cursor=(cursor+12+(tap(14)?-1:tap(15)?1:tap(12)?-4:tap(13)?4:0))%12
+ cursor=(cursor+12+(tap(14)?-1:tap(15)?1:tap(12)?4:tap(13)?-4:0))%12
  if(tap(0))shift(cursor);if(tap(3))m23();if(tap(2))actions()
  }else if(mode==='modal'){
  const buttons=[...panel.querySelectorAll('button:enabled')]

@@ -53,3 +53,10 @@ button:focus-visible{outline:3px solid gold}
 .crew{position:absolute;left:1%;top:4%;width:34%;display:grid;gap:.28em;padding:.6em;background:linear-gradient(#020b20d9,#020b2044);filter:brightness(var(--light))}
 .crew strong{color:#75fff8}
 .crew button{margin:0;background:#051828da}
+#panel{padding:calc(49 * var(--unit)) 0 calc(5 * var(--unit))}
+#panel article{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#47e4e4 #071329}
+#panel article,#panel article *{touch-action:none}
+#panel button:disabled{pointer-events:none}
+.quickBack{position:absolute;top:0;left:1%;font-size:calc(19 * var(--unit));padding:.42em .9em;color:#8ffff6;border-color:#38edff;z-index:4}
+.city button{height:3.6em;width:23%;padding:.15em}
+.city button:nth-last-child(-n+3){height:2.35em}

@@ -8,8 +8,9 @@ const secretsWon=()=>annexes.filter(n=>log.extra['S'+annexId(n)]!=null).length
 const fighting=()=>special?.type==='boss'||special?.type==='lab'
 const annex=()=>special?.type==='secret'
 const toStreet=()=>fighting()||sector===2&&!encounters[level]
-const floorCode=()=>fighting()?'4º':annex()?'2S':(sector+1)+'º'
-const here=()=>site(level)+' · '+floorCode()+' andar'
+const floorAt=(n,k)=>{const h=2+Number(!!encounters[n])-k;return h?h+'º':'Térreo'}
+const floorCode=()=>fighting()?'Térreo':annex()?'2S':floorAt(level,sector)
+const here=()=>site(level)+' · '+floorCode()
 const startBoss=n=>start(n,2,{type:'boss',seed:800+n})
 const startHidden=n=>start(n,1,{type:'secret',n:annexId(n),seed:4701+151*annexId(n)})
 const pendingBoss=id=>id%3===2&&log.wins[id]&&encounters[(id+1)/3]&&!log.bosses[(id+1)/3]
@@ -45,5 +46,5 @@ function additionalWin(){
  else log.extra[key]=Math.min(moves,log.extra[key]??Infinity)
  if(first)log.parts+=boss?2:3
  save()
- modal(here(),(boss?encounters[level][0]+' superado':'Canal secreto restaurado · '+secretsWon()+'/10')+'<br>'+(first?(boss?'+2 peças':'+3 peças'):'Concluído')+' · '+moves+' movimentos<br>'+(boss?'Revanche liberada.':'3 canais · isca extra / 5 · final de evacuação / 10 · segunda troca'),[[boss?level===23?'Decidir':'Ir para a rua':'Subir ao 3º',()=>transit()],['Repetir',again],['Menu',menu]])
+ modal(here(),(boss?encounters[level][0]+' superado':'Canal secreto restaurado · '+secretsWon()+'/10')+'<br>'+(first?(boss?'+2 peças':'+3 peças'):'Concluído')+' · '+moves+' movimentos<br>'+(boss?'Revanche liberada.':'3 canais · isca extra / 5 · final de evacuação / 10 · segunda troca'),[[boss?level===23?'Decidir':'Ir para a rua':'Descer ao resgate',()=>transit()],['Repetir',again],['Menu',menu]])
 }

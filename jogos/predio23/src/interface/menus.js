@@ -1,12 +1,18 @@
-function modal(title,body,options){mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><p>'+body+'</p></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<240)return;beep();fn()};panel.firstChild.append(b)}}
+function modal(title,body,options){mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><p>'+body+'</p></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<150)return;beep();fn()};panel.firstChild.append(b)}
+ const back=options.find(([s])=>s==='Voltar ao menu')||options.find(([label,fn])=>fn&&['Voltar','Menu','Extras','Voltar ao menu','Retomar'].includes(label))
+ if(back){
+  const bar=document.createElement('button')
+  bar.className='quickBack';bar.textContent='‹ '+back[0];bar.onclick=back[1];panel.append(bar)
+ }
+}
 function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:'predio23'},location.origin);panel.style.display='none';mode=m;keys={};zones=[]}
 function menu(){show('menu');draw(performance.now())}
-function select(){city()}
+function select(){city(Math.floor(nextId()/24))}
 function resume(){show('play')}
-function pause(){drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Reiniciar',again],['Ajustes',()=>options(pause)],['Sair do andar',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Sair',menu]])]])}
+function pause(){drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Reiniciar',again],['Ajustes',()=>options(pause)],['Voltar ao menu',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Voltar ao menu',menu]])]])}
 function options(ret){
  const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.20.0',[['Voltar',()=>options(ret)]])]])
+ modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.21.0',[['Voltar',()=>options(ret)]])]])
 }
 let floorPage=0
 let born=0; function floors(page){born=performance.now();
@@ -20,3 +26,24 @@ let born=0; function floors(page){born=performance.now();
  if(page<20)opts.push(['Próximos',()=>floors(page+5)])
  modal('PRÉDIOS • Nova Aurora',s,opts)
 }
+
+// Portrait rotates the stage clockwise. Local Y points left.
+let swipe=null,ignoreTap=0
+panel.addEventListener('pointerdown',e=>{
+ const box=panel.firstChild
+ if(e.pointerType==='mouse'||!box||box.scrollHeight<=box.clientHeight||!box.contains(e.target))return
+ swipe={box,id:e.pointerId,start:rotated?-e.clientX:e.clientY,top:box.scrollTop}
+},true)
+panel.addEventListener('pointermove',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return
+ const dy=(rotated?-e.clientX:e.clientY)-swipe.start
+ if(!swipe.drag&&Math.abs(dy)<6)return
+ if(!swipe.drag){swipe.drag=true;panel.setPointerCapture(e.pointerId)}
+ swipe.box.scrollTop=swipe.top-dy
+},true)
+for(const type of ['pointerup','pointercancel'])panel.addEventListener(type,e=>{
+ if(swipe?.id===e.pointerId){if(swipe.drag)ignoreTap=performance.now()+220;swipe=null}
+},true)
+panel.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<ignoreTap){e.preventDefault();e.stopImmediatePropagation()}
+},true)

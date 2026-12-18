@@ -51,11 +51,11 @@ function adjacent(a,b){
 }
 function districtTick(dt){ threatTick(dt)
  if(job.program&&time>=job.program.when){let i=board.indexOf(job.program.id);job.program=null;if(allowed(i)){shift(i);return}}
- const a=target(),b=outlet(),near=p===a&&Math.abs(x-120)<34
+ const a=target(),b=outlet(),near=!hidden()&&p===a&&Math.abs(x-120)<34
  job.dwell=near&&!keys.l&&!keys.r?job.dwell+dt:0
  let k=op()
  if(k==='V'&&near&&crouch){p=b;x=120;inv=1;completeOp()}
- else if(({A:job.dwell>=1,C:near&&crouch,B:job.dwell>=3,E:near&&!power,T:near&&j>20,L:adjacent(a,b),M:board.indexOf(a)>=8,R:reverseId===a,F:lockId===a,H:near&&(warm()||time<frozen),G:near&&warm()})[k])completeOp()
+ else if(({A:job.dwell>=1,C:near&&crouch,B:job.dwell>=3,E:near&&!power,T:near&&j>20,L:adjacent(a,b),M:board.indexOf(a)<4,R:reverseId===a,F:lockId===a,H:near&&(warm()||time<frozen),G:near&&warm()})[k])completeOp()
  if(near&&k==='H'&&!warm()&&time>=frozen&&!j)exposure=Math.min(1,exposure+dt*3)
  if((duel===15||duel===23||level===21)&&time>=autoAt){
   const hole=board.indexOf(-1),i=board.findIndex((id,i)=>id!==p&&id!==lockId&&allowed(i,hole))
@@ -70,7 +70,7 @@ function districtTick(dt){ threatTick(dt)
   zoneTime=time+1
   for(const id of [...guards]){
    let a=patrol[id],i=board.indexOf(id),dir=a.x>197?1:a.x<43?-1:0,dest=board[i+dir]
-   if(!dir||dest==null||dest<0||dest===lift||guards.includes(dest)||!adjacent(id,dest)||id===p)continue
+   if(!dir||dest==null||dest<0||dest===lift||guards.includes(dest)||!adjacent(id,dest)||id===p&&!hidden())continue
    if(dest!==p&&!(a.listen>time)&&level<12)continue
    guards[guards.indexOf(id)]=dest;delete patrol[id];patrol[dest]=a;a.dir=dir;a.x=dir>0?24:216
   }
@@ -105,23 +105,23 @@ function actions(message=''){
  ['Voltar',()=>show('edit')],
  ['Fixar / soltar',p===lift?null:run(()=>lockId=lockId===p?-1:p)],
  ['Inverter polaridade',run(()=>{reverseId=reverseId===p?-1:p;face*=-1;x=240-x})],
- ['Fumaça × '+job.stock,job.stock?run(()=>{job.stock--;smoke=time+5;inv=5}):null],
+ ['Fumaça • 5 s × '+job.stock,job.stock?run(()=>{job.stock--;smoke=time+5;inv=5}):null],
  ['Gancho vertical × '+job.rope,job.rope&&dest>=0?run(()=>{job.rope--;p=dest;inv=1;moves++}):null],
  ['Programar • 3 s',programMove],['Memorizar',()=>{memory=[...board];show('edit')}],
  ['Restaurar',memory?run(()=>{board=memory;memory=null;moves++}):null],
  ['PIP • painel remoto',log.tools.pip&&power&&terminal>=0&&job.battery?run(()=>{power=false;job.battery--}):null],
  ['Ajuda '+Math.min(3,helper+1),()=>assist()]
  ]
- modal('M-23 • '+here(),message||(op()?ops[op()][1]:'Objetivo atual · '+(goal()||hint()))+'<br>Fixar protege a sala de deslocamentos. O gancho leva à sala acima ou desce a partir do topo.',list)
+ modal('M-23 • '+here(),message||(op()?ops[op()][1]:'Objetivo atual · '+(goal()||hint()))+'<br>Fixar protege a sala de deslocamentos. O gancho desce uma sala ou sobe a partir da base.',list)
 }
 function assist(){
  helper=Math.min(3,helper+1)
  const id=op()?target():marks[phase]??(relay>=0&&remaining()?relay:targetRoom())
  const pos=board.indexOf(id)
- modal('AJUDA • '+helper,(op()?ops[op()][1]:goal()||hint())+(helper>1?'<br>Linha '+(1+(pos>>2))+' · coluna '+(pos%4+1):'')+(helper>2?'<br>Use o resgate para ir até o alvo. A medalha de movimentos será perdida.':''),[['Voltar',actions],...(helper===3?[['Resgate',()=>{p=id;x=85;inv=4;moves+=limit(level,sector)+1;charge++;undo=null;resume()}]]:[])])
+ modal('AJUDA • '+helper,(op()?ops[op()][1]:goal()||hint())+(helper>1?'<br>Linha '+(3-(pos>>2))+' · coluna '+(pos%4+1):'')+(helper>2?'<br>Use o resgate para ir até o alvo. A medalha de movimentos será perdida.':''),[['Voltar',actions],...(helper===3?[['Resgate',()=>{p=id;x=85;inv=4;moves+=limit(level,sector)+1;charge++;undo=null;resume()}]]:[])])
 }
 function threatTick(dt){
- if(time<frozen||time<smoke)return
+ if(hidden()||time<frozen||time<smoke)return
  let a=job.ids.at(-1)
  if(level>=10&&p===a&&!hidden()&&!j){
   if(level<=12&&Math.abs(x-120)<25&&(keys.l||keys.r)&&!crouch)exposure+=dt*5
@@ -136,7 +136,7 @@ function threatTick(dt){
  if(duel===11&&marks.length){
   if(p===marks[0]&&j<28&&Math.abs(x-(120+65*Math.sin(time*2)))<28)exposure+=dt*8
  }
- if(duel===7&&power&&marks.includes(p)&&!crouch&&Math.abs(x-beam(p))<36)exposure+=dt*6
+ 
  if(duel===23&&phase===1&&!job.reboot&&marks.length){job.reboot=true;power=true;beep(90)}
  if(duel===19&&time>job.collapse){
   let i=board.findIndex(id=>id>=0&&id!==lift&&id!==p&&id!==lockId&&id!==8)
@@ -146,7 +146,7 @@ function threatTick(dt){
 }
 function threatArt(id,X,Y){
  if(time<frozen)return
- if(duel===7&&power&&marks.includes(id))rect(X+beam(id)-36,Y+28,72,96,'#ff355955')
+ if(duel===7&&power&&time>=smoke&&marks.includes(id))rect(X+beam(id)-36,Y+28,72,96,'#ff355955')
  if(id===job.rubble)for(let k=0;k<6;k++)rect(X+60+k*7,Y+110-k%3*7,10,14+k%3*7,'#976053')
  if(level>=9&&guards.includes(id)){
   let a=patrol[id];g.fillStyle='#fff29333';g.beginPath();g.moveTo(X+a.x,Y+84);let d=X+Math.min(239,Math.max(1,a.x+158*a.dir));g.lineTo(d,Y+58);g.lineTo(d,Y+122);g.fill()
