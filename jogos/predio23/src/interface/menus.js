@@ -1,4 +1,11 @@
 function modal(title,body,options){mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><p>'+body+'</p></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<150)return;beep();fn()};panel.firstChild.append(b)}
+ const box=panel.firstChild
+ requestAnimationFrame(()=>{
+  if(!box.isConnected||box.scrollHeight<=box.clientHeight)return
+  const nav=document.createElement('div');nav.className='navScroll'
+  for(const dir of [-1,1]){const b=document.createElement('button');b.textContent=dir<0?'▲':'▼';b.onclick=()=>box.scrollBy(0,dir*box.clientHeight*.72);nav.append(b)}
+  panel.append(nav)
+ })
  const back=options.find(([s])=>s==='Voltar ao menu')||options.find(([label,fn])=>fn&&['Voltar','Menu','Extras','Voltar ao menu','Retomar'].includes(label))
  if(back){
   const bar=document.createElement('button')
@@ -9,10 +16,10 @@ function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:
 function menu(){show('menu');draw(performance.now())}
 function select(){city(Math.floor(nextId()/24))}
 function resume(){show('play')}
-function pause(){drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Reiniciar',again],['Ajustes',()=>options(pause)],['Voltar ao menu',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Voltar ao menu',menu]])]])}
+function pause(){itemDrag=null;drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],['Mochila',bag],['Guia',()=>manual30(pause)],['Dicas',()=>{kit30.guide=!kit30.guide;resume()}],['Reiniciar',again],['Ajustes',()=>options(pause)],['Voltar ao menu',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Voltar ao menu',menu]])]])}
 function options(ret){
  const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.21.0',[['Voltar',()=>options(ret)]])]])
+ modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Vibração '+(haptic?'ON':'OFF'),change(()=>{haptic=!haptic;saveFX()})],['Reduzir flashes '+(quiet?'ON':'OFF'),change(()=>{quiet=!quiet;saveFX()})],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.30.0',[['Voltar',()=>options(ret)]])]])
 }
 let floorPage=0
 let born=0; function floors(page){born=performance.now();

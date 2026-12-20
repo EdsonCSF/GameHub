@@ -1,5 +1,4 @@
 // Cada letra representa uma operação, na ordem de execução.
-const plans=['//','A/V/A','V/A/V','C/VC/CA','B/CB/VA','E/EA/VE','CA/BC/EC','T/TC/VT','L/LE/CL','AL/LL/BL','MT/ML/CM','R/RA/LR','VR/RB/VE','RL/MR/RR','F/FL/RF','H/HV/FH','G/GH/GC','HE/HL/HF','HV/GV/HG','BR/BL/BM','FC/LG/EF','MR/RG/FM','EL/LRF/RME'].map(s=>s.split('/'))
 const hiddenPlans=['VA','CC','EV','BC','LL','RF','VRV','FM','HGL','MFR']
 const ops={
  A:['ANTENA','Fique parado no centro por 1 s'],
@@ -20,7 +19,7 @@ const team=['Eletricista','Engenheira','Programador','Mecânica','Vigia']
 const trained=i=>Object.keys(log.people).some(n=>(+n-1)%5===i)
 function setupDistrict(){
  lockId=reverseId=-1;memory=null;smoke=helper=zoneTime=0;autoAt=12;trail=[]
- let code=annex()?hiddenPlans[special.n-1]:duel?({7:'C',11:'',15:'F',19:'H',22:'',23:'L'}[duel]):plans[level-1][sector]
+ let code=annex()?hiddenPlans[special.n-1]:duel?({7:'C',11:'',15:'F',19:'H',22:'',23:'L'}[duel]):tower()[1].split('/')[sector]
  if(special?.type==='custom')code=special.code
  const ids=board.filter(i=>i>=0&&i!==lift&&i!==8&&!guards.includes(i)&&i!==terminal)
  job={dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:1+rank('hook'),battery:1+rank('pip2')}
@@ -37,11 +36,14 @@ const target=()=>job.ids[(job.index*2+level+sector)%job.ids.length]
 const outlet=()=>job.ids[(job.index*2+level+sector+1)%job.ids.length]
 const warm=()=>time%5>2.5
 function objective(){
+ if(op()&&'DSWYKP'.includes(op()))return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length
  if(job.program)return 'Automático · '+Math.ceil(job.program.when-time)+' s';if(!op())return ''
  return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length+' · '+['Chegue e pare','Use o duto','Agache','Isca ou espere','Corte a força','Pule','Una à tomada','Desça a carga','M-23 › Ações','M-23 › Ações',warm()?'Passe agora':'Espere',warm()?'Passe agora':'Espere'][Object.keys(ops).indexOf(op())]
 }
 function completeOp(){
  if(!op())return
+ if(op()==='E')kit30.backup=true
+ kit30.energy=Math.min(kit30.max,kit30.energy+1);feedback(24);say('PIP • '+ops[op()][0]+' concluído  +1 ⚡',1350)
  job.index++;job.dwell=0;lockId=-1;undo=null;memory=null;beep(970,.2)
  if(!op())job.dark=false
 }
@@ -53,7 +55,7 @@ function districtTick(dt){ threatTick(dt)
  if(job.program&&time>=job.program.when){let i=board.indexOf(job.program.id);job.program=null;if(allowed(i)){shift(i);return}}
  const a=target(),b=outlet(),near=!hidden()&&p===a&&Math.abs(x-120)<34
  job.dwell=near&&!keys.l&&!keys.r?job.dwell+dt:0
- let k=op()
+ const prevIndex=job.index;tick30(dt);if(job.index!==prevIndex)return;let k=op()
  if(k==='V'&&near&&crouch){p=b;x=120;inv=1;completeOp()}
  else if(({A:job.dwell>=1,C:near&&crouch,B:job.dwell>=3,E:near&&!power,T:near&&j>20,L:adjacent(a,b),M:board.indexOf(a)<4,R:reverseId===a,F:lockId===a,H:near&&(warm()||time<frozen),G:near&&warm()})[k])completeOp()
  if(near&&k==='H'&&!warm()&&time>=frozen&&!j)exposure=Math.min(1,exposure+dt*3)
@@ -162,7 +164,12 @@ function threatArt(id,X,Y){
 }
 // Structural openings remain negative and never accept a module.
 function footprint(){
- if(special||level<3||level>11)return
+ if(special||level<3)return
+ if(level>11){
+  const pattern=[[],[11],[7],[0],[4],[3],[11,3],[0,11],[4,11],[0,7],[3,11],[7,11]][level-12]
+  for(const cell of pattern)if(board[cell]>=0&&cell!==lift)board[cell]=-2
+  return
+ }
  let walls=level===3||level===5?[3,7,11]:level===4||level===7?[0,11]:level===8||level===10?[3]:[11]
  for(let cell of walls)if(board[cell]>=0&&cell!==lift)board[cell]=-2
 }

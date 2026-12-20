@@ -79,6 +79,7 @@ function specialMove(i){
  if(i===-1){swap=swap===-1?-2:-1;return}
  if(board[i]===lockId||i===lift||board[i]<0||i===swap){swap=-1;return}
  if(swap===-2){swap=i;return}
+ if(!spend30(2))return
  slide={i,b:swap,t:0,other:board[swap]}
  moves++;undo=null;swap=-1;charge--;noise(board[i],120,2);beep(310);resume()
 }
@@ -104,7 +105,7 @@ function lab(){
 function extras(){
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
  modal('EXTRAS','Andares '+count(log.wins)+'/69 · Chefes '+count(log.bosses)+'/6 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
- ['Laboratório',()=>builder()],['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
+ ['Guia dos prédios',()=>atlas30()],['Laboratório',()=>builder()],['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
 function captured(message){
@@ -113,7 +114,7 @@ function captured(message){
 let emp=true,frozen=0
 function pulseEMP(){
  if(!emp||slide||mode!=='edit')return
- emp--;frozen=time+6+rank("pulse")*2;swap=-1;exposure=0;beep(155,.5);resume()
+ undo=null;emp--;frozen=time+6+rank("pulse")*2;swap=-1;exposure=0;beep(155,.5);resume()
 }
 function achievements(){
  const total=Object.values(log.wins).reduce((s,v)=>s+v.stars,0)

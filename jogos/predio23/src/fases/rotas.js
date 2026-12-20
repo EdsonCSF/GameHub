@@ -46,5 +46,5 @@ function additionalWin(){
  else log.extra[key]=Math.min(moves,log.extra[key]??Infinity)
  if(first)log.parts+=boss?2:3
  save()
- modal(here(),(boss?encounters[level][0]+' superado':'Canal secreto restaurado · '+secretsWon()+'/10')+'<br>'+(first?(boss?'+2 peças':'+3 peças'):'Concluído')+' · '+moves+' movimentos<br>'+(boss?'Revanche liberada.':'3 canais · isca extra / 5 · final de evacuação / 10 · segunda troca'),[[boss?level===23?'Decidir':'Ir para a rua':'Descer ao resgate',()=>transit()],['Repetir',again],['Menu',menu]])
+ modal(here(),(boss?encounters[level][0]+' superado':'Canal secreto restaurado · '+secretsWon()+'/10')+'<br>'+(first?(boss?'+2 peças':'+3 peças'):'Concluído')+' · '+moves+' movimentos<br>'+(boss?'Revanche liberada.':'Spray extra neste prédio · 3 canais · isca extra / 5 · final de evacuação / 10 · segunda troca'),[[boss?level===23?'Decidir':'Ir para a rua':'Descer ao resgate',()=>transit()],['Repetir',again],['Menu',menu]])
 }

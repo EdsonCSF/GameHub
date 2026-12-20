@@ -6,7 +6,7 @@ function setupMission(){
  laser=level>=8&&sector?chips.at(-1):-1
 }
 function targetRoom(){
- return !found&&documentRoom>=0?documentRoom:!rescued&&workerRoom>=0?workerRoom:chips[0]??(power&&terminal>=0?terminal:lift)
+ return !found&&documentRoom>=0?documentRoom:!rescued&&workerRoom>=0?workerRoom:chips[0]??((power||!kit30.backup&&!toStreet())&&terminal>=0?terminal:lift)
 }
 function noise(id,pos,range){
  const i=board.indexOf(id)

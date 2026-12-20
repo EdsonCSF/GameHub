@@ -31,7 +31,8 @@ function city(page=districtPage){
  panel.firstChild.classList.add('city')
  sites.slice(firstCity,firstCity+8).forEach((s,j)=>{let i=firstCity+j
   let b=panel.querySelectorAll('button')[j]
-  b.style.background='linear-gradient(0deg,#020921 8%,transparent),url('+imgs[1+i%9].src+') center/cover'
+  b.style.background='linear-gradient(0deg,#020921 5%,#02092144),'+artStyle(i)
+  b.textContent+=' · '+towers[i][0]
   b.style.borderColor=palettes[i];b.textContent+=(log.bosses[i+1]?' ★':log.wins[i*3+2]?' ✓':'')
  })
 }
@@ -73,7 +74,7 @@ function builder(code='A',n=4){
  ['Prédio −',n>3?()=>builder(code,n-1):null],['Prédio +',n<23?()=>builder(code,n+1):null],
  ...Object.keys(ops).map(k=>[ops[k][0],code.length<4&&(k!=='E'||n>=6)?()=>builder(code+k,n):null]),
  ['Limpar',()=>builder('',n)],['Testar',code?()=>start(n,0,{type:'custom',code,seed:42}):null],
- ...Object.keys(log.designs||{}).filter(k=>/^([3-9]|1[0-9]|2[0-3])-[AVCBETLMRFHG]{1,4}$/.test(k)).map(k=>[k,()=>builder(k.split('-')[1],+k.split('-')[0])]),['Voltar',extras]])
+ ...Object.keys(log.designs||{}).filter(k=>/^([3-9]|1[0-9]|2[0-3])-[AVCBETLMRFHGDSWYKP]{1,4}$/.test(k)).map(k=>[k,()=>builder(k.split('-')[1],+k.split('-')[0])]),['Voltar',extras]])
 }
 function bindings(){
  modal('TECLADO','Escolha uma ação e pressione a nova tecla. Controle conectado · direcional, A, B, X, Y e Start.',Object.entries({l:'Esquerda',r:'Direita',q:'M-23',duck:'Agachar',jump:'Pular',bait:'Isca',bag:'Mochila'}).map(([k,v])=>[v+' · '+Object.keys(map).filter(s=>map[s]===k).join('/'),()=>{

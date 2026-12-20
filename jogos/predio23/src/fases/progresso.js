@@ -37,7 +37,7 @@ try{
 }catch{}
 const count=o=>Object.keys(o).length
 const label=id=>place(id)
-const limit=(n,k)=>Math.max(2,2+Math.floor(n/3)+k*2+(k===1?4:0)+(n>=6?3:0))
+const limit=(n,k)=>towers[n-1][3][k]
 const play=id=>start(1+Math.floor(id/3),id%3)
 function nextId(){for(let i=0;i<69;i++)if(!log.wins[i]||pendingBoss(i))return i;return 68}
 function unlocked(n){return n===1||!!best[n]||!!log.wins[(n-1)*3]||!!log.wins[n*3-4]&&!pendingBoss(n*3-4)}
@@ -46,7 +46,7 @@ function save(){
 }
 function sectors(n){
  const id=(n-1)*3
- modal(site(n),floorAt(n,0)+' → '+floorAt(n,1)+' '+(annexId(n)?hasAnnex(n)?'→ 2S opcional ':'→ ? ':'')+'→ '+floorAt(n,2)+' '+(encounters[n]?'→ Térreo ':'')+'→ rua<br>★ Concluir · ★ Sem alerta · ★ Dentro da meta de movimentos',
+ modal(site(n)+" • "+towers[n-1][0],floorAt(n,0)+' → '+floorAt(n,1)+' '+(annexId(n)?hasAnnex(n)?'→ 2S opcional ':'→ ? ':'')+'→ '+floorAt(n,2)+' '+(encounters[n]?'→ Térreo ':'')+'→ rua<br>★ Concluir · ★ Sem alerta · ★ Dentro da meta de movimentos',
  [0,1,2].map(k=>[floorAt(n,k)+' '+floorName(k)+' · '+limit(n,k)+' mov. '+('★'.repeat(log.wins[id+k]?.stars||0)),!k||log.wins[id+k-1]?()=>play(id+k):null]).concat(hasAnnex(n)?[['2S • Secreto',()=>startHidden(n)]]:[],encounters[n]?[['Térreo · '+encounters[n][0],log.wins[id+2]?()=>startBoss(n):null]]:[],[['Voltar',city]]))
 }
 function workshop(ret=menu){

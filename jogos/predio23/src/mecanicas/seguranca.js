@@ -15,18 +15,18 @@ function lockerAction(){
 function cameraHits(id){
  if(!power||time<frozen||time<smoke||hidden())return false
  if(duel===7&&marks.includes(id)&&Math.abs(x-beam(id))<=48)return true
- if(!cameras.includes(id))return false
+ if(time<kit30.blind[id]||!cameras.includes(id))return false
  const scale=(125-j-19)/106,top=Math.max(0,scale-(crouch?36:58)/106)
  const left=beam(id)-162,right=beam(id)-78
  return x+14>=120+Math.min(left*scale,left*top)&&x-14<=120+Math.max(right*scale,right*top)
 }
 function scan(dt){
- if(p===terminal&&power&&Math.abs(x-120)<25){power=false;beep(310,.4)}
+ if(p===terminal&&power&&Math.abs(x-120)<25){power=false;kit30.energy=kit30.max;say("Sem luz • use RECARREGAR para levar uma reserva");beep(310,.4)}
  if(time<frozen)return false
  const watched=cameraHits(p)
  let seen=watched||time>=smoke&&power&&!hidden()&&!crouch&&((drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24)||(laser===p&&Math.abs(x-120)<55))
  exposure=Math.min(1,Math.max(0,exposure+dt*(seen?(log.tools.shield?1.125:2.25)*[.6,1,1.4][log.difficulty]:-2)))
- if(watched){silent=false;exposure=1}
+ if(watched)silent=false
  if(exposure>.2)silent=false
  for(let id of guards){
   let a=patrol[id],prev=a.x,dist=x-a.x
@@ -37,20 +37,24 @@ function scan(dt){
   if(!sees&&a.heat<.5&&a.listen>time){
    a.dir=Math.sign(a.target-a.x)||a.dir
    a.x+=a.dir*Math.min(Math.abs(a.target-a.x),dt*98)
-  }else a.x+=a.dir*dt*((48+75*a.heat)*[.72,1,1.25][log.difficulty])
+  }else a.x+=a.dir*dt*(((time<kit30.alarm?77:48)+75*a.heat)*[.72,1,1.25][log.difficulty])
   if(a.x<22||a.x>218){a.dir=a.x<22?1:-1;a.x=Math.max(22,Math.min(218,a.x))}
   a.walk=(a.walk||0)+Math.abs(prev-a.x)
+ }
+ if(time<kit30.grace)exposure=0
+ if(exposure>=1&&time>=kit30.alarm){
+  kit30.alarm=time+20;kit30.grace=time+1.8;exposure=0;beep(112,.35);feedback(80);say('Alarme • esconda-se! Nova detecção causa captura.');return false
  }
  if(exposure>=1){beep(74,.45);captured(watched?'A câmera detecta toda a silhueta. Use EMP, fumaça ou corte a energia.':'Agache sob drones e lasers. Evite as zonas de perigo.');return true}
 }
 function devices(id,X,Y){
  if(id===terminal){rect(X+98,Y+54,44,68,'#081725',power?gold:cyan);txt(power?'ON':'OFF',X+120,Y+88,18,power?gold:cyan)}
  if(lockers.includes(id))lockerArt(id,X,Y)
- if(!cameras.includes(id))return
+ if(time<kit30.blind[id]||!cameras.includes(id))return
  let xx=X+beam(id)
- if(power&&time>=frozen&&time>=smoke){g.beginPath();g.moveTo(X+120,Y+19);g.lineTo(xx-42,Y+125);g.lineTo(xx+42,Y+125);g.fillStyle='#ff174a69';g.fill()}
- rect(X+104,Y+4,32,17,'#04102a',power&&time>=frozen&&time>=smoke?'#ff5276':cyan)
- rect(X+116,Y+10,8,7,power&&time>=frozen&&time>=smoke?'#ff5276':cyan)
+ if(power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])){g.beginPath();g.moveTo(X+120,Y+19);g.lineTo(xx-42,Y+125);g.lineTo(xx+42,Y+125);g.fillStyle='#ff174a69';g.fill()}
+ rect(X+104,Y+4,32,17,'#04102a',power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])?'#ff5276':cyan)
+ rect(X+116,Y+10,8,7,power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])?'#ff5276':cyan)
  if(p===id&&exposure>0)rect(X+25,Y+26,190*exposure,5,'#ff365b')
 }
 function lockerArt(id,X,Y){

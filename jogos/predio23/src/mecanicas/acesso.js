@@ -19,7 +19,7 @@ function prepareAccess(seed){
 }
 function equipment(){
  required=chips.length
- drone=level>=2&&(sector===1||level>=5)?chips.at(-1):-1
+ drone=level>=2&&(sector===1||level>=5)?chips.at(-1)??-1:-1
  if(cameras.includes(drone))drone=board.find(id=>id>=0&&id!==lift&&id!==8&&id!==terminal&&!cameras.includes(id)&&!guards.includes(id))??-1
  relay=level>=2&&sector===0?board.find(a=>a>=0&&a!==8&&a!==lift&&a!==terminal&&!chips.includes(a)&&!guards.includes(a)):-1
 }
@@ -39,7 +39,7 @@ function accessTick(dt){
   if(opening>=1)finish()
  }else opening=0
 }
-function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power)}
+function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power&&(toStreet()||kit30.backup))}
 function hint(){
  if(sector===1&&!found)return 'Pegue o arquivo'
  if(sector===1&&!decoded)return 'Abra a mochila'
@@ -47,10 +47,11 @@ function hint(){
  if(relay>=0&&remaining())return 'Cartão no leitor'
  if(chips.length)return 'Pegue os cartões'
  if(terminal>=0&&power)return 'Desligue o painel'
+ if(terminal>=0&&!power&&!toStreet()&&!kit30.backup)return 'Reserva no gerador'
  return toStreet()?'Saia para a rua':'Entre no elevador'
 }
 function elevator(X,Y){
- const ready=canLeave()||(!op()&&!chips.length&&relay<0&&!marks.length&&(terminal<0||!power)&&(!sector||(sector===1?decoded:rescued)))
+ const ready=canLeave()||(!op()&&!chips.length&&relay<0&&!marks.length&&(terminal<0||!power&&(toStreet()||kit30.backup))&&(!sector||(sector===1?decoded:rescued)))
  const light=ready?cyan:'#ffab59'
  g.save();g.translate(X+120,Y+125)
  rect(-62,-122,124,122,'#080e26','#8499b8')
@@ -87,7 +88,7 @@ function bag(){
  drag=null
  const items=[[0,'Cartões',remaining()+' na mão · '+used+'/'+required+' usados',relay>=0?'Passe no leitor e depois no elevador':toStreet()?'Uso na saída de emergência':'Uso automático no elevador'],[1,'Arquivo',found?decoded?'Decifrado':'Lacrado':count(log.docs)+'/23 provas','Decifrar corta os sensores por 8 s'],[2,'Resgate',rescued?'A salvo':count(log.people)+'/23 salvos','Socorrer recarrega o EMP']]
  modal(here(),items.map(([i,s,a,d])=>'<span class="entry"><i style="--i:'+i+'"></i><b>'+s+'</b><strong>'+a+'</strong>'+d+'</span>').join('')+(hatch>=0&&found?discovered?'<br>2S encontrado · termine este andar':'<br>Após decifrar, volte à sala inicial para abrir 2S.':'')+'<br>★ Concluir · '+(silent?'☆ Sem alerta':'× Alerta')+' · '+moves+'/'+limit(level,sector)+' movimentos<br>EMP '+(emp?emp+' carga(s)':'usado')+' · Troca '+charge+' · Iscas '+bait,[
- ['Retomar',()=>show(ret)],...(found&&!decoded?[['Decifrar',()=>{decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()}]]:[]),['Oficina',()=>workshop(()=>show(ret))],['Coleção',()=>archive(()=>show(ret),level)]])
+ ['Retomar',()=>show(ret)],['Equipamentos',()=>manual30(()=>show(ret))],...(found&&!decoded?[['Decifrar',()=>{decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()}]]:[]),['Oficina',()=>workshop(()=>show(ret))],['Coleção',()=>archive(()=>show(ret),level)]])
 }
 const floorName=k=>['Acesso','Investigação','Resgate'][k]
 const place=id=>site(1+Math.floor(id/3))+' · '+floorAt(1+Math.floor(id/3),id%3)

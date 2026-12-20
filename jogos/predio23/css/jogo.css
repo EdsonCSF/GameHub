@@ -60,3 +60,11 @@ button:focus-visible{outline:3px solid gold}
 .quickBack{position:absolute;top:0;left:1%;font-size:calc(19 * var(--unit));padding:.42em .9em;color:#8ffff6;border-color:#38edff;z-index:4}
 .city button{height:3.6em;width:23%;padding:.15em}
 .city button:nth-last-child(-n+3){height:2.35em}
+.vista{height:calc(158 * var(--unit));max-width:26em;margin:0 auto .65em;border:1px solid #46c8db;border-radius:.4em}
+#panel article{scrollbar-gutter:stable;overflow-x:hidden;padding-bottom:1em}
+#panel article h2{color:#81f9ff;margin:.25em}
+#panel article button{min-height:2.5em}
+#panel .city button{height:5em;text-shadow:1px 2px 3px black}
+#panel .city button:nth-last-child(-n+3){height:2.5em}
+#panel .navScroll{position:absolute;right:1%;top:0;display:flex;gap:4px}
+#panel .navScroll button{font-size:calc(19 * var(--unit));padding:.42em 1em}

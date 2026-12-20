@@ -8,7 +8,7 @@ let task=hidden()?'Escondido • espere passar':time<smoke?'Fumaça • '+Math.c
 txt(task,431,23,Math.min(18,460/task.length))
 txt(time<frozen?'EMP '+Math.ceil(frozen-time)+'s':'↔ '+moves+'/'+limit(level,sector),651,23,17,cyan)
 btn('MOCHILA',722,4,143,38,'bag',found&&!decoded);btn('II',877,4,73,38,'pause')
-g.save();g.beginPath();g.rect(0,46,960,408);g.clip()
+g.save();g.translate(0,46);g.scale(1,381/408);g.translate(0,-46);g.beginPath();g.rect(0,46,960,408);g.clip()
 let z=mode=='edit'||slide?1:zoom,idx=board.indexOf(p)
 let pan=(n,w)=>Math.min(0,Math.max(w*(1-z),w/2-n*z))
 g.translate(pan(idx%4*240+x,960),46+pan((2-(idx>>2))*136+80,408)+(impact>time?Math.sin(t)*2:0));g.scale(z,z);g.translate(0,-46)
@@ -18,7 +18,5 @@ rect(i%4*240,48+(2-(i>>2))*136,240,134,'#101932')
 for(let h of [12,110])rect(i%4*240,48+(2-(i>>2))*136+h,240,6,'#485067')
 if(slide.other!=null)room(b,240*(i%4+b%4)-xx,96+136*((2-(i>>2))+(2-(b>>2)))-yy)
 g.save();g.shadowColor=cyan;g.shadowBlur=14;room(i,xx,yy);g.shadowBlur=0;g.strokeStyle=cyan;g.lineWidth=2;g.strokeRect(xx+1,yy+1,238,131);g.restore()}
-if(drag&&mode=='edit'&&allowed(drag.i)&&swap===-1){let b=board.indexOf(-1);g.globalAlpha=.58;room(drag.i,b%4*240,48+(2-(b>>2))*136);g.globalAlpha=1;rect(drag.x-15,drag.y-10,30,20,'#37fff755',cyan)}
-g.restore();btn('◀',8,463,106,60,'l');btn('▶',124,463,106,60,'r');btn('↶ Z',243,463,80,60,'z')
-if(mode==='edit'){btn(emp?'EMP × '+emp:'EMP ×',340,463,135,60,pulseEMP,emp);btn('AÇÕES',487,463,185,60,actions,true)}else if(level>=3&&mode==='play'){btn('ISCA '+bait,342,463,127,60,'bait');btn(crouch?'LEVANTAR':'ABAIXAR',488,463,175,60,'duck',crouch)}else if(level===2&&drone>=0)btn(crouch?'LEVANTAR':'ABAIXAR',427,463,175,60,'duck',crouch);else txt(t<until?notice:mode=='edit'?'Mesma linha ou coluna da vaga':runId===0&&!moves?'Q • Mova a sala do Nico para baixo':level==2?'Viaje dentro das salas':navigator.maxTouchPoints?'M-23 • mover salas':'A / D  •  Espaço  •  Q',509,493,t<until?13:16,gold)
-if(mode==='play'&&(hidden()||atLocker()))btn(hidden()?'SAIR':'ESCONDER',702,463,112,60,'locker',true);else if(mode==='edit'&&charge)btn(swap===-1?'TROCAR':'CANCELAR',702,463,112,60,()=>specialMove(-1),true);else btn('PULAR',702,463,112,60,'jump');btn(mode=='edit'?'VOLTAR':'M-23',825,463,127,60,'q',true)}
+if(drag&&mode=='edit'&&allowed(drag.i)&&swap===-1){let b=board.indexOf(-1);g.globalAlpha=.58;let f=progress30(drag);room(drag.i,(drag.i%4*(1-f)+b%4*f)*240,48+(2-(drag.i>>2)*(1-f)-(b>>2)*f)*136);g.globalAlpha=1;rect(drag.x-15,drag.y-10,30,20,'#37fff755',cyan)}
+g.restore();panel30()}
