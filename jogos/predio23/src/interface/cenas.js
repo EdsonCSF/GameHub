@@ -2,7 +2,8 @@ const portraits={Nico:[55,5,165],Lia:[948,100,168],Dante:[1180,100,166],Helena:[
 function portrait(who){
  let [a,b,w]=portraits[who]||portraits.PIP
  if(who==='Nico'){a=720;b=100}
- return '<i class="face" style="background-size:'+1672/w*100+'% auto;background-position:'+a/(1672-w)*100+'% '+b/(941-w)*100+'%"></i>'
+ const id={Nico:'nico_idle',Lia:'lia_signal',Dante:'dante_listen',Helena:'helena_idle','Otávio':'otavio_idle',PIP:'pip','ÍRIS':'iris'}[who]||'pip'
+ return badge31(id)+'<i class="face" style="background-size:'+1672/w*100+'% auto;background-position:'+a/(1672-w)*100+'% '+b/(941-w)*100+'%"></i>'
 }
 function cut(title,who,line,art,fn,label='Continuar'){
  let boss=art>=4,idx=boss?art-4:art,columns=boss?3:2

@@ -33,6 +33,7 @@ function city(page=districtPage){
   let b=panel.querySelectorAll('button')[j]
   b.style.background='linear-gradient(0deg,#020921 5%,#02092144),'+artStyle(i)
   b.textContent+=' · '+towers[i][0]
+  if(!quiet&&i===Math.floor(nextId()/3))b.classList.add('current32')
   b.style.borderColor=palettes[i];b.textContent+=(log.bosses[i+1]?' ★':log.wins[i*3+2]?' ✓':'')
  })
 }
@@ -70,6 +71,7 @@ function records(){
  modal('RECORDES LOCAIS',rows.map(([id,v])=>place(+id)+' · '+v.moves+' mov. · '+(v.seconds??'—')+' s').join('<br>')||'Complete um andar para registrar sua marca.',[['Voltar',extras]])
 }
 function builder(code='A',n=4){
+ if(!admin32.active())return
  modal('LABORATÓRIO • P'+n,code.split('').map(s=>ops[s][0]).join(' → ')+'<br>Combine até quatro operações e teste a rota para gravá-la.',[
  ['Prédio −',n>3?()=>builder(code,n-1):null],['Prédio +',n<23?()=>builder(code,n+1):null],
  ...Object.keys(ops).map(k=>[ops[k][0],code.length<4&&(k!=='E'||n>=6)?()=>builder(code+k,n):null]),
@@ -94,6 +96,8 @@ function gamepad(){
  if(mode==='play'){
  for(const [i,k] of [[14,'l'],[15,'r']]){if(now[i])keys[k]=1;else if(padState[i])delete keys[k]}
  for(const [i,k] of [[0,'jump'],[1,'duck'],[2,'bait'],[3,'q'],[9,'pause'],[8,'bag']])if(tap(i))action(k==='duck'&&(hidden()||atLocker())?'locker':k)
+ }else if(mode==='cast'){
+ if(tap(14))gallery31(castPage-1);if(tap(15))gallery31(castPage+1);if(tap(0))toggle31();if(tap(1))extras()
  }else if(mode==='edit'){
  cursor=(cursor+12+(tap(14)?-1:tap(15)?1:tap(12)?4:tap(13)?-4:0))%12
  if(tap(0))shift(cursor);if(tap(3))m23();if(tap(2))actions()
@@ -115,8 +119,9 @@ function renderBase(ret){
  team.forEach((name,i)=>{
   if(!trained(i))return
   const b=document.createElement('button');b.textContent=name
-  b.onclick=()=>modal(name,lines[i],[['Oficina',()=>workshop(ret)]])
+  b.onclick=()=>modal(name,badge31(crew31[i]+'_signal')+lines[i],[['Oficina',()=>workshop(ret)]])
   deck.append(b)
  })
  article.append(deck)
+ if(!quiet)article.insertAdjacentHTML('beforeend','<span class="pip32">'+badge31('pip')+'</span>')
 }

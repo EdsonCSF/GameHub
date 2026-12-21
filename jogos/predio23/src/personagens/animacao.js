@@ -1,40 +1,64 @@
-let walkDistance=0
-const sheets=[]
-// Pontos de joelho e calcanhar para contato, apoio, passagem e impulso.
-const gait=[[8,10,13,19],[6,10,7,19],[2,10,0,19],[-2,10,-7,19],[-5,9,-13,18],[-2,9,-12,13],[5,8,-5,13],[9,8,6,16]]
-function walkSheet(guard){
- const sheet=document.createElement('canvas'),ctx=sheet.getContext('2d')
- sheet.width=8*80;sheet.height=100
- ctx.imageSmoothingEnabled=false
- function leg(index,near){
-  let [kx,ky,hx,hy]=gait[index],hip=near?1:-2
-  ctx.lineJoin='round'
-  for(const [color,w] of [['#070b21',10],[near?guard?'#454c76':'#345699':guard?'#222743':'#213568',7],[near?'#647ab1':'#303d69',2]]){
-   ctx.strokeStyle=color;ctx.lineWidth=w
-   ctx.beginPath();ctx.moveTo(hip,-20);ctx.lineTo(kx,ky-22);ctx.lineTo(hx,hy-23);ctx.stroke()
-  }
-  ctx.fillStyle='#090b1c';ctx.fillRect(hx-5,hy-25,14,6)
-  ctx.fillStyle=guard?'#323a58':'#8c5333';ctx.fillRect(hx-4,hy-24,10,3)
- }
- const a=sprites[guard?4:3],crop=guard?64:62
- for(let i=0;i<8;i++){
-  ctx.save();ctx.translate(40+80*i,100);ctx.scale(1.5,1.5)
-  leg((i+4)%8,false);leg(i,true)
-  ctx.restore()
-  ctx.drawImage(a,0,0,a.width,crop,80*i+40-a.width/2,3+[2,1,0,1][i%4],a.width,crop)
- }
- return sheet
+// Um único atlas. Os pés ficam na origem, mesmo durante as trocas de pose.
+const cast31=new Image()
+cast31.src='assets/personagens/elenco.png'
+imgs.push(cast31)
+const crew31=['eletricista','engenheira','programador','mecanica','vigia']
+function sprite31(key,X,Y,frame=0,f=1,scale=1.5,ctx=g){
+ const {w,h,ox,oy,clips}=atlas31,[a,b,n]=clips[key]
+ ctx.save()
+ ctx.translate(X,Y);ctx.scale(f*scale,scale);ctx.imageSmoothingEnabled=false
+ ctx.drawImage(cast31,a+w*(Math.floor(Math.abs(frame))%n),b,w,h,-ox,-oy,w,h)
+ ctx.restore()
 }
-function char(id,X,Y,f,agent,distance){
- g.save();g.translate(X,Y);g.scale(f,1);g.imageSmoothingEnabled=false
- if(id!==4&&log.color)g.filter="hue-rotate("+[0,160,35,270][log.color]+"deg)";let guard=id===4,moving=guard?time>=frozen&&!(agent.listen>time&&Math.abs(agent.target-agent.x)<1):id<3&&(!j||distance!=null)
- if(moving){
-  let sheet=sheets[+guard]??=walkSheet(guard)
-  let frame=Math.floor((distance??(guard?agent.walk||0:walkDistance))/7)%8
-  g.drawImage(sheet,80*frame,0,80,100,-25,-62,50,62)
- }else{
-  let a=sprites[id],h=id===5?39:guard?60:58
-  g.drawImage(a,-h*a.width/a.height/2,-h,h*a.width/a.height,h)
- }
+function actor31(key,X,Y,frame,dir=1,size=1.5){
+ g.save()
+ if(key.startsWith('nico_')&&log.color)g.filter='hue-rotate('+[0,160,35,270][log.color]+'deg)'
+ sprite31(key,X,Y,frame,dir,size)
  g.restore()
+}
+function stance31(dt,dx){
+ const k=kit30
+ k.stride=(k.stride||0)+(!j?Math.abs(dx):0)
+ k.going=Math.abs(dx)>.001
+ k.bend=Math.max(0,Math.min(1,(k.bend||0)+(crouch?1:-1)*dt*8))
+}
+function nico31(X,Y){
+ const k=kit30,go=k.going&&(keys.l!==keys.r||time<k.dash)
+ let state='idle',frame=time*5
+ if(j>0){state='jump';frame=Math.min(11,Math.max(0,(320-v)*12/640))}
+ else if(mode==='edit'&&!crouch){state='use';frame=performance.now()*.009}
+ else if(time<landing){state='land';frame=Math.max(0,4.99-(landing-time)*5/.14)}
+ else if(k.bend>0&&k.bend<1){state='down';frame=k.bend*4.99}
+ else if(crouch){state=go?'low':'duck';frame=k.stride/3}
+ else if(go){state='run';frame=k.stride/6}
+ else if(time<k.useUntil||op()==='W'&&near30()){state='use';frame=time*10}
+ actor31('nico_'+state,X,Y,frame,face)
+}
+function guard31(a,X,Y){
+ const type=level>=9?'elite':'guarda',still=time<frozen,watch=a.listen>time&&Math.abs(a.x-a.target)<1,fast=a.heat>.5
+ let state=still?'idle':watch?'listen':fast?'run':'walk'
+ actor31(type+'_'+state,X,Y,still?0:watch?time*6:(a.walk||0)/(fast?6:3),a.dir)
+}
+function transit31(X,Y,d,run){
+ actor31('nico_'+(run?'run':d==null?'idle':'walk'),X,Y,d==null?performance.now()*.005:d/(run?6:3))
+}
+function camera31(X,Y,center,active){
+ if(active){
+  g.beginPath();g.moveTo(X+120,Y+19);g.lineTo(X+center-42,Y+125);g.lineTo(X+center+42,Y+125)
+  g.closePath();g.fillStyle='#ff174a69';g.fill()
+ }
+ sprite31(active?'camera':'cameraOff',X+120,Y+21,Math.round(7+(center-120)*7/74),1,1.14)
+}
+function drone31(X,Y,t,purple,active){
+ const y=Y+(purple?75:46)+(active?1.5*Math.sin(t*5):0)
+ if(active){
+  const r=purple?30:10
+  rect(X-r,y-1,r*2,Y+(purple?125:91)-y+1,purple?'#c35aff42':'#ff465a93')
+ }
+ sprite31(active?purple?'irisDrone':'drone':'off',X,y,active?t*22:0,1,1.18)
+}
+// Mesmo material na conversa, na equipe da oficina e no resultado da fase.
+function badge31(key){
+ const [x,y,n]=atlas31.clips[key],w=atlas31.w,h=atlas31.h
+ return '<i aria-hidden="true" class="pixel31" style="--ax:'+(-x/w)+'em;--ay:'+(-y/w)+'em;--end:'+(-x/w-n)+'em;--frames:'+n+';--ah:'+cast31.naturalHeight/w+'em"></i>'
 }

@@ -35,7 +35,7 @@ function props(id,X,Y){
   const doc=id===documentRoom
   rect(X+77,Y+30,86,24,'#03182eeb',cyan)
   txt(doc?'ARQUIVO':'AJUDA',X+120,Y+42,15,cyan)
-  if(!doc)char(5,X+120,Y+124,-1)
+  if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+112,Y+125,time*6,-1,1.38)
   icon(doc?1:2,X+(doc?120:150),Y+78,43)
  }
  if(id===laser&&power&&time>=frozen){
@@ -46,6 +46,6 @@ function props(id,X,Y){
   g.strokeStyle=gold;g.beginPath();g.arc(X+pulse.pos,Y+89,8+(pulse.end-time)*52,0,7);g.stroke()
  }
  if(log.tools.pip&&mode==='edit'&&id===targetRoom()){
-  rect(X+83,Y+7,74,24,'#062536',gold);txt('PIP ▼',X+120,Y+19,16,gold)
+  sprite31('pip',X+28,Y+30,performance.now()*.01,1,1.23);txt('▼',X+28,Y+39,13,gold)
  }
 }

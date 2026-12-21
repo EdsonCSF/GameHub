@@ -21,7 +21,7 @@ function cameraHits(id){
  return x+14>=120+Math.min(left*scale,left*top)&&x-14<=120+Math.max(right*scale,right*top)
 }
 function scan(dt){
- if(p===terminal&&power&&Math.abs(x-120)<25){power=false;kit30.energy=kit30.max;say("Sem luz • use RECARREGAR para levar uma reserva");beep(310,.4)}
+ if(p===terminal&&power&&Math.abs(x-120)<25){power=false;kit30.useUntil=time+.6;kit30.energy=kit30.max;say("Sem luz • use RECARREGAR para levar uma reserva");beep(310,.4)}
  if(time<frozen)return false
  const watched=cameraHits(p)
  let seen=watched||time>=smoke&&power&&!hidden()&&!crouch&&((drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24)||(laser===p&&Math.abs(x-120)<55))
@@ -50,11 +50,9 @@ function scan(dt){
 function devices(id,X,Y){
  if(id===terminal){rect(X+98,Y+54,44,68,'#081725',power?gold:cyan);txt(power?'ON':'OFF',X+120,Y+88,18,power?gold:cyan)}
  if(lockers.includes(id))lockerArt(id,X,Y)
- if(time<kit30.blind[id]||!cameras.includes(id))return
- let xx=X+beam(id)
- if(power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])){g.beginPath();g.moveTo(X+120,Y+19);g.lineTo(xx-42,Y+125);g.lineTo(xx+42,Y+125);g.fillStyle='#ff174a69';g.fill()}
- rect(X+104,Y+4,32,17,'#04102a',power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])?'#ff5276':cyan)
- rect(X+116,Y+10,8,7,power&&time>=frozen&&time>=smoke&&!(time<kit30.blind[id])?'#ff5276':cyan)
+ if(!cameras.includes(id))return
+ const active=power&&time>=smoke&&time>=frozen&&!(time<kit30.blind[id])
+ camera31(X,Y,beam(id),active)
  if(p===id&&exposure>0)rect(X+25,Y+26,190*exposure,5,'#ff365b')
 }
 function lockerArt(id,X,Y){

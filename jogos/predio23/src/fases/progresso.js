@@ -42,6 +42,7 @@ const play=id=>start(1+Math.floor(id/3),id%3)
 function nextId(){for(let i=0;i<69;i++)if(!log.wins[i]||pendingBoss(i))return i;return 68}
 function unlocked(n){return n===1||!!best[n]||!!log.wins[(n-1)*3]||!!log.wins[n*3-4]&&!pendingBoss(n*3-4)}
 function save(){
+ if(admin32.active())return false
  try{const k=saveKey(),s=JSON.stringify(log),old=localStorage.getItem(k);if(old&&old!==s)localStorage.setItem(k+'.bak',old);localStorage.setItem(k,s);return true}catch{return false}
 }
 function sectors(n){
@@ -71,7 +72,7 @@ function ending(){
  ['Desligar',()=>close('Desligamento','Lia abre as saídas de emergência. Nico corta a energia e a torre fica em silêncio.')],
  ['Divulgar',count(log.docs)==23?()=>close('A verdade','PIP transmite as provas. ÍRIS libera os bloqueios. A cidade ouve as vozes que a Vértice apagou.'):null]])
 }
-function finish(){if(annex()||special?.type==='boss')return additionalWin();if(special)return extraFinish();
+function finish(){if(admin32.active())return admin32.result();if(annex()||special?.type==='boss')return additionalWin();if(special)return extraFinish();
  const old=log.wins[runId],stars=1+Number(silent)+Number(moves<=limit(level,sector))
  if(!old)log.parts++
  log.wins[runId]={seconds:Math.min(Math.floor(time),old?.seconds??Infinity),stars:Math.max(stars,old?.stars||0),moves:Math.min(moves,old?.moves??Infinity)}
@@ -81,5 +82,5 @@ function finish(){if(annex()||special?.type==='boss')return additionalWin();if(s
  if(sector===0){best[level]=log.wins[runId].moves;medals[level]=log.wins[runId].stars;if(slot===1)try{localStorage.predio23=JSON.stringify(best);localStorage.p23medals=JSON.stringify(medals)}catch{}}
  const ok=save()
  beep(960,.4)
- modal(place(runId),'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do térreo.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Descer ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
+ modal(place(runId),badge31('nico_win')+'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do térreo.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Descer ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
 }

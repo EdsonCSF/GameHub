@@ -17,7 +17,7 @@ c.onpointerup=e=>{
   if(!i||dest===p)item30(i,dest);else say('Arraste até Nico')
   return
  }
-if(drag?.id==e.pointerId&&mode=='edit'){c.onpointermove(e);let i=drag.i,accept=Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<10||progress30(drag)>=.5;drag=null;if(!accept)return;if(swap!==-1)specialMove(i);else shift(i)}}
+if(drag?.id==e.pointerId&&mode=='edit'){c.onpointermove(e);let i=drag.i,from=swap===-1?progress30(drag)*.82:0,accept=Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<10||progress30(drag)>=.5;drag=null;if(!accept)return;if(swap!==-1)specialMove(i);else shift(i,from)}}
 c.onpointercancel=()=>{drag=null;itemDrag=null}
 c.onpointermove=e=>{if(itemDrag?.id===e.pointerId)Object.assign(itemDrag,point30(e));if(drag?.id==e.pointerId&&swap===-1){let r=c.getBoundingClientRect();drag.x=960*(rotated?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width);drag.y=530*(rotated?1-(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height);drag.y=46+(drag.y-46)*408/381}}
 
@@ -31,7 +31,7 @@ Y=46+(Y-46)*408/381;if(mode=='edit'&&Y>=48&&Y<456){drag={id:e.pointerId,i:Math.f
 window.onpointerup=window.onpointercancel=e=>{delete keys[pointers[e.pointerId]];delete pointers[e.pointerId]}
 for(let [k,l] of Object.entries({l:'◀',r:'▶',jump:'Pular',q:'M-23',z:'↶'})){let b=document.createElement('button');b.innerText=l;b.onpointerdown=e=>hold(e,k);pad.append(b)}
 let map={KeyE:'locker',KeyI:'bag',KeyF:'bait',KeyS:'duck',ArrowDown:'duck',ArrowLeft:'l',ArrowRight:'r',KeyA:'l',KeyD:'r',Space:'jump',KeyQ:'q',KeyZ:'z',Escape:'pause'}
-onkeydown=e=>{if(e.repeat)return;if(mode=='modal'){if(e.code=='Enter')panel.querySelector('button').click();return}if(mode==='trip'){if(e.code==='Enter')leaveFloor();return}if(mode=='menu'&&e.code=='Enter')zones[0][4]();else if(e.code==='KeyX')special30();else if(map[e.code]){e.preventDefault();action(map[e.code])}}
+onkeydown=e=>{if(e.repeat)return;if(mode==='cast'){e.preventDefault();return castKey31(e.code)}if(mode=='modal'){const pin=panel.querySelector('#pin32');if(pin){e.preventDefault();if(/^\d$/.test(e.key))pin.input32(e.key);else if(e.key==='Backspace')pin.input32('Apagar');else if(e.key==='Escape')options(menu);return}if(e.code=='Enter')panel.querySelector('button').click();return}if(mode==='trip'){if(e.code==='Enter')leaveFloor();return}if(mode=='menu'&&e.code=='Enter')zones[0][4]();else if(e.code==='KeyX')special30();else if(map[e.code]){e.preventDefault();action(map[e.code])}}
 onkeyup=e=>delete keys[map[e.code]]
 onblur=()=>{keys={};if(['edit','play'].includes(mode))pause()}
 c.oncontextmenu=e=>e.preventDefault()

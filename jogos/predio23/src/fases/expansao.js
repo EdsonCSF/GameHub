@@ -77,11 +77,11 @@ function marker(id,X,Y){
 function specialMove(i){
  if(mode!=='edit'||!charge)return
  if(i===-1){swap=swap===-1?-2:-1;return}
- if(board[i]===lockId||i===lift||board[i]<0||i===swap){swap=-1;return}
+ if(swap===-1||!Number.isInteger(i)||i<0||i>=board.length||board[i]===lockId||i===lift||board[i]<0||i===swap){swap=-1;return}
  if(swap===-2){swap=i;return}
  if(!spend30(2))return
- slide={i,b:swap,t:0,other:board[swap]}
- moves++;undo=null;swap=-1;charge--;noise(board[i],120,2);beep(310);resume()
+ engage31(i,swap,board[swap])
+ moves++;undo=null;swap=-1;charge--;noise(board[i],120,2);resume()
 }
 function extraTitle(){if(special.type==='custom')return 'Laboratório'
  return special.type==='daily'?'Diário · '+special.day:special.type==='secret'?'Secreta '+special.n:special.type==='lab'?'Treino':'Infinito · '+special.n
@@ -103,13 +103,15 @@ function lab(){
  modal('TREINO • CONFRONTOS','Vença o chefe no térreo de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
 }
 function extras(){
+ if(admin32.active())return admin32.mapList()
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
  modal('EXTRAS','Andares '+count(log.wins)+'/69 · Chefes '+count(log.bosses)+'/6 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
- ['Guia dos prédios',()=>atlas30()],['Laboratório',()=>builder()],['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
+ ['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
 function captured(message){
- modal('ALERTA',message,special?.type==='infinite'?[['Nova sequência',()=>endless()],['Extras',extras]]:[['Tentar de novo',again],['Menu',menu]])
+ if(admin32.active())return modal('ADM • ALERTA',message,[['Repetir',again],['Mapas',()=>admin32.mapList()],['Sair do ADM',menu]])
+ modal('ALERTA',badge31('nico_caught')+message,special?.type==='infinite'?[['Nova sequência',()=>endless()],['Extras',extras]]:[['Tentar de novo',again],['Menu',menu]])
 }
 let emp=true,frozen=0
 function pulseEMP(){

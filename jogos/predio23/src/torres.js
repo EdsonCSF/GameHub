@@ -47,7 +47,7 @@ function launchTower(){
  }
  const stock=annexId(level)&&log.extra['S'+annexId(level)]!=null
  const max=limit(level,sector)+3
- kit30={max,energy:max,cells:1,spray:1+Number(stock),alarm:0,grace:0,blind:{},dash:0,ready:0,echo:null,load:false,backup:false,wire:true,done:false,nextScan:8,signal:10,relayAt:18,guide:!log.wins[runId]&&!special,art:{},undos:3}
+ kit30={stride:0,bend:0,max,energy:max,cells:1,spray:1+Number(stock),alarm:0,grace:0,blind:{},dash:0,ready:0,echo:null,load:false,backup:false,wire:true,done:false,nextScan:8,signal:10,relayAt:18,guide:!log.wins[runId]&&!special,art:{},undos:3}
  const k=kit30
  const ids=board.filter(id=>id>=0)
  const pool=[tower()[2],...wings[level-1].filter(i=>i!==tower()[2]).sort((a,b)=>Math.cos(a*23+runId)-Math.cos(b*23+runId))]
@@ -77,9 +77,8 @@ function background30(id,X,Y){
    shade.addColorStop(0,'#ffdc7322');shade.addColorStop(1,'#010619da');rect(X,Y,240,126,shade)
   }else rect(X,Y,240,126,'#010619a0')
  }
- if([15,19,26,41,42].includes(n))ambient(11,X,Y)
- if([5,18,22,33,45].includes(n))ambient(9,X,Y)
- if([3,4,14,39,40].includes(n))ambient(5,X,Y)
+ life32(g,n,X,Y,time,power)
+ water31(n,X,Y,time)
 }
 function cost30(id){return id===kit30.heavy?2:1}
 function spend30(amount){
@@ -119,8 +118,8 @@ function special30(){
   if(!k.cells){k.cells=1;say("Pilha auxiliar retirada • toque novamente");return}
   k.cells--;k.backup=true;k.spray=Math.min(3,k.spray+1);k.wire=false;completeOp();say('Fio + pilha • reserva e spray criados');return
  }
- if(p===kit30.station&&power&&cameras.length){cameras=[];undo=null;beep(440);say('Rede de câmeras desligada');return}
- if(p===terminal&&!power){k.energy=k.max;k.backup=true;undo=null;say('Gerador • recarga e reserva');return}
+ if(p===kit30.station&&power&&cameras.length){k.useUntil=time+.65;cameras=[];undo=null;beep(440);say('Rede de câmeras desligada');return}
+ if(p===terminal&&!power){k.useUntil=time+.65;k.energy=k.max;k.backup=true;undo=null;say('Gerador • recarga e reserva');return}
  if(time>=k.ready){k.dash=time+.32;k.ready=time+1.4;crouch=false;noise(p,x,2);beep(290)}
 }
 function tick30(dt){
@@ -188,7 +187,7 @@ function panel30(){
  if(!noticeOn&&!power&&!k.backup&&!toStreet()&&!op()&&terminal>=0)msg='Volte ao gerador e use RECARREGAR para alimentar o elevador'
  const pos=board.indexOf(aim),at=board.indexOf(p)
  const arrow=pos===at?'•':(pos>>2)> (at>>2)?'↑':(pos>>2)<(at>>2)?'↓':pos>at?'→':'←'
- const text=(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
+ const text=slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
  rect(0,427,960,28,'#020923ee')
  txt(text,10,441,Math.min(16,1170/text.length),noticeOn?gold:cyan,'left')
  txt(focus,949,441,15,k.alarm>time?'#ff7c70':gold,'right')
@@ -225,6 +224,7 @@ function lesson30(){
  const base='<div class="vista" style="background:'+artStyle(level-1)+'"></div>'
  const detail=job.code.split('').map(s=>'<b>'+ops[s][0]+'</b> · '+ops[s][1]).join('<br>')
  modal(title,base+(sector===0?portrait(speaker)+speaker+' • '+tower()[3]+'<br>':'')+(detail||'Abra o M-23 e desça a sala iluminada até a vaga.')+'<br>'+hint()+(level>=6&&!toStreet()?'<br>Sem luz, use RECARREGAR no gerador para ligar o elevador.':'')+(sector===1?'<br>Deslize só salas vizinhas à vaga. Decifre a prova na mochila.':''),[['Jogar',resume],['Sem dicas',()=>{kit30.guide=false;resume()}],['Menu',menu]])
+ preview32(level-1)
 }
 function progress30(d){
  const b=board.indexOf(-1),dx=(b%4-d.i%4)*240,dy=((d.i>>2)-(b>>2))*136
@@ -257,4 +257,5 @@ function extraSwap(){
 function atlas30(i=0){
  const t=towers[i]
  modal(site(i+1)+' • '+t[0],'<div class="vista" style="background:'+artStyle(i)+'"></div>'+t[4]+'<br>'+Array.from(new Set(t[1].replaceAll('/',''))).map(s=>ops[s].join(' • ')).join('<br>'),[['Anterior',i?()=>atlas30(i-1):null],['Voltar',extras],['Próximo',i<22?()=>atlas30(i+1):null]])
+ preview32(i)
 }

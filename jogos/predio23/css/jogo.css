@@ -68,3 +68,16 @@ button:focus-visible{outline:3px solid gold}
 #panel .city button:nth-last-child(-n+3){height:2.5em}
 #panel .navScroll{position:absolute;right:1%;top:0;display:flex;gap:4px}
 #panel .navScroll button{font-size:calc(19 * var(--unit));padding:.42em 1em}
+
+.pixel31{display:inline-block;vertical-align:middle;font-size:3.85em;width:1em;height:.857143em;image-rendering:pixelated;background-image:url(../assets/personagens/elenco.png);background-size:32em var(--ah);background-position:var(--ax) var(--ay);animation:cast31 1.6s steps(var(--frames)) infinite}
+@keyframes cast31{to{background-position:var(--end) var(--ay)}}
+#panel .key32{width:46%}
+#panel .key32 button{width:29%;padding:.35em}
+#pin32{color:#ffcf47}
+#panel .city button.current32{position:relative;overflow:hidden}
+.current32:after{content:"";position:absolute;bottom:0;left:0;width:36%;height:3px;background:#77ffff;animation:route32 2.3s ease-in-out infinite alternate}
+@keyframes route32{to{transform:translateX(177%)}}
+.workshop .pip32{position:absolute;bottom:0;left:2%;pointer-events:none;animation:patrol32 10s ease-in-out infinite}
+@keyframes patrol32{0%,100%{left:2%}44%,50%{left:26%;transform:scaleX(1)}51%{left:26%;transform:scaleX(-1)}99%{transform:scaleX(-1)}}
+.vista{overflow:hidden}
+.vista canvas{height:100%;width:100%}

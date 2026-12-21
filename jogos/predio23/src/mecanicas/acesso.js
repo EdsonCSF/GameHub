@@ -60,6 +60,7 @@ function elevator(X,Y){
   g.save();g.scale(s,1)
   rect(45,-98,13,98,'#374872','#9faaca')
   rect(49,-83,4,64,light)
+  if(ready&&!quiet)rect(49,-83+(time*48)%54,4,10,'#f3ffff')
   const gap=opening*44
   if(toStreet()){rect(gap,-91,44-gap,91,'#134450');rect(gap,-83,44-gap,38,'#45babd');rect(gap,-39,44-gap,5,gold)}else if(gap<44)g.drawImage(imgs[10],69,46,30,88,gap,-91,44-gap,91)
   rect(gap,-91,2,91,'#111b37')
@@ -76,11 +77,11 @@ function modules(id,X,Y){
  hatchSign(id,X,Y)
  if(id===relay){
   rect(X+83,Y+43,74,81,'#07172e',gold);txt('LEITOR',X+120,Y+57,15,gold);icon(0,X+120,Y+85);rect(X+97,Y+111,46,4,gold)
+  if(!quiet)rect(X+99,Y+86+12*Math.sin(time*4),42,2,cyan)
  }
  if(id===drone){
   let pos=120+85*Math.sin(time*1.7)
-  if(power&&time>=frozen)rect(X+pos-10,Y+46,20,45,'#ff465a93')
-  icon(7,X+pos,Y+36,46)
+  drone31(X+pos,Y,time,false,power&&time>=frozen&&time>=smoke)
  }
 }
 function bag(){
@@ -119,7 +120,7 @@ function journey(t){
   }
   rain(t);rect(0,366,960,38,'#162442')
   for(let a=220;a<750;a+=50)rect(a,381,28,4,gold)
-  char(u<1?1:3,140+680*f,367,1,null,680*f)
+  transit31(140+680*f,367,u<1?680*f:null,u<1)
   txt('RUA  •  '+site(level)+'  →  '+site(level+1),480,55,26,cyan)
   if(u===1){
    const h=Math.min(1,(elapsed-2400)/850)
@@ -148,7 +149,7 @@ function journey(t){
   rect(317,381,326,5,open>0?cyan:gold)
   if(close<1||open>0){
    g.save();g.translate(180+300*walk+317*out,381);g.scale(2.25,2.25)
-   char(walk<1||out>0?1:3,0,0,1,null,145*(walk+out));g.restore()
+   transit31(0,0,walk<1||out>0?(300*walk+317*out)/2.25:null,walk<1||out>0);g.restore()
   }
   const width=154*(close-open)
   if(width>0)for(let s of [-1,1]){
@@ -170,6 +171,6 @@ function enterRoom(X,Y){
  g.save();g.beginPath();g.rect(X,Y,240,125);g.clip()
  rect(X,Y+32,68,93,'#08142a',cyan)
  for(let i=0;i<2;i++)rect(X+2+i*(32+gap),Y+34,32-gap,90,'#354e72')
- char(1,X-20+83*Math.min(1,u*1.22),Y+125,1,null,74*u)
+ transit31(X-20+83*Math.min(1,u*1.22),Y+125,u*1.22<1?83*u*1.22:null,false)
  g.restore()
 }

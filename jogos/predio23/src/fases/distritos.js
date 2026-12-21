@@ -22,7 +22,7 @@ function setupDistrict(){
  let code=annex()?hiddenPlans[special.n-1]:duel?({7:'C',11:'',15:'F',19:'H',22:'',23:'L'}[duel]):tower()[1].split('/')[sector]
  if(special?.type==='custom')code=special.code
  const ids=board.filter(i=>i>=0&&i!==lift&&i!==8&&!guards.includes(i)&&i!==terminal)
- job={dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:1+rank('hook'),battery:1+rank('pip2')}
+ job={dogDir:1,dogStep:0,dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:1+rank('hook'),battery:1+rank('pip2')}
  if(annex())marks=[]
  if(level>=3)bait+=rank('sound')
  charge+=rank("buffer");emp+=rank('cell')
@@ -92,9 +92,9 @@ function districtArt(id,X,Y){ threatArt(id,X,Y)
  }
  if((duel===19||level===18)&&id===job.ids[0])for(let i=0;i<10;i++){let h=16+13*Math.sin(i+time*13);rect(X+34+i*4,Y+125-h,5,h,i%2?gold:'#ff4625')}
  if(id===p&&time<smoke)for(let i=0;i<16;i++){g.fillStyle='#cbe8ff48';g.beginPath();g.arc(X+x+35*Math.sin(i*7+time),Y+92-(time*30+i*5)%63,19,0,7);g.fill()}
- if(duel===11&&id===marks[0]){let d=X+120+65*Math.sin(time*2);rect(d-27,Y+75,54,44,'#243354',cyan);rect(d-17,Y+85,34,6,'red');rect(d-30,Y+119,60,6,'#000')}
- if(duel===22&&id===marks[0])char(4,X+180,Y+125,-1,{walk:0})
- if(duel===23&&marks.includes(id)){g.strokeStyle=cyan;g.beginPath();g.arc(X+175,Y+64,15+4*Math.sin(time*4),0,7);g.stroke();rect(X+169,Y+61,12,7,gold)}
+ if(duel===11&&id===marks[0]){let d=X+120+65*Math.sin(time*2);sprite31('mk',d,Y+125,time>=frozen?time*10:0,Math.cos(time*2)>0?1:-1,1.65)}
+ if(duel===22&&id===marks[0])actor31('dante_listen',X+180,Y+125,time*6,-1,1.65)
+ if(duel===23&&marks.includes(id))sprite31('iris',X+175,Y+83,time*7,1,1.3)
  if(trained(4)&&guards.includes(id))txt('⚠',X+213,Y+23,18,gold)
  if(trained(0)&&terminal===id&&power)txt('⚡',X+60,Y+79,25,gold)
 }
@@ -133,7 +133,10 @@ function threatTick(dt){
  }
  if(level>=16&&level<=19){
   if(p===a&&!crouch)job.scent=x
-  job.dog+=Math.sign(job.scent-job.dog)*Math.min(dt*72,Math.abs(job.scent-job.dog))
+  const dx=Math.sign(job.scent-job.dog)*Math.min(dt*72,Math.abs(job.scent-job.dog))
+  job.dogDir=Math.sign(dx)||job.dogDir
+  job.dogStep+=Math.abs(dx)
+  job.dog+=dx
  }
  if(duel===11&&marks.length){
   if(p===marks[0]&&j<28&&Math.abs(x-(120+65*Math.sin(time*2)))<28)exposure+=dt*8
@@ -148,19 +151,21 @@ function threatTick(dt){
 }
 function threatArt(id,X,Y){
  if(time<frozen)return
- if(duel===7&&power&&time>=smoke&&marks.includes(id))rect(X+beam(id)-36,Y+28,72,96,'#ff355955')
+ if(duel===7&&power&&time>=smoke&&marks.includes(id)){
+  rect(X+beam(id)-36,Y+28,72,96,'#ff355955')
+  sprite31('camera',X+beam(id),Y+29,7,1,1.1)
+ }
  if(id===job.rubble)for(let k=0;k<6;k++)rect(X+60+k*7,Y+110-k%3*7,10,14+k%3*7,'#976053')
  if(level>=9&&guards.includes(id)){
   let a=patrol[id];g.fillStyle='#fff29333';g.beginPath();g.moveTo(X+a.x,Y+84);let d=X+Math.min(239,Math.max(1,a.x+158*a.dir));g.lineTo(d,Y+58);g.lineTo(d,Y+122);g.fill()
  }
  if(id!==job.ids.at(-1)||level<10)return
- if(level<=12){rect(X+95,Y+87,50,38,'#172339',gold);rect(X+101,Y+95,38,5,'red')}
- else if(level<=15){char(4,X+120,Y+124,1,{walk:0});rect(X+109,Y+84,28,37,'#25355a',gold)}
+ if(level<=12)sprite31('sensor',X+120,Y+125,time*9,1,1.35)
+ else if(level<=15)actor31('pesado_idle',X+120,Y+125,time*5,1,1.58)
  else if(level<=19){
-  let d=X+job.dog
-  rect(d-19,Y+103,36,16,'#945537');rect(d+9,Y+96,18,14,'#cb7945');rect(d+11,Y+91,6,6,'#553029');rect(d+21,Y+99,3,3,gold)
-  for(let i of [-13,10])rect(d+i+3*Math.sin(time*14),Y+118,6,7,'#593521')
- }else{let d=X+120+80*Math.sin(time*2);rect(d-14,Y+57,28,17,'#361858',cyan);rect(d-3,Y+62,6,6,cyan);rect(d-30,Y+75,60,50,'#c35aff42')}
+  const tracking=Math.abs(job.dog-job.scent)>.01&&!hidden()&&time>=smoke
+  sprite31(tracking?'dog':'sniff',X+job.dog,Y+125,tracking?job.dogStep/2.6:time*5,job.dogDir,1.3)
+ }else drone31(X+120+80*Math.sin(time*2),Y,time,true,time>=smoke)
 }
 // Structural openings remain negative and never accept a module.
 function footprint(){
