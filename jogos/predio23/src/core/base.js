@@ -27,7 +27,7 @@ let districtPage=0
 function city(page=districtPage){
  districtPage=typeof page==='number'?page:districtPage
  const firstCity=districtPage*8
- modal('NOVA AURORA','Página '+(districtPage+1)+'/3 · Escolha o prédio',sites.map((s,i)=>[site(i+1),unlocked(i+1)?()=>sectors(i+1):null]).slice(firstCity,firstCity+8).concat([['◀',districtPage?()=>city(districtPage-1):null],['Voltar',menu],['▶',districtPage<2?()=>city(districtPage+1):null]]))
+ modal('NOVA AURORA • 23 PRÉDIOS','Página '+(districtPage+1)+'/3 · Escolha o prédio',sites.map((s,i)=>[site(i+1),unlocked(i+1)?()=>sectors(i+1):null]).slice(firstCity,firstCity+8).concat([['◀',districtPage?()=>city(districtPage-1):null],['Voltar',menu],['▶',districtPage<2?()=>city(districtPage+1):null]]))
  panel.firstChild.classList.add('city')
  sites.slice(firstCity,firstCity+8).forEach((s,j)=>{let i=firstCity+j
   let b=panel.querySelectorAll('button')[j]

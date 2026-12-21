@@ -102,10 +102,13 @@ function secrets(){
 function lab(){
  modal('TREINO • CONFRONTOS','Vença o chefe no térreo de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
 }
+function completed32(){
+ return sites.filter((_,i)=>[0,1,2].every(k=>log.wins[i*3+k])&&(!encounters[i+1]||log.bosses[i+1])).length
+}
 function extras(){
  if(admin32.active())return admin32.mapList()
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
- modal('EXTRAS','Andares '+count(log.wins)+'/69 · Chefes '+count(log.bosses)+'/6 · Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
+ modal('EXTRAS','Prédios '+completed32()+'/23 · Andares principais '+count(log.wins)+'/69<br>Secretos '+secretsWon()+'/10 · Chefes '+count(log.bosses)+'/6<br>Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
  ['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
