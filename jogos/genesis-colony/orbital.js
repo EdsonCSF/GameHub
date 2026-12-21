@@ -17,7 +17,22 @@ const atlas33={}
 for(const [name,n] of Object.entries({roads:2,crew:5,buildings:5,terrain:3,stages:4})){
  const img=new Image();img.src=name+'.webp';atlas33[name]={img,n}
 }
+const advancedArt=new Image()
+advancedArt.src='eras-470.webp'
 function sprite33(g,name,k,x,y,w,h=w){
+ if(name==='landmark'){
+  if(k>=11&&advancedArt.naturalWidth){
+   const cell=Math.min(k-11,5)
+   // The upper row ends at pixel 239. Keep the lower spires intact.
+   const top=cell<3?0:240, height=cell<3?240:256
+   g.save()
+   if(k>16)g.filter='hue-rotate('+((k-16)*137.5%360)+'deg)'
+   g.drawImage(advancedArt,cell%3*256,top,256,height,x-w/2,y-h*height/512,w,h*height/256)
+   g.restore()
+   return
+  }
+  name='stages';k=Math.min(k,10)
+ }
  const {img,n}=atlas33[name];if(!img.naturalWidth)return
  const a=img.naturalWidth/n,b=img.naturalHeight/n
  const edges=name==='buildings'?[0,247,484,719,964,1254]:name==='crew'?[0,252,504,744,987,1254]:null
@@ -42,7 +57,7 @@ function lots(c){
  const a=[]
  function add(id,x,y,w,name,k,label,desc){a.push({id,x,y,w,name,k,label,desc})}
  add('cross',brook(333,c),333,121,'roads',1,'Travessia',channelName(c)+' · '+c.biomeName)
- add('land',352,245,128,'stages',l,eras[l],'Marco de evolução · Nv. '+(l+1)+' · '+STAGES[l].name)
+ add('land',352,245,128,'landmark',l,eras[l]||STAGES[l].name,'Marco de evolução · Nv. '+(l+1)+' · '+STAGES[l].name)
  add('core',348,86,103,'buildings',r+3,'Central de pesquisa · Lab '+(c.lab||0),num(c.resources.tech)+' pontos · '+c.techs.length+' tecnologias')
  add('mine',555,137,107,'buildings',r+1,'Mina · '+c.resource,num(c.resources.materials)+' materiais · Extração '+survey(c).skill+'%')
  add('cart',552,223,54,'stages',15,'Vagonete','Transporte da mina · '+c.resource)
@@ -118,7 +133,7 @@ function globe(g,id,x,y,r,level,clock,c={biome:'forest',race:'human'}){
     structure(g,c,"buildings",faction(c)+3,-.5*r,-.32*r,.51*r)
     if(level>=1)structure(g,c,'buildings',faction(c)+2,-.54*r,.3*r,.59*r)
     if(level>=2)structure(g,c,'buildings',faction(c)+1,.55*r,.29*r,.55*r)
-    structure(g,c,'stages',level,0,-.04*r,r*1.06)
+    structure(g,c,'landmark',level,0,-.04*r,r*1.06)
     if(o)structure(g,c,'buildings',faction(o)+4,r*.58,-.35*r,r*.71)
 
     if(level>=4&&g===mapCtx){
@@ -367,7 +382,7 @@ function inspectVillage(popup,c){
    for(const p of new Map(all.map(p=>[p.id,p])).values())row(p.name,p.k,p.label,p.desc,p.id)
    if(!owner33(c))row('buildings',faction(c)+4,'Torre de supervisão','Ausente · Nos vassalos, usa a arquitetura de quem supervisiona.')
    ;['Mineração · perfuratriz','Cultivo · colheita','Manutenção · chave','Pesquisa · terminal','Transporte · veículo local'].forEach((s,j)=>row('crew',faction(c)+j,s,c.raceName))
-   STAGES.forEach((s,j)=>row('stages',j,(j+1)+' · '+eras[j],s.name+(stageIndexOf(c)===j?' · Atual':'')))
+   STAGES.forEach((s,j)=>row('landmark',j,(j+1)+' · '+(eras[j]||s.name),s.name+' · '+nexusNumber(s.minPop)+' hab.'+(s.requiresVassals?' · '+s.requiresVassals+' vassalos ativos':'')+(stageIndexOf(c)===j?' · Atual':'')))
    list.scrollTop=Number(popup.dataset.cityScroll)||0
    list.onscroll=()=>{popup.dataset.cityScroll=list.scrollTop}
  }
@@ -1090,6 +1105,7 @@ function applyArt(){
    out.append(value.slice(end));node.replaceWith(out)
   }
  }
+ applyArt.refresh=visit
  visit(document.body)
  new MutationObserver(records=>{
   for(const rec of records){
