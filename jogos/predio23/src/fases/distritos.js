@@ -11,7 +11,7 @@ const ops={
  M:['CARGA','Leve a sala CARGA para a linha de baixo'],
  R:['GIRO','Entre na sala GIRO e inverta a polaridade no M-23 → Ações'],
  F:['TRAVA','Na sala TRAVA, use Fixar no M-23 → Ações'],
- H:['VAPOR','Cruze o centro na luz verde ou use EMP'],
+ H:['VAPOR','Cruze o centro na luz verde ou use o Pulso'],
  G:['GELO','Passe pelo centro durante o aquecimento laranja']
 }
 let job,lockId=-1,reverseId=-1,memory,autoAt,smoke,helper,trail,zoneTime
@@ -85,8 +85,7 @@ function districtArt(id,X,Y){ threatArt(id,X,Y)
  if(id===reverseId)txt('↻',X+215,Y+30,25,cyan)
  if(k&&(id===a||id===outlet()&&'LV'.includes(k))){
   let color=k==='H'&&!warm()?'#ff5348':k==='G'?(warm()?gold:'#7ebaff'):'#7bffbb'
-  rect(X+48,Y+4,144,23,'#03171b',color)
-  txt(id!==a?k==='L'?'TOMADA':'SAÍDA DUTO':ops[k][0],X+120,Y+16,16,color)
+  tag33(X+120,Y+16,k==='S'?'radar':k==='E'?'bolt':'room',id!==a?k==='L'?'Tomada':'Saída duto':ops[k][0],color)
   rect(X+88,Y+119,64,5,color)
   if(id===a&&'HG'.includes(k))for(let i=0;i<12;i++)rect(X+92+i*5,Y+116-(time*37+i*23)%72,4,7,color+'95')
  }
@@ -104,23 +103,20 @@ function actions(message=''){
  const hereIndex=board.indexOf(p)
  const dest=board[hereIndex+(hereIndex>=4?-4:4)]
  const list=[
- ['Voltar',()=>show('edit')],
- ['Fixar / soltar',p===lift?null:run(()=>lockId=lockId===p?-1:p)],
- ['Inverter polaridade',run(()=>{reverseId=reverseId===p?-1:p;face*=-1;x=240-x})],
- ['Fumaça • 5 s × '+job.stock,job.stock?run(()=>{job.stock--;smoke=time+5;inv=5}):null],
+ [lockId===p?'Soltar sala':'Fixar sala',p===lift?null:run(()=>lockId=lockId===p?-1:p)],
+ ['Inverter sala',run(()=>{reverseId=reverseId===p?-1:p;face*=-1;x=240-x})],
  ['Gancho vertical × '+job.rope,job.rope&&dest>=0?run(()=>{job.rope--;p=dest;inv=1;moves++}):null],
- ['Programar • 3 s',programMove],['Memorizar',()=>{memory=[...board];show('edit')}],
- ['Restaurar',memory?run(()=>{board=memory;memory=null;moves++}):null],
- ['PIP • painel remoto',log.tools.pip&&power&&terminal>=0&&job.battery?run(()=>{power=false;job.battery--}):null],
- ['Ajuda '+Math.min(3,helper+1),()=>assist()]
+ ['PIP • cortar energia',log.tools.pip&&power&&terminal>=0&&job.battery?run(()=>{power=false;job.battery--}):null],
+ ['Mais ações',()=>modal('Mais ações','',['Programar em 3 s','Memorizar salas','Restaurar salas','Voltar'].map((name,i)=>[name,[programMove,()=>{memory=[...board];show('edit')},memory?run(()=>{board=memory;memory=null;moves++}):null,()=>actions()][i]]))],
+ ['Ajuda',assist],['Voltar',()=>show('edit')]
  ]
- modal('M-23 • '+here(),message||(op()?ops[op()][1]:'Objetivo atual · '+(goal()||hint()))+'<br>Fixar protege a sala de deslocamentos. O gancho desce uma sala ou sobe a partir da base.',list)
+ modal('M-23 • '+here(),message||(op()?ops[op()][1]:goal()||hint()),list.filter(a=>a[1]))
 }
 function assist(){
  helper=Math.min(3,helper+1)
  const id=op()?target():marks[phase]??(relay>=0&&remaining()?relay:targetRoom())
  const pos=board.indexOf(id)
- modal('AJUDA • '+helper,(op()?ops[op()][1]:goal()||hint())+(helper>1?'<br>Linha '+(3-(pos>>2))+' · coluna '+(pos%4+1):'')+(helper>2?'<br>Use o resgate para ir até o alvo. A medalha de movimentos será perdida.':''),[['Voltar',actions],...(helper===3?[['Resgate',()=>{p=id;x=85;inv=4;moves+=limit(level,sector)+1;charge++;undo=null;resume()}]]:[])])
+ modal('AJUDA • '+helper,(op()?ops[op()][1]:goal()||hint())+(helper>1?'<br>Linha '+(3-(pos>>2))+' · coluna '+(pos%4+1):'')+(helper>2?'<br>Use o resgate para ir até o alvo. A medalha de movimentos será perdida.':''),[['Voltar',()=>actions()],...(helper===3?[['Resgate',()=>{p=id;x=85;inv=4;moves+=limit(level,sector)+1;charge++;undo=null;resume()}]]:[])])
 }
 function threatTick(dt){
  if(hidden()||time<frozen||time<smoke)return

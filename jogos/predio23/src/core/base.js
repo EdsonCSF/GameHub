@@ -1,13 +1,13 @@
 const rank=k=>Number(log.skills?.[k]||0)
 const branches=[
- [['hook','Gancho','+1 viagem vertical'],['motor','Motor','Deslocamento mais rápido'],['buffer','Reserva','+1 troca direta']],
- [['fog','Fumaça','+1 cortina'],['sound','Emissor','+1 isca'],['stride','Joelheiras','Agachar mais rápido']],
- [['cell','Bateria','+1 EMP'],['pulse','Capacitor','+2 s de EMP'],['pip2','PIP remoto','+1 acesso ao painel com PIP']]
+ [['hook','Gancho','+1 viagem vertical'],['motor','Motor','Move salas mais rápido'],['buffer','Reserva','+1 troca entre salas']],
+ [['fog','Fumaça','+1 cortina'],['sound','Emissor','+1 isca'],['stride','Joelheiras','Anda mais rápido agachado']],
+ [['cell','Bateria','+1 Pulso'],['pulse','Capacitor','+2 s de Pulso'],['pip2','PIP remoto','+1 acesso ao painel com PIP']]
 ]
 const cost=(i,k)=>[3,7][rank(k)]+(rank(k)===1&&i<7?1:0)
 function upgrades(ret,tab=0){
- const names=['Manipulação','Infiltração','Tecnologia']
- modal('BANCADA • '+log.parts+' peças',names[tab]+' · níveis permanentes',[
+ const names=['Salas','Furtividade','Pulso e PIP']
+ modal('BANCADA • '+log.parts+' peças','',[
  ...names.map((s,i)=>[s,i===tab?null:()=>upgrades(ret,i)]),
  ...branches[tab].map(([k,title,d],i)=>{
   const price=cost(tab*3+i,k)
@@ -18,7 +18,8 @@ function upgrades(ret,tab=0){
  panel.firstChild.classList.add('bench')
 }
 function staff(ret){
- modal('EQUIPE • '+count(log.people)+'/23','A primeira pessoa de cada profissão ativa um benefício em todos os prédios.<br>'+team.map((s,i)=>(trained(i)?'★ ':'◇ ')+s+' · '+['Destaca painéis','Troca adicional','Bloqueia sensores por 3 s na entrada','Carga remota extra','Marca patrulhas'][i]).join('<br>'),[['Voltar',ret]])
+ const benefits=['Mostra o painel de energia','Permite mais uma troca de salas','Para sensores por 3 s na entrada','Dá uma carga extra ao robô PIP','Sinaliza patrulhas']
+ modal('Equipe · '+count(log.people)+'/23','<span class="team33">'+team.map((s,i)=>'<span class="'+(trained(i)?'active33':'')+'">'+badge31(crew31[i]+'_idle')+'<b>'+s+'</b><small>'+(trained(i)?benefits[i]:'Resgate para ativar')+'</small></span>').join('')+'</span>',[['Voltar',ret]])
 }
 function styleNico(){
  modal('ARMÁRIO','Uniforme de serviço', ['Original','Gelo','Cobre','Violeta'].map((s,i)=>[s,()=>{log.color=i;save();menu()}]).concat([['Voltar',extras]]))
@@ -38,7 +39,7 @@ function city(page=districtPage){
  })
 }
 function briefing(){
- const lines={3:['Otávio','Use ESCONDER junto ao armário azul. Espere o guarda passar e toque em SAIR. Pular não evita a captura.'],2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','A câmera vê mesmo agachado. Use EMP ou M-23 → Ações → Fumaça. Sob o drone, agache.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Abra Ações no manipulador.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
+ const lines={3:['Otávio','Use ESCONDER junto ao armário azul. Espere o guarda passar e toque em SAIR. Pular não evita a captura.'],2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','A câmera vê mesmo agachado. Use o Pulso ou Mochila → Fumaça. Sob o drone, agache.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Abra Ações no manipulador.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
  const [who,line]=lines[level]||['PIP','Leitura dos módulos concluída.']
  const msg=job.code.split('').map((s,i)=>(i+1)+'. '+ops[s].join(' · ')).join('<br>')
  story(here(),['arquivo','seguranca','laboratorio','oficina','servidores'][level%5],who,(sector===0?line+'<br>':'')+msg+'<br>Depois · '+hint(),resume)
@@ -110,18 +111,5 @@ function gamepad(){
 }
 function renderBase(ret){
  const article=panel.firstChild
- const tier=Math.min(4,Math.floor((count(log.tools)+Object.values(log.skills||{}).reduce((a,b)=>a+b,0))/5))
- article.style.setProperty('--light',.48+tier*.13)
- const deck=document.createElement('aside')
- deck.className='crew'
- deck.innerHTML='<strong>BASE • '+(tier+1)+'/5</strong>'
- const lines=['O raio marca o painel de corte. A energia também alimenta os lasers.','Deixei uma troca extra no M-23. Use-a para alinhar dois módulos distantes.','Posso manter os sensores desligados nos primeiros três segundos.','A bateria do PIP ganhou uma carga. Acesse o painel pelo M-23.','Marquei as rondas. Um guarda pode entrar na sala ao lado ao chegar à porta.']
- team.forEach((name,i)=>{
-  if(!trained(i))return
-  const b=document.createElement('button');b.textContent=name
-  b.onclick=()=>modal(name,badge31(crew31[i]+'_signal')+lines[i],[['Oficina',()=>workshop(ret)]])
-  deck.append(b)
- })
- article.append(deck)
  if(!quiet)article.insertAdjacentHTML('beforeend','<span class="pip32">'+badge31('pip')+'</span>')
 }

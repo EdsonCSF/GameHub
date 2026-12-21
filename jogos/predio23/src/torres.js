@@ -2,7 +2,7 @@
 const towers=[
  ['Trilhos','/A/AA',0,[2,6,4],'A cabine está isolada. Leve sua sala até a linha do cartão.'],
  ['Passagens','V/VA/AV',8,[5,9,7],'O hospital usa dutos para transportar material esterilizado.'],
- ['Impulso','D/DA/VD',15,[6,8,7],'Os pistões só cedem com um impulso. Corra pela faixa.'],
+ ['Arrancada','D/DA/VD',15,[6,8,7],'Toque em Avançar para atravessar a faixa de uma vez.'],
  ['Infiltração','C/CV/DC',1,[6,10,8],'Os arquivos estão sob vigilância. Use spray antes da faixa vermelha.'],
  ['Acústica','B/BC/BD',12,[6,10,8],'Os microfones do pregão ainda escutam. Engane o receptor.'],
  ['Apagão','E/EV/EC',11,[7,11,9],'Corte a força. A reserva do elevador fica no fusível.'],
@@ -25,9 +25,9 @@ const towers=[
  ['Convergência','EL/LRF/RWE',22,[10,16,14],'ÍRIS ligou os núcleos. Derrube a alimentação e reúna os circuitos.']
 ]
 Object.assign(ops,{
- D:['IMPULSO','Em movimento, toque em IMPULSO (X) para cruzar o centro.'],
- S:['RADAR','Pare no centro por um pulso vermelho. Mover-se ali gera suspeita.'],
- W:['ENVIO','Fique no centro por 3 s sem ser detectado. EMP protege o envio.'],
+ D:['AVANÇAR','Toque em Avançar para cruzar o centro em uma arrancada.'],
+ S:['RADAR','Pare no centro por uma varredura vermelha. Mover-se ali gera suspeita.'],
+ W:['ENVIO','Fique no centro por 3 s sem ser detectado. Use o pulso para parar os guardas.'],
  Y:['ECO','No centro, toque ECO. Vá a outra sala e toque VOLTAR ECO.'],
  K:['BANCADA','No centro, combine fio e pilha com FABRICAR.'],
  P:['AMOSTRA','Pegue no centro e leve ao tanque sem saltar.']
@@ -101,17 +101,17 @@ function item30(i,aimed=null){
   if(!job.stock)return say('Sem fumaça')
   job.stock--;smoke=time+5;inv=5
  }else{
-  if(!emp)return say('EMP esgotado')
+  if(!emp)return say('Sem carga de pulso')
   emp--;frozen=Math.max(frozen,time+5);exposure=0
  }
  undo=null;beep(710,.15);feedback(18)
 }
 const near30=()=>p===target()&&Math.abs(x-120)<34&&!hidden()
 function special30(){
- if(mode!=='play'||slide||hidden()||arrival>0)return
+ if(mode!=='play'||slide||hidden()||arrival>0||kit30.tray)return
  const k=kit30
  if(op()==='Y'){
-  if(near30()&&!k.echo){k.echo=p;say('Eco salvo • saia desta sala');return}
+  if(near30()&&k.echo==null){k.echo=p;say('Eco salvo • saia desta sala');return}
   if(k.echo!=null&&p!==k.echo){p=k.echo;x=120;inv=1;k.echo=null;completeOp();return}
  }
  if(op()==='K'&&near30()){
@@ -120,6 +120,10 @@ function special30(){
  }
  if(p===kit30.station&&power&&cameras.length){k.useUntil=time+.65;cameras=[];undo=null;beep(440);say('Rede de câmeras desligada');return}
  if(p===terminal&&!power){k.useUntil=time+.65;k.energy=k.max;k.backup=true;undo=null;say('Gerador • recarga e reserva');return}
+ dash33()
+}
+function dash33(){
+ const k=kit30
  if(time>=k.ready){k.dash=time+.32;k.ready=time+1.4;crouch=false;noise(p,x,2);beep(290)}
 }
 function tick30(dt){
@@ -141,7 +145,7 @@ function tick30(dt){
  }
 
  if(p===k.supply&&Math.abs(x-52)<28&&!hidden()){
-  k.supply=-1;k.cells=Math.min(3,k.cells+1);k.spray=Math.min(3,k.spray+1);undo=null;say('Suprimentos • pilha e spray');beep(850)
+  k.supply=-1;k.cells=Math.min(3,k.cells+1);k.spray=Math.min(3,k.spray+1);undo=null;say(cameras.length?'Pilha e spray coletados':'Pilha coletada');beep(850)
  }
  if(op()==='S'&&near&&!warm()&&(keys.l||keys.r))exposure+=dt*4
  if(op()==='W'&&exposure>.05)job.dwell=0
@@ -155,53 +159,39 @@ function panel30(){
  const k=kit30
  const aim=op()==='P'&&k.load?outlet():op()?target():marks[phase]??(relay>=0&&remaining()?relay:targetRoom())
  const guide=k.guide&&!moves&&!runId&&!special
- const actionLabel=op()==='Y'?(k.echo!=null?'VOLTAR ECO':'ECO'):op()==='K'&&near30()?'FABRICAR':p===k.station&&power&&cameras.length?'DESLIGAR':p===terminal&&!power?'RECARREGAR':time<k.ready?'…':'IMPULSO'
- const focus=mode==='edit'?('M-23   '+k.energy+'/'+k.max+'   •   ↶ '+k.undos):k.alarm>time?'ALERTA   '+Math.ceil(k.alarm-time)+' s':('⚡ '+k.energy+'/'+k.max+'   ↶ '+k.undos)
- rect(3,454,955,76,'#040e20')
- if(mode==='edit'){
-  btn('↶ '+k.undos,8,463,98,60,'z');btn('PILHA '+k.cells,114,463,128,60,()=>item30(1))
-  btn('EMP '+emp,250,463,115,60,pulseEMP,emp);btn('AÇÕES',375,463,200,60,actions,true)
-  btn(swap===-1?charge?'TROCAR '+charge:'SOCORRO +4':'CANCELAR',585,463,216,60,extraSwap,charge)
- }else{
-  btn('◀',5,463,78,60,'l');btn('▶',89,463,78,60,'r')
-  btn(crouch?'SUBIR':'AGACHAR',173,463,94,60,'duck',crouch)
-  btn('ISCA '+bait,273,463,78,60,'bait')
-  ;['SPRAY','PILHA','NÉVOA','EMP'].forEach((s,i)=>{
-   const a=[k.spray,k.cells,job.stock,emp][i],left=357+61*i
-   btn('',left,463,56,60,()=>item30(i),a>0)
-   txt(i===1&&!a?'GIRO':s,left+28,478,13,cyan);txt(i===1&&!a?'+3':String(a),left+28,505,20,gold)
-  })
-  btn(actionLabel,602,463,110,60,special30,true)
-  const lock=hidden()||atLocker()
-  btn(lock?hidden()?'SAIR':'OCULTAR':'PULAR',719,463,102,60,lock?'locker':'jump',lock)
- }
- btn(mode==='edit'?'VOLTAR':'M-23',829,463,124,60,'q',true)
+ const actionLabel=op()==='Y'&&(near30()&&k.echo==null||k.echo!=null&&p!==k.echo)?(k.echo!=null?'Voltar':'Salvar eco'):op()==='K'&&near30()?'FABRICAR':p===k.station&&power&&cameras.length?'Desligar':p===terminal&&!power?'Recarregar':time<k.ready?Math.ceil(k.ready-time)+' s':'Avançar'
+ const focus=mode==='edit'?'Energia '+k.energy+'/'+k.max:k.alarm>time?'Alerta '+Math.ceil(k.alarm-time)+' s':''
+ controls33(k,actionLabel)
  const noticeOn=performance.now()<until
- let msg=noticeOn?notice:guide?(mode==='edit'?'Arraste a sala de Nico até a vaga abaixo':'Lia • abra o M-23 para descer'):!runId&&!chips.length?'Entre no elevador à direita':!runId?'Ande para a direita até o cartão':op()&&k.guide?ops[op()][1]:''
- if(!noticeOn&&op()==='D'&&time<k.ready)msg='Impulso recarregando'
- if(!noticeOn&&op()==='S')msg=warm()?'Aproxime-se e pare no centro':'Pulso vermelho • fique imóvel no centro'
+ let msg=noticeOn?notice:guide?(mode==='edit'?'Arraste a sala de Nico até o espaço livre abaixo':'Lia • abra o M-23 para descer'):!runId&&!chips.length?'Entre no elevador à direita':!runId?'Ande para a direita até o cartão':op()&&k.guide?ops[op()][1]:''
+ if(!noticeOn&&op()==='D'&&time<k.ready)msg='Aguarde para avançar de novo'
+ if(!noticeOn&&op()==='S')msg=warm()?'Aproxime-se e pare no centro':'Radar vermelho • pare no centro'
  if(!noticeOn&&op()==='W'&&near30())msg='PIP • envio '+Math.min(100,Math.floor(job.dwell*100/3))+'%'
  if(k.load)msg='Amostra • vá ao tanque sem pular'
- if(k.echo!=null)msg='Saia da sala e use VOLTAR ECO'
- if(mode==='edit'&&!noticeOn&&!guide)msg='Toque ou arraste até a vaga • puxe de volta para cancelar'
+ if(k.echo!=null)msg='Saia da sala e toque em Voltar para retornar ao eco'
+ if(mode==='edit'&&!noticeOn&&!guide)msg='Toque ou arraste uma sala até o espaço livre'
  if(!noticeOn&&!power&&!k.backup&&!toStreet()&&!op()&&terminal>=0)msg='Volte ao gerador e use RECARREGAR para alimentar o elevador'
  const pos=board.indexOf(aim),at=board.indexOf(p)
  const arrow=pos===at?'•':(pos>>2)> (at>>2)?'↑':(pos>>2)<(at>>2)?'↓':pos>at?'→':'←'
- const text=slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
+ if(!noticeOn&&mode==='edit'&&swap===-1&&!guide&&danger33()&&emp)msg='Mova salas para o espaço livre. Pulso paralisa guardas e sensores.'
+ if(!noticeOn&&mode==='play'&&p===k.station&&power&&cameras.length)msg='Toque em Desligar para cortar as câmeras'
+ if(!noticeOn&&mode==='play'&&p===terminal&&power)msg='Vá ao painel central para cortar a energia'
+ if(!noticeOn&&mode==='play'&&op()==='D'&&time>=k.ready)msg='Avançar faz Nico disparar para a frente. Cruze o centro assim.'
+ const text=k.tray?(items33().includes(3)?'Pulso paralisa guardas e sensores por 5 s. ':'')+(items33().includes(0)?'Arraste o spray até a câmera.':'Avançar faz Nico disparar para a frente.'):slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
  rect(0,427,960,28,'#020923ee')
- txt(text,10,441,Math.min(16,1170/text.length),noticeOn?gold:cyan,'left')
- txt(focus,949,441,15,k.alarm>time?'#ff7c70':gold,'right')
+ txt(text,10,441,Math.min(16,1080/text.length),noticeOn?gold:cyan,'left')
+ txt(k.tray?'':focus,949,441,15,k.alarm>time?'#ff7c70':gold,'right')
  if(itemDrag){
   const {X,Y,i}=itemDrag
-  rect(X-39,Y-18,78,36,'#072240dd',cyan);txt(['SPRAY','PILHA','NÉVOA','EMP'][i],X,Y,15,cyan)
+  rect(X-39,Y-18,78,36,'#072240dd',cyan);txt(['Spray','Pilha','Fumaça','Pulso','Ação'][i],X,Y,15,cyan)
  }
- if(guide&&mode==='play')rect(827,461,128,64,'#0000',gold)
+ 
 }
 function labels30(id,X,Y){
  const k=kit30
  if(op()==='K'&&id===target()&&k.wire)txt('FIO + PILHA',X+120,Y+42,14,gold)
- if(id===k.supply){rect(X+30,Y+94,44,26,'#031d27',cyan);txt('+',X+52,Y+107,22,cyan)}
- if(id===k.station&&power&&cameras.length){rect(X+5,Y+32,56,20,'#031827',cyan);txt('CCTV',X+33,Y+42,14,cyan)}
+ if(id===k.supply){tag33(X+51,Y+108,'cell',cameras.length?'Kit':'Pilha',gold)}
+ if(id===k.station&&power&&cameras.length){tag33(X+52,Y+44,'cam','Câmeras')}
  if(k.crack?.id===id&&time<k.crack.end)rect(X,Y+119,240,6,'#f88536')
  if(time<k.sweep)rect(X,Y+60,240,4,'#ff3969')
  if(id===k.heavy&&mode==='edit')txt('×2',X+209,Y+49,19,gold)
@@ -231,10 +221,15 @@ function progress30(d){
  return Math.max(0,Math.min(1,((d.x-d.x0)*dx+(d.y-d.y0)*dy)/(dx*dx+dy*dy||1)))
 }
 function saveFX(){try{localStorage.p23fx=JSON.stringify([quiet,haptic])}catch{}}
-function manual30(ret){
- modal(tower()[0],(op()?ops[op()][1]+'<br>':'')+'Toque em um item para usar. Arraste o spray até uma câmera para escolher a lente.<br>SPRAY • Cega por 10 s uma câmera na sala ou ao lado.<br>PILHA • +5 cargas. Sem pilhas, GIRO rende 3 por 3 movimentos.<br>NÉVOA • Oculta por 5 s. EMP paralisa sensores e patrulhas.<br>ISCA • Distrai o guarda. AGACHAR evita drones e lasers altos, nunca câmeras.<br>IMPULSO • X avança na direção de Nico. A tecla também opera o equipamento local.<br>CCTV • Desligue a rede na sala indicada. Gerador • passe pelo centro e use RECARREGAR para levar energia ao elevador.<br>M-23 • Sala pesada custa 2. Z desfaz a última troca até três vezes. O elevador é fixo.<br>Cartões, provas e resgates têm espaço próprio.',[['Voltar',ret]])
+function manual30(ret,page=0){
+ const tabs=['Controles','Itens','Salas']
+ const rows=[
+ [['room','M-23','Pausa o jogo. Mova uma sala para o espaço livre.'],['run','Avançar','Arrancada curta na direção de Nico.'],['duck','Agachar','Passe por baixo de drones e lasers. Câmeras ainda veem Nico.'],['bait','Isca','Atrai o guarda para o lado em que Nico está olhando.']],
+ [['emp','Pulso','Para guardas e sensores por 5 s. Pelo M-23, dura '+(6+2*rank('pulse'))+' s.'],['spray','Spray','Arraste até uma câmera próxima para cegá-la por 10 s.'],['fog','Fumaça','Esconde Nico por 5 s. Evite encostar nos guardas.'],['cell','Pilha','Recupera 5 de energia. Sem pilha, troque 3 movimentos por 3 de energia.']],
+ [['cam','Câmeras','Entre na sala e toque em Desligar.'],['bolt','Energia','Passe no painel. Volte e toque em Recarregar para o elevador.'],['radar','Radar','Fique parado no centro durante o pulso vermelho.'],['lift','Elevador','Os números mostram cartões usados e exigidos.']]
+ ]
+ modal('Como jogar',list33(rows[page]),tabs.map((s,i)=>[s,i===page?null:()=>manual30(ret,i)]).concat([['Voltar',ret]]))
 }
-
 // Conjuntos de interiores compatíveis com cada atividade.
 const wings=[
  [0,1,16,20,5,9,12,18,23,27,28,43],[8,10,4,11,6,17,35,29,38,14,37],

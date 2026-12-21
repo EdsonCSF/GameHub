@@ -7,7 +7,7 @@ function modal(title,body,options){if(slide)stopMotor31();mode='modal';keys={};p
   panel.append(nav)
  })
  const back=options.find(([s])=>s==='Voltar ao menu')||options.find(([label,fn])=>fn&&['Voltar','Menu','Extras','Voltar ao menu','Retomar'].includes(label))
- if(back){
+ if(back&&box.scrollHeight>box.clientHeight){
   const bar=document.createElement('button')
   bar.className='quickBack';bar.textContent='‹ '+back[0];bar.onclick=back[1];panel.append(bar)
  }
@@ -16,10 +16,18 @@ function show(m){if(parent!==window)parent.postMessage({type:'meleka-menu',game:
 function menu(){admin32.leave();show('menu');draw(performance.now())}
 function select(){city(Math.floor(nextId()/24))}
 function resume(){if(slide&&mode==='modal')motor31(slide);show('play')}
-function pause(){itemDrag=null;drag=null;modal(here(),'A/D ou setas para andar · Espaço para pular<br>Q ativa o M-23 · Clique numa sala alinhada ao vazio.<br>Z desfaz a última troca · Esc pausa.',[['Retomar',resume],...(admin32.active()?[['Mapas ADM',()=>admin32.mapList()]]:[]),['Mochila',bag],['Guia',()=>manual30(pause)],['Dicas',()=>{kit30.guide=!kit30.guide;resume()}],['Reiniciar',again],['Ajustes',()=>options(pause)],['Voltar ao menu',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Voltar ao menu',menu]])]])}
-function options(ret){
- const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret)}
- modal('CONFIGURAÇÕES','A visão completa volta ao ativar o M-23.',[['Voltar',ret],['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom '+Math.round(100*zoom)+'%',change(()=>zoom=zoom==1?1.25:zoom==1.25?1.5:1)],['Botões '+(large?'grandes':'normais'),change(()=>large=!large)],['Música '+(music?'ON':'OFF'),change(()=>music=!music)],['Efeitos '+(sound?'ON':'OFF'),change(()=>sound=!sound)],...(ret===menu?[['Perfis e backup',()=>slots()],['Teclas',bindings]]:[]),['Vibração '+(haptic?'ON':'OFF'),change(()=>{haptic=!haptic;saveFX()})],['Reduzir flashes '+(quiet?'ON':'OFF'),change(()=>{quiet=!quiet;saveFX()})],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Dezembro de 2026 · v0.32.1',[['Voltar',()=>options(ret)]])]])
+function pause(){kit30.tray=false;itemDrag=null;drag=null;modal(here(),'Jogo pausado',[['Retomar',resume],...(admin32.active()?[['Mapas ADM',()=>admin32.mapList()]]:[]),['Objetivos',bag],['Oficina',()=>workshop(pause)],['Como jogar',()=>manual30(pause)],['Dicas',()=>{kit30.guide=!kit30.guide;resume()}],['Reiniciar',again],['Ajustes',()=>options(pause)],['Voltar ao menu',()=>modal('Sair do andar?','O andar atual recomeçará. Suas vitórias ficam salvas.',[['Retomar',resume],['Voltar ao menu',menu]])]])}
+function options(ret,tab=0){
+ const change=f=>()=>{f();try{localStorage.p23opt=JSON.stringify([zoom,large,music,sound])}catch{}options(ret,tab)}
+ const toggle=b=>b?'Ligado':'Desligado'
+ const pages=[
+  [['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom · '+Math.round(zoom*100)+'%',change(()=>zoom=zoom===1?1.25:zoom===1.25?1.5:1)],['Botões · '+(large?'Grandes':'Padrão'),change(()=>large=!large)],['Luzes · '+(quiet?'Suaves':'Normais'),change(()=>{quiet=!quiet;saveFX()})]],
+  [['Música · '+(music?'Ligada':'Desligada'),change(()=>music=!music)],['Efeitos · '+(sound?'Ligados':'Desligados'),change(()=>sound=!sound)],['Vibração · '+(haptic?'Ligada':'Desligada'),change(()=>{haptic=!haptic;saveFX()})]],
+  [['Perfis e backup',()=>slots()],['Teclado',bindings],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Edson CSF · v0.33.0',[['Voltar',()=>options(ret,2)]])]]
+ ]
+ const tabs=['Tela','Som e vibração','Outros'].slice(0,ret===menu?3:2)
+ modal('CONFIGURAÇÕES','',[...tabs.map((name,i)=>[name,i===tab?null:()=>options(ret,i)]),...pages[tab],['Voltar',ret]])
+ panel.firstChild.classList.add('config33',tabs.length===2?'two33':'three33')
  if(ret===menu)admin32.hook()
 }
 let floorPage=0

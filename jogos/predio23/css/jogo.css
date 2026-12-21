@@ -81,3 +81,31 @@ button:focus-visible{outline:3px solid gold}
 @keyframes patrol32{0%,100%{left:2%}44%,50%{left:26%;transform:scaleX(1)}51%{left:26%;transform:scaleX(-1)}99%{transform:scaleX(-1)}}
 .vista{overflow:hidden}
 .vista canvas{height:100%;width:100%}
+
+#panel{background:#02081ae8}
+#panel article{background:linear-gradient(130deg,#102841,#071326 65%);border:1px solid #327a93;border-top:3px solid #47e7e8;box-shadow:0 .7em 3em #0009;font-family:system-ui,sans-serif;font-weight:500;line-height:1.32}
+#panel article button{font-family:inherit;font-weight:650;padding:.52em .85em}
+#panel article h2{font-size:1.34em;letter-spacing:.02em}
+#panel article p:empty{display:none}
+#panel article.workshop{background:linear-gradient(90deg,transparent 18%,#071326 38%),url(../assets/interface/oficina.webp) left center/52% 100% no-repeat,#071326;padding-left:33%;width:94%}
+#panel article.workshop .gear{min-height:7em;padding:.35em;background:#112943;border-color:#43869d}
+.workshop .gear strong{display:block;color:#7df6ce}
+.base33{position:absolute;top:1em;left:1em;padding:.35em .7em;background:#021734;color:#8fffff;border-radius:.4em}
+.rows33,.team33,.file33{display:grid;gap:.45em;margin:.75em auto}
+.rows33>span,.team33>span,.file33>span{display:grid;align-items:center;gap:.55em;background:#102843;padding:.52em .8em;border:1px solid #295277;border-radius:.42em}
+.rows33>span{grid-template-columns:1.5em 5em 1fr;text-align:left}
+.rows33 svg{width:1.34em;fill:none;stroke:#65ffff;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+.rows33 b,.team33 b,.file33 b{color:#72f5ff}
+.team33{grid-template-columns:repeat(5,minmax(0,1fr));font-size:.91em}
+.team33>span,.file33>span:first-child{justify-items:center;align-content:start;padding:.6em .18em}
+.team33>span:not(.active33){filter:grayscale(1);opacity:.7}
+.team33 .pixel31,.file33 .pixel31{font-size:6.2em}
+.file33{grid-template-columns:28% 1fr}
+.file33>span:last-child{text-align:left;align-content:center}
+#panel .config33 button{width:45%;margin:.35em}
+#panel .config33.three33 button:nth-of-type(-n+3){width:29%}
+#panel .config33 button:last-child{display:block;margin:.55em auto 0;width:32%}
+#panel .config33 button:disabled,#panel .bench button:nth-of-type(-n+3):disabled{background:#125069;color:#81ffff;opacity:1;border:1px solid #39efed}
+#panel .bench button:nth-of-type(n+4){text-align:left;padding-left:1em}
+#panel .bench button:last-child{text-align:center;width:32%}
+#panel .entry{min-height:9em}

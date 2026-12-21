@@ -33,8 +33,7 @@ function missionTick(){
 function props(id,X,Y){
  if(id===documentRoom&&!found||id===workerRoom&&!rescued){
   const doc=id===documentRoom
-  rect(X+77,Y+30,86,24,'#03182eeb',cyan)
-  txt(doc?'ARQUIVO':'AJUDA',X+120,Y+42,15,cyan)
+  tag33(X+120,Y+43,doc?'doc':'cross',doc?'Arquivo':'Resgate')
   if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+112,Y+125,time*6,-1,1.38)
   icon(doc?1:2,X+(doc?120:150),Y+78,43)
  }

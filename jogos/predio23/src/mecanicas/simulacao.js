@@ -1,5 +1,5 @@
 let impact=0,foot=0;function guard(id){return patrol[id].x}
-function step(dt){if(mode!='play')return;if(slide){tickRail31(dt);return}
+function step(dt){if(mode!='play'||kit30.tray)return;if(slide){tickRail31(dt);return}
 kit30.zoomIn=Math.max(0,(kit30.zoomIn||0)-dt)
 if(arrival>0){arrival=Math.max(0,arrival-dt);return}
 if(hidden()){time+=dt;districtTick(dt);if(!events(dt))scan(dt);return}

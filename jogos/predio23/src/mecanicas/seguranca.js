@@ -45,10 +45,10 @@ function scan(dt){
  if(exposure>=1&&time>=kit30.alarm){
   kit30.alarm=time+20;kit30.grace=time+1.8;exposure=0;beep(112,.35);feedback(80);say('Alarme • esconda-se! Nova detecção causa captura.');return false
  }
- if(exposure>=1){beep(74,.45);captured(watched?'A câmera detecta toda a silhueta. Use EMP, fumaça ou corte a energia.':'Agache sob drones e lasers. Evite as zonas de perigo.');return true}
+ if(exposure>=1){beep(74,.45);captured(watched?'A câmera detecta toda a silhueta. Use o Pulso, fumaça ou corte a energia.':'Agache sob drones e lasers. Evite as zonas de perigo.');return true}
 }
 function devices(id,X,Y){
- if(id===terminal){rect(X+98,Y+54,44,68,'#081725',power?gold:cyan);txt(power?'ON':'OFF',X+120,Y+88,18,power?gold:cyan)}
+ if(id===terminal){plate33(X+93,Y+64,54,59,'#081725',power?gold:cyan);glyph('bolt',X+120,Y+83,25,power?gold:cyan);tag33(X+120,Y+110,'power',power?'Energia':'Reserva',power?gold:cyan)}
  if(lockers.includes(id))lockerArt(id,X,Y)
  if(!cameras.includes(id))return
  const active=power&&time>=smoke&&time>=frozen&&!(time<kit30.blind[id])

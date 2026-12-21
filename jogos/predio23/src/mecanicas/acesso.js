@@ -42,7 +42,7 @@ function accessTick(dt){
 function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power&&(toStreet()||kit30.backup))}
 function hint(){
  if(sector===1&&!found)return 'Pegue o arquivo'
- if(sector===1&&!decoded)return 'Abra a mochila'
+ if(sector===1&&!decoded)return 'Toque em Decifrar'
  if(sector===2&&!rescued)return 'Socorra o técnico'
  if(relay>=0&&remaining())return 'Cartão no leitor'
  if(chips.length)return 'Pegue os cartões'
@@ -67,10 +67,10 @@ function elevator(X,Y){
   g.restore()
  }
  rect(-53,-118,106,23,'#040f23',light)
- txt(toStreet()?'↓ RUA':'▼ ELEV.',0,-106,17,light)
+ glyph(toStreet()?'r':'lift',-40,-106,18,light);txt(toStreet()?'Rua':'Elevador',10,-106,15,light)
  rect(-44,-3,88,3,light)
- rect(60,-66,29,38,'#061325',light)
- txt(used+'/'+required,74,-47,13,light)
+ rect(60,-70,42,42,'#061325',light);glyph('card',81,-59,16,light)
+ txt(used+'/'+required,81,-39,14,light)
  g.globalAlpha=.5+.4*Math.sin(5*time);rect(-43,-94,86,3,light);g.restore()
 }
 function modules(id,X,Y){
@@ -84,12 +84,21 @@ function modules(id,X,Y){
   drone31(X+pos,Y,time,false,power&&time>=frozen&&time>=smoke)
  }
 }
+function decode33(){
+ if(!found||decoded||slide)return
+ kit30.tray=false;decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()
+ say(hatch>=0?'Volte à sala inicial para descobrir o andar secreto':'Arquivo aberto • sensores parados por 8 s')
+}
 function bag(){
- let ret=mode==='edit'?'edit':'play'
- drag=null
- const items=[[0,'Cartões',remaining()+' na mão · '+used+'/'+required+' usados',relay>=0?'Passe no leitor e depois no elevador':toStreet()?'Uso na saída de emergência':'Uso automático no elevador'],[1,'Arquivo',found?decoded?'Decifrado':'Lacrado':count(log.docs)+'/23 provas','Decifrar corta os sensores por 8 s'],[2,'Resgate',rescued?'A salvo':count(log.people)+'/23 salvos','Socorrer recarrega o EMP']]
- modal(here(),items.map(([i,s,a,d])=>'<span class="entry"><i style="--i:'+i+'"></i><b>'+s+'</b><strong>'+a+'</strong>'+d+'</span>').join('')+(hatch>=0&&found?discovered?'<br>2S encontrado · termine este andar':'<br>Após decifrar, volte à sala inicial para abrir 2S.':'')+'<br>★ Concluir · '+(silent?'☆ Sem alerta':'× Alerta')+' · '+moves+'/'+limit(level,sector)+' movimentos<br>EMP '+(emp?emp+' carga(s)':'usado')+' · Troca '+charge+' · Iscas '+bait,[
- ['Retomar',()=>show(ret)],['Equipamentos',()=>manual30(()=>show(ret))],...(found&&!decoded?[['Decifrar',()=>{decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()}]]:[]),['Oficina',()=>workshop(()=>show(ret))],['Coleção',()=>archive(()=>show(ret),level)]])
+ const ret=mode==='edit'?'edit':'play'
+ drag=null;kit30.tray=false
+ const rows=[]
+ if(required)rows.push(['card','Cartões',remaining()+' na mão · '+used+'/'+required+' usados'])
+ if(documentRoom>=0)rows.push(['doc','Arquivo',decoded?'Decifrado':found?'Pronto para decifrar':'Procure a sala Arquivo'])
+ if(workerRoom>=0)rows.push(['cross','Resgate',rescued?'A salvo':'Encontre a pessoa na sala Resgate'])
+ if(hatch>=0&&decoded)rows.push(['room','Secreto',discovered?'Encontrado':'Volte à sala inicial'])
+ modal(here(),rows.length?list33(rows):goal()||hint(),[
+ ['Retomar',()=>show(ret)],...(found&&!decoded?[['Decifrar',decode33]]:[])])
 }
 const floorName=k=>['Acesso','Investigação','Resgate'][k]
 const place=id=>site(1+Math.floor(id/3))+' · '+floorAt(1+Math.floor(id/3),id%3)

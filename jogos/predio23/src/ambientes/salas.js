@@ -1,6 +1,6 @@
 function room(i,X,Y){let id=board[i],b=board.indexOf(-1),ok=swap===-1?allowed(i,b):id>=0&&i!==lift
 if(id===-2){rect(X,Y,240,134,'#040b20');for(let a=0;a<240;a+=24)rect(X+a,Y+117,12,5,'#785337');txt('POÇO',X+120,Y+66,15,'#687693');return}
-if(id<0){g.setLineDash([9,7]);rect(X+6,Y+5,228,123,'#061128',cyan);g.setLineDash([]);txt('◇  VAGA',X+120,Y+66,19,cyan);return}
+if(id<0){g.setLineDash([9,7]);rect(X+6,Y+5,228,123,'#061128',cyan);g.setLineDash([]);txt('Espaço livre',X+120,Y+66,19,cyan);return}
 let a=decor[id]
 background30(id,X,Y)
 g.save();g.globalCompositeOperation='screen';g.globalAlpha=.14;rect(X,Y,240,124,palettes[level-1]);g.restore()

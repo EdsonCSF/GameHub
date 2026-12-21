@@ -52,8 +52,8 @@ function sectors(n){
 }
 function workshop(ret=menu){
  const tools=[['pip',2,'PIP','Localiza a próxima sala no M-23'],['boots',3,'Botas','Abafam passos e quedas'],['decoy',4,'Isca dupla','Duas distrações por andar'],['shield',5,'Blindagem','Dobra a tolerância aos sensores']]
- modal('OFICINA • '+log.parts+(log.parts===1?' peça':' peças'),'Conclua um andar inédito para obter uma peça.',
- tools.map(([k,c,n,d])=>[n,!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();workshop(ret)}:null]).concat([['Evolução',()=>upgrades(()=>workshop(ret))],['Equipe',()=>staff(()=>workshop(ret))],['Coleção',()=>archive(ret)],['Voltar',ret]]))
+ modal('OFICINA • '+log.parts+(log.parts===1?' peça':' peças'),'Ganhe 1 peça por novo andar concluído.',
+ tools.map(([k,c,n,d])=>[n,!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();workshop(ret)}:null]).concat([['Melhorar',()=>upgrades(()=>workshop(ret))],['Equipe',()=>staff(()=>workshop(ret))],['Dossiê',()=>archive(()=>workshop(ret))],['Voltar',ret]]))
  tools.forEach(([k,c,n,d],i)=>{
   let b=panel.querySelectorAll('button')[i]
   b.className='gear'
@@ -63,7 +63,9 @@ function workshop(ret=menu){
 }
  
 function archive(ret,n=1){
- modal('DOSSIÊ • '+count(log.docs)+'/23 · Resgates '+count(log.people)+'/23',site(n)+' · '+(log.people[n]?'Técnico salvo':'Sem resgate')+'<br>'+(log.docs[n]?reports[n-1]:'Recupere a prova na investigação.')+'<br>Finais '+count(log.ends)+'/4',[['◀',n>1?()=>archive(ret,n-1):null],['Voltar',ret],['▶',n<23?()=>archive(ret,n+1):null]])
+ const person=team[(n-1)%5]
+ const file=log.docs[n]?reports[n-1]:'Encontre o arquivo no andar de investigação.'
+ modal('Dossiê · '+site(n),'<span class="file33"><span>'+badge31(crew31[(n-1)%5]+'_idle')+'<b>'+person+'</b><small>'+(log.people[n]?'A salvo':'Resgate pendente')+'</small></span><span><b>'+(log.docs[n]?'Prova encontrada':'Prova pendente')+'</b>'+file+'</span></span><br>Provas '+count(log.docs)+'/23 · Resgates '+count(log.people)+'/23 · Finais '+count(log.ends)+'/4',[['Anterior',n>1?()=>archive(ret,n-1):null],['Voltar',ret],['Próximo',n<23?()=>archive(ret,n+1):null]])
 }
 function ending(){
  const close=(title,text)=>{log.ends[title]=1;save();cut(title,'Lia',text,3,()=>archive(menu,23),'Dossiê')}
@@ -82,5 +84,5 @@ function finish(){if(admin32.active())return admin32.result();if(annex()||specia
  if(sector===0){best[level]=log.wins[runId].moves;medals[level]=log.wins[runId].stars;if(slot===1)try{localStorage.predio23=JSON.stringify(best);localStorage.p23medals=JSON.stringify(medals)}catch{}}
  const ok=save()
  beep(960,.4)
- modal(place(runId),badge31('nico_win')+'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 EMP no confronto do térreo.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Descer ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
+ modal(place(runId),badge31('nico_win')+'<strong class="stars">'+ '★'.repeat(stars)+'☆'.repeat(3-stars)+'</strong><br>'+moves+'/'+limit(level,sector)+' mov. · '+(silent?'Sem alerta':'Alerta')+' · '+Math.floor(time)+' s · '+(old?'Recorde '+log.wins[runId].moves+' mov.':'+1 peça')+'<br>'+(sector===1?reports[level-1]:sector===2?encounters[level]?'Técnico salvo • +1 Pulso no confronto do térreo.':'Sobrevivente a salvo.':'Acesso liberado.')+(ok?'':'<br>Dados apenas nesta sessão.'),[[toStreet()?'Ir para a rua':sector===2?'Descer ao chefe':'Elevador',()=>transit()],...(sector===1&&hasAnnex(level)?[['Explorar 2S',()=>transit('secret')]]:[]),['Repetir',()=>play(runId)],['Menu',menu]])
 }

@@ -27,7 +27,7 @@ function expanded(){
  }
  if(duel){
   const [name,art,who,line]=encounters[duel]
-  story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use EMP.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de EMP.':''),resume);return true
+  story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use o Pulso.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de Pulso.':''),resume);return true
  }
  if(special){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])
@@ -108,7 +108,7 @@ function completed32(){
 function extras(){
  if(admin32.active())return admin32.mapList()
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
- modal('EXTRAS','Prédios '+completed32()+'/23 · Andares principais '+count(log.wins)+'/69<br>Secretos '+secretsWon()+'/10 · Chefes '+count(log.bosses)+'/6<br>Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. No M-23, TROCAR inverte duas salas e EMP suspende a segurança por 6 s. Descubra canais secretos para ampliar seus poderes.',[
+ modal('EXTRAS','Prédios '+completed32()+'/23 · Andares principais '+count(log.wins)+'/69<br>Secretos '+secretsWon()+'/10 · Chefes '+count(log.bosses)+'/6<br>Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. ',[
  ['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
