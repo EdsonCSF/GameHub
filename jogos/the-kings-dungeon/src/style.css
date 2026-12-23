@@ -1,0 +1,458 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #050d12;
+  color: #fff3d7;
+  font: 15px system-ui;
+  overflow: hidden;
+}
+#art,
+canvas,
+main {
+  position: fixed;
+  inset: 0;
+}
+#art {
+  background:
+    linear-gradient(90deg, #020811ee, transparent 59%),
+    url(../assets/citadel.webp) center 47% / cover;
+}
+body:has(#game:not([hidden])) #art {
+  filter: brightness(0.32) saturate(0.72);
+}
+canvas {
+  pointer-events: none;
+  z-index: 10;
+}
+#main-menu {
+  display: grid;
+  align-items: center;
+  padding: 5vh 7vw;
+}
+.cover {
+  text-align: center;
+  width: min(46vw, 570px);
+  text-shadow: 0 2px 8px black;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  color: #ffdfa4;
+  margin: 6px 0;
+  font-weight: normal;
+}
+h1 {
+  font-size: min(8vw, 98px);
+  font-weight: bold;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  background: linear-gradient(#fff4cd, #bf833c 46%, #fff4cc 55%, #d89a46 91%);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 3px black);
+}
+h1 span {
+  display: block;
+  font-size: 0.52em;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+}
+small {
+  color: #eac385;
+  font: bold 11px system-ui;
+  letter-spacing: 0.12em;
+}
+.cover small {
+  letter-spacing: 0.23em;
+}
+button,
+dialog {
+  color: #f6e9cd;
+  background: linear-gradient(#163039, #08171e);
+  border: 1px solid #957345;
+  border-radius: 6px;
+  font: inherit;
+}
+button {
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+  padding: 8px 13px;
+  touch-action: manipulation;
+  box-shadow: inset 0 0 0 3px #060b113d;
+}
+button:active {
+  filter: brightness(1.4);
+}
+button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.cover button,
+dialog button {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+}
+.cover button {
+  max-width: 290px;
+  font: bold 18px Georgia;
+  height: 50px;
+}
+.cover .gold {
+  margin-top: 6vh;
+}
+.gold {
+  background: linear-gradient(#ffe2a0, #c4893d);
+  color: #261a10;
+  border-color: #ffe4ad;
+}
+#music {
+  position: fixed;
+  right: 14px;
+  top: 12px;
+  font-size: 13px;
+}
+body:has(#game:not([hidden])) #music {
+  display: none;
+}
+dialog {
+  width: min(92vw, 410px);
+  max-height: 92dvh;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #1d3941, #081219 70%);
+  box-shadow: 0 14px 80px #000;
+}
+dialog::backdrop {
+  background: #02090edb;
+  backdrop-filter: blur(5px);
+}
+dialog p {
+  line-height: 1.52;
+  color: #d8dad6;
+}
+h2 {
+  font-size: 29px;
+}
+b {
+  color: #ffda8b;
+}
+i {
+  display: block;
+  background-image: url(../assets/cards.webp);
+  background-size: 400% 400%;
+  width: 48px;
+  aspect-ratio: 1;
+  border-radius: 5px;
+}
+dialog > i {
+  margin: auto;
+  width: 104px;
+  border: 1px solid #e4b974;
+}
+button i {
+  float: left;
+  margin-right: 10px;
+  width: 40px;
+}
+.pick {
+  font-size: 14px;
+  text-align: left;
+  font-weight: 400;
+}
+.pick i {
+  width: 65px;
+}
+#game {
+  width: min(96vw, 54dvh, 520px);
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 6px 0 max(8px, env(safe-area-inset-bottom));
+  gap: 7px;
+}
+.row {
+  display: flex;
+  gap: 9px;
+  justify-content: space-between;
+  align-items: center;
+}
+h3 {
+  font-size: 21px;
+  margin: 0;
+}
+header .row + .row {
+  margin-top: 7px;
+}
+.bars,
+aside button {
+  flex: 1;
+}
+meter {
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+meter::-webkit-meter-optimum-value {
+  background: linear-gradient(90deg, #9f2336, #ff6257);
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #726556;
+  min-height: 0;
+  cursor: default;
+  background: #0b121a;
+  box-shadow: 0 2px 5px #0009;
+}
+.card i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  opacity: 0.62;
+}
+.card:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #020408de,
+    transparent 31%,
+    transparent 64%,
+    #01050af5
+  );
+}
+.card span,
+.card strong {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  text-shadow: 0 1px 3px black;
+}
+.card span {
+  bottom: 3px;
+  font-size: 13px;
+  color: #ffcfac;
+}
+.card strong {
+  top: 3px;
+  font: bold 14px Georgia;
+}
+.card.valid {
+  border: 2px solid #efc887;
+  cursor: pointer;
+}
+.valid i,
+.hero i,
+.boss i {
+  opacity: 1;
+}
+.card.hero {
+  border: 2px solid #67f6ea;
+  box-shadow: 0 0 14px #4feada88;
+  color: #86fff3;
+}
+.card.boss {
+  border: 2px solid #ff6155;
+  box-shadow: 0 0 14px #f34b39;
+  color: #ffa897;
+}
+.boss i,
+.hero i {
+  animation: glow 2s alternate infinite;
+}
+@keyframes glow {
+  to {
+    filter: brightness(1.28);
+  }
+}
+#log {
+  font-size: 13px;
+  color: #ffde99;
+  text-align: center;
+  height: 36px;
+  display: grid;
+  align-items: center;
+}
+#warning {
+  position: fixed;
+  bottom: 0;
+  background: #872526;
+  z-index: 20;
+}
+@media (max-aspect-ratio: 4/5) {
+  #art {
+    background:
+      linear-gradient(transparent 28%, #01090b55 46%, #020609ee 92%),
+      url(../assets/citadel.webp) center top/cover;
+  }
+  #main-menu {
+    align-items: end;
+    padding: 0 0 12vh;
+  }
+  .cover {
+    width: 100%;
+    padding-bottom: 6vh;
+  }
+  h1 {
+    font-size: 16vw;
+  }
+  .cover small {
+    font-size: 10px;
+  }
+  .cover .gold {
+    margin-top: 4vh;
+  }
+}
+@media (max-height: 710px) {
+  body {
+    font-size: 13px;
+  }
+  header i {
+    width: 38px;
+  }
+  .row {
+    gap: 4px;
+  }
+  small {
+    font-size: 10px;
+  }
+  .card strong,
+  .card span {
+    font-size: 12px;
+  }
+  #game {
+    gap: 3px;
+  }
+}
+@media (min-aspect-ratio: 6/5) {
+  #game {
+    width: min(95vw, 116dvh);
+    grid-template-columns: 1fr 1.46fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3vw;
+  }
+  #board {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  header {
+    align-self: end;
+  }
+  aside .row {
+    flex-direction: column;
+  }
+  aside button {
+    width: 100%;
+  }
+  #log {
+    height: 52px;
+  }
+}
+@media (max-height: 480px) {
+  .cover button {
+    height: 39px;
+    min-height: 36px;
+    margin: 6px auto;
+  }
+  .cover .gold {
+    margin-top: 12px;
+  }
+  #board {
+    gap: 3px;
+  }
+  .bars small {
+    letter-spacing: 0;
+  }
+  h3 {
+    font-size: 16px;
+  }
+  #game {
+    gap: 10px;
+    width: min(98vw, 130dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+body[data-act='1']:has(#game:not([hidden])) #art {
+  filter: sepia(0.95) saturate(3) brightness(0.29);
+}
+body[data-act='2']:has(#game:not([hidden])) #art {
+  filter: hue-rotate(45deg) brightness(0.42);
+}
+body[data-act='3']:has(#game:not([hidden])) #art {
+  filter: hue-rotate(198deg) brightness(0.36);
+}
+body[data-act='4']:has(#game:not([hidden])) #art {
+  filter: hue-rotate(102deg) brightness(0.36);
+}
+.arc {
+  position: absolute;
+  inset: 45% -10%;
+  transform: rotate(-42deg);
+  border-radius: 100%;
+  background: white;
+  box-shadow: 0 0 14px 5px #ff9d38;
+  animation: cut 0.2s forwards;
+}
+.spell {
+  inset: 10%;
+  background: transparent;
+  border: 4px solid white;
+  box-shadow:
+    0 0 24px 7px cyan,
+    inset 0 0 15px cyan;
+}
+@keyframes cut {
+  from {
+    scale: 0.1;
+  }
+  to {
+    scale: 1.4;
+    opacity: 0;
+  }
+}
+dialog[open] > i {
+  animation: arrival 0.36s ease-out;
+}
+@keyframes arrival {
+  from {
+    transform: scale(0.7);
+    filter: brightness(3);
+  }
+}
+@media (max-height: 365px) {
+  #game {
+    width: 97vw;
+    grid-template-columns: 1fr 1.25fr;
+    max-width: 490px;
+  }
+  .card strong,
+  .card span {
+    font-size: 11px;
+  }
+}

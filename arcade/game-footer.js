@@ -61,7 +61,7 @@
  const credits={
   aranhas:'Áudio do jogo • Pixabay',
   genesis:'NEXUS-7 • Protocolo de não-interferência ativo',
-  dungeon:'Dungeon RPG Sovereign • Mobile Fix',
+  dungeon:'The Kings Dungeon RPG • A Coroa do Eclipse',
   miner:'Stellar Miners • Cooldown Fix',
   totem:'Totem Ascension • Eras da Ascensão'
  };
