@@ -4,15 +4,20 @@ import {
   acts,
   act,
   goal,
-  near,
+  prepare,
+  valid,
+  runes,
+  explain,
+  intent,
   create,
   start,
   advance,
   buy,
   step,
   price,
-} from './world.js'
-import { sound, burst } from './fx.js'
+} from './world.js?v=3.1.0'
+import { sound } from './fx.js?v=3.1.0'
+import { portrait as face, icon, duel } from './battle.js?v=3.1.0'
 const $ = (s) => document.querySelector(s),
   menu = $('#main-menu'),
   game = $('#game'),
@@ -47,12 +52,6 @@ function save() {
       warn()
     }
 }
-const face = (id) =>
-  '<i style="background-position:' +
-  ((id % 4) * 100) / 3 +
-  '% ' +
-  (Math.floor(id / 4) * 100) / 3 +
-  '%"></i>'
 function pop(tag, title, body, options) {
   modal.innerHTML = '<small>' + tag + '</small><h2>' + title + '</h2>' + body
   options.forEach(([label, fn, style = '']) => {
@@ -129,10 +128,11 @@ function choose() {
   ])
 }
 function enter() {
+  prepare(p)
   menu.hidden = true
   game.hidden = false
   armed = false
-  log = 'Toque em uma carta vizinha iluminada.'
+  log = 'Toque em um vizinho ou escolha uma técnica abaixo.'
   save()
   draw()
   stage()
@@ -157,6 +157,7 @@ function stage() {
           'Entrar na masmorra',
           () => {
             p.stage = 'play'
+            draw()
             save()
             modal.close()
           },
@@ -199,8 +200,29 @@ function stage() {
         ].map(([k, l]) => [
           l,
           () => {
-            advance(p, k)
-            enter()
+            pop(
+              'BÊNÇÃO • ' + l,
+              'Domine uma técnica',
+              '<p>A técnica escolhida ganha mais 20% do seu ataque como dano em todas as próximas fases.</p>',
+              [
+                ...Object.keys(runes)
+                  .map(Number)
+                  .map((n) => [
+                    icon(n) +
+                      runes[n][0] +
+                      ' · Nv. ' +
+                      (1 + (p.mastery[n] || 0)) +
+                      '<br>' +
+                      explain(p, n),
+                    () => {
+                      advance(p, k, n)
+                      enter()
+                    },
+                    'pick',
+                  ]),
+                ['Voltar', stage],
+              ],
+            )
           },
         ]),
         ['Salvar e voltar ao menu', home],
@@ -212,7 +234,7 @@ function guide() {
   pop(
     'REGRAS',
     'Como jogar',
-    '<p>Toque em uma das cartas vizinhas com borda clara. Cada ataque usa um turno. Se o inimigo sobreviver, ele revida. Ao vencer, você ocupa a casa dele.</p><p>O coração indica vida e a espada, ataque. A defesa reduz o golpe. Aranhas causam +2 de veneno e bruxas drenam 2 de vida. Baús podem esconder armadilhas.</p><p>A cada 4 ataques, ative o especial e escolha um inimigo vizinho. Ao cumprir a meta, o chefe surge atrás de você e seu especial recarrega. Vença para seguir.</p>',
+    '<p>Toque em uma das cartas vizinhas com borda clara. Cada ataque usa um turno. Se o inimigo sobreviver, ele revida. Ao vencer, você ocupa a casa dele.</p><p>O coração indica vida e a espada, ataque. A defesa reduz o golpe. Aranhas causam +2 de veneno e bruxas drenam 2 de vida. Baús podem esconder armadilhas.</p><p>Cada ataque básico recupera 1 de mana e 1 carga. Selecione uma técnica e depois o alvo. Usou uma carta? Compre outra automaticamente. A marca aumenta os próximos dois golpes em 35%. Toque em Mana para consultar as seis técnicas.</p><p>A cada 4 ataques básicos, ative o especial e escolha um inimigo vizinho. Ao cumprir a meta, o chefe surge atrás de você e seu especial recarrega. Vença para seguir.</p>',
     [['Entendi', () => (p ? pause() : modal.close()), 'gold']],
   )
 }
@@ -357,11 +379,15 @@ function draw() {
   p.grid.forEach((e, i) => {
     let b = document.createElement('button'),
       id = e?.id ?? p.id,
-      valid = near(p.pos, i) && (!armed || e?.hp)
+      allowed = valid(p, i, armed)
     b.className =
-      'card ' + (!e ? 'hero' : e.boss ? 'boss' : '') + (valid ? ' valid' : '')
+      'card ' + (!e ? 'hero' : e.boss ? 'boss' : '') + (allowed ? ' valid' : '')
     b.innerHTML =
-      face(id) +
+      face(id, i) +
+      (e?.hp
+        ? '<div class="life" style="width:' + (100 * e.hp) / e.max + '%"></div>'
+        : '') +
+      (e?.mark ? '<u>◆ ' + e.mark + '</u>' : '') +
       '<strong>' +
       (!e ? 'Você' : names[id]) +
       '</strong><span>' +
@@ -370,7 +396,7 @@ function draw() {
         : !e
           ? p.guard
             ? 'Bloqueio ×' + p.guard
-            : '◆'
+            : '♥ ' + p.hp
           : id === 14
             ? '+20 PV'
             : id === 15
@@ -378,28 +404,89 @@ function draw() {
               : '?') +
       '</span>'
     b.onclick = () => {
-      if (!busy && valid) play(i)
+      if (!busy && allowed) play(i)
     }
     board.append(b)
   })
+  const alert = boss ? intent(boss) : ''
   $('aside').innerHTML =
-    '<div id="log"></div><div class="row"><button id="skill" class="' +
-    (armed ? 'gold' : '') +
+    '<div id="log" aria-live="polite"></div><div id="hand">' +
+    p.hand
+      .map(
+        (k) =>
+          '<button class="rune ' +
+          (armed === k ? 'chosen' : '') +
+          '" data-id="' +
+          k +
+          '" ' +
+          (p.mana < runes[k][1] ? 'disabled' : '') +
+          '>' +
+          icon(k) +
+          '<b>' +
+          runes[k][0] +
+          (p.mastery[k] ? ' +' + p.mastery[k] : '') +
+          '</b><em>' +
+          runes[k][1] +
+          '</em></button>',
+      )
+      .join('') +
+    '</div><div class="row controls"><button id="deck">Mana ' +
+    p.mana +
+    '/5</button><button id="skill" class="' +
+    (armed === true ? 'gold' : p.charge === 4 ? 'ready' : '') +
     '" ' +
     (p.charge < 4 ? 'disabled' : '') +
     '>' +
+    icon(4 + p.id) +
     heroes[p.id][2] +
-    ' · ' +
+    ' ' +
     p.charge +
     '/4</button><button id="shop">Loja · ' +
     p.gold +
-    ' ouro</button></div>'
-  $('#log').textContent = armed
-    ? 'Escolha o alvo ou toque no especial para cancelar.'
-    : log
+    '</button></div>'
+  $('#log').textContent =
+    armed === true
+      ? heroes[p.id][3] + ' Escolha o alvo.'
+      : armed
+        ? explain(p, armed) + ' Toque no alvo.'
+        : (alert ? '⚠ ' + alert + ' · ' : '') + log
+  document.querySelectorAll('.rune').forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        if (!busy) {
+          const k = +btn.dataset.id
+          armed = armed === k ? false : k
+          draw()
+        }
+      }),
+  )
+  $('#deck').onclick = () => {
+    if (!busy)
+      pop(
+        'MANA ' + p.mana + ' / 5',
+        'Grimório',
+        '<p>Ataques básicos recuperam 1 de mana. A marca aumenta dois golpes em 35%. Toque de novo na técnica para cancelar.</p>' +
+          Object.keys(runes)
+            .map(Number)
+            .map(
+              (k) =>
+                '<p class="entry">' +
+                icon(k) +
+                '<b>' +
+                runes[k][0] +
+                ' · ' +
+                runes[k][1] +
+                ' mana</b><br>' +
+                explain(p, k) +
+                '</p>',
+            )
+            .join(''),
+        [['Voltar', () => modal.close()]],
+      )
+  }
   $('#skill').onclick = () => {
     if (!busy) {
-      armed = !armed
+      armed = armed !== true
       draw()
     }
   }
@@ -410,52 +497,43 @@ function draw() {
 async function play(i) {
   const a = board.children[p.pos],
     b = board.children[i],
-    x = b.offsetLeft - a.offsetLeft,
-    y = b.offsetTop - a.offsetTop
-  let result = step(p, i, armed)
+    enemy = { ...p.grid[i] }
+  const result = step(p, i, armed)
   if (!result) return
+  const { msg, spawn } = result
   busy = true
+  document.body.classList.add('casting')
   save()
-  const { hit, hurt, move, msg, spawn, crit } = result
-  a.style.zIndex = 4
-  const shift = (k) => 'translate(' + x * k + 'px,' + y * k + 'px)'
-  const anim = a.animate(
-    [
-      { transform: shift(0) },
-      { transform: shift(move ? 1 : 0.48), offset: 0.65 },
-      { transform: shift(move ? 1 : 0) },
-    ],
-    { duration: 300, easing: 'ease-out', fill: 'forwards' },
-  )
-  sound(armed ? 'spell' : hit ? 'hit' : 'item')
-  await new Promise((r) => setTimeout(r, 125))
-  burst(
-    b,
-    armed ? '#65faff' : crit ? '#fff789' : '#ffcb72',
-    hit ? '−' + hit : '+',
-    armed || spawn,
-  )
-  b.animate([{ filter: 'brightness(3)' }, { filter: 'none' }], 220)
-  if (hurt) {
-    burst(a, '#ff786a', '−' + hurt)
-    board.animate(
-      [
-        { translate: '-4px 2px' },
-        { translate: '4px -2px' },
-        { translate: '0px' },
-      ],
-      160,
-    )
+  $('#log').textContent =
+    (armed === true
+      ? heroes[p.id][2]
+      : armed
+        ? runes[armed][0]
+        : result.hit
+          ? 'Ataque'
+          : 'Coleta') +
+    ' · ' +
+    names[enemy.id]
+  try {
+    await duel(a, b, p.id, enemy, armed, result)
+  } catch (error) {
+    console.error(error)
+  } finally {
+    document.body.classList.remove('casting')
+    busy = false
   }
-  if (hit) {
-    let slash = document.createElement('em')
-    slash.className = armed ? 'arc spell' : 'arc'
-    b.append(slash)
-  }
-  await anim.finished
   log = msg
+  const drew = typeof armed === 'number'
   armed = false
   draw()
+  if (drew && !matchMedia('(prefers-reduced-motion:reduce)').matches)
+    $('#hand button:last-child').animate(
+      [
+        { opacity: 0.35, transform: 'translateY(18px) rotate(6deg)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      260,
+    )
   busy = false
   if (spawn || p.stage === 'won') sound('win')
   if (spawn) {
@@ -466,7 +544,7 @@ async function play(i) {
       face(id) +
         '<p>' +
         power +
-        '</p><p>Seu especial está pronto. Ative-o antes de atacar.</p>',
+        '</p><p>Seu especial está pronto. Você pode usá-lo agora ou guardar para o próximo golpe.</p>',
       [['Enfrentar', () => modal.close(), 'gold']],
     )
     return

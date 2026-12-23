@@ -4,9 +4,9 @@ export const heroes = [
     'Guerreiro',
     'Bastião',
     'Dano duplo e bloqueio do próximo golpe.',
-    76,
+    72,
     13,
-    6,
+    5,
     0.08,
     0.06,
   ],
@@ -14,8 +14,8 @@ export const heroes = [
     'Eron',
     'Mago',
     'Nova astral',
-    'Dano triplo que ignora a defesa.',
-    60,
+    'Dano triplo sem armadura. Começa com 4 de mana.',
+    70,
     12,
     4,
     0.19,
@@ -26,7 +26,7 @@ export const heroes = [
     'Arqueira',
     'Flecha vital',
     'Dano duplo e recupera 18 de vida.',
-    61,
+    65,
     12,
     5,
     0.13,
@@ -141,8 +141,8 @@ function card(p, boss = false) {
   if ([14, 15, 3].includes(id)) return { id }
   const f = p.phase - 1
   const hp = boss
-    ? 68 + 36 * f
-    : 14 + 5 * f + { 4: 1, 5: -4, 6: 2, 8: 7, 9: -2 }[id]
+    ? 80 + 60 * Math.min(4, f) + 35 * Math.max(0, f - 4)
+    : 15 + 6 * f + { 4: 1, 5: -4, 6: 2, 8: 7, 9: -2 }[id]
   return {
     id,
     boss,
@@ -150,17 +150,80 @@ function card(p, boss = false) {
     max: hp,
     atk:
       (boss ? 16 : 10) +
-      Math.floor(Math.min(4, f) * 4 + Math.max(0, f - 4) * 1.8) +
+      Math.floor(Math.min(4, f) * 4 + Math.max(0, f - 4) * 1.35) +
       (id === 8 ? 2 : 0),
     def: Math.floor(f * 0.7) + (boss ? 3 : id === 8 ? 2 : 0),
     turn: 0,
   }
 }
+// Integers are tiles of the magic atlas. The hand, draw and discard piles partition the deck.
+export const runes = {
+  7: ['Emboscada', 1, '+35% de dano. Marca por 2 golpes.'],
+  8: ['Centelha', 2, '+75% de dano. Atinge qualquer inimigo.'],
+  9: ['Égide', 2, 'Bloqueia o revide deste golpe ou o próximo.'],
+  11: ['Meteoro', 3, 'Dano duplo. Ignora armadura.'],
+  12: ['Colheita', 2, 'Recupera 45% do dano efetivo.'],
+  13: ['Geada', 3, '+20% de dano e impede o revide.'],
+}
+export function explain(p, k) {
+  return (
+    runes[k][2] + (p.mastery[k] ? ' +' + p.mastery[k] * 20 + '% do ATQ.' : '')
+  )
+}
+function drawRune(p) {
+  if (!p.pile.length) {
+    p.pile = p.discard.splice(0)
+    for (let i = p.pile.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[p.pile[i], p.pile[j]] = [p.pile[j], p.pile[i]]
+    }
+  }
+  p.hand.push(p.pile.pop())
+}
+export function prepare(p) {
+  p.mastery ??= {}
+  if (!p.hand) {
+    p.hand = []
+    p.pile = []
+    p.discard = [7, 8, 9, 11, 12, 13]
+    p.mana = p.id === 1 ? 4 : 3
+    for (let j = 0; j < 3; j++) drawRune(p)
+  }
+}
+export function valid(p, i, k) {
+  const e = p.grid[i]
+  return (
+    p.stage === 'play' &&
+    !!e &&
+    (near(p.pos, i) || k === 8) &&
+    (!k ||
+      (e.hp > 0 &&
+        (k === true
+          ? p.charge >= 4
+          : p.hand.includes(k) && p.mana >= runes[k][1])))
+  )
+}
+export function intent(e) {
+  const n = e.turn + 1
+  if (e.id === 10 && n % 3 === 0) return 'Erupção +10'
+  if (e.id === 13 && n % 2 === 0) return 'Sopro +7'
+  if (e.id === 11 && n % 2 === 0) return 'Rouba carga'
+  if (e.id === 7 && n % 2 === 0) return 'Armadura +4'
+  if (e.id === 12) return 'Ceifa +5'
+  return ''
+}
 export function start(p) {
+  p.hand = null
+  prepare(p)
+
   p.grid = Array.from({ length: 12 }, (_, i) => (i === p.pos ? null : card(p)))
   p.stage = 'intro'
   p.checkpoint = {
     ...p,
+    mastery: { ...p.mastery },
+    hand: null,
+    pile: null,
+    discard: null,
     grid: undefined,
     checkpoint: undefined,
     killsByType: { ...p.killsByType },
@@ -168,7 +231,10 @@ export function start(p) {
   }
   return p
 }
-export function advance(p, perk) {
+export function advance(p, perk, upgrade) {
+  prepare(p)
+  if (upgrade && runes[upgrade])
+    p.mastery[upgrade] = (p.mastery[upgrade] || 0) + 1
   p[perk] += perk === 'maxHp' ? 14 : perk === 'atk' ? 2 : 1
   p.phase++
   p.kills = 0
@@ -192,7 +258,13 @@ export function buy(p, k) {
   }
 }
 export function step(p, i, special = false) {
-  if (!near(p.pos, i) || p.stage !== 'play') return
+  prepare(p)
+  if (!valid(p, i, special)) return
+  const rune = typeof special === 'number' ? special : 0
+  special = special === true
+  let response = '',
+    heal = 0,
+    drain = 0
   const e = p.grid[i],
     id = e.id
   if (special && (!e.hp || p.charge < 4)) return
@@ -204,12 +276,23 @@ export function step(p, i, special = false) {
     crit = false
   if (e.hp) {
     e.turn++
-    if (special) {
+    if (rune) {
+      p.mana -= runes[rune][1]
+      p.hand.splice(p.hand.indexOf(rune), 1)
+      drawRune(p)
+      p.discard.push(rune)
+      if (rune === 9) p.guard = 1
+      msg.push(runes[rune][0])
+    } else if (special) {
       p.charge = 0
       if (p.id === 0) p.guard = 1
-      if (p.id === 2) p.hp = Math.min(p.maxHp, p.hp + 18)
+      if (p.id === 2) {
+        heal = Math.min(18, p.maxHp - p.hp)
+        p.hp += heal
+      }
       msg.push(heroes[p.id][2])
     } else {
+      p.mana = Math.min(5, p.mana + 1)
       p.charge = Math.min(4, p.charge + 1)
       crit = Math.random() < p.critChance
     }
@@ -222,15 +305,36 @@ export function step(p, i, special = false) {
               e.def -
               (id === 7 && e.turn % 2 === 0 ? 4 : 0),
           )
+    if (rune) {
+      const ratio =
+        { 7: 1.35, 8: 1.75, 9: 1, 11: 2, 12: 1, 13: 1.2 }[rune] +
+        (p.mastery[rune] || 0) * 0.2
+      hit = Math.max(
+        1,
+        Math.floor(p.atk * ratio) -
+          (rune === 11 ? 0 : e.def + (id === 7 && e.turn % 2 === 0 ? 4 : 0)),
+      )
+    }
+    if (e.mark) {
+      hit = Math.ceil(hit * 1.35)
+      e.mark--
+    }
+    if (rune === 7) e.mark = 2
+    if (rune === 12) {
+      heal = Math.min(p.maxHp - p.hp, Math.ceil(Math.min(e.hp, hit) * 0.45))
+      p.hp += heal
+    }
     e.hp -= hit
     msg.push((crit ? 'Crítico! ' : '') + names[id] + ' −' + hit)
     if (e.hp > 0) {
       move = false
-      if (p.guard) {
+      if (rune === 13) msg.push((response = 'Congelado'))
+      else if (p.guard) {
         p.guard--
-        msg.push('Bloqueio')
-      } else if (Math.random() < p.dodgeChance) msg.push('Esquiva')
+        msg.push((response = 'Bloqueio'))
+      } else if (Math.random() < p.dodgeChance) msg.push((response = 'Esquiva'))
       else {
+        response = 'Revide'
         hurt =
           Math.max(1, e.atk - p.def) +
           (id === 10 && e.turn % 3 === 0
@@ -241,8 +345,10 @@ export function step(p, i, special = false) {
                 ? 2
                 : 0)
         if (id === 11 && e.turn % 2 === 0) p.charge = Math.max(0, p.charge - 1)
-        if (id === 12 || id === 6)
-          e.hp = Math.min(e.max, e.hp + (id === 12 ? 5 : 2))
+        if (id === 12 || id === 6) {
+          drain = Math.min(e.max - e.hp, id === 12 ? 5 : 2)
+          e.hp += drain
+        }
         msg.push('Você −' + hurt)
       }
     } else {
@@ -295,9 +401,20 @@ export function step(p, i, special = false) {
     p.grid[i] = null
     p.pos = i
     if (spawn) {
+      p.mana = Math.max(p.id === 1 ? 4 : 3, p.mana)
       p.charge = 4
       msg.push('Chefe!')
     }
   }
-  return { msg: msg.join(' · '), hit, hurt, move, spawn, crit }
+  return {
+    msg: msg.join(' · '),
+    hit,
+    hurt,
+    move,
+    spawn,
+    crit,
+    response,
+    heal,
+    drain,
+  }
 }

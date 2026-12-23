@@ -120,6 +120,8 @@ export function sound(kind) {
     timer = setInterval(score, 370)
   }
   if (kind === 'hit') note(240, 0.19, 0.12, 'triangle', 38)
+  else if (kind === 'arrow') note(1200, 0.23, 0.045, 'triangle', 220)
+  else if (kind === 'ice') note(1600, 0.5, 0.035, 'sine', 800)
   else if (kind === 'spell') {
     note(220, 0.54, 0.09, 'triangle', 1150)
     note(440, 0.7, 0.07)
