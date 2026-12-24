@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.7.3</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.8.0</title>
 <style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -110,9 +110,9 @@ function fitName(name,u,v,width,z,c){
 }
 function versus(){
  rect(0,0,450,82,ink);tile(crew,pilot(),26,32,46)
- fitName(playerName||storeItems[eq[2]][0],113,19,121,16,ice);label(Math.max(0,hp)+' / '+max,113,42,15)
+ fitName(playerName||storeItems[eq[2]][0],96,19,87,15,ice);label('LV '+level(),162,19,11,gold);label(Math.max(0,hp)+' / '+max,113,42,15)
  label('VS',198,23,16,gold);face(355,30,49)
- label(rivalName(),270,16,15,red);label(Math.ceil(bh)+' / '+bmax,270,38,14)
+ fitName(rivalName(),252,16,74,15,red);label('LV '+enemyLevel(),309,16,11,gold);label(Math.ceil(bh)+' / '+bmax,270,38,14)
  label((boss?'CHEFE ':'FASE ')+stage,198,45,11,white,2)
  for(let [u,k,c] of [[12,hp/max,ice],[216,bh/bmax,red]]){rect(u,58,165,10,'#364561',5);rect(u,58,165*Math.max(0,k),10,c,5)}
  button('',391,12,48,54,()=>state='paused',white);for(let u of [407,418])rect(u,30,5,18,ink,1)
@@ -126,7 +126,7 @@ function sprite(r,c,u,y,width,height=width,opacity=1){
  let w=effects.naturalWidth/4,h=effects.naturalHeight/4
  g.save();g.globalAlpha=opacity;g.drawImage(effects,w*(c+.045),h*(r+.045),w*.91,h*.91,u-width/2,y-height/2,width,height);g.restore()}
 function impact(r,u,y,size){events.push({r,u,y,size,t:time})}
-function damage(d,r){bh=Math.max(0,bh-d*(armor>time&&r!==3&&currentEffect()!==43?.2:1)*(advantage(eq[1])?1.4:1))}
+function damage(d,r){bh=Math.max(0,bh-d*power()*(armor>time&&r!==3&&currentEffect()!==43?.2:1)*(advantage(eq[1])?1.22:1))}
 function reflectDamage(u,v){
  record.blocks++
  if(eq[0]===25){let k=(eq[5]===45?eq[6]:eq[5])-45;cooldowns[k]=Math.max(0,cooldowns[k]-1)}
@@ -203,16 +203,32 @@ const bodies=[[100,100],[100,135],[145,85],[98,108],[110,102],[114,96],[128,88],
 // Dano por projétil, segundos entre salvas, projéteis, velocidade.
 const barrels=[[4,.14,1,927],[2.4,.185,2,1005],[1.2,.066,1,838],[8,.47,1,0],[10,.52,1,630],[7.7,.245,1,820],[4.8,.48,2,738],[5.2,.194,1,945],[6.5,.26,1,854],[3,.265,3,855],[11,.45,1,1480],[5,.24,3,870]]
 const bodyStats=id=>bodies[ids[0].indexOf(id)]
+// Three completed stages per level. The checkpoint also covers legacy saves.
+const level=(n=stage)=>1+Math.floor((n-1)/3)
+const vitality=()=>1+.03*(level()-1)
+const power=()=>1+.02*(level()-1)
+const playerHP=id=>Math.round((bodyStats(id)[0]+(eq[2]===8?10:0)+20*count(2))*vitality())
+const heal=amount=>Math.round(amount*vitality())
+const reward=(sector,isBoss,index)=>isBoss?128+sector*13:26+sector*3+index*2
+const bossSkill=z=>(z%9)%8
+const enemyLevel=()=>zone*2+(boss?3:stage%6>=4?2:1)
+const sectorPeak=z=>Math.round(252*(1+.04*z)*(1+1.12*z/(z+5)))
 function rivalStats(){
  let [d,t,n,v]=barrels[enemyGun], [life,mob]=bodies[enemyBody]
- // Mesmos atributos das peças, ajustados à escala de vida e reação dos duelos.
- let hp=Math.round((182+Math.min(stage,40)*6+Math.min(zone,20)*5+seed%37)*(boss?1.55:1)*life/(boss?126:109))
- let delay=(1.65-(boss&&zone<8?.09:0)-lv*.085+(seed%8)*.025)*(.82+.68*t)
- return {hp,mob,dmg:Math.round(8+3*Math.sqrt(d)),delay,v:(240+lv*22+seed%32)*(.7+(v||1050)/3000)}
+ let growth=zone/(zone+7),slot=(stage-1)%6
+ // The fifth rival is the sector benchmark. Normalize gear modifiers within each tier.
+ let peak=sectorPeak(zone),floor=zone?sectorPeak(zone-1):178
+ let factor=1.88+.24*growth+.055*(life-96)/49
+ let hp=boss?Math.ceil(peak*factor):slot===4?peak:floor+slot+1+Math.ceil((peak-floor-5)*(.04+.21*slot+.19*(life-96)/49))
+ let delay=(1.64-.46*growth)*(.95+.22*t)*(boss?.90:1)
+ let strength=(1+.06*zone)*(1+.15*growth)
+ let dmg=Math.round((10+1.38*Math.sqrt(d)+(boss?1.6:0))*strength)
+ let laserDamage=Math.round((boss?21:18)*strength)
+ return {hp,mob,dmg,laserDamage,delay,v:(240+100*growth+seed%23)*(.7+(v||1050)/3000)}
 }
 function rivalPanel(y){
  let a=rivalStats(),name=enemyBody===11?'Colosso':storeItems[ids[0][enemyBody]][0],gunName=enemyGun===11?'Tridente':storeItems[ids[1][enemyGun]][0]
- label((boss?'CHEFE':'INIMIGO')+'  •  '+rivalName().toUpperCase(),225,y-30,17,red)
+ label((boss?'CHEFE':'INIMIGO')+'  •  '+rivalName().toUpperCase()+'  •  LV '+enemyLevel(),225,y-30,17,red)
  label(name+'  +  '+gunName,225,y,19,gold)
  label(a.hp+' PV   •   Mobilidade '+a.mob+'%',225,y+32,16)
  label(a.dmg+' de dano por tiro   •   Intervalo base '+a.delay.toFixed(2).replace('.',',')+' s',225,y+61,15,ice)
@@ -338,14 +354,20 @@ function shop(){
  label('Recarga de '+recharge[selected-45]+' s',298,318,15)}
  else if(tab<2){
  let [life,mob]=bodyStats(preview[0]),[d,t,n]=barrels[ids[1].indexOf(preview[1])]
- let pv=life+(eq[2]===8?10:0)+20*count(2)
+ let pv=playerHP(preview[0]);d=Number((d*power()).toFixed(2))
  label('Vida '+pv+'   •   Mov. '+mob+'%',293,255,16,tab===0?ice:white)
  label('Dano '+String(d).replace('.',',')+(n>1?' × '+n:'')+'   /   '+String(t).replace('.',',')+' s',293,285,16,tab===1?ice:white)
  let old=barrels[gun()],[l,m]=bodyStats(eq[0]),delta=a=>(a>0?'+':'')+String(Number(a.toFixed(2))).replace('.',',')
- label(selected===eq[tab]?'Montagem atual':tab?'Salva '+delta(d*n-old[0]*old[2])+'  •  Intervalo '+delta(t-old[1])+' s':'Vida '+delta(life-l)+'   •   Mov. '+delta(mob-m)+'%',293,319,14,gold)
+ label(selected===eq[tab]?'Equipado  •  LV '+level():tab?'Salva '+delta(d*n-old[0]*old[2]*power())+'  •  Intervalo '+delta(t-old[1])+' s':'Vida '+delta(pv-playerHP(eq[0]))+'   •   Mov. '+delta(mob-m)+'%',293,319,14,gold)
  }
  else if(tab!==2){label(storeItems[preview[1]][0]+'  /  '+storeItems[preview[3]][0],295,261,15);label(storeItems[preview[4]][0],295,296,15,ice)}
- let desc=storeItems[selected][1];label(desc,225,375,Math.min(16,660/desc.length),white)
+ let desc=storeItems[selected][1]
+ if(selected===13)desc='Recupera '+heal(3)+' de vida por caixa'
+ if(selected===14)desc='Reduz o dano de cada acerto em '+heal(2)
+ if(selected===46)desc='Recupera até '+heal(20)+' pontos de vida'
+ if(selected===9)desc='Caixa de reparo recupera '+(heal(45)-heal(25))+' a mais'
+ if(selected===12)desc='Mísseis das caixas causam +'+Number((3*power()).toFixed(2))+' de dano'
+ label(desc,225,375,Math.min(16,660/desc.length),white)
  let list=ids[tab],pages=Math.ceil(list.length/4)
  list.slice(page*4,page*4+4).forEach((id,j)=>{
   let u=16+j*106
@@ -379,7 +401,7 @@ function cast(j){
  let k=eq[j+5]-45
  if(cooldowns[k]>0||k===1&&hp>=max)return
  if(!k)pulse()
- if(k===1)hp=Math.min(max,hp+20)
+ if(k===1)hp=Math.min(max,hp+heal(20))
  if(k===2)bonus=Math.max(time,bonus)+3
  if(k===3){for(let p of shots)if(p.w>0){p.dead=true;burst(p.x,p.y,ice,6)}laser=0;impact(3,x,530,330)}
  if(k===4)for(let i=-1;i<=1;i++)shot(x+i*20,610,0,-750,8,gold,true)
@@ -413,10 +435,10 @@ function skillHUD(){
 function alertBoss(){
  buttons=[];rect(0,82,450,718,'#050d1ccc')
  rect(23,189,404,399,ink,22,3)
- label('ALERTA DE CHEFE',225,234,28,gold)
+ label('CHEFE  •  LV '+enemyLevel(),225,231,27,gold)
  face(122,327,125);tank(318,325,148,enemy,Math.PI)
- label(rivalName().toUpperCase()+'  /  '+tricks[skill],225,417,21,white)
- label(hints[skill],225,455,16,ice)
+ label(rivalName().toUpperCase()+'  /  '+(zone>=9?'RETORNO '+Math.floor(zone/9):tricks[skill]),225,417,21,white)
+ label(zone>=8?tricks[skill]+' + '+tricks[extra]:hints[skill],225,455,16,ice)
  label('Vida '+bmax+'  •  Mobilidade '+bodies[enemyBody][1]+'%',225,493,16);label(Math.ceil(warning),225,546,54,red)
 }
 const effectDuration=7
@@ -441,8 +463,8 @@ function afflict(s){
  if(p){p.dead=true;events.push({arc:true,t:time,u:bx,y:146,x2:p.x,y2:p.y})}}
 }
 
-function save(){try{localStorage.rebote2=JSON.stringify({stage,cash,owned,eq,rank,mute,build,perk,pending,record,playerName})}catch{}}
-try{let o=JSON.parse(localStorage.rebote2);if(o){playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});perk=o.perk??-1;pending=!!o.pending;if(pending){wonStage=stage-1;plan()}}}catch{}
+function save(){try{localStorage.rebote2=JSON.stringify({stage,cash,owned,eq,rank,mute,build,perk,pending,record,playerName,earned})}catch{}}
+try{let o=JSON.parse(localStorage.rebote2);if(o){playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});perk=o.perk??-1;pending=!!o.pending;if(pending){earned=o.earned||0;wonStage=stage-1;plan()}}}catch{}
 initialize()
 function sound(f){if(!audio||mute)return
 if(!buffer){loading??=fetch('fx.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>buffer=b).catch(()=>{});return}
@@ -456,8 +478,9 @@ function advantage(gun){return skill>=0&&counter[skill]===gun}
 function advice(){return skill<0?'Arraste para mirar • Rebata os tiros':tricks[skill]+'  •  Use '+storeItems[counter[skill]][0]}
 function plan(){
 zone=Math.floor((stage-1)/sectorSize);boss=stage%sectorSize===0;seed=(Math.imul(stage,2654435761)>>>0)%997
-lv=Math.min(4,Math.floor(stage/8));skill=boss?zone%8:zone?(zone-1)%8:-1
+lv=4*zone/(zone+4);skill=boss?bossSkill(zone):zone?bossSkill(zone-1):-1
 extra=zone>0?(seed+Math.floor(zone/8))%Math.min(zone,8):-1
+if(boss&&zone>=9)extra=(skill+1+(Math.floor(zone/9)-1+bossId)%7)%8
 if(zone>=8&&extra===skill)extra=(extra+1)%8
 phase=seed%3
 enemy=boss?8:4+seed%4
@@ -506,13 +529,14 @@ function field(){
 if(belt.naturalWidth){for(let u=(state==='play'||state==='paused'?beltX:clock*83)%365-365;u<450;u+=365)g.drawImage(belt,0,51,880,168,u,354,366,72)}
 }
 function crate(u,t,n=1){if(t<4)tile(kit,t,u,390,59);else{rect(u-24,366,48,48,ink,7,2);tile(badges,modsFX[t-3],u,390,52)}if(n===1)rect(u-13,417,26,3,gold,1)}
-function start(){plan();warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=bodyStats(eq[0])[0]+(eq[2]===8?10:0)+20*count(2);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0)}
+let barrage=0
+function start(){plan();barrage=0;warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=playerHP(eq[0]);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0)}
 function count(n){return build.filter(i=>i===n).length}
 function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
 function pulse(){if(cd>0)return;shield=eq[0]===3?1:.65;cycle=cd=Math.max(2,5-count(1)*.45-(eq[2]===10));sound(190,.35,.12,'sine',1100)}
 function shot(u,y,v,w,d,c,seek=false){shots.push({x:u,y,v,w,d,c,seek})}
-function hurt(d){if(hit>0||shield>0)return;gotHit=true;hp-=Math.max(0,d-barrier-(eq[0]===14?2:0));barrier=0;hit=.42;shake=6;burst(x,660,red);sound(120,.25,.1,'sawtooth')}
-function openBox(b){record.boxes++;if(eq[0]===13)hp=Math.min(max,hp+3);b.n=0;burst(b.x,390,gold);sound(520,.2,.06,'triangle',1200);msg=['REPARO','TURBO','MÍSSEIS','REBOTE PRONTO'][b.t];mt=1;if(!b.t)hp=Math.min(max,hp+(eq[2]===9?45:25));if(b.t===1)bonus=time+(perk===5?5:4)+(eq[0]===15?1.5:0);if(b.t===2)for(let i=-1;i<(perk===4?3:2);i++)shot(b.x+i*17,380,0,-600,eq[0]===12?12:9,gold,true);if(b.t===3){cd=0;cooldowns.fill(0);msg='SKILLS PRONTAS'}
+function hurt(d){if(hit>0||shield>0)return;gotHit=true;hp-=Math.max(0,d-barrier-(eq[0]===14?heal(2):0));barrier=0;hit=.42;shake=6;burst(x,660,red);sound(120,.25,.1,'sawtooth')}
+function openBox(b){record.boxes++;if(eq[0]===13)hp=Math.min(max,hp+heal(3));b.n=0;burst(b.x,390,gold);sound(520,.2,.06,'triangle',1200);msg=['REPARO','TURBO','MÍSSEIS','REBOTE PRONTO'][b.t];mt=1;if(!b.t)hp=Math.min(max,hp+heal(eq[2]===9?45:25));if(b.t===1)bonus=time+(perk===5?5:4)+(eq[0]===15?1.5:0);if(b.t===2)for(let i=-1;i<(perk===4?3:2);i++)shot(b.x+i*17,380,0,-600,eq[0]===12?12:9,gold,true);if(b.t===3){cd=0;cooldowns.fill(0);msg='SKILLS PRONTAS'}
 if(b.t>=4){drop=35+b.t;dropEnd=time+effectDuration;msg=storeItems[drop][0].toUpperCase()+' • AUTO '+effectDuration+' s'}}
 function step(dt){
  if(warning>0){let before=Math.ceil(warning);warning=Math.max(0,warning-dt);if(Math.ceil(warning)!==before)sound(520);return}
@@ -543,7 +567,24 @@ let fire=(u,dx,c=red)=>{
  if(enemyGun===10&&mode<0){p.w*=.82;p.heavy=true}
  if(enemyGun===5&&enemy===19&&mode<0)p.split=true
 }
-if(mode===0){aim=x;laser=1.05;sound(300)}
+// Two telegraphed salvos per chief, with a safe gap on either side.
+if(boss&&barrage<2&&bh/bmax<(.70-.35*barrage)&&mode!==0){
+ let center=Math.max(100,Math.min(350,x)),span=zone<2?70:86
+ for(let i of [-1,0,1]){
+  let u=center+i*span
+  fire(u,0)
+  let p=shots.at(-1);p.w*=.84;p.signal=.75;p.y=190
+ }
+ barrage++
+ attack=stats.delay+.15
+ sound(250)
+}else{
+if(mode===0){
+ aim=x;laser=1.05;sound(300)
+ if(boss&&bank%3!==1){
+  for(let dir of [-1,1])fire(bx,(x-bx)*v/432+dir*76)
+ }
+}
 if(mode===1)for(let i of [-1,1]){fire(bx,i*250,gold);shots.at(-1).bounce=true}
 if(mode===2){for(let u of boss?[bx-32,bx+32]:[bx]){fire(u,0,gold);shots.at(-1).track=true}}
 if(mode===3){let gap=bank*73%330+60;for(let i=35;i<450;i+=54)if(Math.abs(i-gap)>58)fire(i,0)}
@@ -551,20 +592,22 @@ if(mode===4)for(let i=-1;i<=1;i++){fire(bx,(x-bx)*v/432+i*88,'#61caff');shots.at
 if(mode===5){armor=time+1.1;fire(bx,(x-bx)*v/432)}
 if(mode===6)for(let u of [35,415])fire(u,(x-u)*v/432,gold)
 if(mode===7)for(let i of [-1,1]){fire(bx,0,'#d49cff');shots.at(-1).orbit=i}
-if(mode<0||boss&&bank%(zone>=8?4:3)===1||boss&&zone<8&&rage&&bank%2===0){let dx=(x-bx)*v/432;if(enemyGun===3&&mode<0){aim=x;laser=1.05}
+// Returning chiefs mix their signature with a second pattern and a gun salvo.
+if(mode<0||boss&&(bank%3===1||rage&&bank%2===0&&mode!==0)){let dx=(x-bx)*v/432;if(enemyGun===3&&mode<0){aim=x;laser=1.05}
 else if(enemyGun===1){for(let side of [-1,1])fire(bx+side*18,dx-side*18*v/432)}
 else if(enemyGun===4&&!boss){for(let side of [-1,1]){fire(bx+side*14,dx+side*38);shots.at(-1).track=true}}
 else if(enemyGun===10||enemy===19||enemyGun===8)fire(bx,dx)
-else for(let i=-1;i<=1;i++)fire(bx+(boss?i*16:enemy===5?i*11:0),(phase===0?0:dx)+i*(phase===2?53:108))}
-attack=stats.delay*(rage?.78:1);if(laser>0)attack=Math.max(attack,zone>=8?1.93:1.55);sound(250)}
+else for(let i=-1;i<=1;i++)fire(bx+(boss?i*16:enemy===5?i*11:0),(phase===0&&!boss?0:dx)+i*(phase===2?53:108))}
+attack=stats.delay*(rage?.81:1);if(laser>0)attack=Math.max(attack,zone>=8?1.93:1.55);sound(250)}}
 if(laser>0){laser-=dt;if(laser<.28&&Math.abs(x-aim)<38){
  if(shield>0){
   laser=0;events.push({returnBeam:true,t:time,u:aim,x2:bx})
   damage(reflectDamage(aim,585),3);impact(3,bx,146,85)
- }else hurt(lv===4?26:23)
+ }else hurt(rivalStats().laserDamage)
 }}
 for(let s of shots){
 if(s.dead||s.w>0&&time<iceTime)continue
+if(s.signal>0){s.signal-=dt;continue}
 if(s.w>0){if(s.split&&s.y>=350){s.split=false;shots.push({...s,v:s.v+85},{...s,v:s.v-85});burst(s.x,s.y,ice,7)}
 if(s.bounce&&(s.x<18||s.x>432))s.v=s.x<18?250:-250;if(s.track&&s.y<455)s.v=(x-s.x)*2;if(s.orbit)s.v=s.orbit*Math.cos(s.y*.025)*280}
 if(s.kind===4)s.v=Math.max(-255,Math.min(255,(bx-s.x)*4.8))
@@ -591,7 +634,7 @@ if(!s.seek&&!s.passed&&Math.abs(s.y-390)<23){let b=boxes.find(b=>b.n&&Math.abs(b
 if(Math.abs(s.y-146)<32&&(s.seek||Math.abs(s.x-bx)<(boss?45:36))){if(s.kind===10&&Math.abs(s.x-bx)<13)s.d+=4;hitTank(s)}
 }}
 shots=shots.filter(s=>!s.dead&&s.y>75&&s.y<730&&s.x>0&&s.x<450);boxes=boxes.filter(b=>b.n&&b.x<480)
-if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';sound(hp<=0?170:350);if(state==='won'){record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;earned=boss?110:24+seed%12;cash+=earned;stage++;build=[];pending=true;perk=-1;save()}else if(charge===0){charge=1;save()}}
+if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';sound(hp<=0?170:350);if(state==='won'){record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;earned=reward(zone,boss,(stage-1)%6);cash+=earned;stage++;build=[];pending=true;perk=-1;save()}else if(charge===0){charge=1;save()}}
 }
 function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
 function draw(){
@@ -606,9 +649,10 @@ g.save();g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);field()
 if(state==='won'){
 buttons=[];rect(0,0,450,800,'#091425df');rect(15,86,420,625,ink,22)
 label(wonStage%sectorSize?'VITÓRIA':'CHEFE ABATIDO',225,138,31,gold)
-label('Fase '+wonStage+' concluída  •  '+cash+' CR',225,181,17)
+label('Fase '+wonStage+'  •  '+(earned?'+'+earned+' CR  •  ':'')+'Saldo '+cash+' CR',225,173,16)
+label(wonStage%3?'LV '+level()+'  •  '+wonStage%3+'/3 vitórias para subir':'LV '+level()+'  •  +3% de vida e +2% de dano',225,202,16,gold)
 label('Escolha um bônus para a fase '+stage,225,230,19,ice)
-label(wonStage%sectorSize?'Vale até vencer. As compras são permanentes.':'Próxima arena • '+scenes[(wonStage/sectorSize)%scenes.length]+' / '+tricks[(wonStage/sectorSize-1)%8],225,261,14)
+label(wonStage%sectorSize?'Vale até vencer. As compras são permanentes.':'Próxima arena • '+scenes[(wonStage/sectorSize)%scenes.length]+' / '+tricks[bossSkill(wonStage/sectorSize-1)],225,261,14)
 offers().forEach((id,j)=>{let y=291+j*99;button('',42,y,366,82,()=>{if(!pending)return;perk=id;pending=false;save();start()},[ice,gold,white][j]);label(perks[id][0],225,y+30,18,ink);label(perks[id][1],225,y+53,14,ink)})
 button('OFICINA',42,607,176,54,()=>arsenal('won'),white);button('MENU',232,607,176,54,()=>{state='home';save()},white)
 label(available()?'Conquistas disponíveis no menu • '+available():'Você pode sair e escolher quando voltar.',225,687,14)
@@ -624,23 +668,34 @@ creditPlate(291,22,146,45,true)
 emblem()
 tank(100,360,157,eq[0],1.28);tank(342,360,151,enemy,Math.PI+1.28)
 label('VS',225,360,32,white,8)
+ label('LV '+level(),100,428,15,ice,4)
+ label('LV '+enemyLevel(),342,428,15,red,4)
+ for(let i=0;i<3;i++)rect(200+i*18,395,15,6,i<(stage-1)%3?gold:'#53627a',3,1)
 
 label(scenes[arenaIndex()].toUpperCase()+'  •  '+(boss?'CHEFE ':'FASE ')+stage,225,453,19,white,5);label(advice(),225,479,15,ice,4)
 button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";else start()},gold,23)
 button('OFICINA',42,585,176,52,()=>arsenal('home'),ice);button('GUIA',232,585,176,52,()=>state='guide',white)
-label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[zone%8],225,666,16,white,5)
+label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[bossSkill(zone)],225,666,16,white,5)
 button('CONQUISTAS'+(available()?' • '+available():''),42,692,207,46,()=>state='medals',gold,15);button(mute?'SOM OFF':'SOM ON',257,692,151,46,()=>{mute=!mute;save()},ice,14)
-label('Edson CSF  •  12/2025  •  v0.7.3  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.8.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='guide'){
-rect(16,32,418,739,ink,22);label('GUIA DE ARENA',225,86,28,gold)
+rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+(stage-1)%3+'/3 vitórias',225,65,22,gold)
+label('A cada 3 vitórias, +3% de vida e +2% de dano',225,96,15)
+label('Bônus total sobre a montagem  •  +'+(level()-1)*3+'% PV  /  +'+(level()-1)*2+'% dano',225,119,14,ice)
 ;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','Cinco duelos e um chefe em cada arena.'].forEach((s,i)=>label(s,225,146+27*i,16))
-;[eq[2]===9?'Reparo de 45 pontos':'Reparo de 25 pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga das duas skills'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
-label('Skills 1 e 2 • Toque ou use Espaço e E.',225,551,17,ice);label('Efeito da caixa • Automático por 7 s',225,584,15);label('Depois, o efeito equipado volta sozinho.',225,607,15);label('Esc pausa • Progresso salvo entre duelos',225,640,15)
+;['Reparo de '+heal(eq[2]===9?45:25)+' pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga das duas skills'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
+label('Skills 1 e 2 • Toque ou use Espaço e E.',225,551,17,ice);label('Efeito da caixa • Automático por 7 s',225,584,15);label('Depois, o efeito equipado volta sozinho.',225,607,15);label('Chefe • Saia das faixas marcadas com !',225,640,15,gold)
 button('VOLTAR',75,677,300,55,()=>state='home')
 }else{
 if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white)}
 for(let b of boxes)crate(b.x,b.t,b.n)
-for(let s of shots){let u=s.x,y=s.y;if(s.w<0&&!s.reflected){if(s.kind>=8){g.save();g.translate(u,y);g.rotate(Math.atan2(s.v,-s.w));if(s.kind===8)g.filter='hue-rotate(-85deg)';sprite([1,0,3][s.kind-8],0,0,0,35,48);g.restore();continue}if(s.kind>=4){tile(pack,4+s.kind,u,y,43,43,s.kind===6?time*12:Math.atan2(s.v,-s.w));continue}if(s.kind===1&&!s.seek&&effects.naturalWidth){let w=effects.naturalWidth/4,h=effects.naturalHeight/4;g.drawImage(effects,w*.49,h*1.09,w*.31,h*.83,u-8,y-20,16,40)}
+for(let s of shots){let u=s.x,y=s.y
+if(s.signal>0){
+ rect(u-22,194,44,498,'#ff414134')
+ rect(u-2,194,4,498,'#ff7e5370')
+ label('!',u,620,24,gold,3);continue
+}
+if(s.w<0&&!s.reflected){if(s.kind>=8){g.save();g.translate(u,y);g.rotate(Math.atan2(s.v,-s.w));if(s.kind===8)g.filter='hue-rotate(-85deg)';sprite([1,0,3][s.kind-8],0,0,0,35,48);g.restore();continue}if(s.kind>=4){tile(pack,4+s.kind,u,y,43,43,s.kind===6?time*12:Math.atan2(s.v,-s.w));continue}if(s.kind===1&&!s.seek&&effects.naturalWidth){let w=effects.naturalWidth/4,h=effects.naturalHeight/4;g.drawImage(effects,w*.49,h*1.09,w*.31,h*.83,u-8,y-20,16,40)}
 else sprite(s.seek?0:s.kind,0,u,y,s.seek?40:[32,29,30][s.kind],s.seek?48:43);continue}let a=s.ammo??2,z=s.heavy?49:a===0?33:36
 if(s.corrosive||s.flame||s.freeze){g.save();g.translate(u,y);g.rotate(Math.PI-Math.atan2(s.v,s.w));if(s.corrosive)g.filter='hue-rotate(-85deg)';if(s.freeze)tile(pack,11,0,0,42);else sprite(s.flame?2:1,0,0,0,35,48);g.restore();continue}
 if(a===0){g.save();g.globalAlpha=.36;tile(kit,4,u-s.v*.015,y-(s.reflected?-12:12),23);g.restore()}
