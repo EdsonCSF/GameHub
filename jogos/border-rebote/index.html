@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.5.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.6.0</title>
 <style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <script>
@@ -16,7 +16,9 @@ const storeItems=[
 storeItems.push(['Dueto','Mísseis das caixas causam +3 de dano',480],['Socorro','Recupera 3 de vida por caixa',590],['Ônix','Reduz o dano de cada acerto em 2',680],['Chama','Turbo dura mais 1,5 s',750],['Lia','Caixas chegam 12% mais cedo',390],['Bit','Imune à lentidão do gelo',520],['Rubi','Começa com 2 s de turbo',580],['Raul','Escudo com alcance 20% maior',640])
 storeItems.push(['Vespa','Míssil guiado • Curva limitada',360],['Pulso','Intercepta tiros e conduz dano ao alvo',490],['Serra','Dois discos rebatem nas paredes',620],['Geada','Lanças de gelo reduzem a velocidade',760])
 function art(src){let o=new Image();o.src=src+'.webp';return o}
-const logo=art('marca'),hangar=art('hangar'),pack=art('blindados'),faces=art('rivais')
+const logo=art('marca'),hangar=art('hangar'),pack=art('blindados'),faces=art('legiao'),plates=art('botoes'),worlds=art('arenas')
+const sectorSize=6,scenes=['Hangar','Fundição','Geleira','Refinaria','Reator']
+const arenaIndex=()=>zone%scenes.length
 let arcTime=0,frozen=0,pathTime=0
 function gun(){return eq[1]>=20?eq[1]-16:eq[1]-4}
 function face(u,v,z){
@@ -142,13 +144,14 @@ const counter=[6,4,4,5,6,7,5,7]
 function advantage(gun){return skill>=0&&counter[skill]===gun}
 function advice(){return skill<0?'Arraste para mirar • Rebata os tiros':tricks[skill]+'  •  Use '+storeItems[counter[skill]][0]}
 function plan(){
-zone=Math.floor((stage-1)/10);boss=stage%10===0;seed=(Math.imul(stage,2654435761)>>>0)%997
+zone=Math.floor((stage-1)/sectorSize);boss=stage%sectorSize===0;seed=(Math.imul(stage,2654435761)>>>0)%997
 lv=Math.min(4,Math.floor(stage/8));skill=boss?zone%8:zone?(zone-1)%8:-1
 extra=zone>0?(seed+Math.floor(zone/8))%Math.min(zone,8):-1
 if(zone>=8&&extra===skill)extra=(extra+1)%8
 phase=seed%3
 enemy=boss?8:4+seed%4
-if(!boss&&stage>=6){let pool=[16,17,18,19],n=Math.min(4,1+Math.floor((stage-6)/5));if(stage<=21&&(stage-6)%5===0||seed%7<3)enemy=pool[stage<=21&&(stage-6)%5===0?(n-1):seed%n]}
+if(!boss&&stage>=5){let pool=[16,17,18,19],n=Math.min(4,1+Math.floor((stage-5)/sectorSize))
+if((stage<=23&&stage%sectorSize===5)||seed%7<3)enemy=pool[stage<=23&&stage%sectorSize===5?n-1:seed%n]}
 ammo=({4:2,5:1,6:2,7:0,8:skill%4,16:3,17:1,18:2,19:0})[enemy]}
 function title(){return (boss?'CHEFE ':'FASE ')+stage+'   •   '+(skill<0?['Patrulha','Cerco','Duelo'][phase]:tricks[skill]+(zone>=8?' + '+tricks[extra]:''))}
 function shop(){
@@ -167,12 +170,25 @@ button(page?'‹  Página 1':'Página 2  ›',215,702,215,55,()=>page=1-page,ice
 function rect(x,y,w,h,c,r=0,l=0){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();if(l){g.strokeStyle=ink;g.lineWidth=l;g.stroke()}}
 function poly(c,...a){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}
 function label(s,x,y,z,c=white,outline=0){g.font='1000 '+z+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';if(outline){g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=ink;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)}
-function button(s,x,y,w,h,fn,c=gold,z=18){rect(x,y+5,w,h,ink,12);rect(x,y,w,h,c,12,3);rect(x+9,y+3,w-18,3,'#ffffff77',2);label(s,x+w/2,y+h/2+1,z,ink);buttons.push({x,y,w,h,fn})}
+function button(s,x,y,w,h,fn,c=gold,z=18){
+ if(state==='home'&&plates.naturalWidth){
+  let row=c===gold?0:c===ice?1:2,a=plates.naturalWidth,b=plates.naturalHeight/3
+  g.drawImage(plates,0,row*b,a,b,x-w*.038,y-h*.125,w*1.076,h*1.25)
+  label(s,x+w/2,y+h/2+[.07,.045,.026][row]*h,z,ink);buttons.push({x,y,w,h,fn});return
+ }
+ rect(x,y+5,w,h,ink,12);rect(x,y,w,h,c,12,3);rect(x+9,y+3,w-18,3,'#ffffff77',2);label(s,x+w/2,y+h/2+1,z,ink);buttons.push({x,y,w,h,fn})}
 function field(){
-rect(0,0,450,800,['#214855','#483650','#2c4664','#463047','#512e3c'][lv])
-for(let i=0;i<10;i++)for(let j=0;j<17;j++){let X=i*50-25,Y=j*50;rect(X,Y,49,49,'#ffffff08',4);rect(X+4,Y+4,3,3,'#0002',2)}
-for(let i of [0,434]){rect(i,0,16,800,ink);for(let j=0;j<20;j++)rect(i+4,j*44,8,37,'#374458',3)}
-for(let j of [92,724])for(let i=0;i<12;i++)rect(24+i*34,j,26,3,j<100?red:ice)
+ rect(-8,-8,466,816,ink)
+ if(state==='home'||state==='shop'||state==='guide')return
+ const idx=arenaIndex()
+ if(idx>0&&worlds.naturalWidth){
+ let w=worlds.naturalWidth/2,h=worlds.naturalHeight/2,u=(idx-1)%2*w,v=Math.floor((idx-1)/2)*h
+ // Keep upper machinery behind the HUD and the lower rim below the player's track.
+ let top=h*.18,base=h*.83
+ g.drawImage(worlds,u+2,v+2,w-4,top-2,-4,0,458,103)
+ g.drawImage(worlds,u+2,v+top,w-4,base-top,-4,102,458,612)
+ g.drawImage(worlds,u+2,v+base,w-4,h-base-2,-4,713,458,92)
+ }else if(hangar.naturalWidth)g.drawImage(hangar,-4,1,458,804)
 if(belt.naturalWidth){for(let u=(state==='play'||state==='paused'?beltX:clock*83)%365-365;u<450;u+=365)g.drawImage(belt,0,51,880,168,u,354,366,72)}
 }
 function crate(u,t,n=1){tile(kit,t,u,390,59);if(n===1)rect(u-13,417,26,3,gold,1)}
@@ -241,10 +257,10 @@ function draw(){
 buttons=[];g.save();g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);field()
 if(state==='won'){
 buttons=[];rect(0,0,450,800,'#091425df');rect(15,86,420,625,ink,22)
-label(wonStage%10?'VITÓRIA':'CHEFE ABATIDO',225,138,31,gold)
+label(wonStage%sectorSize?'VITÓRIA':'CHEFE ABATIDO',225,138,31,gold)
 label('Fase '+wonStage+' concluída  •  '+cash+' CR',225,181,17)
 label('Escolha um bônus para a fase '+stage,225,230,19,ice)
-label(wonStage%10?'Vale até vencer. As compras são permanentes.':tricks[(wonStage/10-1)%8]+' liberado nos duelos comuns',225,261,14)
+label(wonStage%sectorSize?'Vale até vencer. As compras são permanentes.':'Próxima arena • '+scenes[(wonStage/sectorSize)%scenes.length]+' / '+tricks[(wonStage/sectorSize-1)%8],225,261,14)
 offers().forEach((id,j)=>{let y=291+j*99;button('',42,y,366,82,()=>{if(!pending)return;perk=id;pending=false;save();start()},[ice,gold,white][j]);label(perks[id][0],225,y+26,19,ink);label(perks[id][1],225,y+55,15,ink)})
 button('LOJA',42,607,176,54,()=>arsenal('won'),white);button('MENU',232,607,176,54,()=>{state='home';save()},white)
 label('Você pode sair e escolher quando voltar.',225,687,14)
@@ -254,16 +270,16 @@ button('‹ MELEKA',19,25,125,40,()=>{if(parent!==window)parent.postMessage({typ
 emblem()
 tank(100,360,157,eq[0],1.28);tank(342,360,151,enemy,Math.PI+1.28)
 label('VS',225,360,32,white,8)
-rect(0,438,450,362,'#061427db')
-label(title(),225,462,19,white);label(advice(),225,489,14,ice)
-button(stage>1?'CONTINUAR':'JOGAR',45,512,360,60,()=>{if(pending)state="won";else start()},gold,23)
-button('LOJA',45,592,172,49,()=>arsenal('home'),ice);button('GUIA',233,592,172,49,()=>state='guide',white)
-label('Próximo chefe • fase '+(zone+1)*10+'   /   '+tricks[zone%8],225,667,17)
-button(mute?'SOM OFF':'SOM ON',158,704,134,34,()=>{mute=!mute;save()},ice,14)
-label('Edson CSF  •  12/2025  •  v0.5.0  •  edsony1@gmail.com',225,773,13)
+
+label(scenes[arenaIndex()].toUpperCase()+'  •  '+(boss?'CHEFE ':'FASE ')+stage,225,453,19,white,5);label(advice(),225,479,15,ice,4)
+button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";else start()},gold,23)
+button('LOJA',42,585,176,52,()=>arsenal('home'),ice);button('GUIA',232,585,176,52,()=>state='guide',white)
+label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[zone%8],225,666,16,white,5)
+button(mute?'SOM OFF':'SOM ON',147,692,156,45,()=>{mute=!mute;save()},ice,14)
+label('Edson CSF  •  12/2025  •  v0.6.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('GUIA DE ARENA',225,86,28,gold)
-;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','O rival acelera com pouca vida.'].forEach((s,i)=>label(s,225,146+27*i,16))
+;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','Cinco duelos e um chefe em cada arena.'].forEach((s,i)=>label(s,225,146+27*i,16))
 ;[eq[2]===9?'Reparo de 45 pontos':'Reparo de 25 pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga imediata do rebote'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
 label('Espaço ou botão ativa o rebote.',225,551,17,ice);label('O escudo bloqueia o laser sem devolvê-lo.',225,584,15);label('Esc pausa • Progresso salvo entre duelos',225,620,15)
 button('VOLTAR',75,677,300,55,()=>state='home')
@@ -285,7 +301,7 @@ for(let p of sparks){g.save();g.globalAlpha=1-(time-p.t)/.19;tile(kit,8+p.ammo,p
 if(slow>time)label('GELO',x,604,15,ice,3)
 if(shield>0){g.beginPath();g.arc(x,660,eq[2]===19?102:85,0,7);g.fillStyle='#4fffff40';g.fill();g.lineWidth=5;g.strokeStyle=ice;g.stroke()}
 for(let a of fx)rect(a.x,a.y,a.t*15,a.t*15,a.c)
-if(skill>=0){label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(boss&&bh<bmax*.45)label("FÚRIA",225,268,13,red,3)};if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
+if(time<2)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0){label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(boss&&bh<bmax*.45)label("FÚRIA",225,268,13,red,3)};if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
 if(bonus>time)label('TURBO '+Math.ceil(bonus-time),x,715,14,gold,4)
 versus()
 if(state!=='play'){
