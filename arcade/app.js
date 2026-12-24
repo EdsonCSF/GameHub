@@ -133,9 +133,16 @@ $('edit').onsubmit=e=>{
  $('portrait').src=avatarSrc(selected);
  $('saved').textContent=persist()?'Perfil salvo':'Salvo nesta sessão';
 };
+// Keep the canonical catalog order for Jogos; the home follows actual launches.
+function orderCatalog(page=document.body.dataset.page){
+ const recent=new Map(profile.played.map((id,i)=>[id,i]));
+ const ordered=page==='home'?[...cards].sort((a,b)=>(recent.get(a.dataset.game)??Infinity)-(recent.get(b.dataset.game)??Infinity)):cards;
+ for(const card of ordered)$('catalog').append(card.parentElement);
+}
 function record(id){
  profile.played=[id,...profile.played.filter(k=>k!==id)];
  persist();
+ orderCatalog();
 }
 for(const card of cards){
  const id=card.dataset.game;
@@ -164,6 +171,7 @@ function renderGoals(){
 function show(page){
  $('options').close();
  document.body.dataset.page=page;
+ if(page==='home'||page==='games')orderCatalog(page);
  document.querySelectorAll('#dock button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===page?'page':'false'));
  if(page==='home'){
   $('query').value='';$('filters').firstChild.click();
@@ -182,7 +190,7 @@ function show(page){
  window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-$('hero').onclick=()=>show('games');
+$('heroMascot').onclick=()=>show('games');
 $('menu').onclick=()=>$('options').showModal();
 $('fav').onclick=()=>{show('games');$('query').value='';$('filters').children[1].click()};
 show('home');
@@ -331,3 +339,74 @@ window.addEventListener('message',event=>{
 const hubInfo=document.querySelector('.hubInfo');
 hubInfo.querySelector('[data-hub-version]').textContent='v'+document.querySelector('meta[name="application-version"]').content;
 $('aboutHub').append(hubInfo.cloneNode(true));
+
+// News uses a small published manifest, separate from games and player data.
+const newsCache='meleka.news.v1';
+let news=[], newsPosition=0, newsPaused=matchMedia('(prefers-reduced-motion: reduce)').matches, newsTimer;
+let newsCard=null;
+const newsPause=$('newsPause');
+function syncNewsPause(){
+ newsPause.setAttribute('aria-pressed',String(newsPaused));
+ newsPause.setAttribute('aria-label',newsPaused?'Retomar rotação':'Pausar rotação');
+ newsPause.firstElementChild.textContent=newsPaused?'▸':'Ⅱ';
+}
+function restartNews(){
+ clearTimeout(newsTimer);
+ if(news.length&&!newsPaused&&!document.hidden&&document.body.dataset.page==='home'&&!$('details').open&&$('session').hidden)
+  newsTimer=setTimeout(()=>displayNews(newsPosition+1),6500);
+}
+function displayNews(position,manual=false){
+ const length=news.length+1;
+ newsPosition=((position%length)+length)%length;
+ const entry=news[newsPosition], card=entry&&cards.find(c=>c.dataset.game===entry.game);
+ newsCard=card||null;
+ $('heroMascot').hidden=Boolean(card);
+ $('heroNews').hidden=!card;
+ if(card){
+  $('newsArt').src=card.querySelector('.banner img').src;
+  $('newsKind').textContent=(entry.kind==='new'?'Novo jogo':'Atualização')+' • '+entry.version;
+  $('newsTitle').textContent=entry.title;
+  $('newsSummary').textContent=entry.summary;
+  $('heroNews').setAttribute('aria-label',entry.title+'. '+entry.summary+'. Ver jogo');
+ }
+ for(const [i,b] of [...$('newsDots').children].entries())b.setAttribute('aria-current',i===newsPosition?'true':'false');
+ restartNews();
+}
+function loadNews(data){
+ if(!Array.isArray(data?.entries))return;
+ const valid=data.entries.filter(e=>e&&cards.some(c=>c.dataset.game===e.game)&&typeof e.version==='string'&&typeof e.title==='string'&&typeof e.summary==='string').slice(0,5);
+ if(!valid.length)return;
+ const key=news.map(e=>e.game+':'+e.version).join('|');
+ const nextKey=valid.map(e=>e.game+':'+e.version).join('|');
+ if(key===nextKey)return;
+ news=valid;
+ $('newsDots').replaceChildren();
+ for(let i=0;i<=news.length;i++){
+  const dot=document.createElement('button');dot.type='button';
+  dot.setAttribute('aria-label',i===news.length?'Mascote Meleka':'Novidade '+(i+1));
+  dot.onclick=()=>displayNews(i,true);
+  $('newsDots').append(dot);
+ }
+ $('heroControls').hidden=false;
+ displayNews(news.length); // keep the welcoming mascot, then rotate through the five latest.
+}
+async function refreshNews(){
+ try{
+  const response=await fetch('arcade/news.json',{cache:'no-cache',signal:AbortSignal.timeout(6500)});
+  if(!response.ok)return;
+  const data=await response.json();loadNews(data);
+  try{localStorage.setItem(newsCache,JSON.stringify(data))}catch{}
+ }catch{}
+}
+$('newsPrev').onclick=()=>displayNews(newsPosition-1,true);
+$('newsNext').onclick=()=>displayNews(newsPosition+1,true);
+newsPause.onclick=()=>{newsPaused=!newsPaused;syncNewsPause();restartNews()};
+$('heroNews').onclick=e=>{if(newsCard)details(e,newsCard);restartNews()};
+$('hero').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();displayNews(newsPosition+(e.key==='ArrowLeft'?-1:1),true)}});
+document.addEventListener('visibilitychange',()=>{restartNews();if(!document.hidden)refreshNews()});
+$('details').addEventListener('close',restartNews);
+new MutationObserver(restartNews).observe(document.body,{attributes:true,attributeFilter:['data-page']});
+new MutationObserver(restartNews).observe($('session'),{attributes:true,attributeFilter:['hidden']});
+syncNewsPause();
+try{loadNews(JSON.parse(localStorage.getItem(newsCache)))}catch{}
+refreshNews();

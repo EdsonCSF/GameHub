@@ -115,3 +115,25 @@ body:has(#details[open]),body:has(#session:not([hidden])){overflow:hidden}
 #aboutHub .hubInfo{color:var(--ink)}
 [data-mode=light] #aboutHub b{color:#610396}
 [data-page=home]>.hubInfo{margin-top:22px}
+
+/* Six-slot feature carousel; preserves the mascot and catalog artwork. */
+#hero{aspect-ratio:auto;margin-bottom:6%}
+#heroSlides{position:relative;width:100%;aspect-ratio:1.56}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;display:block}
+#heroNews{overflow:hidden;border-radius:25px;border:2px solid #bc41f7;background:#180b34;box-shadow:0 0 15px #a32eff78;color:#fff;text-align:left;isolation:isolate}
+#newsArt{position:absolute;inset:0;width:100%;height:65%;object-fit:contain;object-position:center top;z-index:-2}
+#heroNews::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c041e 0%,#100527eb 20%,#10052796 44%,transparent 83%)}
+.news-copy{position:absolute;bottom:0;left:0;right:0;padding:12px clamp(12px,3vw,20px);display:grid;gap:3px}
+#newsKind{justify-self:start;padding:3px 9px;border:1px solid #bcff35;background:#13122be8;color:#d6ff6c;border-radius:99px;font-size:clamp(10px,2.8vw,13px);font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+#newsTitle{font-size:clamp(17px,4.6vw,27px);font-weight:900;line-height:1.08;text-shadow:0 2px 5px #000}
+#newsSummary{font-size:clamp(11px,3vw,14px);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-link{justify-self:end;color:#121027;background:linear-gradient(130deg,#c0ff00,#00e9f5);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:900}
+#heroControls{display:flex;gap:5px;justify-content:center;align-items:center;margin:7px 0 0;min-height:34px}
+#heroControls>button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #ae62ff;border-radius:50%;color:#fff;font-size:24px;font-weight:900;background:#220943d9;flex:none;line-height:1}
+#heroControls>button:last-child{font-size:15px;width:30px;height:30px}
+#newsDots{display:flex;align-items:center;justify-content:center;gap:2px}
+#newsDots button{width:21px;height:30px;display:grid;place-items:center}
+#newsDots button::after{content:"";width:8px;height:8px;border-radius:50%;background:#a68dc4;border:1px solid #fff5}
+#newsDots button[aria-current=true]::after{width:13px;border-radius:8px;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#hero button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:350px){#heroControls{gap:2px}#newsDots button{width:18px}.news-copy{padding:8px;gap:2px}.news-link{padding:3px 9px}}

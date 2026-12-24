@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meleka Games</title>
-<meta name="application-version" content="0.5.6">
+<meta name="application-version" content="0.5.7">
 <meta name="theme-color" content="#100527">
 <meta name="apple-mobile-web-app-title" content="Meleka Games">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./arcade/meleka-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./arcade/meleka-180.png">
 <script src="./install-hub.js" defer></script>
-<link rel="stylesheet" href="arcade/style.css"><style>
+<link rel="stylesheet" href="arcade/style.css?v=0.5.7"><style>
 [data-game="predio23"] .banner::after {
  content:""; position:absolute; inset:2px auto 2px 2px; width:48%;
  border-radius:18px 0 0 18px; pointer-events:none;
@@ -28,7 +28,13 @@
 </header>
 <p id="hub-offline" role="status" hidden>Você está sem internet. Conecte-se para abrir os jogos.</p>
 <div id="stage">
-<button id="hero" aria-label="Bora jogar? Ver todos os jogos"><img id="slime" src="arcade/slime.webp" alt=""><img id="sign" src="arcade/bora.webp" alt="Bora jogar?"></button>
+<section id="hero" aria-label="Novidades do Meleka Games">
+<div id="heroSlides">
+<button id="heroMascot" class="hero-slide" aria-label="Bora jogar? Ver todos os jogos"><img id="slime" src="arcade/slime.webp" alt=""><img id="sign" src="arcade/bora.webp" alt="Bora jogar?"></button>
+<button id="heroNews" class="hero-slide" hidden><img id="newsArt" alt=""><div class="news-copy"><span id="newsKind"></span><strong id="newsTitle"></strong><span id="newsSummary"></span><span class="news-link">Ver jogo <span aria-hidden="true">›</span></span></div></button>
+</div>
+<div id="heroControls" hidden><button id="newsPrev" aria-label="Novidade anterior">‹</button><div id="newsDots" aria-label="Escolher destaque"></div><button id="newsNext" aria-label="Próxima novidade">›</button><button id="newsPause" aria-label="Pausar rotação" aria-pressed="false"><span aria-hidden="true">Ⅱ</span></button></div>
+</section>
 <section id="library">
 <div id="search"><h1>Jogos</h1><input id="query" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo"><nav id="filters"></nav></div>
 <main id="catalog"><a class="game-card" href="jogos/predio23/index.html?v=0.33.0" data-game="predio23" data-version-rule="labeled" aria-label="Ver detalhes de Prédio 23"><div class="banner"><img src="jogos/predio23/assets/interface/cover.webp" alt="Prédio 23"><i></i></div><div class="card-info"><div class="card-title">Prédio 23</div><div class="card-desc">Mova salas inteiras com o M-23, escape dos guardas e procure Lia nos 23 prédios da Vértice.</div></div><div class="card-foot"><div class="card-tags"><span class="card-tag">Puzzle</span><span class="card-tag">Plataforma</span><span class="release-tag is-test">Em teste</span></div><div class="card-version"><span>Versão</span> <strong data-version>v0.33.0</strong></div></div></a><a class="game-card" href="https://ultimo-refugio-td-testes-0352.combatsector09.workers.dev/" data-game="refugio" data-version-rule="refugio" aria-label="Ver detalhes de Último Refúgio"><div class="banner"><img src="arcade/refugio.webp" alt="Último Refúgio"><i></i></div><div class="card-info">
@@ -169,4 +175,4 @@ Edson CSF · <a href="mailto:edsony1@gmail.com">edsony1@gmail.com</a></footer>
 <label>Tema<select id="theme"><option value="neon">Neon Meleka Games</option><option value="tech">Sci-Fi Tech</option><option value="fantasy">Fantasy RPG</option><option value="minimal">Moderno Minimalista</option><option value="arcade">Arcade Retro</option></select></label>
 <label>Modo<select id="mode"><option value="dark">Escuro</option><option value="light">Claro</option></select></label>
 <form method="dialog"><button class="control">Concluir</button></form></dialog>
-<script src="arcade/app.js?v=0.5.1-b4"></script></body></html>
+<script src="arcade/app.js?v=0.5.7"></script></body></html>

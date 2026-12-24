@@ -1,0 +1,57 @@
+{
+  "versions": {
+    "predio23": "v0.33.0",
+    "refugio": "v0.41.0",
+    "chopper": "v3.3.0",
+    "totem": "v10.3.16",
+    "genesis": "v4.7.0",
+    "combat": "v3.52.7",
+    "elemental": "v0.15.5",
+    "mundo": "v5.4",
+    "spider": "v19",
+    "aranhas": "v7.2",
+    "runner": "v1.9",
+    "tcg": "v2.0.14-alpha",
+    "miner": "v4.0.2",
+    "dungeon": "v3.1.0",
+    "border": "v0.6.1",
+    "enduro": "v3.5"
+  },
+  "entries": [
+    {
+      "game": "border",
+      "version": "v0.6.1",
+      "kind": "new",
+      "title": "Border Shooter Rebote",
+      "summary": "Novo visual, pilotos rivais, botões metálicos e cinco duelos por chefe."
+    },
+    {
+      "game": "dungeon",
+      "version": "v3.1.0",
+      "kind": "update",
+      "title": "The Kings Dungeon RPG",
+      "summary": "Técnicas, mana, domínio e projéteis por personagem."
+    },
+    {
+      "game": "refugio",
+      "version": "v0.41.0",
+      "kind": "update",
+      "title": "O Último Refúgio TD",
+      "summary": "Porto da Ressaca: seis novos infectados, sete chefes e apoio aéreo."
+    },
+    {
+      "game": "genesis",
+      "version": "v4.7.0",
+      "kind": "update",
+      "title": "Genesis Colony",
+      "summary": "Novas eras, construções e indicador de população."
+    },
+    {
+      "game": "predio23",
+      "version": "v0.33.0",
+      "kind": "update",
+      "title": "Prédio 23",
+      "summary": "Controles, mochila e menus simplificados."
+    }
+  ]
+}
