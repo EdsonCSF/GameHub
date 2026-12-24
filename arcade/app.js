@@ -237,13 +237,12 @@ function checkpoint(){
  }
  tick=frame&&!document.hidden?performance.now():null;
 }
-function stopGame(){
+function stopGame(reopen=true){
  if(!frame)return;
  checkpoint();clearInterval(timer);tick=null;
  frame.remove();frame=null;
  $('session').hidden=true;
- updateDetails();
- $('details').showModal();
+ if(reopen){updateDetails();$('details').showModal()}
 }
 function returned(){
  try{
@@ -261,7 +260,19 @@ window.addEventListener('pageshow',returned);
 document.addEventListener('visibilitychange',()=>{if(frame)checkpoint()});
 window.addEventListener('pagehide',()=>{if(frame){checkpoint();tick=null}});
 window.addEventListener('popstate',()=>{if(frame)stopGame()});
+const hubReturn=$('hubReturn');
+hubReturn.oncancel=e=>e.preventDefault();
+function returnFromBorder(){
+ if(!frame||hubReturn.open)return;
+ hubReturn.showModal();
+ stopGame(false);
+ $('details').close();
+ show('home');
+ if(history.state?.melekaGame)history.back();
+ setTimeout(()=>hubReturn.close(),520);
+}
 $('exitGame').onclick=()=>{
+ if(current?.dataset.game==='border')return returnFromBorder();
  if(history.state?.melekaGame)history.back();
  else stopGame();
 };
@@ -309,6 +320,7 @@ window.addEventListener('message',event=>{
  if(event.data.type==='meleka-menu') $('exitGame').hidden=true;
  if(event.data.type==='meleka-playing') $('exitGame').hidden=false;
  if(event.data.type==='meleka-home'){
+  if(current.dataset.game==='border')return returnFromBorder();
   stopGame();
   $('details').close();
   show('home');
