@@ -1,6 +1,6 @@
-// Border Shooter Rebote 0.9.0
+// Border Shooter Rebote 0.10.0
 const wreck=(()=>{
- const colors=['#ffae38','#40eeff','#ff5721','#c886ff','#ff8135','#52bbff','#f3c7ff','#a8f6ff','#adff42','#ffdd74','#ff6861']
+ const colors=['#ffae38','#40eeff','#ff5721','#c886ff','#ff8135','#52bbff','#f3c7ff','#a8f6ff','#adff42','#ffdd74','#ff6861','#ffbe6c']
  const tau=Math.PI*2,clamp=n=>Math.min(1,Math.max(0,n)),seed=i=>(Math.sin(i*348.72)*15831%1+1)%1
  let blasts=[],marks=[],end=null,kill=0,loss=0,now=0,last=-1,clip,loading
  function prime(){
@@ -10,7 +10,7 @@ const wreck=(()=>{
   if(!audio||mute||!clip||!big&&now-last<.14)return
   last=now
   const src=audio.createBufferSource(),vol=audio.createGain()
-  src.buffer=clip;src.playbackRate.value=[1,1.25,.93,1.16,.91,1.38,1.13,1.41,.84,1.19,.87][k]*(chief?.77:big?1:1.65)
+  src.buffer=clip;src.playbackRate.value=[1,1.25,.93,1.16,.91,1.38,1.13,1.41,.84,1.19,.87,1.07][k]*(chief?.69:big?.86:1.65)
   src.connect(vol).connect(audio.destination)
   vol.gain.value=chief?.94:big?.78:.24
   if(!big)vol.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.37)
@@ -40,6 +40,7 @@ const wreck=(()=>{
  }
  function tick(dt){
   if(state!=='play'&&state!=='cinema')return
+  if(state==='cinema')dt*=.54
   now+=dt
   for(let b of blasts)if(b.t>now-dt&&b.t<=now&&b.t>0&&b.delaySound)boom(b.k,false)
   blasts=blasts.filter(b=>now-b.t<(b.big?2.8:.85))
