@@ -9,7 +9,7 @@ const supply=(()=>{
  ['Onda',3,2,'Dissipa tiros e cancela o laser'],['Estase',2,3,'Congela tiros e freia o rival por 3 s'],['Potência',2,3,'+25% de dano por 8 s'],
  ['Bombardeio',1,4,'Lança 7 mísseis guiados'],['Supremacia',1,4,'Turbo e +25% de dano por 10 s']]
  const names=['Comum','Incomum','Rara','Épica','Lendária'],colors=['#dfe7f2','#64ec98','#58beff','#d29aff','#ffbf42']
- const palette=['#55f4ff','#c485ff','#ffc049']
+ const palette=['#55f4ff','#c485ff','#ffc049','#5affa1','#ff5369','#afdcff']
  let page=0,powerEnd=0,layer=null
  function weights(n=stage){
   const step=Math.max(0,Math.min(10,Math.floor((n-1)/6)))
@@ -47,17 +47,17 @@ const supply=(()=>{
    g.strokeStyle='#95ffe2';g.lineWidth=7;g.lineJoin=g.lineCap='round'
    g.beginPath();g.moveTo(-19,0);g.lineTo(-5,14);g.lineTo(21,-15);g.stroke();g.restore();return
   }
-  spriteAt(k,u,v,z,z)
+  spriteAt(k%3,u,v,z,z,k>=3)
  }
- function spriteAt(i,u,v,w,h){
-  let [a,b,c,d]=atlas[i]
-  g.drawImage(shieldArt,a,b,c,d,u-w/2,v-h/2,w,h)
+ function spriteAt(i,u,v,w,h,more=false){
+  let [a,b,c,d]=more?[[2,29,207,195],[210,28,204,198],[415,28,211,201],[3,254,202,116],[207,254,207,116],[416,254,210,116]][i]:atlas[i]
+  g.drawImage(more?guardArt:shieldArt,a,b,c,d,u-w/2,v-h/2,w,h)
  }
  function arc(k,s){
   g.save()
   g.globalAlpha=s.flash>time?1:.84+.05*Math.sin(clock*4)
   if(s.flash>time)g.filter='brightness(155%)'
-  spriteAt(k+3,0,-50,107+k*4,37+k*2)
+  spriteAt(k%3+3,0,-53,107+k%3*4,40+k%3*2,k>=3)
   g.restore()
  }
  function symbol(t,u,v,z){

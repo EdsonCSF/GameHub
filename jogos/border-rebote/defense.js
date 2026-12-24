@@ -1,7 +1,7 @@
 // Border Rebote 0.10.0 • defense, rewards and combat readouts
 const defense=(()=>{
  const res=[10,0,20,5,8,12,18,3,9,4,15,19]
- const modules=[['Sem escudo',0,0,0],['Véu',15,12,240],['Baluarte',26,18,560],['Fortaleza',40,25,940]]
+ const modules=[['Sem escudo',0,0,0],['Véu',15,12,240],['Baluarte',26,18,560],['Fortaleza',40,25,940],['Voltagem',18,9,720],['Fenrir',32,16,1250],['Glacial',52,30,1580]]
  const extraPerks=[
  ['Chassi reforçado','+12% de PV nesta fase'],
  ['Motor de corrida','+15% de velocidade de movimento'],
@@ -21,7 +21,7 @@ const defense=(()=>{
  const cls=i=>['Leve','Equilibrada','Pesada'][tier(i)]
  const resistance=()=>Math.min(25,res[ids[0].indexOf(eq[0])]+(perk===8?5:0))
  function install(){
-  categories.push('Escudos');ids.push([51,52,53,54])
+  categories.push('Escudos');ids.push([51,52,53,54,55,56,57])
   modules.forEach(([name,h,d,c])=>storeItems.push([name,h?'Absorve '+h+' PV • Recarga após quebrar em '+d+' s':'Sem proteção frontal adicional',c]))
   if(!owned.includes(51))owned.push(51)
   if(!ids[6].includes(eq[7])||!owned.includes(eq[7]))eq[7]=51
@@ -54,13 +54,13 @@ const defense=(()=>{
   let [,h,d]=modules[eq[7]-51]
   mine=unit(h,d);if(perk===9)mine.left+=22
   role=tier(enemyBody);uses=boss?3:2;period=[11,15,20][role];next=[4,6,8][role];until=0;net=12
-  foeShield=unit(Math.round(bmax*[.035,.05,.075][role]),0);foeShield.left=0
+  foeShield=unit(Math.round(bmax*[.035,.05,.075][role]),0);foeShield.left=0;foeShield.type=role+((boss||zone%2)?3:0)
   if(perk===16)for(let i=-1;i<=1;i++)shot(x+i*20,610,0,-750,8,gold,true)
  }
  function absorb(s,d){
   if(!s.left||d<=0)return d
   let n=Math.min(s.left,d);s.left-=n;s.flash=time+.14
-  if(!s.left){s.broken=time;s.wait=s.delay}
+  if(!s.left){if(s===foeShield)record.broken++;s.broken=time;s.wait=s.delay}
   return d-n
  }
  function tick(dt){
@@ -71,7 +71,7 @@ const defense=(()=>{
    if(role===2)for(let p of shots)if(p.w<0&&!p.reflected&&Math.hypot(p.x-bx,p.y-146)<122){p.dead=true;burst(p.x,p.y,gold,6)}
    impact(1,bx,146,role===2?220:94)
   }
-  if(time>=until)foeShield.left=0
+  if(time>=until)foeShield.left=0;foeShield.type=role+((boss||zone%2)?3:0)
   if(perk===17&&time>=net){
    net+=12;impact(3,x,640,265)
    for(let p of shots)if(p.w>0&&Math.hypot(p.x-x,p.y-660)<180){p.dead=true;burst(p.x,p.y,ice,5)}
@@ -79,17 +79,9 @@ const defense=(()=>{
  }
  function guard(s,u,v,other=false,size=1,k=s?.type??Math.max(0,eq[7]-52)){
   if(!s)return
-  const c=other?'#ff9660':supply.palette[k],age=time-s.broken
+  const c=supply.palette[k],age=time-s.broken
   g.save();g.translate(u,v);g.scale(size,other?-size:size)
-  if(s.left&&!other)supply.arc(k,s)
-  if(s.left&&other){
-   const shine=s.flash>time
-   g.strokeStyle=shine?'#ffffff':c;g.lineWidth=shine?5:2.5
-   g.fillStyle=c+(shine?'82':'39')
-   g.beginPath();g.arc(0,0,61,-2.58,-.56);g.quadraticCurveTo(0,-49,-51,-32);g.fill();g.stroke()
-   g.lineWidth=1.5;g.globalAlpha=.75
-   for(let i=-2;i<=2;i++){g.beginPath();g.arc(0,0,55,-1.71+i*.35,-1.43+i*.35);g.stroke()}
-  }
+  if(s.left)supply.arc(k,s)
   if(age>=0&&age<.55){
    g.globalAlpha=1-age/.55
    for(let i=0;i<12;i++){let a=-2.6+i*.18,l=55+age*(55+i%4*24),X=l*Math.cos(a),Y=l*Math.sin(a)+age*age*140
@@ -99,7 +91,7 @@ const defense=(()=>{
  }
  function hud(){
   if(!mine)return
-  for(let [s,u,c] of [[mine,12,supply.palette[eq[7]-52]||ice],[foeShield,216,'#ff9966']]){
+  for(let [s,u,c] of [[mine,12,supply.palette[eq[7]-52]||ice],[foeShield,216,supply.palette[foeShield.type]]]){
    if(s.left||s.wait){
     let p=s.wait?1-s.wait/s.delay:Math.min(1,s.left/(s.cap||22))
     rect(u,72,100,5,'#44536a',2);rect(u,72,100*p,5,c,2)
@@ -108,8 +100,8 @@ const defense=(()=>{
   }
  }
  function paint(){
-  guard(mine,x,660);guard(supply.layer(),x,660,false,mine.left?1.38:1);guard(foeShield,bx,146,true,boss?1.32:1)
-  if(uses&&next-time<1.15)label('DEFESA',bx,100,14,gold,4)
+  guard(mine,x,660);guard(supply.layer(),x,660,false,mine.left?1.38:1);guard(foeShield,bx,146,true,boss?1.14:1)
+  if(uses&&next-time<1.15)label('DEFESA',bx,213,14,gold,4)
  }
  function mode(n){return skill<0||enemy>=16&&n===1?-1:n%2?skill:zone>=8||n%4===0?extra:-1}
  function pause(){
@@ -119,7 +111,7 @@ const defense=(()=>{
   label('PAUSA   /   '+(boss?'CHEFE':'RIVAL')+'   LV '+enemyLevel(),261,71,16,gold)
   label(rivalName()+' • '+(m===11?'Colosso':storeItems[ids[0][m]][0]),261,100,21)
   label(cls(m)+'  /  '+(enemyGun===11?'Tridente':storeItems[ids[1][enemyGun]][0]),261,125,15,ice)
-  const cells=[['PV',Math.ceil(bh)+' / '+bmax],['Dano por tiro',a.dmg],['Intervalo',delay.toFixed(2)+' s'],['Velocidade',a.mob+'%'],['Resistência',res[m]+'%'],['Escudo',Math.ceil(foeShield.left)+' / '+foeShield.cap]]
+  const cells=[['PV',Math.ceil(bh)+' / '+bmax],['Dano por tiro',a.dmg],['Intervalo',delay.toFixed(2)+' s'],['Velocidade',a.mob+'%'],['Resistência',res[m]+'%'],[modules[1+foeShield.type][0],Math.ceil(foeShield.left)+' / '+foeShield.cap]]
   cells.forEach(([n,v],i)=>{let u=28+i%3*133,y=151+Math.floor(i/3)*61;rect(u,y,127,56,'#1c324b',8);label(n,u+63,y+15,12,ice);label(v,u+63,y+37,16)})
   let y=286
   function row(name,desc,status){
