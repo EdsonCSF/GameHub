@@ -14,16 +14,16 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.6.1",
+    "border": "v0.7.1",
     "enduro": "v3.5"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.6.1",
-      "kind": "new",
+      "version": "v0.7.1",
+      "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Novo visual, pilotos rivais, botões metálicos e cinco duelos por chefe."
+      "summary": "Oficina modular, novos chefes e habilidades; tanques alinhados e rival identificado."
     },
     {
       "game": "dungeon",
