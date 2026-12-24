@@ -97,6 +97,17 @@ document.addEventListener('visibilitychange',()=>{
 const storageKey='meleka.arcade.v1';
 const profile={nick:'Jogador',avatar:0,favs:[],played:[],stats:{}};
 try{ Object.assign(profile,JSON.parse(localStorage.getItem(storageKey))) }catch{}
+// Preserve both sets of launcher activity under the original game id.
+if(profile.stats.rebote || profile.favs.includes('rebote') || profile.played.includes('rebote')){
+ const previous=profile.stats.rebote
+ if(previous){
+  const original=profile.stats.border??={starts:0,ms:0}
+  for(const key of ['starts','ms'])original[key]+=(previous[key]||0)
+  delete profile.stats.rebote
+ }
+ for(const key of ['favs','played'])profile[key]=[...new Set(profile[key].map(id=>id==='rebote'?'border':id))]
+ persist()
+}
 function persist(){
  try{localStorage.setItem(storageKey,JSON.stringify(profile));return true}
  catch{ $('hub-offline').textContent='Armazenamento indisponível. Alterações temporárias.';$('hub-offline').hidden=false;return false }
