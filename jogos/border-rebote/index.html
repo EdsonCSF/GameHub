@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.12.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.13.0</title>
 <style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,10 +16,11 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="front.js?v=0.12.0"></script>
-<script src="supply.js?v=0.12.0"></script>
-<script src="defense.js?v=0.12.0"></script>
-<script src="destruction.js?v=0.12.0"></script>
+<script src="tactics.js?v=0.13.0"></script>
+<script src="front.js?v=0.13.0"></script>
+<script src="supply.js?v=0.13.0"></script>
+<script src="defense.js?v=0.13.0"></script>
+<script src="destruction.js?v=0.13.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -142,7 +143,7 @@ function reflectDamage(u,v){
 function hitTank(s){
  wreck.impact(s)
  if(s.reflected){
-  armor=0
+  tactics.reflected();armor=0
   if(s.freeze)frozen=time+.48
   if(s.flame)front.status(0);if(s.corrosive)front.status(1)
   if(s.flame)embers=Math.min(8,embers+3)
@@ -559,7 +560,7 @@ if(belt.naturalWidth){for(let u=(state==='play'||state==='paused'||state==='cine
 }
 function crate(u,t,n=1){supply.crate(u,t,n)}
 let barrage=0
-function start(){front.reset();wreck.reset();supply.reset();plan();lastXP=lastLevelUps=0;barrage=0;warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=playerHP(eq[0]);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0);defense.reset()}
+function start(){front.reset();wreck.reset();supply.reset();plan();lastXP=lastLevelUps=0;barrage=0;warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=playerHP(eq[0]);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0);defense.reset();tactics.reset()}
 function count(n){return build.filter(i=>i===n).length}
 function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
 function pulse(){if(cd>0)return;shield=(eq[0]===3?1:.65)+(perk===11?.25:0);cycle=cd=Math.max(2,5-count(1)*.45-(eq[2]===10));sound(190,.35,.12,'sine',1100)}
@@ -578,16 +579,17 @@ if(embers>0){let d=Math.min(embers,dt*17);damage(d,2);embers-=d}for(let a of fx)
 shake*=.86;cd-=dt;shield-=dt;hit-=dt;flash-=dt;heat-=dt;mt-=dt
 if(keys.ArrowLeft||keys.a)target-=dt*480;if(keys.ArrowRight||keys.d)target+=dt*480
 target=Math.min(408,Math.max(42,target));let move=690*dt*(perk===7?1.15:1)*bodyStats(eq[0])[1]/100*(slow>time?.48:1);x+=Math.max(-move,Math.min(move,target-x))
-let rage=bh<bmax*.45,speed=.69+lv*.09+seed%17*.012+(rage?.16:0)
-pathTime+=dt*bodies[enemyBody][1]/100*(time<iceTime?.24:time<frozen?.68:1);bx=225+(141+seed%30)*Math.sin(pathTime*speed+Math.sin(pathTime*(1+phase*.6))*.25)
+let rage=bh<bmax*.45
+tactics.move(dt)
 travel+=Math.abs(x-prev);enemyTravel+=Math.abs(bx-pb);if(heat<=0)fireWeapon()
 if((spawn-=dt)<=0){boxes.push({x:-25,t:supply.roll(),n:first&&perk===3?1:2});first=false;spawn=(perk===2?1.91:2.25)*(eq[2]===16?.88:1)}
 beltX+=dt*83;for(let b of boxes)b.x+=dt*83;sparks=sparks.filter(p=>time-p.t<.19)
-if((attack-=dt)<=0){
+if((attack-=dt)<=0&&tactics.shoot()){
+const lead=tactics.aimPoint(),ai=tactics.state();let sent=false
 enemyAt=time;bank++;let stats=rivalStats(),v=stats.v,mode=defense.mode(bank)
 let fire=(u,dx,c=red)=>{
  let y=boss?192:185
- shot(u,y,dx,v*(660-y)/432,stats.dmg,c);let p=shots.at(-1);p.ammo=ammo;p.source=mode<0?enemyGun:mode===2?4:mode===4?7:mode===7||mode===1?6:mode===3?9:0;p.born=time
+ shot(u,y,dx,v*(660-y)/432,stats.dmg,c);let p=shots.at(-1);p.ammo=ammo;p.source=mode<0?enemyGun:mode===2?4:mode===4?7:mode===7||mode===1?6:mode===3?9:0;p.born=time;if(!sent&&ai.rounds){tactics.modify(p,ai.rounds);sent=true;ai.rounds=0}
  sparks.push({u,y,t:time,ammo})
  if(mode<0&&enemyGun===7)p.freeze=true
  if(mode<0&&enemyGun===8)p.corrosive=true
@@ -599,7 +601,7 @@ let fire=(u,dx,c=red)=>{
 }
 // Two telegraphed salvos per chief, with a safe gap on either side.
 if(boss&&barrage<2&&bh/bmax<(.70-.35*barrage)&&mode!==0){
- let center=Math.max(100,Math.min(350,x)),span=zone<2?70:86
+ let center=Math.max(100,Math.min(350,lead)),span=zone<2?70:86
  for(let i of [-1,0,1]){
   let u=center+i*span
   fire(u,0)
@@ -610,29 +612,29 @@ if(boss&&barrage<2&&bh/bmax<(.70-.35*barrage)&&mode!==0){
  sound(250)
 }else{
 if(mode===0){
- aim=x;laser=1.05;sound(300)
+ aim=lead;laser=1.05;sound(300)
  if(boss&&bank%3!==1){
-  for(let dir of [-1,1])fire(bx,(x-bx)*v/432+dir*76)
+  for(let dir of [-1,1])fire(bx,(lead-bx)*v/432+dir*76)
  }
 }
 if(mode===1)for(let i of [-1,1]){fire(bx,i*250,gold);shots.at(-1).bounce=true}
 if(mode===2){for(let u of boss?[bx-32,bx+32]:[bx]){fire(u,0,gold);shots.at(-1).track=true}}
 if(mode===3){let gap=bank*73%330+60;for(let i=35;i<450;i+=54)if(Math.abs(i-gap)>58)fire(i,0)}
-if(mode===4)for(let i=-1;i<=1;i++){fire(bx,(x-bx)*v/432+i*88,'#61caff');shots.at(-1).freeze=true}
-if(mode===5){armor=time+1.1;fire(bx,(x-bx)*v/432)}
-if(mode===6)for(let u of [35,415])fire(u,(x-u)*v/432,gold)
+if(mode===4)for(let i=-1;i<=1;i++){fire(bx,(lead-bx)*v/432+i*88,'#61caff');shots.at(-1).freeze=true}
+if(mode===5){armor=time+1.1;fire(bx,(lead-bx)*v/432)}
+if(mode===6)for(let u of [35,415])fire(u,(lead-u)*v/432,gold)
 if(mode===7)for(let i of [-1,1]){fire(bx,0,'#d49cff');shots.at(-1).orbit=i}
 // Returning chiefs mix their signature with a second pattern and a gun salvo.
-if(mode<0||boss&&(bank%3===1||rage&&bank%2===0&&mode!==0)){let dx=(x-bx)*v/432;if(enemyGun===3&&mode<0){aim=x;laser=1.05}
+if(mode<0||boss&&(bank%3===1||rage&&bank%2===0&&mode!==0)){let dx=(lead-bx)*v/432;if(enemyGun===3&&mode<0){aim=lead;laser=1.05}
 else if(enemyGun===1){for(let side of [-1,1])fire(bx+side*18,dx-side*18*v/432)}
 else if(enemyGun===4&&!boss){for(let side of [-1,1]){fire(bx+side*14,dx+side*38);shots.at(-1).track=true}}
 else if(enemyGun===10||enemy===19||enemyGun===8)fire(bx,dx)
-else for(let i=-1;i<=1;i++)fire(bx+(boss?i*16:enemy===5?i*11:0),(phase===0&&!boss?0:dx)+i*(phase===2?53:108))}
-attack=stats.delay*(rage?.81:1);if(laser>0)attack=Math.max(attack,zone>=8?1.93:1.55);sound(250)}}
+else for(let i=-1;i<=1;i++)fire(bx+(boss?i*16:enemy===5?i*11:0),(phase===0&&!boss&&ai.rank===1?0:dx)+i*tactics.spread())}
+attack=stats.delay*tactics.delay()*(rage?.81:1);if(laser>0)attack=Math.max(attack,zone>=8?1.93:1.55);sound(250)}}
 if(laser>0){laser-=dt;if(laser<.28&&Math.abs(x-aim)<38){
  if(shield>0){
   laser=0;events.push({returnBeam:true,t:time,u:aim,x2:bx})
-  damage(reflectDamage(aim,585),3);impact(3,bx,146,85)
+  tactics.reflected();damage(reflectDamage(aim,585),3);impact(3,bx,146,85)
  }else hurt(rivalStats().laserDamage)
 }}
 for(let s of shots){
@@ -718,14 +720,14 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,585,176,52,()=>arsenal('home'),ice);button('GUIA',232,585,176,52,()=>state='guide',white)
 label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[bossSkill(zone)],225,666,16,white,5)
 button('CONQUISTAS'+(available()?' • '+available():''),42,692,207,46,()=>state='medals',gold,15);button(mute?'SOM OFF':'SOM ON',257,692,151,46,()=>{mute=!mute;save()},ice,14)
-label('Edson CSF  •  12/2025  •  v0.12.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.13.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
 label('Bônus total sobre a montagem  •  +'+(level()-1)*3+'% PV  /  +'+(level()-1)*2+'% dano',225,119,14,ice)
 ;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','Cinco duelos e um chefe em cada arena.'].forEach((s,i)=>label(s,225,146+27*i,16))
 ;['Reparo de '+heal((eq[2]===9?45:25)*.65)+' pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga • Exceto Reparo'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
-label('Skills 1 e 2 • Toque ou use Espaço e E.',225,551,17,ice);label('Efeito da caixa • Automático por 7 s',225,584,15);label('Depois, o efeito equipado volta sozinho.',225,607,15);label('Chefe • Saia das faixas marcadas com !',225,640,15,gold)
+label('Mira vermelha na caixa? Acerte-a para impedir o rival.',225,551,14,ice);label('Efeito da caixa • Automático por 7 s',225,584,15);label('Depois, o efeito equipado volta sozinho.',225,607,15);label('Chefe • Saia das faixas marcadas com !',225,640,15,gold)
 button('CAIXAS E CHANCES',30,677,220,55,supply.guide,ice,15);button('VOLTAR',261,677,158,55,()=>state='home')
 }else{
 if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white)}
@@ -755,7 +757,7 @@ for(let p of sparks){g.save();g.globalAlpha=1-(time-p.t)/.19;tile(kit,8+p.ammo,p
 if(slow>time)label('GELO',x,604,15,ice,3)
 if(shield>0){g.beginPath();g.arc(x,660,eq[2]===19?102:85,0,7);g.fillStyle='#4fffff40';g.fill();g.lineWidth=5;g.strokeStyle=ice;g.stroke()}
 for(let a of fx)rect(a.x,a.y,a.t*15,a.t*15,a.c)
-defense.paint();wreck.front();if(time<2)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0){label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(boss&&bh<bmax*.45)label("FÚRIA",225,268,13,red,3)};if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
+defense.paint();wreck.front();tactics.paint();if(time<2)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0){label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(boss&&bh<bmax*.45)label("FÚRIA",225,268,13,red,3)};if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
 if(bonus>time)label('TURBO '+Math.ceil(bonus-time),x,715,14,gold,4)
 versus();if(warning>0&&state==='play')alertBoss()
 if(state!=='play'){

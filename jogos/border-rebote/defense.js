@@ -65,13 +65,13 @@ const defense=(()=>{
  }
  function tick(dt){
   if(mine.wait>0){mine.wait=Math.max(0,mine.wait-dt);if(!mine.wait)mine.left=mine.cap}
-  if(uses&&time>=next){
+  if(uses&&time>=next&&tactics.defend(next)){
    uses--;next=time+period;until=time+[2,3,4][role];foeShield.left=foeShield.cap
    if(role===0){embers=acid=0;frozen=time}
    if(role===2)for(let p of shots)if(p.w<0&&!p.reflected&&Math.hypot(p.x-bx,p.y-146)<122){p.dead=true;burst(p.x,p.y,gold,6)}
    impact(1,bx,146,role===2?220:94)
   }
-  if(time>=until)foeShield.left=0;foeShield.type=role+((boss||zone%2)?3:0)
+  if(time>=until){foeShield.left=0;foeShield.type=role+((boss||zone%2)?3:0)}
   if(perk===17&&time>=net){
    net+=12;impact(3,x,640,265)
    for(let p of shots)if(p.w>0&&Math.hypot(p.x-x,p.y-660)<180){p.dead=true;burst(p.x,p.y,ice,5)}
@@ -105,7 +105,7 @@ const defense=(()=>{
  }
  function mode(n){return skill<0||enemy>=16&&n===1?-1:n%2?skill:zone>=8||n%4===0?extra:-1}
  function pause(){
-  let a=rivalStats(),m=enemyBody,delay=a.delay*(bh<bmax*.45?.81:1)
+  let a=rivalStats(),m=enemyBody,delay=a.delay*tactics.delay()*(bh<bmax*.45?.81:1)
   rect(0,0,450,800,'#050c19ef');rect(16,36,418,728,ink,20)
   face(67,94,70)
   label('PAUSA   /   '+(boss?'CHEFE':'RIVAL')+'   LV '+enemyLevel(),261,71,16,gold)
@@ -119,7 +119,7 @@ const defense=(()=>{
    fitName(desc,225,y+44,372,14,white);y+=71
   }
   let active=foeShield.left>0
-  row(['Cortina rápida','Campo tático','Fortificação'][role], foeShield.cap+' PV / '+[2,3,4][role]+' s • '+['Limpa gelo, ácido e fogo','Proteção frontal','Dissipa tiros próximos'][role]+' • Restam '+uses,active?'Ativo '+(until-time).toFixed(1)+' s':uses?(next-time).toFixed(1)+' s / '+period+' s':'Esgotado')
+  row(['Cortina rápida','Campo tático','Fortificação'][role], foeShield.cap+' PV / '+[2,3,4][role]+' s • '+['Limpa gelo, ácido e fogo','Proteção frontal','Dissipa tiros próximos'][role]+' • Restam '+uses,active?'Ativo '+(until-time).toFixed(1)+' s':uses?next<=time?'Pronta':(next-time).toFixed(1)+' s / '+period+' s':'Esgotado')
   let pats=[...new Set([1,2,3,4,5].map(mode))].filter(i=>i>=0)
   const desc=['Feixe de '+a.laserDamage+' de dano após a mira vermelha','Projéteis rebatem nas paredes','Mísseis seguem o tanque até a curva','Rajada em linha com uma brecha','Reduz a velocidade por 1,5 s','Reduz dano por 1,1 s • Rebata para romper','Tiros cruzados das laterais','Disparos em curva oscilante']
   for(let k of pats){
@@ -129,10 +129,15 @@ const defense=(()=>{
   if(boss)row('Bombardeio','Três disparos sinalizados ao perder PV',barrage>=2?'Esgotado':'Gatilho '+(barrage?35:70)+'% PV')
   else if(enemyGun===3&&!pats.includes(0))row('Ferrovia',desc[0],'Salva comum')
   label('Seu tanque • '+resistance()+'% resistência • '+Math.ceil(mine.left+(supply.layer()?.left||0))+' de escudo',225,590,15,ice)
-  label('Próxima salva em '+Math.max(0,attack).toFixed(1)+' s • Ciclo em salvas',225,615,13)
+  fitName(tactics.info()+' • Salva em '+Math.max(0,attack,tactics.state().hold-time).toFixed(1)+' s',225,615,390,13,ice)
   button('CONTINUAR',43,640,364,50,()=>state='play')
   button('MENU',43,700,364,46,()=>state='home',white)
  }
- return {install,offers,card,reset,tick,hud,paint,pause,mode,res,cls,resistance,guard,unit,modules,
+ function reinforce(k){
+  foeShield.type=k
+  foeShield.left=Math.max(foeShield.left,Math.min(foeShield.cap,modules[k+1][1]))
+  until=Math.max(until,time+4)
+ }
+ return {reinforce,install,offers,card,reset,tick,hud,paint,pause,mode,res,cls,resistance,guard,unit,modules,
  hurt:d=>{let a=supply.layer(),v=d*(1-resistance()/100);return absorb(mine,a?absorb(a,v):v)},hit:d=>absorb(foeShield,d*(1-res[enemyBody]/100)),status:()=>({mine,foeShield,uses,next})}
 })()
