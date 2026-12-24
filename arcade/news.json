@@ -14,16 +14,16 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.8.0",
+    "border": "v0.8.1",
     "enduro": "v3.5"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.8.0",
+      "version": "v0.8.1",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Níveis da montagem, progressão dos setores, chefes e recompensas."
+      "summary": "XP persistente, novos níveis e evolução por vitórias e chefes."
     },
     {
       "game": "dungeon",
