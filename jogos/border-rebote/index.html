@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.7.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.7.1</title>
 <style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <script>
@@ -126,6 +126,7 @@ function rivalStats(){
 }
 function rivalPanel(y){
  let a=rivalStats(),name=enemyBody===11?'Colosso':storeItems[ids[0][enemyBody]][0],gunName=enemyGun===11?'Tridente':storeItems[ids[1][enemyGun]][0]
+ label((boss?'CHEFE':'INIMIGO')+'  •  '+rivalName().toUpperCase(),225,y-30,17,red)
  label(name+'  +  '+gunName,225,y,19,gold)
  label(a.hp+' PV   •   Mobilidade '+a.mob+'%',225,y+32,16)
  label(a.dmg+' de dano por tiro   •   Intervalo base '+a.delay.toFixed(2).replace('.',',')+' s',225,y+61,15,ice)
@@ -146,22 +147,41 @@ function face(u,v,z){
  g.save();g.translate(u,v);g.scale(-1,1);g.drawImage(im,foe%3*w,Math.floor(foe/3)*h,w,h,-z/2,-z/2,z,z);g.restore()
 }
 const paints=new Map()
-function part(im,id,x,y,w,h,tint=0){
+// Coordinates in the original atlases. Mounts are the socket and turret axes.
+// Rows have different heights and the last hull extends above the old grid.
+const sockets=[[113.5,104],[319,104],[525,104],[734,104],
+ [113.5,297],[319,297],[525.5,297],[734,297],
+ [113.5,495],[319,495],[525.5,494],[734,494]]
+const turrets=[[105,137],[315,138],[525,138],[735.5,138],
+ [105,345],[315,347],[525,347],[735.5,347],
+ [105,556],[315,556],[525,567],[735,550]]
+function part(im,id,x,y,w,h,tint=0,mounted=false,recoil=0){
  if(!im.naturalWidth)return
- const key=(im===hulls?'H':'G')+id+'-'+tint
+ const body=im===hulls,[cx,cy]=(body?sockets:turrets)[id]
+ const row=Math.floor(id/4),bounds=body?[16,208,399,603]:[0,210,420,630]
+ const top=bounds[row],height=bounds[row+1]-top
+ const key=(body?'H':'G')+id+'-'+tint
  if(!paints.has(key)){
-  let t=document.createElement('canvas');t.width=t.height=192
-  let a=t.getContext('2d'),sw=im.naturalWidth/4,sh=im.naturalHeight/3
-  a.drawImage(im,(id%4)*sw,Math.floor(id/4)*sh,sw,sh,0,0,192,192)
+  let t=document.createElement('canvas');t.width=210;t.height=height
+  let a=t.getContext('2d')
+  a.drawImage(im,cx-105,top,210,height,0,0,210,height)
   if(tint){// Preserve highlights and black treads when recoloring the armor.
-   let mask=document.createElement('canvas');mask.width=mask.height=192
+   let mask=document.createElement('canvas');mask.width=t.width;mask.height=t.height
    mask.getContext('2d').drawImage(t,0,0)
-   a.globalCompositeOperation='color';a.fillStyle=paint[tint];a.fillRect(0,0,192,192)
+   a.globalCompositeOperation='color';a.fillStyle=paint[tint];a.fillRect(0,0,t.width,t.height)
    a.globalCompositeOperation='destination-in';a.drawImage(mask,0,0)
-   if(tint>=6){a.globalCompositeOperation='source-atop';a.globalAlpha=.22;a.fillRect(0,0,192,192)}}
+   if(tint>=6){a.globalCompositeOperation='source-atop';a.globalAlpha=.22;a.fillRect(0,0,t.width,t.height)}}
   paints.set(key,t)
  }
- g.drawImage(paints.get(key),x-w/2,y-h/2,w,h)
+ let tileImage=paints.get(key),scale=h/210
+ let pivot=mounted?cy-top:height/2
+ let left=x-w/2,upper=y-pivot*scale
+ // Recoil moves only the barrel. Keep its mounting ring bolted to the hull.
+ if(recoil>0){
+  let cut=Math.floor(pivot-51),split=y+(cut-pivot)*scale
+  g.drawImage(tileImage,0,0,210,cut,left,upper+recoil,w,cut*scale-recoil+.3)
+  g.drawImage(tileImage,0,cut,210,height-cut,left,split,w,(height-cut)*scale)
+ }else g.drawImage(tileImage,left,upper,w,height*scale)
 }
 function tank(X,Y,size,i,angle=0,hit=0,preview=null){
  const other=!preview&&i===enemy&&[4,5,6,7,8,16,17,18,19].includes(i)
@@ -169,10 +189,10 @@ function tank(X,Y,size,i,angle=0,hit=0,preview=null){
  g.save();g.translate(X,Y);g.rotate(angle);g.scale(size/100,size/100)
  let fight=state==='play',offset=fight?Math.floor((other?enemyTravel:travel)/4)%4:0
  if(hit>0)g.filter='brightness(170%)'
- part(hulls,body,0,6,91,87,tone)
+ part(hulls,body,0,2,91,87,tone,true)
  if(fight)for(let side of [-1,1])for(let k=0;k<5;k++)rect(side*31-2,k*9-15+offset*2,4,2,'#f0ffff77')
  let recoil=fight?Math.max(0,1-(time-(other?enemyAt:fireAt))/.12)*5:0
- part(guns,weapon,0,-14+recoil,64,70)
+ part(guns,weapon,0,2,64,70,0,true,recoil)
  g.restore()
 }
 function chooseTab(i){tab=i;page=0;selected=eq[i===5?5+slot:i];notice='';page=Math.floor(ids[i].indexOf(selected)/4)}
@@ -200,9 +220,14 @@ function shop(){
  categories.forEach((n,i)=>button(n,12+i%3*143,80+Math.floor(i/3)*47,139,44,()=>chooseTab(i),i===tab?gold:ice,16))
  let preview=eq.slice();preview[tab]=selected
  rect(14,186,422,162,'#203650',14)
- tank(99,263,154,0,-.32,0,preview)
- if(tab===2)icon(selected,150,294,65)
- label(storeItems[selected][0],291,220,20,gold)
+ tank(tab===2?84:99,263,tab===2?142:154,0,-.32,0,preview)
+ if(tab===2){
+  icon(selected,197,266,73)
+  label(storeItems[selected][0],333,216,20,gold)
+  label(storeItems[preview[1]][0],333,250,16)
+  label(storeItems[preview[3]][0],333,277,15)
+  label(storeItems[preview[4]][0],333,308,15,ice)
+ }else label(storeItems[selected][0],291,220,20,gold)
  if(tab===5){for(let j=0;j<2;j++)button((j+1)+' '+storeItems[eq[5+j]][0],173+j*128,248,123,44,()=>{slot=j;chooseTab(5)},j===slot?gold:white,14)
  label('Recarga de '+recharge[selected-45]+' s',298,318,15)}
  else if(tab<2){
@@ -213,7 +238,7 @@ function shop(){
  let old=barrels[gun()],[l,m]=bodyStats(eq[0]),delta=a=>(a>0?'+':'')+String(Number(a.toFixed(2))).replace('.',',')
  label(selected===eq[tab]?'Montagem atual':tab?'Salva '+delta(d*n-old[0]*old[2])+'  •  Intervalo '+delta(t-old[1])+' s':'Vida '+delta(life-l)+'   •   Mov. '+delta(mob-m)+'%',293,319,14,gold)
  }
- else{label(storeItems[preview[1]][0]+'  /  '+storeItems[preview[3]][0],295,261,15);label(storeItems[preview[4]][0],295,296,15,ice)}
+ else if(tab!==2){label(storeItems[preview[1]][0]+'  /  '+storeItems[preview[3]][0],295,261,15);label(storeItems[preview[4]][0],295,296,15,ice)}
  let desc=storeItems[selected][1];label(desc,225,375,Math.min(16,660/desc.length),white)
  let list=ids[tab],pages=Math.ceil(list.length/4)
  list.slice(page*4,page*4+4).forEach((id,j)=>{
@@ -470,7 +495,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,585,176,52,()=>arsenal('home'),ice);button('GUIA',232,585,176,52,()=>state='guide',white)
 label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[zone%8],225,666,16,white,5)
 button('CONQUISTAS'+(available()?' • '+available():''),42,692,207,46,()=>state='medals',gold,15);button(mute?'SOM OFF':'SOM ON',257,692,151,46,()=>{mute=!mute;save()},ice,14)
-label('Edson CSF  •  12/2025  •  v0.7.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.7.1  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('GUIA DE ARENA',225,86,28,gold)
 ;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','Cinco duelos e um chefe em cada arena.'].forEach((s,i)=>label(s,225,146+27*i,16))
@@ -506,7 +531,7 @@ label(state==='won'?'Fase '+wonStage+'   •   +'+earned+' CR':title(),225,263,1
 if(state==='won'&&boss)label(tricks[skill]+' agora nos duelos comuns',225,319,17,ice)
 else label(skill<0?'Use o rebote perto do impacto':hints[skill],225,319,16,ice)
 {button(state==='paused'?'CONTINUAR':state==='won'?'FASE '+stage:'TENTAR DE NOVO',58,380,334,61,()=>{if(state==='paused')state='play';else start()})
-if(state==='paused')rivalPanel(584)
+if(state==='paused')rivalPanel(588)
 if(state!=='paused')button('OFICINA   •   '+cash+' CR',58,462,334,56,()=>arsenal('home'),ice)
 button('MENU',58,state==='paused'?478:545,334,54,()=>state='home',white)}
 }}
