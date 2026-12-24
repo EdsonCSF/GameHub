@@ -14,16 +14,16 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.7.1",
+    "border": "v0.8.0",
     "enduro": "v3.5"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.7.1",
+      "version": "v0.8.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Oficina modular, novos chefes e habilidades; tanques alinhados e rival identificado."
+      "summary": "Níveis da montagem, progressão dos setores, chefes e recompensas."
     },
     {
       "game": "dungeon",
