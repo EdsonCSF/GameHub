@@ -14,16 +14,16 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.10.0",
+    "border": "v0.11.0",
     "enduro": "v3.5"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.10.0",
+      "version": "v0.11.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Batalhas mais longas, escudos na oficina, defesas por classe e 18 bônus nos cards de vitória."
+      "summary": "Escudos com símbolos próprios e 18 caixas de cinco raridades. Veja as chances por fase no Guia."
     },
     {
       "game": "dungeon",

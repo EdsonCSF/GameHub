@@ -77,11 +77,12 @@ const defense=(()=>{
    for(let p of shots)if(p.w>0&&Math.hypot(p.x-x,p.y-660)<180){p.dead=true;burst(p.x,p.y,ice,5)}
   }
  }
- function guard(s,u,v,other=false,size=1){
+ function guard(s,u,v,other=false,size=1,k=s?.type??Math.max(0,eq[7]-52)){
   if(!s)return
-  const c=other?'#ff9660':'#56eaff',age=time-s.broken
+  const c=other?'#ff9660':supply.palette[k],age=time-s.broken
   g.save();g.translate(u,v);g.scale(size,other?-size:size)
-  if(s.left){
+  if(s.left&&!other)supply.arc(k,s)
+  if(s.left&&other){
    const shine=s.flash>time
    g.strokeStyle=shine?'#ffffff':c;g.lineWidth=shine?5:2.5
    g.fillStyle=c+(shine?'82':'39')
@@ -98,7 +99,7 @@ const defense=(()=>{
  }
  function hud(){
   if(!mine)return
-  for(let [s,u,c] of [[mine,12,ice],[foeShield,216,'#ff9966']]){
+  for(let [s,u,c] of [[mine,12,supply.palette[eq[7]-52]||ice],[foeShield,216,'#ff9966']]){
    if(s.left||s.wait){
     let p=s.wait?1-s.wait/s.delay:Math.min(1,s.left/(s.cap||22))
     rect(u,72,100,5,'#44536a',2);rect(u,72,100*p,5,c,2)
@@ -107,7 +108,7 @@ const defense=(()=>{
   }
  }
  function paint(){
-  guard(mine,x,660);guard(foeShield,bx,146,true,boss?1.32:1)
+  guard(mine,x,660);guard(supply.layer(),x,660,false,mine.left?1.38:1);guard(foeShield,bx,146,true,boss?1.32:1)
   if(uses&&next-time<1.15)label('DEFESA',bx,100,14,gold,4)
  }
  function mode(n){return skill<0||enemy>=16&&n===1?-1:n%2?skill:zone>=8||n%4===0?extra:-1}
@@ -135,11 +136,11 @@ const defense=(()=>{
   }
   if(boss)row('Bombardeio','Três disparos sinalizados ao perder PV',barrage>=2?'Esgotado':'Gatilho '+(barrage?35:70)+'% PV')
   else if(enemyGun===3&&!pats.includes(0))row('Ferrovia',desc[0],'Salva comum')
-  label('Seu tanque • '+resistance()+'% resistência • '+Math.ceil(mine.left)+' de escudo',225,590,15,ice)
+  label('Seu tanque • '+resistance()+'% resistência • '+Math.ceil(mine.left+(supply.layer()?.left||0))+' de escudo',225,590,15,ice)
   label('Próxima salva em '+Math.max(0,attack).toFixed(1)+' s • Ciclo em salvas',225,615,13)
   button('CONTINUAR',43,640,364,50,()=>state='play')
   button('MENU',43,700,364,46,()=>state='home',white)
  }
  return {install,offers,card,reset,tick,hud,paint,pause,mode,res,cls,resistance,guard,unit,modules,
- hurt:d=>absorb(mine,d*(1-resistance()/100)),hit:d=>absorb(foeShield,d*(1-res[enemyBody]/100)),status:()=>({mine,foeShield,uses,next})}
+ hurt:d=>{let a=supply.layer(),v=d*(1-resistance()/100);return absorb(mine,a?absorb(a,v):v)},hit:d=>absorb(foeShield,d*(1-res[enemyBody]/100)),status:()=>({mine,foeShield,uses,next})}
 })()
