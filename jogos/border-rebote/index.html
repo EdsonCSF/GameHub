@@ -1,0 +1,200 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.2.0</title>
+<style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
+<canvas width=900 height=1600></canvas>
+<script>
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
+g.scale(2,2)
+let state='home',lv=0,clock=0,time=0,x=225,target=225,bx=225,hp,max,bh,bmax,shots=[],boxes=[],fx=[],cd,shield,heat,attack,spawn,flash,hit,serial,aim,laser,bonus,bank=0,best=0,build=[],buttons=[],audio,mute=false,keys={},shake=0,msg='',mt=0,drag=null
+let stage=1,cash=0,owned=[0,4,8],eq=[0,4,8],tab=0,rank=0,seed,boss,zone,skill,extra,phase,loot,slow=0,armor=0,wonStage,charge=0,buffer,loading,earned=0
+const atlas=new Image();atlas.src='tanks.webp'
+const tricks=['Laser','Ricochete','Caçadores','Muralha','Gelo','Blindagem','Drones','Órbita']
+const hints=['Saia da faixa vermelha','Os tiros voltam pelas paredes','Desvie após a curva','Procure a abertura','Tiros azuis reduzem a velocidade','Rebata para quebrar a proteção','Canhões laterais cruzam a arena','Tiros violetas fazem curvas']
+const storeItems=[
+['Faísca','Tanque equilibrado',0],['Lince','Movimento 35% mais rápido',140],['Bastião','+45 de vida • 15% mais lento',300],['Espectro','Escudo dura 1 segundo',550],
+['Canhão','Rebate melhor • Ricochete e Caçadores',0],['Gêmeos','Tiro duplo • Muralha e Drones',120],['Vulcano','Rajadas • Laser e Gelo',280],['Ferrovia','Perfura • Blindagem e Órbita',520],
+['Nina','+10 de vida',0],['Bento','Reparo recupera mais 20',100],['Yara','Recarga 1 segundo menor',250],['Otto','+50% de dano refletido',440]]
+function save(){try{localStorage.rebote2=JSON.stringify({stage,cash,owned,eq,rank,mute,build})}catch{}}
+try{let o=JSON.parse(localStorage.rebote2);if(o)({stage,cash,owned,eq,rank,mute,build}=o)}catch{}
+function sound(f){if(!audio||mute)return
+if(!buffer){loading??=fetch('fx.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>buffer=b).catch(()=>{});return}
+let o=audio.createBufferSource(),a=audio.createGain();o.buffer=buffer;o.connect(a).connect(audio.destination)
+let big=[120,170,350].includes(f),zap=[190,900,520,300].includes(f)
+o.playbackRate.value=f===720?[1.6,1.9,2.4,.94][eq[1]-4]:f===460?3:f===250?.78:f===180?2:1
+a.gain.value=big?.72:zap?.84:f===720?.25:.16;o.start(0,big?1:zap?1.92:0,big?.91:zap?.85:f===460?.12:.34)}
+const sheet=document.createElement('canvas')
+sheet.width=8*192;sheet.height=9*192
+let fireAt=-2,enemyAt=-2,travel=0,enemyTravel=0
+function frames(){
+ const c=sheet.getContext('2d'),w=atlas.naturalWidth/3
+ for(let i=0;i<9;i++)for(let f=0;f<8;f++){
+ c.save();c.translate(f*192,i*192);c.scale(192/150,192/150)
+ c.drawImage(atlas,i%3*w,Math.floor(i/3)*w,w,w,0,0,150,150)
+ c.globalCompositeOperation='source-atop'
+ let left=[40,33,30,37,30,32,34,28,12][i],right=[107,108,110,108,109,110,111,111,126][i]
+ for(let a of [left,right])for(let j=0;j<6;j++){
+ let y=59+j*10+f*1.25
+ c.fillStyle='#081225bd';c.fillRect(a,y,8,4);c.fillStyle='#d9e8fe99';c.fillRect(a,y+4,8,1.8)}
+ c.globalCompositeOperation='source-over'
+ let recoil=[0,0,0,0,6,4,2,1][f]
+ if(recoil){
+ let width=[18,36,20,20,21,30,21,24,58][i],u=[78,75,75,78,75,75,78,75,75][i]-width/2
+ c.clearRect(u,0,width,38)
+ c.drawImage(atlas,i%3*w+u*w/150,Math.floor(i/3)*w,width*w/150,42*w/150,u,recoil,width,42)
+ }
+ c.fillStyle=f%4<2?'#fffdad':'#fe613a';c.fillRect(61,114,4,2);c.fillRect(86,114,4,2)
+ c.restore()
+ }}
+atlas.onload=frames;if(atlas.complete&&atlas.naturalWidth)frames()
+function blast(u,y,age,dir){
+ if(age<0||age>.38)return
+ g.save();g.translate(u,y);g.scale(1,dir)
+ if(age<.084){g.shadowBlur=22;g.shadowColor='#ff8120';poly(gold,-11,2,-5,-10,-14,-17,-4,-15,0,-36,5,-14,14,-20,9,0);poly(white,-5,0,0,-23,6,0)}
+ for(let i=0;i<4;i++){g.globalAlpha=.37*(1-age/.38);g.fillStyle='#b6d4ea';g.beginPath();g.arc(Math.sin(i*5)*age*51,-age*(41+i*25),3+age*19,0,7);g.fill()}
+ g.restore()}
+function tank(X,Y,size,i,angle=0,hit=0){
+g.save();g.translate(X,Y);g.rotate(angle);let w=atlas.naturalWidth/3,h=atlas.naturalHeight/3
+g.fillStyle='#0005';g.beginPath();g.ellipse(0,9,size*.36,size*.34,0,0,7);g.fill()
+if(w){if(i===8&&boss)g.filter='hue-rotate('+skill*42+'deg)';if(hit>0)g.filter='brightness(180%)';let fight=state==='play'||state==='paused',age=fight?time-(i<4?fireAt:enemyAt):2
+let frame=age<.12?4+Math.floor(age/.03):Math.floor(fight?(i<4?travel:enemyTravel)/4:clock*7)%4
+g.drawImage(sheet,frame*192,i*192,192,192,-size/2,-size/2,size,size)}
+g.restore()}
+const counter=[6,4,4,5,6,7,5,7]
+function advantage(gun){return skill>=0&&counter[skill]===gun}
+function advice(){return skill<0?'Arraste para mirar • Rebata os tiros':tricks[skill]+'  •  Use '+storeItems[counter[skill]][0]}
+function plan(){
+zone=Math.floor((stage-1)/10);boss=stage%10===0;seed=(Math.imul(stage,2654435761)>>>0)%997
+lv=Math.min(4,Math.floor(stage/8));skill=boss?zone%8:zone?(zone-1)%8:-1
+extra=zone>0?(seed+Math.floor(zone/8))%Math.min(zone,8):-1
+if(zone>=8&&extra===skill)extra=(extra+1)%8
+phase=seed%3}
+function title(){return (boss?'CHEFE ':'FASE ')+stage+'   •   '+(skill<0?['Patrulha','Cerco','Duelo'][phase]:tricks[skill]+(zone>=8?' + '+tricks[extra]:''))}
+function shop(){
+rect(0,0,450,800,ink);label('ARSENAL',115,39,27);label(advice(),225,75,14,ice);label(cash+' CR',348,52,22,gold)
+;['Tanques','Armas','Pilotos'].forEach((t,i)=>button(t,16+i*141,90,134,46,()=>tab=i,tab===i?gold:white,16))
+for(let j=0;j<4;j++){
+let i=4*tab+j,[name,desc,cost]=storeItems[i],y=165+j*127,has=owned.includes(i)
+rect(16,y,418,116,'#243750',14)
+if(!tab)tank(69,y+59,98,i,-.3)
+else if(tab===1){for(let k=0;k<[1,2,3,1][j];k++)rect(60+k*12-j*4,y+29,j===3?23:10,56,[gold,ice,red,'#ba8aff'][j],6,2)}
+else{rect(35,y+23,69,70,[ice,gold,red,'#b986fa'][j],25,3);rect(39,y+44,61,31,ink,12);label(['••','◉◉','^^','■■'][j],69,y+59,18)}
+label(name,210,y+27,20);label(desc,267,y+59,desc.length>34?13:14)
+button(eq[tab]===i?'Equipado':has?'Equipar':cost+' CR',153,y+77,228,30,()=>{if(!has){if(cash<cost){msg='Faltam '+(cost-cash)+' CR';mt=clock+1.3;return};cash-=cost;owned.push(i)}eq[tab]=i;save()},has?ice:cash>=cost?gold:'#8293aa',15)}
+if(mt>clock&&msg.startsWith('Faltam'))label(msg,225,683,15,gold);button('MENU',60,699,330,54,()=>state='home')}
+function rect(x,y,w,h,c,r=0,l=0){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();if(l){g.strokeStyle=ink;g.lineWidth=l;g.stroke()}}
+function poly(c,...a){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}
+function label(s,x,y,z,c=white,outline=0){g.font='1000 '+z+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';if(outline){g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=ink;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)}
+function button(s,x,y,w,h,fn,c=gold,z=18){rect(x,y+5,w,h,ink,12);rect(x,y,w,h,c,12,3);rect(x+9,y+3,w-18,3,'#ffffff77',2);label(s,x+w/2,y+h/2+1,z,ink);buttons.push({x,y,w,h,fn})}
+function field(){
+rect(0,0,450,800,['#214855','#483650','#2c4664','#463047','#512e3c'][lv])
+for(let i=0;i<10;i++)for(let j=0;j<17;j++){let X=i*50-25,Y=j*50;rect(X,Y,49,49,'#ffffff08',4);rect(X+4,Y+4,3,3,'#0002',2)}
+for(let i of [0,434]){rect(i,0,16,800,ink);for(let j=0;j<20;j++)rect(i+4,j*44,8,37,'#374458',3)}
+for(let j of [92,677])for(let i=0;i<12;i++)rect(24+i*34,j,26,3,j<100?red:ice)
+rect(0,345,450,92,ink);rect(0,353,450,76,'#495669')
+for(let i=-1;i<9;i++){let u=i*62+(clock*62)%62;rect(u,357,59,68,'#29384b',5);poly('#415064',u+19,376,u+30,376,u+43,391,u+30,406,u+19,406,u+32,391)}
+for(let i=0;i<20;i++)for(let y of [346,430])poly(gold,i*24,y,i*24+12,y,i*24+8,y+6,i*24-4,y+6)
+}
+function crate(u,t,n=1){let c=[ice,gold,'#ff8b52','#b293ff'][t];rect(u-23,370,46,46,ink,9);rect(u-23,367,46,45,c,9,3);rect(u-17,373,34,33,ink,6);label(['+','»','▲','ϟ'][t],u,390,27,c);if(n>1)rect(u-12,409,24,3,white)}
+function start(){plan();fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=100+(eq[0]===2?45:0)+(eq[2]===8?10:0)+20*count(2);bh=bmax=Math.round((182+Math.min(stage,40)*6+Math.min(zone,20)*5+seed%37)*(boss?1.55:1));shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null}
+function count(n){return build.filter(i=>i===n).length}
+function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
+function pulse(){if(cd>0)return;shield=eq[0]===3?1:.65;cd=Math.max(2,5-count(1)*.45-(eq[2]===10));sound(190,.35,.12,'sine',1100)}
+function shot(u,y,v,w,d,c,seek=false){shots.push({x:u,y,v,w,d,c,seek})}
+function hurt(d){if(hit>0||shield>0)return;hp-=d;hit=.42;shake=6;burst(x,610,red);sound(120,.25,.1,'sawtooth')}
+function step(dt){
+let prev=x,pb=bx;time+=dt;for(let a of fx){a.x+=a.v*dt;a.y+=a.w*dt;a.t-=dt}fx=fx.filter(a=>a.t>0)
+shake*=.86;cd-=dt;shield-=dt;hit-=dt;flash-=dt;heat-=dt;mt-=dt
+if(keys.ArrowLeft||keys.a)target-=dt*480;if(keys.ArrowRight||keys.d)target+=dt*480
+target=Math.min(408,Math.max(42,target));let move=690*dt*(eq[0]===1?1.35:eq[0]===2?.85:1)*(slow>time?.48:1);x+=Math.max(-move,Math.min(move,target-x))
+let rage=bh<bmax*.45,speed=.69+lv*.09+seed%17*.012+(rage?.16:0)
+bx=225+(141+seed%30)*Math.sin(time*speed+Math.sin(time*(1+phase*.6))*.25)
+travel+=Math.abs(x-prev);enemyTravel+=Math.abs(bx-pb);if(heat<=0){fireAt=time;let w=eq[1]-4,n=w===1?2:1;for(let i=0;i<n;i++)shot(x+(i-(n-1)/2)*20,575,0,w===3?-1050:-880,[4,3,2,10][w]+count(0)*(w===2?.5:1),[ice,ice,gold,'#dbabff'][w]);heat=[.14,.19,.065,.355][w]*(bonus>time?.55:1);sound(720)}
+if((spawn-=dt)<=0){boxes.push({x:-25,t:[1,2,0,3,2,1,0][(serial++ + seed)%7],n:2});spawn=2.25}
+for(let b of boxes)b.x+=dt*83
+if((attack-=dt)<=0){
+enemyAt=time;bank++;let v=240+lv*22+seed%32,mode=skill<0?-1:bank%2?skill:zone>=8||bank%4===0?extra:-1
+let fire=(u,dx,c=red)=>shot(u,178,dx,v,13,c)
+if(mode===0){aim=x;laser=1.05;sound(300)}
+if(mode===1)for(let i of [-1,1]){fire(bx,i*250,gold);shots.at(-1).bounce=true}
+if(mode===2){for(let u of boss?[bx-32,bx+32]:[bx]){fire(u,0,gold);shots.at(-1).track=true}}
+if(mode===3){let gap=bank*73%330+60;for(let i=35;i<450;i+=54)if(Math.abs(i-gap)>58)fire(i,0)}
+if(mode===4)for(let i=-1;i<=1;i++){fire(bx,(x-bx)*v/432+i*88,'#61caff');shots.at(-1).freeze=true}
+if(mode===5){armor=time+1.1;fire(bx,(x-bx)*v/432)}
+if(mode===6)for(let u of [35,415])fire(u,(x-u)*v/432,gold)
+if(mode===7)for(let i of [-1,1]){fire(bx,0,'#d49cff');shots.at(-1).orbit=i}
+if(mode<0||boss&&bank%3===1||boss&&zone<8&&rage&&bank%2===0){let dx=(x-bx)*v/432;for(let i=-1;i<=1;i++)fire(bx,(phase===0?0:dx)+i*(phase===2?53:108))}
+attack=(rage?1.26:1.65)-(boss&&zone<8?.09:0)-lv*.085+(seed%8)*.025;if(laser>0)attack=zone>=8?1.75:1.55;sound(250)}
+if(laser>0){laser-=dt;if(laser<.28&&Math.abs(x-aim)<38)hurt(lv===4?35:23)}
+for(let s of shots){
+if(s.w>0){if(s.bounce&&(s.x<18||s.x>432))s.v=s.x<18?250:-250;if(s.track&&s.y<455)s.v=(x-s.x)*2;if(s.orbit)s.v=s.orbit*Math.cos(s.y*.025)*280}
+if(s.seek)s.v=(bx-s.x)/Math.max(.01,(s.y-165)/(-s.w))
+s.x+=s.v*dt;s.y+=s.w*dt
+if(s.w>0){
+if(shield>0&&Math.hypot(s.x-x,s.y-610)<85){s.w=-740;s.d=(eq[1]===4?30:boss?17:22)*(eq[2]===11?1.5:1);s.seek=true;s.c=gold;burst(s.x,s.y,gold);sound(900);continue}
+if(Math.abs(s.y-610)<25&&Math.abs(s.x-x)<23){if(s.freeze&&hit<=0)slow=time+1.5;hurt(s.d);s.dead=true}
+}else{
+if(!s.seek&&Math.abs(s.y-390)<23){let b=boxes.find(b=>b.n&&Math.abs(b.x-s.x)<25);if(b){s.dead=eq[1]!==7;if(!--b.n){burst(b.x,390,gold);sound(520,.2,.06,'triangle',1200);msg=['REPARO','TURBO 4s','MÍSSEIS','REBOTE PRONTO'][b.t];mt=1;if(!b.t)hp=Math.min(max,hp+(eq[2]===9?45:25));if(b.t===1)bonus=time+4;if(b.t===2)for(let i=-1;i<2;i++)shot(b.x+i*17,380,0,-600,9,gold,true);if(b.t===3)cd=0}continue}}
+if(Math.abs(s.y-146)<32&&(s.seek||Math.abs(s.x-bx)<36)){if(s.seek)armor=0;bh=Math.max(0,bh-s.d*(armor>time&&eq[1]!==7?.2:1)*(advantage(eq[1])?1.4:1));flash=.058;burst(s.x,s.y,s.c,5);s.dead=true;sound(180,.06,.03)}
+}}
+shots=shots.filter(s=>!s.dead&&s.y>75&&s.y<680&&s.x>0&&s.x<450);boxes=boxes.filter(b=>b.n&&b.x<480)
+if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';sound(hp<=0?170:350);if(state==='won'){earned=boss?110:24+seed%12;cash+=earned;stage++;if(boss)build=[];save()}else if(charge===0){charge=1}}
+}
+function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
+function draw(){
+buttons=[];g.save();g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);field()
+if(state==='shop')shop();else if(state==='home'){plan();
+rect(0,0,450,800,'#07142655')
+button('‹ MELEKA',19,25,125,40,()=>{if(parent!==window)parent.postMessage({type:'meleka-home',game:'rebote'},location.origin);else location.href='../../index.html'},ice,15);label(cash+' CR',358,48,21,gold)
+g.save();g.translate(225,221);g.rotate(-.085)
+for(let i=0;i<36;i++){g.rotate(Math.PI/18);poly('#fff5ba0c',0,0,320,0,320,23)}
+rect(-182,-101,364,50,ink,7);label('BORDER SHOOTER',0,-74,33,white)
+g.scale(.86,1.2);label('REBOTE',0,18,97,ink,16);label('REBOTE',0,10,97,gold,10);g.restore()
+tank(97,375,183,eq[0],.98+Math.sin(clock)*.04);tank(355,375,183,boss?8:4+seed%4,4.13);label('VS',225,390,36,white,9)
+label(title(),225,468,19,white,5);label(advice(),225,493,14,ice,3)
+button(stage>1?'CONTINUAR':'JOGAR',45,512,360,60,start,gold,23)
+button('LOJA',45,592,172,49,()=>{plan();state='shop'},ice);button('GUIA',233,592,172,49,()=>state='guide',white)
+label('Próximo chefe • fase '+(zone+1)*10+'   /   '+tricks[zone%8],225,667,17)
+button(mute?'SOM OFF':'SOM ON',158,704,134,34,()=>{mute=!mute;save()},ice,14)
+label('Edson CSF  •  dez/2026  •  v0.2.0  •  edsony1@gmail.com',225,773,13)
+}else if(state==='guide'){
+rect(16,32,418,739,ink,22);label('GUIA DE ARENA',225,86,28,gold)
+;['Mova com o dedo, mouse ou setas.','Acerte cada caixa duas vezes.','O rival acelera com pouca vida.'].forEach((s,i)=>label(s,225,146+27*i,16))
+;[eq[2]===9?'Reparo de 45 pontos':'Reparo de 25 pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga imediata do rebote'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
+label('Espaço ou botão ativa o rebote.',225,551,17,ice);label('O escudo bloqueia o laser sem devolvê-lo.',225,584,15);label('Esc pausa • Progresso salvo entre duelos',225,620,15)
+button('VOLTAR',75,677,300,55,()=>state='home')
+}else{
+if(laser>0){rect(aim-27,94,54,584,laser>.28?'#ff30304d':red);rect(aim-2,94,4,584,white)}
+for(let b of boxes)crate(b.x,b.t,b.n)
+for(let s of shots){let u=s.x,y=s.y;rect(u-5,y-10,10,20,s.c,5,2);rect(u-2,y-6,4,12,white,2)}
+tank(bx,146,boss?126:99,boss?8:4+seed%4,Math.PI,flash);tank(x,610,95,eq[0],0,hit)
+blast(x,572,time-fireAt,1);blast(bx,boss?198:186,time-enemyAt,-1);if(armor>time)label('BLINDADO',bx,216,14,gold,4)
+if(slow>time)label('GELO',x,554,15,ice,3)
+if(shield>0){g.beginPath();g.arc(x,610,85,0,7);g.fillStyle='#4fffff40';g.fill();g.lineWidth=5;g.strokeStyle=ice;g.stroke()}
+for(let a of fx)rect(a.x,a.y,a.t*15,a.t*15,a.c)
+if(boss){label(tricks[skill].toUpperCase(),225,245,14,gold,4);if(rage)label("FÚRIA",225,268,13,red,3)};if(mt>0||time<3)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,494,19,gold,6)
+if(bonus>time)label('TURBO '+Math.ceil(bonus-time),x,657,14,gold,4)
+bar(0,(boss?'CHEFE ':'FASE ')+stage+' • '+(skill<0?'Rival':tricks[skill]),bh,bmax,red);button('Ⅱ',375,13,56,49,()=>state='paused',white)
+rect(0,690,450,110,ink);label(storeItems[eq[2]][0]+'     '+Math.max(0,hp)+' / '+max,115,726,16,ice);rect(24,747,185,14,'#344256',5);rect(24,747,185*Math.max(hp,0)/max,14,ice,5)
+button(cd>0?cd.toFixed(1)+' s':'REBOTE',235,708,195,68,pulse,cd>0?'#869aa6':ice,22)
+if(state!=='play'){
+buttons=[];rect(0,0,450,800,'#091425cb');rect(16,130,418,545,ink,22)
+label(state==='paused'?'PAUSA':state==='lost'?'DERROTA':boss?'CHEFE ABATIDO':'VITÓRIA',225,205,31,gold)
+label(state==='won'?'Fase '+wonStage+'   •   +'+earned+' CR':title(),225,263,19)
+if(state==='won'&&boss)label(tricks[skill]+' agora nos duelos comuns',225,319,17,ice)
+else label(skill<0?'Use o rebote perto do impacto':hints[skill],225,319,16,ice)
+if(state==='won'&&wonStage%10===5){
+label('Bônus até o chefe',225,364,17);['Dano +1','Recarga −0,45 s','Casco +20'].forEach((m,i)=>button(m,68,398+i*70,314,52,()=>{build.push(i);save();start()}))}
+else{button(state==='paused'?'CONTINUAR':state==='won'?'FASE '+stage:'TENTAR DE NOVO',58,380,334,61,()=>{if(state==='paused')state='play';else start()})
+if(state!=='paused')button('LOJA   •   '+cash+' CR',58,462,334,56,()=>{plan();state='shop'},ice)
+button('MENU',58,545,334,54,()=>state='home',white)}
+}}
+g.restore()}
+function pos(e){let r=cv.getBoundingClientRect();return [(e.clientX-r.left)*450/r.width,(e.clientY-r.top)*800/r.height]}
+cv.onpointerdown=e=>{audio??=new AudioContext();audio.resume();let [u,v]=pos(e),b=buttons.find(b=>u>=b.x&&u<=b.x+b.w&&v>=b.y&&v<=b.y+b.h);if(b){buttons=[];b.fn();sound(460);draw()}else if(state==='play'){drag=e.pointerId;cv.setPointerCapture(drag);target=u}}
+cv.onpointermove=e=>{if(state==='play'&&(drag===e.pointerId||e.pointerType==='mouse'&&pos(e)[1]<684))target=pos(e)[0]}
+cv.onpointercancel=cv.onpointerup=e=>{if(drag===e.pointerId)drag=null}
+onkeydown=e=>{keys[e.key]=true;if(e.code==='Space'&&state==='play')pulse();if(e.key==='Escape')state=state==='play'?'paused':state==='paused'?'play':state}
+onkeyup=e=>keys[e.key]=false
+onblur=()=>{keys={};if(state==='play')state='paused'}
+let last=0
+function loop(t){let dt=Math.min(.06,(t-last)/1000);last=t;clock+=dt;while(state==='play'&&dt>0){step(Math.min(dt,.01));dt-=.01}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></html>
