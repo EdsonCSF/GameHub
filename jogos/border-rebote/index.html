@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.8.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.8.1</title>
 <style>*{touch-action:none;user-select:none}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -203,8 +203,35 @@ const bodies=[[100,100],[100,135],[145,85],[98,108],[110,102],[114,96],[128,88],
 // Dano por projétil, segundos entre salvas, projéteis, velocidade.
 const barrels=[[4,.14,1,927],[2.4,.185,2,1005],[1.2,.066,1,838],[8,.47,1,0],[10,.52,1,630],[7.7,.245,1,820],[4.8,.48,2,738],[5.2,.194,1,945],[6.5,.26,1,854],[3,.265,3,855],[11,.45,1,1480],[5,.24,3,870]]
 const bodyStats=id=>bodies[ids[0].indexOf(id)]
-// Three completed stages per level. The checkpoint also covers legacy saves.
-const level=(n=stage)=>1+Math.floor((n-1)/3)
+// Persistent experience, independent of campaign stage.
+let playerLevel=1,playerXP=0,defeatXPCount=0,lastXP=0,lastLevelUps=0
+const level=()=>playerLevel
+const xpNeeded=(l=level())=>Math.round(100+20*(l-1)+2*Math.pow(l-1,1.5))
+const xpReward=(z,b,i)=>b?100+12*z:28+4*z+i*2
+function grantXP(amount){
+ lastXP=Math.max(0,Math.floor(amount));lastLevelUps=0;playerXP+=lastXP
+ while(playerXP>=xpNeeded()){playerXP-=xpNeeded();playerLevel++;lastLevelUps++}
+}
+function restoreXP(o){
+ if(Number.isSafeInteger(o.playerLevel)&&o.playerLevel>=1&&Number.isSafeInteger(o.playerXP)&&o.playerXP>=0&&o.playerXP<xpNeeded(o.playerLevel)){
+  playerLevel=o.playerLevel;playerXP=o.playerXP
+  defeatXPCount=Math.max(0,Math.min(2,Math.floor(o.defeatXPCount||0)))
+  lastXP=Math.max(0,Math.floor(o.lastXP||0));lastLevelUps=Math.max(0,Math.floor(o.lastLevelUps||0))
+ }else{
+  // Old campaigns keep their level and the fractional progress toward the next one.
+  playerLevel=1+Math.floor(Math.max(0,stage-1)/3)
+  playerXP=Math.floor(xpNeeded()*((stage-1)%3)/3)
+  defeatXPCount=lastXP=lastLevelUps=0
+ }
+}
+function finishXP(won){
+ const reward=xpReward(zone,boss,(stage-1)%6)
+ if(won){grantXP(reward);defeatXPCount=0}
+ else if(bmax>0&&bh<=bmax*.5&&defeatXPCount<2){defeatXPCount++;grantXP(Math.max(1,Math.floor(reward*.15)))}
+ else grantXP(0)
+}
+function xpText(){return playerXP+' / '+xpNeeded()+' XP'}
+function xpBar(u,y,w,h=5){rect(u,y,w,h,'#53627a',3);rect(u,y,w*playerXP/xpNeeded(),h,gold,3)}
 const vitality=()=>1+.03*(level()-1)
 const power=()=>1+.02*(level()-1)
 const playerHP=id=>Math.round((bodyStats(id)[0]+(eq[2]===8?10:0)+20*count(2))*vitality())
@@ -463,8 +490,8 @@ function afflict(s){
  if(p){p.dead=true;events.push({arc:true,t:time,u:bx,y:146,x2:p.x,y2:p.y})}}
 }
 
-function save(){try{localStorage.rebote2=JSON.stringify({stage,cash,owned,eq,rank,mute,build,perk,pending,record,playerName,earned})}catch{}}
-try{let o=JSON.parse(localStorage.rebote2);if(o){playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});perk=o.perk??-1;pending=!!o.pending;if(pending){earned=o.earned||0;wonStage=stage-1;plan()}}}catch{}
+function save(){try{localStorage.rebote2=JSON.stringify({stage,cash,owned,eq,rank,mute,build,perk,pending,record,playerName,earned,playerLevel,playerXP,defeatXPCount,lastXP,lastLevelUps})}catch{}}
+try{let o=JSON.parse(localStorage.rebote2);if(o){playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});perk=o.perk??-1;restoreXP(o);pending=!!o.pending;if(pending){earned=o.earned||0;wonStage=stage-1;plan()}}}catch{}
 initialize()
 function sound(f){if(!audio||mute)return
 if(!buffer){loading??=fetch('fx.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>buffer=b).catch(()=>{});return}
@@ -530,7 +557,7 @@ if(belt.naturalWidth){for(let u=(state==='play'||state==='paused'?beltX:clock*83
 }
 function crate(u,t,n=1){if(t<4)tile(kit,t,u,390,59);else{rect(u-24,366,48,48,ink,7,2);tile(badges,modsFX[t-3],u,390,52)}if(n===1)rect(u-13,417,26,3,gold,1)}
 let barrage=0
-function start(){plan();barrage=0;warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=playerHP(eq[0]);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0)}
+function start(){plan();lastXP=lastLevelUps=0;barrage=0;warning=boss?3:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=playerHP(eq[0]);bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(perk===1?8:0)+(eq[0]===26?6:0);first=true;bonus=(perk===0?1.5:0)+(eq[2]===18?2:0)}
 function count(n){return build.filter(i=>i===n).length}
 function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
 function pulse(){if(cd>0)return;shield=eq[0]===3?1:.65;cycle=cd=Math.max(2,5-count(1)*.45-(eq[2]===10));sound(190,.35,.12,'sine',1100)}
@@ -634,7 +661,7 @@ if(!s.seek&&!s.passed&&Math.abs(s.y-390)<23){let b=boxes.find(b=>b.n&&Math.abs(b
 if(Math.abs(s.y-146)<32&&(s.seek||Math.abs(s.x-bx)<(boss?45:36))){if(s.kind===10&&Math.abs(s.x-bx)<13)s.d+=4;hitTank(s)}
 }}
 shots=shots.filter(s=>!s.dead&&s.y>75&&s.y<730&&s.x>0&&s.x<450);boxes=boxes.filter(b=>b.n&&b.x<480)
-if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';sound(hp<=0?170:350);if(state==='won'){record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;earned=reward(zone,boss,(stage-1)%6);cash+=earned;stage++;build=[];pending=true;perk=-1;save()}else if(charge===0){charge=1;save()}}
+if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';sound(hp<=0?170:350);if(state==='won'){record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;earned=reward(zone,boss,(stage-1)%6);cash+=earned;finishXP(true);stage++;build=[];pending=true;perk=-1;save()}else if(charge===0){charge=1;finishXP(false);save()}}
 }
 function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
 function draw(){
@@ -650,7 +677,7 @@ if(state==='won'){
 buttons=[];rect(0,0,450,800,'#091425df');rect(15,86,420,625,ink,22)
 label(wonStage%sectorSize?'VITÓRIA':'CHEFE ABATIDO',225,138,31,gold)
 label('Fase '+wonStage+'  •  '+(earned?'+'+earned+' CR  •  ':'')+'Saldo '+cash+' CR',225,173,16)
-label(wonStage%3?'LV '+level()+'  •  '+wonStage%3+'/3 vitórias para subir':'LV '+level()+'  •  +3% de vida e +2% de dano',225,202,16,gold)
+label((lastLevelUps?'SUBIU PARA LV ':'LV ')+level()+'  •  +'+lastXP+' XP  •  '+xpText(),225,202,15,gold);xpBar(107,215,236,5)
 label('Escolha um bônus para a fase '+stage,225,230,19,ice)
 label(wonStage%sectorSize?'Vale até vencer. As compras são permanentes.':'Próxima arena • '+scenes[(wonStage/sectorSize)%scenes.length]+' / '+tricks[bossSkill(wonStage/sectorSize-1)],225,261,14)
 offers().forEach((id,j)=>{let y=291+j*99;button('',42,y,366,82,()=>{if(!pending)return;perk=id;pending=false;save();start()},[ice,gold,white][j]);label(perks[id][0],225,y+30,18,ink);label(perks[id][1],225,y+53,14,ink)})
@@ -670,17 +697,17 @@ tank(100,360,157,eq[0],1.28);tank(342,360,151,enemy,Math.PI+1.28)
 label('VS',225,360,32,white,8)
  label('LV '+level(),100,428,15,ice,4)
  label('LV '+enemyLevel(),342,428,15,red,4)
- for(let i=0;i<3;i++)rect(200+i*18,395,15,6,i<(stage-1)%3?gold:'#53627a',3,1)
+ xpBar(180,395,90,6);label(xpText(),225,411,11,gold,3)
 
 label(scenes[arenaIndex()].toUpperCase()+'  •  '+(boss?'CHEFE ':'FASE ')+stage,225,453,19,white,5);label(advice(),225,479,15,ice,4)
 button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";else start()},gold,23)
 button('OFICINA',42,585,176,52,()=>arsenal('home'),ice);button('GUIA',232,585,176,52,()=>state='guide',white)
 label(boss?'Próxima arena  •  '+scenes[(zone+1)%scenes.length]:'Chefe na fase '+(zone+1)*sectorSize+'  •  '+tricks[bossSkill(zone)],225,666,16,white,5)
 button('CONQUISTAS'+(available()?' • '+available():''),42,692,207,46,()=>state='medals',gold,15);button(mute?'SOM OFF':'SOM ON',257,692,151,46,()=>{mute=!mute;save()},ice,14)
-label('Edson CSF  •  12/2025  •  v0.8.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.8.1  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='guide'){
-rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+(stage-1)%3+'/3 vitórias',225,65,22,gold)
-label('A cada 3 vitórias, +3% de vida e +2% de dano',225,96,15)
+rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
+label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
 label('Bônus total sobre a montagem  •  +'+(level()-1)*3+'% PV  /  +'+(level()-1)*2+'% dano',225,119,14,ice)
 ;['Mova com o dedo, mouse ou setas.','Dois tiros ou um feixe abrem a caixa.','Cinco duelos e um chefe em cada arena.'].forEach((s,i)=>label(s,225,146+27*i,16))
 ;['Reparo de '+heal(eq[2]===9?45:25)+' pontos','Tiro rápido por 4 segundos','Três mísseis guiados','Recarga das duas skills'].forEach((s,i)=>{g.save();g.translate(0,i*70-124);crate(68,i);label(s,253,390,16);g.restore()})
@@ -723,6 +750,7 @@ label(state==='paused'?'PAUSA':state==='lost'?'DERROTA':boss?'CHEFE ABATIDO':'VI
 label(state==='won'?'Fase '+wonStage+'   •   +'+earned+' CR':title(),225,263,19)
 if(state==='won'&&boss)label(tricks[skill]+' agora nos duelos comuns',225,319,17,ice)
 else label(skill<0?'Use o rebote perto do impacto':hints[skill],225,319,16,ice)
+if(state==='lost'){label((lastXP?'+'+lastXP+' XP  •  ':'')+'LV '+level()+'  •  '+xpText(),225,348,14,gold);xpBar(107,363,236,5)}
 {button(state==='paused'?'CONTINUAR':state==='won'?'FASE '+stage:'TENTAR DE NOVO',58,380,334,61,()=>{if(state==='paused')state='play';else start()})
 if(state==='paused')rivalPanel(588)
 if(state!=='paused')button('OFICINA   •   '+cash+' CR',58,462,334,56,()=>arsenal('home'),ice)
