@@ -124,7 +124,7 @@ h2 {
   background-size: 400% 200%;
 }
 .ship {
-  background-image: url(art/fleet.webp);
+  background-image: url(art/craft.webp);
   background-size: 300% 400%;
 }
 .home {
@@ -379,7 +379,7 @@ meter::-webkit-meter-optimum-value {
 }
 .boss {
   aspect-ratio: 360/166;
-  background: url(art/b.webp) 0 0/200% 500%;
+  background: url(art/boss.webp) 0 0/200% 500%;
 }
 .award {
   background: #112746;
@@ -625,4 +625,152 @@ meter::-webkit-meter-optimum-value {
   to {
     transform: translateX(-50%) scaleY(0.91);
   }
+}
+.routes {
+  background:
+    linear-gradient(#030b2366, #150a3655),
+    url(art/galaxy.webp) center/cover;
+  border-radius: 14px;
+  position: relative;
+  overflow-x: hidden;
+  padding: 0;
+}
+.stars {
+  position: relative;
+  height: 978px;
+}
+.stars svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.orbit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 51%;
+  height: 95px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+}
+.orbit .planet {
+  width: 57px;
+  flex-shrink: 0;
+  border: 1px solid #81ddff;
+}
+.orbit span {
+  background: #031127ee;
+  border: 1px solid #5281a6;
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 3cqw;
+  color: #d3eeff;
+}
+.orbit.opened {
+  border: none;
+}
+.orbit.opened .planet {
+  border: 2px solid gold;
+  box-shadow: 0 0 15px orange;
+  animation: halo 2s ease-in-out infinite alternate;
+}
+.orbit.opened span {
+  color: #ffd671;
+  border-color: orange;
+}
+.orbit.sealed .planet {
+  filter: grayscale(0.72) brightness(0.8);
+}
+.orbit.sealed span:before {
+  content: "◆ ";
+  color: #a4b2c5;
+}
+@keyframes halo {
+  to {
+    box-shadow: 0 0 26px #ffcb4b;
+  }
+}
+.campaign .bar b {
+  font-size: 3.65cqw;
+}
+.campaign .stops {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 1.6cqw 0;
+}
+.campaign .stops button {
+  padding: 0;
+  min-height: 47px;
+}
+.campaign .stops small {
+  font-size: 2.55cqw;
+}
+.depart .gold {
+  font-size: 4cqw;
+}
+.case {
+  display: block;
+  aspect-ratio: 1.02;
+  background: url(art/cases.webp) 0 50%/400% auto;
+  mix-blend-mode: screen;
+}
+.offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 3cqw 0;
+  padding: 3cqw;
+  border-radius: 12px;
+  background: #102842;
+  text-align: left;
+}
+.receipt {
+  padding: 3cqw;
+  border: 1px solid #e6b445;
+  color: #ffdc82;
+  margin: 2cqw 0;
+  background: #251d12;
+  border-radius: 10px;
+}
+.nav .gold {
+  font-size: 4.2cqw;
+}
+.home .stage {
+  min-height: 67cqw;
+}
+.home .stage .ship {
+  width: min(42cqw, 24cqh);
+}
+.controls button:disabled {
+  opacity: 0.35;
+}
+.tile.bot,
+.tile.field {
+  background: none;
+  aspect-ratio: 1;
+  width: 12cqw;
+  height: 12cqw;
+}
+.tile.bot {
+  background: url(art/drones.webp) 0 0/400% 100%;
+}
+.inventory .bot,
+.inventory .field {
+  width: 20cqw;
+  height: 20cqw;
+}
+.field svg {
+  filter: drop-shadow(0 0 4px #56beff77);
+}
+.brand small {
+  background: #020718b8;
+  padding: 1cqw 2cqw;
+  border-radius: 1cqw;
 }

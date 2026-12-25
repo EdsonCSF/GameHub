@@ -1,5 +1,5 @@
-import { attacks } from "./encounters.js";
-import { colors } from "./data.js";
+import { attacks } from "./encounters.js?v=24";
+import { colors } from "./data.js?v=24";
 export function circle(c, x, y, r, color, solid = false) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -32,8 +32,8 @@ export function hazards(c, m) {
         : e.kind === 4
           ? "#81eaff66"
           : "#ff88238a";
-      c.fillRect(x - w / 2, 64, w, 584);
-      line(c, x, 64, x, 648, warn ? "#ff5454" : "#fff9", warn ? 1 : 6);
+      c.fillRect(x - w / 2, 220, w, 400);
+      line(c, x, 220, x, 620, warn ? "#ff5454" : "#fff9", warn ? 1 : 6);
     } else
       circle(
         c,
@@ -44,14 +44,14 @@ export function hazards(c, m) {
       );
   }
   c.fillStyle = "#200423ee";
-  c.fillRect(65, 58, 290, 26);
+  c.fillRect(65, 59, 290, 26);
   c.fillStyle = "#ffda73";
   c.font = "bold 15px system-ui";
   c.textAlign = "center";
   c.fillText(
     attacks[m.z] + "  " + (warn ? Math.ceil(-e.age * 10) / 10 + " s" : "⚠"),
     210,
-    77,
+    78,
   );
   c.textAlign = "left";
 }

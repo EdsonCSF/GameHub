@@ -101,7 +101,10 @@ export function stats(p) {
       bonus("pilot") * 0.042) *
     (p.pilot === 6 ? 1.15 : 1) *
     [1, 0.91, 1.03, 1.18, 1.09, 1.08, 1.14, 1.39, 0.99, 1.23, 1.29, 1.32][s];
-  const dps = [48, 65, 53, 56, 45, 52, 50, 62, 73, 80, 90, 59][g] * damage;
+  const dps =
+    (1 + 0.03 * Math.min(10, Math.floor((p.master?.[s] || 0) / 3))) *
+    [48, 65, 53, 56, 45, 52, 50, 62, 73, 80, 90, 59][g] *
+    damage;
   const capacity = Math.round(
     ([55, 114, 66, 82][p.shield] + (s === 8 ? 50 : 0)) *
       (1 + 0.14 * bonus("shield") + 0.015 * l),
@@ -111,7 +114,7 @@ export function stats(p) {
     [5, 5.6, 3.2, 4.3][m] * (p.pilot === 0 ? 0.65 : 1) - 0.18 * bonus("motor"),
   );
   const droneDps =
-    ([3, 0, 1, 14][d] + (p.pilot === 3 ? 10 : p.pilot === 7 ? 13 : 0)) *
+    ([6, 3, 4, 18][d] + (p.pilot === 3 ? 10 : p.pilot === 7 ? 13 : 0)) *
     (1 + 0.15 * bonus("drone"));
   const regen =
     (d === 1 ? 1.6 + 0.45 * bonus("drone") : 0) + (p.pilot === 5 ? 1.5 : 0);
@@ -128,6 +131,7 @@ export function stats(p) {
     regen,
     armor,
     magnet: d === 2 ? 210 + 20 * bonus("drone") : 90,
+    recharge: capacity * [0.115, 0.048, 0.055, 0.064][p.shield],
     droneLevel: rank(p, "drone"),
   };
 }

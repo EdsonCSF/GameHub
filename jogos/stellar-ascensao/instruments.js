@@ -1,4 +1,4 @@
-import { bosses, missions, level, guns } from "./data.js?v=22";
+import { bosses, missions, level, guns } from "./data.js?v=24";
 export function instruments(c, m, art) {
   const b = m.boss,
     t = m.time;
@@ -25,9 +25,19 @@ export function instruments(c, m, art) {
   g.addColorStop(1, "#030c1cf2");
   box(0, 0, 420, 59, g);
   box(0, 58, 420, 1, "#5892bc");
-  text("F" + String(m.n).padStart(2, "0"), 12, 23, 19, "#ffbd50");
   text(
-    b ? (m.mode === 2 ? "Elite • " : "") + bosses[m.z] : missions[m.mode],
+    m.endless ? "∞" : "F" + String(m.n).padStart(2, "0"),
+    12,
+    23,
+    19,
+    "#ffbd50",
+  );
+  text(
+    m.endless
+      ? "Onda " + (m.wave + 1)
+      : b
+        ? (m.mode === 2 ? "Elite • " : "") + bosses[m.z]
+        : missions[m.mode],
     61,
     22,
     15,
@@ -35,7 +45,8 @@ export function instruments(c, m, art) {
   text(
     b
       ? Math.max(0, Math.ceil((b.hp / b.max) * 100)) + "%"
-      : Math.max(0, Math.ceil(m.duration - t)) + " s",
+      : (m.endless ? Math.floor(t) : Math.max(0, Math.ceil(m.duration - t))) +
+          " s",
     302,
     22,
     14,
@@ -45,7 +56,7 @@ export function instruments(c, m, art) {
     32,
     340,
     7,
-    b ? b.hp / b.max : t / m.duration,
+    b ? b.hp / b.max : m.endless ? (t % 25) / 25 : t / m.duration,
     b ? "#ff485b" : "#28dcfa",
     b ? 3 : 0,
   );
@@ -78,7 +89,14 @@ export function instruments(c, m, art) {
     "#83ffbd",
   );
   text(
-    "ESCUDO  " + Math.round(m.shield) + " / " + m.capacity,
+    (m.shield < m.capacity
+      ? t - m.lastDamage > 3.5
+        ? "CARGA ↑  "
+        : "PAUSA " + Math.ceil(3.5 - t + m.lastDamage) + "s  "
+      : "ESCUDO  ") +
+      Math.round(m.shield) +
+      " / " +
+      m.capacity,
     238,
     640,
     12,

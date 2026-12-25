@@ -1,8 +1,9 @@
-import { muzzle } from "./rig.js";
-import { colors } from "./data.js?v=22";
-import { command, squad } from "./encounters.js";
-import { sound } from "./audio.js";
-import { stats } from "./data.js?v=22";
+import { support } from "./support.js?v=24";
+import { muzzle } from "./rig.js?v=24";
+import { colors } from "./data.js?v=24";
+import { command, squad } from "./encounters.js?v=24";
+import { sound } from "./audio.js?v=24";
+import { stats } from "./data.js?v=24";
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 export class Battle {
@@ -27,8 +28,10 @@ export class Battle {
     this.lastShot = { 1: -1, [-1]: -1 };
     this.bank = 0;
     this.side = 1;
-    this.droneX = 46;
-    this.droneY = 0;
+    this.drone = { x: 260, y: 450, fire: 0, action: 0 };
+    this.lastDamage = -10;
+    this.intro = 0;
+
     this.events = [];
     this.lastGun = p.gun;
 
@@ -45,9 +48,10 @@ export class Battle {
     if (this.mode === 5 || this.mode === 2) {
       const elite = this.mode === 2,
         hp = (elite ? 480 : 1050) * (1 + 0.36 * this.z);
+      this.intro = 3;
       this.boss = {
         x: 210,
-        y: 130,
+        y: 169,
         hp,
         max: hp,
         fire: 1,
@@ -76,8 +80,8 @@ export class Battle {
       });
   }
   skill(i) {
-    if (this.cool[i] > 0 || this.end) return;
-    sound(i === 0 ? 3 : i === 2 ? 2 : 1);
+    if (this.intro > 0 || this.cool[i] > 0 || this.end) return;
+    sound(i === 0 ? 3 : i === 2 ? 6 : 1);
     this.rings.push({
       x: this.x,
       y: this.y,
@@ -120,6 +124,7 @@ export class Battle {
   hurt() {
     if (this.inv > 0) return;
     this.inv = this.p.pilot === 4 ? 1.55 : 0.85;
+    this.lastDamage = this.time;
     sound(2);
     this.flash = 0.26;
     this.streak = 0;
@@ -161,31 +166,28 @@ export class Battle {
         hit: new Set(),
       });
     }
-    if (this.droneDps > 0)
-      this.shots.push({
-        x: this.x + this.droneX,
-        y: this.y + this.droneY,
-        vx: 0,
-        vy: -500,
-        g: 4,
-        d: delay * this.droneDps,
-        hit: new Set(),
-      });
   }
   tick(dt) {
     if (this.end) return;
+    if (this.intro > 0) {
+      if (this.intro === 3) sound(4);
+      this.intro = Math.max(0, this.intro - dt);
+      if (this.intro < 1e-6) this.intro = 0;
+      return;
+    }
     this.time += dt;
+    if (this.endless) {
+      this.wave = Math.floor(this.time / 25);
+      this.z = this.wave % 10;
+      this.mode = this.wave % 2 === 1 ? 4 : 0;
+    }
     this.overdrive = Math.max(0, this.overdrive - dt);
     this.events = this.events.filter((e) => this.time - e.born < 1.1);
 
-    const wing =
-      this.x > 350 ? -1 : this.x < 70 ? 1 : Math.sign(this.droneX) || 1;
-    this.droneX +=
-      ((46 + Math.cos(this.time * 3) * 4) * wing - this.droneX) * dt * 9;
-    this.droneY = Math.sin(this.time * 3) * 10;
+    support(this, dt);
     this.inv -= dt;
     this.cool = this.cool.map((v) => Math.max(0, v - dt));
-    this.hp = Math.min(this.max, this.hp + dt * this.regen);
+    this.hp = Math.min(this.max, this.hp + dt * (this.p.pilot === 5 ? 1.5 : 0));
     this.flash = Math.max(0, this.flash - dt);
     this.hits = this.hits.filter((h) => (h.t -= dt) > 0);
     let dx = this.target.x - this.x,
@@ -206,7 +208,7 @@ export class Battle {
     command(this, dt);
     if (b) {
       b.x = 210 + Math.sin(t * (0.8 + z * 0.06)) * (b.size === 160 ? 116 : 50);
-      b.y = 136 + Math.sin(t * 1.4) * 18;
+      b.y = 169 + Math.sin(t * 1.4) * 11;
       b.fire -= dt;
       if (b.fire <= 0) {
         const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
@@ -237,6 +239,8 @@ export class Battle {
         : this.mode === 1
           ? 2.35
           : (this.mode === 4 ? 1.12 : 1.48) - z * 0.044;
+      if (this.endless)
+        this.spawn = Math.max(0.55, this.spawn / (1 + 0.07 * this.wave));
       let group = this.mode === 1 ? 3 : b ? 1 : this.mode === 4 ? 3 : 2;
       for (let i = 0; i < group; i++) {
         let x =
@@ -251,7 +255,10 @@ export class Battle {
           start: x,
           y: -30 - i * 22,
           id,
-          hp: (id === 4 ? 45 : 17) * (1 + z * 0.17),
+          hp:
+            (id === 4 ? 45 : 17) *
+            (1 + z * 0.17) *
+            (1 + 0.16 * (this.wave || 0)),
           fire: 1.4 + i * 0.3,
         });
       }
@@ -280,7 +287,14 @@ export class Battle {
       if (e.y > 653 && this.mode === 3 && e.hp > 0) this.base -= 10;
     }
     this.shots = this.shots.filter((s) => {
-      if (s.g === 4) {
+      if (s.auto) {
+        if (s.auto.hp > 0) {
+          const a = Math.atan2(s.auto.y - s.y, s.auto.x - s.x);
+          s.vx = Math.cos(a) * 500;
+          s.vy = Math.sin(a) * 500;
+        }
+        if (s.y > 630 || s.x < 0 || s.x > 420) return false;
+      } else if (s.g === 4) {
         const target = this.enemies.find((e) => e.y < s.y) || b;
         if (target) s.vx = clamp((target.x - s.x) * 6, -350, 350);
       }
@@ -326,8 +340,10 @@ export class Battle {
           if (Math.abs(offset) > 0.15) {
             b.wings[i] -= s.d;
             if (b.wings[i] <= 0) {
+              b.broken ??= [-2, -2];
+              b.broken[i] = t;
               this.emitFx("wing", s.x, s.y, s.g);
-              sound(1, 1.05);
+              sound(5);
               this.burst(s.x, s.y, "orange", 36);
               b.hp -= b.max * 0.08;
             }
@@ -357,17 +373,28 @@ export class Battle {
       }
       return e.hp > 0 && e.y <= 653;
     });
-    if (
-      this.p.drone === 0 &&
-      this.red.length &&
-      Math.floor(t * 60) % (190 - 10 * this.droneLevel) === 0
-    )
-      this.red.shift();
     this.red = this.red.filter((r) => {
       r.x += dt * r.vx;
       r.y += dt * r.vy;
       if (near(r, this, r.rock ? 25 : 15)) {
-        if (this.p.shield === 2 && this.shield > 0 && b) b.hp -= 18;
+        if (
+          this.p.shield === 2 &&
+          this.shield > 0 &&
+          !r.rock &&
+          this.inv <= 0
+        ) {
+          this.shots.push({
+            x: r.x,
+            y: r.y,
+            vx: -r.vx,
+            vy: -Math.abs(r.vy),
+            g: 7,
+            d: 22 * this.damage,
+            hit: new Set(),
+            reflected: true,
+          });
+          this.emitFx("spark", r.x, r.y, 7);
+        }
         this.hurt();
         return false;
       }
@@ -375,11 +402,14 @@ export class Battle {
     });
     this.loot = this.loot.filter((o) => {
       o.y += dt * 95;
-      if (near(o, this, this.magnet)) {
+      if (near(o, this, 90)) {
         o.x += (this.x - o.x) * dt * 7;
         o.y += (this.y - o.y) * dt * 8;
       }
-      if (near(o, this, 31)) {
+      if (
+        near(o, this, 31) ||
+        (this.p.drone === 2 && near(o, this.drone, 26))
+      ) {
         if (o.heal) this.hp = Math.min(this.max, this.hp + 28);
         else this.salvage += 22;
         this.burst(o.x, o.y, "gold");

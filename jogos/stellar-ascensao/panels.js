@@ -1,4 +1,4 @@
-import { mounted } from "./rig.js";
+import { mounted } from "./rig.js?v=24";
 import {
   rank,
   stats,
@@ -12,8 +12,8 @@ import {
   missions,
   bosses,
   level,
-} from "./data.js?v=22";
-import { regions } from "./encounters.js";
+} from "./data.js?v=24";
+import { regions } from "./encounters.js?v=24";
 export const lists = { ship: ships, gun: guns, pilot: pilots, ...gear };
 const titles = ["Naves", "Canhões", "Pilotos", "Escudos", "Drones", "Motores"];
 const types = Object.keys(lists);
@@ -33,11 +33,16 @@ const names = {
     "Moedas +25%",
   ],
   pilot: skills,
-  shield: ["Leve", "Alta capacidade", "Rebate no chefe", "Reduz dano em 26%"],
+  shield: [
+    "Recarga rápida",
+    "Alta capacidade",
+    "Devolve disparos",
+    "Reduz dano em 26%",
+  ],
   drone: [
     "Intercepta tiros",
     "Repara o casco",
-    "Atrai itens • +25%",
+    "Busca itens • +25%",
     "Mísseis de apoio",
   ],
   motor: ["Equilibrado", "Arrancada", "Dash rápido", "Alta velocidade"],
@@ -59,6 +64,37 @@ const names = {
 const btn = (id, txt, css = "") =>
   '<button data-id="' + id + '" class="' + css + '">' + txt + "</button>";
 function portrait(type, i) {
+  if (type === "drone")
+    return (
+      '<i class="tile bot" style="background-position:' +
+      (i * 100) / 3 +
+      '% center"></i>'
+    );
+  if (type === "shield") {
+    const color = ["#40eaff", "#00e4ae", "#ffbd47", "#cf84ff"][i];
+    return (
+      '<i class="tile field"><svg viewBox="-50 -50 100 100" height="100%" stroke-width="3" stroke="' +
+      color +
+      '" fill="' +
+      color +
+      '26"><circle r="39"/>' +
+      [
+        "<circle r='32'/>",
+        Array.from(
+          { length: 7 },
+          (_, n) =>
+            "<path transform='rotate(" +
+            n * 60 +
+            ") translate(" +
+            (n ? 21 : 0) +
+            " 0)' d='M0 -12L10 -6V6L0 12L-10 6V-6Z'/>",
+        ).join(""),
+        "<circle r='34' stroke-width='8' stroke-dasharray='39 14.4'/>",
+        "<path d='M0 -45L39 -22V22L0 45L-39 22V-22ZM0 -45L0 45M-39 22L39 -22M-39 -22L39 22'/>",
+      ][i] +
+      "</svg></i>"
+    );
+  }
   const face = type === "pilot",
     ship = type === "ship",
     cols = ship ? 3 : 4,
@@ -107,6 +143,8 @@ export function lobby(p) {
     ships[p.ship] +
     " • NV " +
     rank(p, "ship") +
+    " • M " +
+    Math.floor(Math.min(30, p.master?.[p.ship] || 0) / 3) +
     "<small>" +
     guns[p.gun] +
     "  /  " +
@@ -117,7 +155,7 @@ export function lobby(p) {
     '<div class="nav">' +
     btn(
       "map",
-      "Jogar • Fase " +
+      "Mapa galáctico • Fase " +
         p.stage +
         "<small>" +
         regions[Math.floor((p.stage - 1) / 6)] +
@@ -129,12 +167,17 @@ export function lobby(p) {
     btn("gun", "Arsenal") +
     btn("pilot", "Pilotos") +
     '</div><div class="row">' +
+    btn("shop0", "Loja") +
+    btn("shop1", "Caixas") +
+    btn("shop2", "Diárias") +
+    '</div><div class="row">' +
     btn("training", "Treino") +
+    btn("infinite", "Infinito") +
     btn("goals", "Medalhas") +
     btn("sound", p.muted ? "Som OFF" : "Som ON") +
     "</div>" +
     btn("hub", "‹ Meleka Games", "hub") +
-    " <small>v2.3.0</small></div>"
+    " <small>v2.4.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;
@@ -161,7 +204,11 @@ export function workshop(p, type, i) {
         "Cura/s": s.regen,
         "Apoio/s": s.droneDps,
       },
-      shield: { Escudo: s.capacity, "Defesa %": 100 * s.armor },
+      shield: {
+        Escudo: s.capacity,
+        "Recarga/s": s.recharge,
+        "Defesa %": 100 * s.armor,
+      },
       motor: { Vel: s.speed, "Dash (s)": s.dash, Casco: s.hp },
       drone: { "DPS extra": s.droneDps, "Cura/s": s.regen, Ímã: s.magnet },
     })[type];
@@ -255,61 +302,77 @@ export function workshop(p, type, i) {
 }
 export function route(p, n) {
   const z = Math.floor((n - 1) / 6);
+  const track = regions
+    .map((name, i) => {
+      const x = i % 2 === 0 ? 27 : 73,
+        y = 912 - i * 94;
+      const state = i === z ? "opened" : i * 6 >= p.stage ? "sealed" : "";
+      return (
+        '<button data-id="zone' +
+        i +
+        '" class="orbit ' +
+        state +
+        '" style="top:' +
+        y +
+        "px;left:" +
+        x +
+        '%"><i class="planet" style="background-position:' +
+        (i % 2) * 100 +
+        "% " +
+        Math.floor(i / 2) * 25 +
+        '%"></i><span>' +
+        String(i + 1).padStart(2, "0") +
+        " • " +
+        name +
+        "</span></button>"
+      );
+    })
+    .join("");
+  const path = regions
+    .slice(1)
+    .map(
+      (_, i) =>
+        "C " +
+        (i % 2 ? 73 : 27) +
+        " " +
+        (860 - i * 94) +
+        " " +
+        (i % 2 ? 27 : 73) +
+        " " +
+        (870 - i * 94) +
+        " " +
+        (i % 2 ? 27 : 73) +
+        " " +
+        (818 - i * 94),
+    )
+    .join(" ");
   return (
     '<div class="bar">' +
     btn("home", "‹ Menu") +
-    "<b>CAMPANHA</b>" +
+    "<b>MAPA GALÁCTICO</b>" +
     btn("build", "Hangar") +
-    '</div><div class="routes">' +
-    regions
-      .map((name, i) => {
-        const locked = i * 6 + 1 > p.stage;
-        return (
-          '<article class="' +
-          (i === z ? "opened" : "") +
-          '">' +
-          btn(
-            "zone" + i,
-            '<i class="planet" style="background-position:' +
-              (i % 2) * 100 +
-              "% " +
-              Math.floor(i / 2) * 25 +
-              '%"></i><span><small>SETOR ' +
-              String(i + 1).padStart(2, "0") +
-              "</small>" +
-              name +
-              "<small>" +
-              (locked ? "Libere na fase " + i * 6 : bosses[i]) +
-              "</small></span><b>" +
-              (locked ? "◆" : z === i ? "−" : "›") +
-              "</b>",
-            "region",
-          ) +
-          (i === z
-            ? '<div class="stops">' +
-              Array.from({ length: 6 }, (_, j) => {
-                const f = i * 6 + j + 1;
-                return btn(
-                  "go" + f,
-                  f +
-                    "<small>" +
-                    (f > p.stage ? "—" : "★".repeat(p.stars?.[f] || 0) || "•") +
-                    "</small>",
-                  f === n ? "selected" : f > p.stage ? "locked" : "",
-                );
-              }).join("") +
-              "</div>"
-            : "") +
-          "</article>"
-        );
-      })
-      .join("") +
-    '</div><div class="depart"><small id="zone">' +
+    '</div><div class="routes"><div class="stars"><svg viewBox="0 0 100 978" preserveAspectRatio="none"><path d="M27 912 ' +
+    path +
+    '" stroke="#ffc368" stroke-dasharray="6 5" fill="none" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>' +
+    track +
+    '</div></div><div class="depart"><b>' +
     regions[z] +
-    " • " +
-    missions[(n - 1) % 6] +
-    "</small>" +
-    btn("start", "Jogar • Fase " + n, "gold") +
+    '</b><small id="zone">' +
+    bosses[z] +
+    '</small><div class="stops">' +
+    Array.from({ length: 6 }, (_, j) => {
+      const f = z * 6 + j + 1;
+      return btn(
+        "go" + f,
+        f +
+          "<small>" +
+          (f > p.stage ? "—" : "★".repeat(p.stars?.[f] || 0) || "•") +
+          "</small>",
+        f === n ? "selected" : f > p.stage ? "locked" : "",
+      );
+    }).join("") +
+    "</div>" +
+    btn("start", "Fase " + n + " • " + missions[(n - 1) % 6], "gold") +
     "</div>"
   );
 }
@@ -348,7 +411,7 @@ export function assembly(p) {
     slot("pilot") +
     slot("drone") +
     "</div></div>" +
-    '<small>Escolha uma peça para comparar ou evoluir</small><div class="attributes">' +
+    '<small>Maestria • Cada 3 vitórias com a nave dão +3% de dano, até 30 vitórias</small><div class="attributes">' +
     [
       ["Casco", s.hp, 340],
       ["Escudo", s.capacity, 245],

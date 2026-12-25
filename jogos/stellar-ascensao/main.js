@@ -1,10 +1,11 @@
-import { rank, price, improveCost } from "./data.js?v=22";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=23";
+import { market, record, credit, day } from "./career.js?v=24";
+import { rank, price, improveCost } from "./data.js?v=24";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=24";
 let selection = 0;
-import { audio, sound } from "./audio.js";
-import { cards, goals, reward } from "./upgrades.js?v=22";
-import { regions, attacks } from "./encounters.js";
-import { bosses } from "./data.js?v=22";
+import { audio, sound } from "./audio.js?v=24";
+import { cards, goals, reward } from "./upgrades.js?v=24";
+import { regions, attacks } from "./encounters.js?v=24";
+import { bosses } from "./data.js?v=24";
 import {
   gear,
   ships,
@@ -16,9 +17,9 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=22";
-import { Battle } from "./battle.js?v=23";
-import { render, preload } from "./render.js?v=23";
+} from "./data.js?v=24";
+import { Battle } from "./battle.js?v=24";
+import { render, preload } from "./render.js?v=24";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -68,6 +69,7 @@ const balance = () =>
   (!saved ? "Sem salvamento" : "") +
   "</div>";
 function home() {
+  day(p);
   practice = false;
   active = false;
   game = null;
@@ -124,7 +126,7 @@ function resume() {
   active = true;
 }
 function pause() {
-  if (!active) return;
+  if (!active || game.end) return;
   active = false;
   screen(
     "<h2>Pausa</h2>Arraste para pilotar. Disparo automático.<br>Teclado WASD ou setas e teclas 1–4." +
@@ -136,6 +138,17 @@ function pause() {
 function finish() {
   active = false;
   const won = game.end === "win";
+  if (game.endless) {
+    const score = record(p, game);
+    save();
+    return screen(
+      "<h2>Fim da jornada</h2>" +
+        score +
+        button("infinite", "Classificação") +
+        back,
+      "modal",
+    );
+  }
   if (practice)
     return screen(
       "<h2>Treino • " +
@@ -153,6 +166,7 @@ function finish() {
   const oldLV = level(p),
     oldStats = stats(p);
   const { xp, cash, medals } = reward(p, game);
+  const progress = credit(p, game);
   const gains =
     level(p) > oldLV
       ? "<strong>LV " +
@@ -181,7 +195,7 @@ function finish() {
       chosen +
       " • " +
       game.kills +
-      " abates • Sequência " +
+      (game.kills === 1 ? " abate • Sequência " : " abates • Sequência ") +
       game.best +
       "<br>+" +
       xp +
@@ -189,6 +203,9 @@ function finish() {
       cash +
       " moedas<br>" +
       medals.join(" • ") +
+      "<small>" +
+      progress +
+      "</small>" +
       gains +
       balance() +
       button(
@@ -211,6 +228,42 @@ panel.onpointerdown = (e) => {
 panel.onclick = (e) => {
   const a = e.target.closest("button")?.dataset.id;
   if (!a) return;
+  if (/^(shop|deal|case|claim)/.test(a)) {
+    audio(!p.muted);
+    const html = market(p, a);
+    save();
+    return screen(html, "market");
+  }
+  if (a === "infinite") {
+    return screen(
+      back +
+        "<h2>Modo infinito</h2><p>O setor muda a cada 25 segundos. Sobreviva e bata seu recorde.</p>" +
+        button("survive", "Decolar", "gold") +
+        "<h2>Top 5 local</h2>" +
+        (p.records
+          .map(
+            (r, i) =>
+              '<p class="award">' +
+              (i + 1) +
+              " • " +
+              r.ship +
+              " • " +
+              r.sec +
+              " s • " +
+              r.score +
+              " pts</p>",
+          )
+          .join("") || "Sem recordes"),
+    );
+  }
+  if (a === "survive") {
+    practice = false;
+    audio(!p.muted);
+    game = new Battle(p, 1);
+    game.endless = true;
+    game.duration = Infinity;
+    return resume();
+  }
   if (a === "sound") {
     p.muted = !p.muted;
     save();
@@ -339,7 +392,7 @@ canvas.onpointermove = (e) => {
   d.x = Math.min(396, Math.max(24, d.x + k * (e.clientX - drag.x)));
   d.y = Math.min(
     575,
-    Math.max(game.boss ? 230 : 95, d.y + k * (e.clientY - drag.y)),
+    Math.max(game.boss ? 260 : 95, d.y + k * (e.clientY - drag.y)),
   );
   drag.x = e.clientX;
   drag.y = e.clientY;
@@ -382,7 +435,7 @@ function frame(now) {
       ),
     );
     d.y = Math.max(
-      game.boss ? 230 : 95,
+      game.boss ? 260 : 95,
       Math.min(575, d.y + 7 * (held("s", "arrowdown") - held("w", "arrowup"))),
     );
     game.tick(1 / 60);
@@ -391,6 +444,7 @@ function frame(now) {
   render(ctx, game);
   panel.querySelectorAll(".controls button").forEach((btn, i) => {
     const txt = actions[i];
+    btn.disabled = game.intro > 0;
     if (game.cool[i]) btn.dataset.time = Math.ceil(game.cool[i]) + "s";
     else delete btn.dataset.time;
     if (btn.textContent !== txt) btn.textContent = txt;
@@ -414,7 +468,8 @@ function frame(now) {
   }
   if (
     (game.boss || game.duration - game.time > 3) &&
-    game.time > 10 + 14 * (game.card || 0)
+    game.time > 10 + 14 * (game.card || 0) &&
+    (!game.endless || !game.card || game.card < 8)
   ) {
     active = false;
     game.card = (game.card || 0) + 1;
