@@ -1,3 +1,4 @@
+import { mounted } from "./rig.js";
 import {
   rank,
   stats,
@@ -101,7 +102,7 @@ export function lobby(p) {
   return (
     wallet(p) +
     '<div class="stage"><div class="brand">STELLAR <em>RUNNER</em><small>ASCENSÃO GALÁCTICA</small></div>' +
-    portrait("ship", p.ship) +
+    mounted(p, portrait("ship", p.ship)) +
     '<div class="plate">' +
     ships[p.ship] +
     " • NV " +
@@ -133,7 +134,7 @@ export function lobby(p) {
     btn("sound", p.muted ? "Som OFF" : "Som ON") +
     "</div>" +
     btn("hub", "‹ Meleka Games", "hub") +
-    " <small>v2.2.0</small></div>"
+    " <small>v2.3.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;
@@ -337,7 +338,7 @@ export function assembly(p) {
     slot("shield") +
     slot("motor") +
     '</div><div class="model">' +
-    portrait("ship", p.ship) +
+    mounted(p, portrait("ship", p.ship)) +
     "<b>" +
     ships[p.ship] +
     "</b><small>NV " +

@@ -3,7 +3,10 @@ let next, state;
 let seed = 13;
 Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const ctx = new Proxy(
-  { createLinearGradient: () => ({ addColorStop() {} }) },
+  {
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  },
   { get: (o, k) => o[k] || (() => {}) },
 );
 const panel = {

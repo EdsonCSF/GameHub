@@ -1,5 +1,5 @@
 import { rank, price, improveCost } from "./data.js?v=22";
-import { assembly, lobby, route, workshop, lists } from "./panels.js";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=23";
 let selection = 0;
 import { audio, sound } from "./audio.js";
 import { cards, goals, reward } from "./upgrades.js?v=22";
@@ -17,8 +17,8 @@ import {
   key,
   initial,
 } from "./data.js?v=22";
-import { Battle } from "./battle.js?v=22";
-import { render, preload } from "./render.js?v=22";
+import { Battle } from "./battle.js?v=23";
+import { render, preload } from "./render.js?v=23";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -401,8 +401,14 @@ function frame(now) {
         sound(1, 0.78);
         screen("", "flight");
       }
+      if (
+        game.end === "win" &&
+        game.outro < 0.82 &&
+        game.outro + elapsed >= 0.82
+      )
+        sound(1, 0.69);
       game.outro = (game.outro || 0) + elapsed;
-      if (game.outro < 1.95) return;
+      if (game.outro < (game.end === "win" ? 2.55 : 2.08)) return;
     }
     return finish();
   }

@@ -63,7 +63,16 @@ export function projectiles(c, m) {
       col = colors[g] || "#ff3249";
     c.shadowColor = col;
     c.shadowBlur = 0;
-    if (s.rock) {
+    if (g === 4) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.atan2(s.vx, -s.vy));
+      line(c, 0, 3, 0, 15, "#ff8024", 4);
+      line(c, 0, -6, 0, 4, "#f4ecdc", 5);
+      line(c, -4, 6, 0, 0, "#ff8630");
+      line(c, 4, 6, 0, 0, "#ff8630");
+      c.restore();
+    } else if (s.rock) {
       circle(c, x, y, 17, "#c07335", true);
       circle(c, x + 3, y, 10, "#372431", true);
     } else if ([2, 3, 8].includes(g)) {
@@ -110,32 +119,4 @@ export function projectiles(c, m) {
     c.fillStyle = "white";
     c.fillText(o.heal ? "+" : "$", o.x - 4, o.y + 5);
   }
-}
-export function finale(c, m) {
-  const t = m.outro || 0;
-  if (!t) return;
-  const obj = m.end === "loss" ? m : m.boss;
-  if (!obj) return;
-  const radius = obj.size ? 135 : 55;
-  c.save();
-  c.translate(obj.x, obj.y);
-  for (let i = 0; i < 46; i++) {
-    const d = t * radius * (0.4 + (i % 7) * 0.25),
-      x = Math.cos(i * 7) * d,
-      y = Math.sin(i * 7) * d;
-    c.fillStyle = i % 2 ? "#ff9334" : "#bad0df";
-    c.fillRect(x, y, 4 + (i % 9), 5);
-  }
-  c.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 9; i++) {
-    const age = t - i * 0.14;
-    if (age < 0 || age > 0.8) continue;
-    const x = Math.sin(i * 5) * radius * 0.67,
-      y = Math.cos(i * 3) * radius * 0.23;
-    c.globalAlpha = 1 - age / 0.8;
-    circle(c, x, y, radius * age, "#ff5316", true);
-    circle(c, x, y, radius * age * 0.55, "#ffeb87", true);
-    circle(c, x, y, radius * age * 1.4, "#fff");
-  }
-  c.restore();
 }

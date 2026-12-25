@@ -1,14 +1,18 @@
+import { wake, propulsion, impacts, destruction } from "./spectacle.js";
+import { hardpoints } from "./rig.js";
 import { instruments } from "./instruments.js";
-import { circle, line, hazards, projectiles, finale } from "./effects.js?v=22";
+import { circle, line, hazards, projectiles } from "./effects.js?v=23";
 import { colors, bosses, missions } from "./data.js";
 const art = {};
 export async function preload() {
   await Promise.all(
-    ["s", "e", "b", "sectors", "drones", "faces"].map(async (id) => {
-      const img = (art[id] = new Image());
-      img.src = "art/" + id + ".webp";
-      await img.decode();
-    }),
+    ["s", "e", "b", "sectors", "drones", "faces", "cannons", "fire"].map(
+      async (id) => {
+        const img = (art[id] = new Image());
+        img.src = "art/" + id + ".webp";
+        await img.decode();
+      },
+    ),
   );
 }
 export function render(c, m) {
@@ -66,8 +70,9 @@ export function render(c, m) {
   if (m.outro) {
     const o = m.end === "loss" ? m : b;
     if (o) {
-      c.translate(o.x, o.y);
-      const k = 1 + 0.22 * Math.min(1, m.outro * 2);
+      const focus = Math.min(1, m.outro * 1.7) ** 2;
+      c.translate(o.x + (210 - o.x) * focus, o.y + (301 - o.y) * focus);
+      const k = 1 + (o.size ? 0.12 : 0.34) * focus;
       c.scale(k, k);
       c.translate(-o.x, -o.y);
     }
@@ -80,54 +85,71 @@ export function render(c, m) {
       1 + (i % 3),
       "#94dfff99",
     );
-  if (b) {
-    if (!(m.end === "win" && m.outro > 0.92)) ship("b", m.z, b.x, b.y, b.size);
-    b.wings.forEach((v, i) => {
-      const x = b.x + (i - 0.5) * b.size * 0.5;
-      if (v > 0) bar(x - 20, b.y + 28, 40, v / (b.max * 0.13), "orange");
-      else if (!m.outro) {
-        circle(c, x, b.y, 16, "#2b1c20ee", true);
-        for (let j = 0; j < 9; j++) {
-          const age = (j / 9 + t * 1.8) % 1;
-          circle(
-            c,
-            x + Math.sin(j * 4) * 8,
-            b.y - age * 34,
-            3 + age * 5,
-            age > 0.48 ? "#54536699" : "#ff992aaa",
-            true,
-          );
-        }
+  if (b && !(m.end === "loss" && m.outro)) {
+    if (!(m.end === "win" && m.outro >= 0.82)) ship("b", m.z, b.x, b.y, b.size);
+    if (!m.outro && b.fire < 0.42) {
+      const n = 1 - b.fire / 0.42;
+      for (const i of [-1, 0, 1]) {
+        if (i !== 0 && b.wings[(i + 1) / 2] <= 0) continue;
+        const x = b.x + i * b.size * 0.25,
+          y = b.y + (i ? 18 : 30);
+        circle(c, x, y, 13 - 7 * n, "#ff593d");
+        circle(c, x, y, 2 + n * 5, "#ffdd96", true);
       }
-    });
+    }
+    if (!m.outro)
+      b.wings.forEach((v, i) => {
+        const x = b.x + (i - 0.5) * b.size * 0.5;
+        if (v > 0) bar(x - 20, b.y + 28, 40, v / (b.max * 0.13), "orange");
+        else if (!m.outro) {
+          circle(c, x, b.y, 16, "#2b1c20ee", true);
+          for (let j = 0; j < 9; j++) {
+            const age = (j / 9 + t * 1.8) % 1;
+            circle(
+              c,
+              x + Math.sin(j * 4) * 8,
+              b.y - age * 34,
+              3 + age * 5,
+              age > 0.48 ? "#54536699" : "#ff992aaa",
+              true,
+            );
+          }
+        }
+      });
   }
-  hazards(c, m);
-  for (const e of m.enemies) {
+  if (!m.outro) hazards(c, m);
+  if (m.outro) c.globalAlpha = Math.max(0, 1 - 3 * m.outro);
+  for (const e of m.outro ? [] : m.enemies) {
     if (e.link)
       line(c, e.x, e.y, e.link.x, e.link.y, e.id === 5 ? "#77ff82" : "cyan");
     c.globalAlpha = e.cloaked ? 0.28 : 1;
-    ship("e", e.id, e.x, e.y, e.id === 4 ? 75 : 56);
+    c.save();
+    c.translate(e.x, e.y);
+    c.rotate(-0.15 * Math.cos(e.y * 0.014));
+    ship("e", e.id, 0, 0, e.id === 4 ? 75 : 56);
+    if (e.lit > t) {
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = 0.52;
+      ship("e", e.id, 0, 0, e.id === 4 ? 75 : 56);
+    }
+    c.restore();
     if (e.hp < e.limit) bar(e.x - 16, e.y - 29, 32, e.hp / e.limit, "#ff704c");
     c.globalAlpha = 1;
     if (e.guard > t || e.slow > t) circle(c, e.x, e.y, 26, "cyan");
   }
-  if (!(m.end === "loss" && m.outro > 0.6)) {
-    const col = ["cyan", "#ff9839", "#a684ff", "gold"][m.p.motor];
-    for (let i of [-1, 1])
-      line(
-        c,
-        m.x + i * 7,
-        m.y + 15,
-        m.x + i * 7,
-        m.y + 32 + Math.sin(t * 34) * 5,
-        col,
-        3,
-      );
+  c.globalAlpha = 1;
+  wake(c, m, art);
+  if (
+    !(m.end === "loss" && m.outro >= 0.37) &&
+    !(m.end === "win" && m.outro > 0.25)
+  ) {
     c.save();
     c.translate(m.x, m.y);
-    c.rotate(Math.max(-0.24, Math.min(0.24, (m.target.x - m.x) * 0.004)));
+    c.rotate(m.bank);
+    propulsion(c, m);
     c.globalAlpha = m.inv > 0 ? 0.6 + 0.3 * Math.sin(t * 28) : 1;
     ship("s", m.p.ship, 0, 0, 70);
+    hardpoints(c, m, art.cannons);
     c.restore();
     if (m.shield > 0) {
       const tint = ["#42eeff", "#00ccff", "#ffb648", "#db8eff"][m.p.shield];
@@ -149,21 +171,23 @@ export function render(c, m) {
       0,
       96,
       96,
-      m.x + (m.x > 350 ? -62 : 31),
-      m.y - 14 + Math.sin(t * 4) * 8,
+      m.x + m.droneX - 16,
+      m.y + m.droneY - 16,
       32,
       32,
     );
   }
-  projectiles(c, m);
-  for (const f of m.fx) rect(f.x, f.y, f.t * 9, 3, f.color);
-  finale(c, m);
+  if (!m.outro) projectiles(c, m);
+  if (!m.outro) for (const f of m.fx) rect(f.x, f.y, f.t * 9, 3, f.color);
+  impacts(c, m, art);
+  destruction(c, m, art);
   c.restore();
-  for (const h of m.hits) {
-    c.font = "bold 14px Arial";
-    c.fillStyle = "#ffe68f";
-    c.fillText(h.value, h.x + 9, h.y - 40 + h.t * 56);
-  }
+  if (!m.outro)
+    for (const h of m.hits) {
+      c.font = "bold 14px Arial";
+      c.fillStyle = "#ffe68f";
+      c.fillText(h.value, h.x + 9, h.y - 40 + h.t * 56);
+    }
   if (m.flash > 0) {
     c.strokeStyle = "#ff5858aa";
     c.lineWidth = m.flash * 26;
@@ -171,4 +195,19 @@ export function render(c, m) {
     c.lineWidth = 1;
   }
   instruments(c, m, art);
+  if (m.outro) return;
+  let notice =
+    b && t < 1.5
+      ? (m.mode === 5 ? "CHEFE • " : "ELITE • ") + bosses[m.z]
+      : m.overdrive > 0
+        ? "SOBRECARGA • " + m.overdrive.toFixed(1) + " s"
+        : null;
+  if (notice) {
+    c.fillStyle = "#030d22e8";
+    c.fillRect(55, 264, 310, 35);
+    rect(55, 264, 310, 2, b && t < 1.5 ? "#ff5349" : "#c475ff");
+    c.textAlign = "center";
+    label(notice, 210, 286);
+    c.textAlign = "left";
+  }
 }

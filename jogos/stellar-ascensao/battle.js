@@ -1,3 +1,5 @@
+import { muzzle } from "./rig.js";
+import { colors } from "./data.js?v=22";
 import { command, squad } from "./encounters.js";
 import { sound } from "./audio.js";
 import { stats } from "./data.js?v=22";
@@ -22,6 +24,15 @@ export class Battle {
     this.cool = [0, 0, 0, 0];
     this.enemies = [];
     this.shots = [];
+    this.lastShot = { 1: -1, [-1]: -1 };
+    this.bank = 0;
+    this.side = 1;
+    this.droneX = 46;
+    this.droneY = 0;
+    this.events = [];
+    this.lastGun = p.gun;
+
+    this.overdrive = 0;
     this.red = [];
     this.fx = [];
     this.loot = [];
@@ -44,6 +55,10 @@ export class Battle {
         size: elite ? 160 : 310,
       };
     }
+  }
+  emitFx(type, x, y, g = this.p.gun, id = 0) {
+    if (this.events.length >= 60) this.events.shift();
+    this.events.push({ type, x, y, g, id, born: this.time });
   }
   hit(o, d) {
     if (d < 6 && this.hits.length > 2) return;
@@ -72,6 +87,7 @@ export class Battle {
     this.cool[i] = [this.dash, 14, 12, 18][i];
     if (i === 0) {
       this.inv = 0.6;
+      this.emitFx("dash", this.x, this.y);
       this.x = clamp(
         this.x +
           (this.target.x === this.x
@@ -87,9 +103,15 @@ export class Battle {
     if (i === 2)
       this.shield = Math.min(this.capacity, this.shield + this.capacity * 0.7);
     if (i === 1 || i === 3) {
+      this.emitFx(i === 1 ? "blast" : "pulse", this.x, this.y);
+      if (i === 3) this.overdrive = 3.5;
+      this.lastGun = i === 1 ? 9 : 8;
       this.red = [];
       this.burst(this.x, this.y, i === 1 ? "orange" : "violet", 45);
-      for (const e of this.enemies) e.hp -= 90;
+      for (const e of this.enemies) {
+        e.hp -= 90;
+        e.lastGun = this.lastGun;
+      }
       if (this.boss)
         this.boss.hp -=
           this.damage * (i === 1 ? 65 : this.p.pilot === 2 ? 165 : 100);
@@ -101,7 +123,9 @@ export class Battle {
     sound(2);
     this.flash = 0.26;
     this.streak = 0;
+    const before = this.shield;
     this.shield -= (12 + this.z) * (1 - this.armor);
+    if (before > 0 && this.shield <= 0) this.emitFx("break", this.x, this.y);
     if (this.shield < 0) {
       this.hp += this.shield;
       this.shield = 0;
@@ -118,14 +142,19 @@ export class Battle {
     const g = this.p.gun,
       delay = this.delay;
     sound(0, 0.76 + g * 0.065);
-    this.fire += delay;
+    this.fire += delay * (this.overdrive > 0 ? 0.65 : 1);
+    this.side *= -1;
     let count = (g === 9 ? 5 : g === 0 || g === 4 ? 2 : 1) + this.extra;
     for (let i = 0; i < count; i++) {
       let k = i - (count - 1) / 2;
+      const side = Math.sign(k) || this.side;
+      const origin = muzzle(this, side);
+      this.lastShot[side] = this.time;
       this.shots.push({
-        x: this.x + 16 * k,
-        y: this.y - 18,
-        vx: k * (g === 9 ? 64 : 10),
+        ...origin,
+        vx:
+          k * (g === 9 ? 64 : 16) -
+          (count === 1 ? (origin.x - this.x) * 1.45 : 0),
         vy: g === 3 ? -360 : -610,
         g,
         d: (delay * this.dps) / (count - this.extra * 0.7),
@@ -134,8 +163,8 @@ export class Battle {
     }
     if (this.droneDps > 0)
       this.shots.push({
-        x: this.x + (this.x > 350 ? -46 : 46),
-        y: this.y,
+        x: this.x + this.droneX,
+        y: this.y + this.droneY,
         vx: 0,
         vy: -500,
         g: 4,
@@ -146,6 +175,14 @@ export class Battle {
   tick(dt) {
     if (this.end) return;
     this.time += dt;
+    this.overdrive = Math.max(0, this.overdrive - dt);
+    this.events = this.events.filter((e) => this.time - e.born < 1.1);
+
+    const wing =
+      this.x > 350 ? -1 : this.x < 70 ? 1 : Math.sign(this.droneX) || 1;
+    this.droneX +=
+      ((46 + Math.cos(this.time * 3) * 4) * wing - this.droneX) * dt * 9;
+    this.droneY = Math.sin(this.time * 3) * 10;
     this.inv -= dt;
     this.cool = this.cool.map((v) => Math.max(0, v - dt));
     this.hp = Math.min(this.max, this.hp + dt * this.regen);
@@ -158,6 +195,7 @@ export class Battle {
         (dt * this.speed * (this.frozen > this.time ? 0.47 : 1)) /
           (Math.hypot(dx, dy) || 1),
       );
+    this.bank += (clamp(dx * 0.005, -0.29, 0.29) - this.bank) * dt * 10;
     this.x += dx * k;
     this.y += dy * k;
     this.fire -= dt;
@@ -258,7 +296,10 @@ export class Battle {
         s.hit.add(e);
         this.hit(e, s.d * (e.guard > t ? 0.3 : 1));
         e.hp -= s.d * (e.guard > t ? 0.3 : 1);
-        this.burst(s.x, s.y, "cyan", 3);
+        this.burst(s.x, s.y, colors[s.g], 3);
+        this.emitFx("spark", s.x, s.y, s.g);
+        e.lastGun = s.g;
+        e.lit = t + 0.075;
         if (s.g === 6) e.slow = t + 2;
         if (s.g === 2) {
           e.fire += 1.4;
@@ -269,6 +310,7 @@ export class Battle {
           for (const o of this.enemies)
             if (o !== e && near(o, e, s.g === 5 ? 185 : 115)) {
               o.hp -= s.d * 0.7;
+              o.lastGun = s.g;
               if (s.g === 5)
                 this.chain.push({ x: e.x, y: e.y, a: o.x, b: o.y, t: 0.18 });
             }
@@ -284,13 +326,17 @@ export class Battle {
           if (Math.abs(offset) > 0.15) {
             b.wings[i] -= s.d;
             if (b.wings[i] <= 0) {
+              this.emitFx("wing", s.x, s.y, s.g);
+              sound(1, 1.05);
               this.burst(s.x, s.y, "orange", 36);
               b.hp -= b.max * 0.08;
             }
           }
           this.hit(s, s.d);
           b.hp -= s.d;
-          this.burst(s.x, s.y, "#ffc559", 4);
+          this.lastGun = s.g;
+          this.emitFx("spark", s.x, s.y, s.g);
+          this.burst(s.x, s.y, colors[s.g], 4);
           return false;
         }
       }
@@ -305,6 +351,7 @@ export class Battle {
           if (this.kills % 3 === 0)
             this.loot.push({ x: e.x, y: e.y, heal: this.kills % 9 === 0 });
         }
+        this.emitFx("kill", e.x, e.y, e.lastGun ?? 9, e.id);
         sound(1, 1.45);
         this.burst(e.x, e.y, "orange");
       }
