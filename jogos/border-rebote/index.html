@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.21.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.22.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,21 +16,21 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.21.0"></script>
-<script src="juice.js?v=0.21.0"></script>
-<script src="chief.js?v=0.21.0"></script>
-<script src="meta.js?v=0.21.0"></script>
-<script src="loot.js?v=0.21.0"></script>
-<script src="cena.js?v=0.21.0"></script>
-<script src="especiais.js?v=0.21.0"></script>
-<script src="atos.js?v=0.21.0"></script>
-<script src="hazard.js?v=0.21.0"></script>
-<script src="route.js?v=0.21.0"></script>
-<script src="tactics.js?v=0.21.0"></script>
-<script src="front.js?v=0.21.0"></script>
-<script src="supply.js?v=0.21.0"></script>
-<script src="defense.js?v=0.21.0"></script>
-<script src="destruction.js?v=0.21.0"></script>
+<script src="mix.js?v=0.22.0"></script>
+<script src="juice.js?v=0.22.0"></script>
+<script src="chief.js?v=0.22.0"></script>
+<script src="meta.js?v=0.22.0"></script>
+<script src="loot.js?v=0.22.0"></script>
+<script src="cena.js?v=0.22.0"></script>
+<script src="especiais.js?v=0.22.0"></script>
+<script src="atos.js?v=0.22.0"></script>
+<script src="hazard.js?v=0.22.0"></script>
+<script src="route.js?v=0.22.0"></script>
+<script src="tactics.js?v=0.22.0"></script>
+<script src="front.js?v=0.22.0"></script>
+<script src="supply.js?v=0.22.0"></script>
+<script src="defense.js?v=0.22.0"></script>
+<script src="destruction.js?v=0.22.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -59,7 +59,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.21.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.22.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -69,7 +69,7 @@ async function loadArt(item){
 }
 function requiredArt(){
  if(state==='home')return assets.filter(a=>a.priority)
- if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[specialsArt,cannonArt,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
+ if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[specialsArt,cannonArt,cannonArt2,specialVfx,specialVfx2,templeArt,perils,worlds,worlds2,worlds3,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
  if(state==='story')return assets.filter(a=>a.im===tales||a.priority)
  if(state==='medals')return assets.filter(a=>a.im===badges)
  if(state==='guide'||state==='supply')return assets.filter(a=>a.im===kit||a.im===badges||a.im===guardArt||a.im===shieldArt)
@@ -141,6 +141,7 @@ function versus(){
 let pending=false,embers=0,events=[],barrier=0,dual=0,serialPair=0,first=true
 const perks=[['Arranque','Comece com 1,5 s de turbo'],['Para-choque','Absorva 8 do primeiro dano'],['Comboio','Caixas chegam 15% mais cedo'],['Reserva','Primeira caixa abre com um tiro'],['Salva extra','Cada caixa de mísseis lança mais um'],['Prorrogação','Cada turbo dura mais 1 s']]
 function offers(){return defense.offers()}
+const cannonArt2=art('ultimas2'),specialVfx2=art('poderes2'),templeArt=art('arena-templo')
 const specialVfx=art('poderes'),specialsArt=art('especiais'),cannonArt=art('ultimas')
 const effects=art('impactos'),faces2=art('chefes2'),elites1=art('elites'),elites2=art('elites2'),crew2=art('equipe2'),badges2=art('modulos2'),shieldArt2=art('escudos2'),guardArt2=art('guarda2'),worlds2=art('arenas2'),worlds3=art('arenas3'),perils=art('perigos'),eventArt=art('eventos'),tales=art('historia')
 function sprite(r,c,u,y,width,height=width,opacity=1){
@@ -175,7 +176,7 @@ function hitTank(s){
  if(r===1&&s.pair===dual){s.d+=1.5;impact(1,bx,154,88)}
  if(r===1)dual=s.pair
  if(r===0&&!s.seek)for(let p of shots)if(p.w>0&&Math.hypot(p.x-s.x,p.y-s.y)<53)p.dead=true
- if(r===7)frozen=time+.48;damage(s.d,r,wreck.kind(s));flash=.058;burst(s.x,s.y,s.c,5);impact(r<4?r:[0,1,3,1,1,0,3][r-4],s.x,s.y,[74,44,41,91,85,58,66,64,74,48,88][r]);s.dead=true;sound(180)}
+ if(r===7)frozen=time+.48;damage(s.d,r,wreck.kind(s));flash=.058;burst(s.x,s.y,s.c,5);impact(r<4?r:[0,1,3,1,1,0,3,2][r-4],s.x,s.y,[74,44,41,91,85,58,66,64,74,48,88,63][r]);s.dead=true;sound(180)}
 // Only mark this volley, leaving reflected and bonus ammunition untouched.
 function fireWeapon(){
  const w=gun()
@@ -208,6 +209,13 @@ function launchVolley(){
  if(w===12&&serialPair%5===0)d*=2
  if(atos.volley(w,d,v)){heat=t*(has(13)?.92:1)*(bonus>time?.6:1);sound(720);return firstNew}
  w=atos.styles[w]
+ if(w===11){
+  for(const side of [-1,0,1]){
+   shot(x+side*16,side?623:615,0,-v,d,'#ff5036')
+   Object.assign(shots.at(-1),{kind:11})
+  }
+  heat=t*(has(13)?.92:1)*(bonus>time?.6:1);sound(720);return firstNew
+ }
  if(w>=8){
  for(let side of w===9?[-1,0,1]:[0]){
  shot(x,619,side*108,-v,d,[ice,gold,red][w-8])
@@ -232,7 +240,7 @@ function launchVolley(){
 // IDs 0–23 are permanent. Each tab maps existing purchases to a part.
 const hulls=art('cascos'),guns=art('canhoes'),hulls2=art('cascos2'),guns2=art('canhoes2'),badges=art('modulos'),soldiers=art('mercenarios')
 const categories=['Corpos','Canhões','Pilotos','Pintura','Efeitos','Skills']
-const ids=[[0,1,2,3,12,13,14,15,24,25,26],[4,5,6,7,20,21,22,23,27,28,29],[8,9,10,11,16,17,18,19],[30,31,32,33,34,35,36,37],[38,39,40,41,42,43,44],[45,46,47,48,49,50]]
+const ids=[[0,1,2,3,12,13,14,15,24,25,26],[4,5,6,7,20,21,22,23,27,28,29,114],[8,9,10,11,16,17,18,19],[30,31,32,33,34,35,36,37],[38,39,40,41,42,43,44],[45,46,47,48,49,50]]
 ids.forEach((a,i)=>a.push(...atos.ids[i]));atos.bind(()=>ids,()=>barrels)
 const paint=['#8592a5','#f84738','#34cdfa','#bb74ed','#3cee91','#ffb82a','#eafcff','#394663','#ff3fae','#22d6c2','#9be92f','#c9753a','#4b46d8','#ff7a6b','#dcc08a','#20232e']
 const modsFX=[-1,8,6,7,9,10,11]
@@ -245,6 +253,7 @@ storeItems.push(
  ...['Original','Rubi','Oceano','Ametista','Jade','Solar','Neve','Grafite'].map((n,i)=>[n,'Pintura da carenagem • Apenas visual',i?60+i*15:0]),
  ['Sem efeito','Use apenas o disparo do canhão',0],['Ricochete','A cada 4 tiros, um disco rebate na parede',210],['Incêndio','Acertos provocam queima gradual',320],['Corrosão','Dano residual e enfraquece a blindagem',410],['Descarga','A cada 5 acertos, dissipa um projétil',460],['Perfuração','Atravessa caixas e ignora blindagem',580],['Fragmentos','A cada 5 tiros, dois fragmentos extras',670],
  ['Rebote','Devolve os próprios tiros e lasers do rival',0],['Reparo','Recupera até 15 pontos de vida',0],['Turbo','Acelera os tiros por 3 segundos',280],['Onda','Limpa os projéteis inimigos da arena',380],['Salva','Dispara três mísseis guiados',560],['Estase','Congela os tiros e desacelera o rival por 2 s',680])
+storeItems[114]=['Tridente','Três disparos paralelos de energia vermelha',900]
 atos.items.forEach((a,i)=>storeItems[58+i]=a)
 let selected=0,slot=0,notice='',until=0,foe=0,bossId=0,enemyBody=0,enemyGun=0,enemyStyle=0,enemyTint=0,warning=0,iceTime=0,acid=0,drop=-1,dropEnd=0,strikes=0,gotHit=false
 let record={wins:0,bosses:0,boxes:0,blocks:0,perfect:0,activations:0,claims:[]}
@@ -605,6 +614,14 @@ function field(){
 if(belt.naturalWidth){for(let u=(state==='play'||state==='paused'||state==='cinema'?beltX:clock*83)%365-365;u<450;u+=365)g.drawImage(belt,0,51,880,168,u,354,366,72)}
 }
 function backdrop(idx){
+ if(idx===15&&templeArt.naturalWidth){
+  // Below the life bars, leave the winged scarab visible above the rival.
+  const w=templeArt.naturalWidth,h=templeArt.naturalHeight
+  g.drawImage(templeArt,0,0,w,.12*h,0,81,450,49)
+  g.drawImage(templeArt,0,.12*h,w,.58*h,0,129,450,533)
+  g.drawImage(templeArt,0,.7*h,w,.3*h,0,661,450,139)
+  return
+ }
  const late=idx>13,far=idx>4&&!late,worlds_=late?worlds3:far?worlds2:worlds,n=far?3:2,q=late?idx-14:far?idx-5:idx-1
  if(idx>0&&worlds_.naturalWidth){
  let w=worlds_.naturalWidth/n,h=worlds_.naturalHeight/n,u=q%n*w,v=Math.floor(q/n)*h
@@ -775,7 +792,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.21.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.22.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -799,13 +816,14 @@ if(s.cannon&&!s.reflected&&projectile2(s))continue
 if(s.shell){tile(specialVfx,3,u,y,35,52,Math.atan2(s.v,-s.w));continue}
 if(s.art!=null){tile(perils,s.art,u,y,s.size,s.size,s.art===1?Math.PI:s.art===12?Math.PI*.75:time*9);continue}
 if(s.flameArt){sprite(2,0,u,y,42,56);continue}
-if(s.w<0&&!s.reflected){if(s.kind>=8){g.save();g.translate(u,y);g.rotate(Math.atan2(s.v,-s.w));if(s.kind===8)g.filter='hue-rotate(-85deg)';sprite([1,0,3][s.kind-8],0,0,0,35,48);g.restore();continue}if(s.kind>=4){tile(pack,4+s.kind,u,y,43,43,s.kind===6?time*12:Math.atan2(s.v,-s.w));continue}if(s.kind===1&&!s.seek&&effects.naturalWidth){let w=effects.naturalWidth/4,h=effects.naturalHeight/4;g.drawImage(effects,w*.49,h*1.09,w*.31,h*.83,u-8,y-20,16,40)}
+if(s.w<0&&!s.reflected){if(s.kind===11){sprite(2,0,u,y,25,44);continue}if(s.kind>=8){g.save();g.translate(u,y);g.rotate(Math.atan2(s.v,-s.w));if(s.kind===8)g.filter='hue-rotate(-85deg)';sprite([1,0,3][s.kind-8],0,0,0,35,48);g.restore();continue}if(s.kind>=4){tile(pack,4+s.kind,u,y,43,43,s.kind===6?time*12:Math.atan2(s.v,-s.w));continue}if(s.kind===1&&!s.seek&&effects.naturalWidth){let w=effects.naturalWidth/4,h=effects.naturalHeight/4;g.drawImage(effects,w*.49,h*1.09,w*.31,h*.83,u-8,y-20,16,40)}
 else sprite(s.seek?0:s.kind,0,u,y,s.seek?40:[32,29,30][s.kind],s.seek?48:43);continue}let a=s.ammo??2,z=s.heavy?49:a===0?33:36
 if(s.corrosive||s.flame||s.freeze){g.save();g.translate(u,y);g.rotate(Math.PI-Math.atan2(s.v,s.w));if(s.corrosive)g.filter='hue-rotate(-85deg)';if(s.freeze)tile(pack,11,0,0,42);else sprite(s.flame?2:1,0,0,0,35,48);g.restore();continue}
 if(a===0){g.save();g.globalAlpha=.36;tile(kit,4,u-s.v*.015,y-(s.reflected?-12:12),23);g.restore()}
 tile(kit,4+a,u,y,z,z,a===3?time*8:-Math.atan2(s.v,s.w))}
 front.emblem();if(bh>0)tank(bx,146,boss?112:elite?106:96,enemy,Math.PI,flash);if(hp>0)tank(x,660,95,eq[0],0,hit)
-if(time-fireAt<.085)sprite([0,1,2,3,0,1,3,1,1,0,3][atos.styles[gun()]],1,x,603,62,68)
+if(time-fireAt<.085&&gun()===11){for(const side of [-1,0,1])sprite(2,1,x+side*16,side?614:606,26,42)}
+else if(time-fireAt<.085)sprite([0,1,2,3,0,1,3,1,1,0,3][atos.styles[gun()]],1,x,603,62,68)
 for(let a of events){let t=(time-a.t)/.26
 if(a.returnBeam){
  g.save();g.globalAlpha=1-t;g.beginPath();g.moveTo(a.u,585);g.lineTo(a.x2,146)

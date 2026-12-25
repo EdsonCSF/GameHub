@@ -22,10 +22,10 @@ const atos=(()=>{
  const mainIds=n=>globalIds()[n]
  let globalIds=()=>[]
  const body=id=>id<58?globalIds()[0].indexOf(id):id-46
- const gunOf=id=>id<58?globalIds()[1].indexOf(id):id-57
+ const gunOf=id=>id===114?11:id<58?globalIds()[1].indexOf(id):id-57
  const skillOf=id=>id<58?id-45:id-96,skillId=k=>k<6?45+k:96+k
  const shieldOf=id=>id<58?id-51:id-101,shieldId=i=>i<7?51+i:101+i
- const newer=id=>id>=58,open=()=>frontier>54||record.final1>0
+ const newer=id=>id>=58&&id!==114,open=()=>frontier>54||record.final1>0
  const fx=(e,u,v,z)=>e<58?tile(badges,modsFX[e-38],u,v,z):tile(badges2,e-96,u,v,z)
  const skillArt=(k,u,v,z)=>k<6?tile(badges,k,u,v,z):tile(badges2,k,u,v,z)
  const pilotArt=(id,u,v,z)=>id<58?tile(crew,id<12?id-8:id-12,u,v,z):tile(crew2,id-80,u,v,z)
@@ -34,7 +34,7 @@ const atos=(()=>{
  const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente','Caçada','Moinho de lâminas','Colmeia','Espectro','Terremoto','Gaiola iônica','Sopro do dragão','Zero absoluto','Praga','Trilho de Gauss','Colapso estelar']
  // Act 2 cannons own a special. The others share one per ammunition family.
  const showOf=w=>w>11&&w<23?w:styles[w]
- const badge=(k,u,v,z)=>{if(k<12)return tile(cannonArt,k,u,v,z);const m=guns2,a=m.naturalWidth/4,b=m.naturalHeight/3,c=cena.tone('c'+k);g.save();const q=g.createRadialGradient(u,v,0,u,v,z*.44);q.addColorStop(0,c+'cc');q.addColorStop(1,'#0c1428');g.beginPath();g.arc(u,v,z*.44,0,7);g.fillStyle=q;g.fill();g.save();g.clip();if(a)g.drawImage(m,(k-12)%4*a+a*.25,Math.floor((k-12)/4)*b,a*.5,b*.62,u-z*.24,v-z*.4,z*.48,z*.6*1.32);g.restore();g.strokeStyle='#5a3300';g.lineWidth=z*.1;g.beginPath();g.arc(u,v,z*.44,0,7);g.stroke();g.strokeStyle='#ffc62e';g.lineWidth=z*.065;g.stroke();g.restore()}
+ const badge=(k,u,v,z)=>k<11?tile(cannonArt,k,u,v,z):tile(cannonArt2,k===11?12:k-12,u,v,z)
  let queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0
  let pulseAt=-1,pulseKind=0,pulseX=0
  function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=20}
@@ -46,7 +46,7 @@ const atos=(()=>{
   const w=gun(),s=showOf(w),m=1.15*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
   // Totals per ammunition family. The show in cena.js spends them blow by blow.
   const total=[62,60,58,62,62,66,66,56,58,64,68,64,64,66,64,64,68,64,62,58,60,68,66][s]*m
-  cena.play('c'+s,supers[s].toUpperCase(),s>11?200+s:100+s,total)
+  cena.play('c'+s,supers[s].toUpperCase(),s>=11?200+s:100+s,total)
  }
  function beam(d){events.push({beam:true,u:bx,t:time});damage(d,3,3,true);impact(3,bx,146,120);shake=7;mix.play('rail')}
  function tick(dt){

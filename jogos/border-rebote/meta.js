@@ -78,7 +78,7 @@ const meta=(()=>{
  function repair(o){
   if(!o||typeof o!=='object')return null
   const whole=(v,low,d)=>Number.isSafeInteger(v)&&v>=low?v:d,plain=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
-  const own=[...new Set([0,4,8,...(Array.isArray(o.owned)?o.owned:[])])].filter(i=>Number.isInteger(i)&&i>=0&&i<=113)
+  const own=[...new Set([0,4,8,...(Array.isArray(o.owned)?o.owned:[])])].filter(i=>Number.isInteger(i)&&i>=0&&i<=114)
   const slots=[[0,ids[0]],[4,ids[1]],[8,ids[2]],[30,ids[3]],[38,ids[4]],[45,ids[5]],[46,ids[5]],[51,[51,52,53,54,55,56,57,...atos.shieldIds]]],e=Array.isArray(o.eq)?o.eq:[]
   const eq=slots.map(([d,list],i)=>list.includes(e[i])&&(own.includes(e[i])||e[i]===d)?e[i]:d);if(eq[5]===eq[6])eq[6]=eq[5]===46?45:46
   const r=plain(o.record);for(const k in r)if(k!=='claims'&&!Number.isFinite(r[k]))delete r[k]

@@ -67,7 +67,7 @@ const especiais=(()=>{
    buttons.push({x:u,y:v,w:137,h:100,fn:()=>{pick=id;note=''}})
   }
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?18:346,588,86,42,()=>{first=(first+j*6+18)%18;pick=first;note=''},white,22)
-  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
+  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>=11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
   fitName(note&&clock<until?note:locked?'O espaço extra é permanente. Especiais vendidos à parte.':'Acertos e rebotes aceleram a carga dos dois lados.',225,646,420,14,ice)
   const action=locked?'ABRIR DIREITA • '+price+' CR':blocked?'LIBERA NO ATO 2':slots[side]===pick?'EQUIPADO':slots[1-side]===pick?slots[side]<0?'EM USO NO OUTRO LADO':'TROCAR LADOS':ownedId(pick)?'EQUIPAR':'COMPRAR E EQUIPAR • '+items[pick][1]+' CR'
   button(action,26,663,398,54,buy,gold,17)
