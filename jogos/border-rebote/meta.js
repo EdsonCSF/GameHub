@@ -60,9 +60,9 @@ const meta=(()=>{
    for(let i=0;i<10;i++)rect(116+i*22,y+56,17,24,i<Math.round(p[key]*10)?ice:'#31465f',4)}
   slider('Música','music',110);slider('Efeitos','sfx',228)
   const flip=(name,on,y,fn)=>{rect(20,y,410,72,'#1a3049',14);label(name,130,y+37,17);button(on?'LIGADO':'DESLIGADO',250,y+11,166,50,()=>{fn();save()},on?gold:white,15)}
-  flip('Som geral',!mute,346,()=>{mute=!mute;mix.level()});flip('Vibração',p.vibe,430,()=>{p.vibe=!p.vibe;mix.buzz(40)});flip('Tremor de tela',p.shake,514,()=>p.shake=!p.shake)
-  label('Vibração funciona no Android, não no iPhone.',225,612,14,ice)
-  button('MENU',66,660,318,58,()=>state='home',gold)
+  flip('Som geral',!mute,346,()=>{mute=!mute;mix.level()});flip('Vibração',p.vibe,430,()=>{p.vibe=!p.vibe;mix.buzz(40)});flip('Tremor de tela',p.shake,514,()=>p.shake=!p.shake);flip('Cena do especial',p.scene,598,()=>p.scene=!p.scene)
+  label('Vibração funciona no Android, não no iPhone.',225,690,14,ice)
+  button('MENU',66,714,318,58,()=>state='home',gold)
  }
  // Upgrades apply to hulls, guns and shields.
  const canUpgrade=(tab,id)=>gain[tab]&&id!==51

@@ -2,17 +2,17 @@
 const especiais=(()=>{
  const items=[
  ['Canhão',0,100,'Muda com a arma equipada.'],
- ['Raio orbital',1200,114,'Três raios de 30 de dano atravessam a blindagem.'],
+ ['Raio orbital',1200,114,'Um satélite dispara 3 raios de 30 de dano.'],
  ['Regeneração',1350,120,'Recupera 5% dos PV máximos por segundo durante 7 s.'],
  ['Muralha',1500,130,'Bloqueia tiros e lasers em toda a largura por 5 s.'],
- ['Ataque aéreo',1600,120,'Dois caças lançam 8 bombas de 13 de dano.'],
- ['Artilharia',1300,108,'Dispara 3 obuses guiados de 32 de dano.'],
+ ['Ataque aéreo',1600,120,'Três caças lançam 8 bombas de 13 de dano.'],
+ ['Artilharia',1300,108,'Três obuses caem do céu: 32 de dano cada.'],
  ['Resgate',1650,125,'Drone cura 24% em 6 s e dispara 6 vezes por 9.'],
  ['Pulso nuclear',1850,138,'Limpa tiros e minas e causa 110 de dano.'],
  ['Estase',1550,118,'Congela tiros por 5 s e reduz o movimento rival.'],
  ['Granizo',1700,124,'Seis impactos de 16 e lentidão durante 5 s.'],
  ['Sentinelas',1950,132,'Duas torres disparam 14 vezes por 9 de dano.'],
- ['Singularidade',2350,143,'Absorve tiros por 4 s e explode por 100 a 180.'],
+ ['Singularidade',2350,143,'Buraco negro engole os tiros e causa 100 a 180.'],
  ['Fênix',2550,152,'Restaura 40% dos PV em 5 s e protege por 2 s.'],
  ['Cataclismo',2750,150,'Chuva de 9 meteoros de 20 de dano.'],
  ['Alta tensão',2450,136,'Quatro descargas de 35 dissipam tiros inimigos.'],
@@ -58,7 +58,7 @@ const especiais=(()=>{
   rect(14,260,422,104,'#203650',12);icon(pick,62,299,70)
   fitName(titleOf(pick),264,283,298,21,gold)
   fitName((pick>10?'ATO 2':pick?'ATO 1':'DO CANHÃO')+'   •   '+items[pick][2]+' DE CARGA',265,308,295,13,ice)
-  fitName(items[pick][3],225,346,399,15,white)
+  fitName(pick?items[pick][3]:cena.text('c'+atos.styles[gun()]),225,346,399,15,white)
   for(let j=0;j<6&&first+j<items.length;j++){
    const id=first+j,u=14+142*(j%3),v=374+106*Math.floor(j/3),on=slots.indexOf(id)
    rect(u,v,137,100,id===pick?gold:'#314861',10);rect(u+2,v+2,133,96,'#16283e',9)
@@ -67,7 +67,7 @@ const especiais=(()=>{
    buttons.push({x:u,y:v,w:137,h:100,fn:()=>{pick=id;note=''}})
   }
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?18:346,588,86,42,()=>{first=(first+j*6+18)%18;pick=first;note=''},white,22)
-  label(1+first/6+' / 3',225,608,16)
+  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.styles[gun()],titleOf(pick).toUpperCase(),pick?pick-1:100+atos.styles[gun()],pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
   fitName(note&&clock<until?note:locked?'O espaço extra é permanente. Especiais vendidos à parte.':'Acertos e rebotes aceleram a carga dos dois lados.',225,646,420,14,ice)
   const action=locked?'ABRIR DIREITA • '+price+' CR':blocked?'LIBERA NO ATO 2':slots[side]===pick?'EQUIPADO':slots[1-side]===pick?slots[side]<0?'EM USO NO OUTRO LADO':'TROCAR LADOS':ownedId(pick)?'EQUIPAR':'COMPRAR E EQUIPAR • '+items[pick][1]+' CR'
   button(action,26,663,398,54,buy,gold,17)
@@ -114,18 +114,21 @@ const especiais=(()=>{
   damage(d,k,k,true);impact(k%4,bx,146,125);shake=Math.max(shake,4)
   marks.push({k,u:bx,t:time});mix.play(k===5?'rail':'clang')
  }
+ const blow={1:90,4:104,5:96,7:110,9:96,11:100,13:180,14:140,15:210}
  const duration=[0,1.5,7,5,2.6,1.6,6,1,5,5,7,4,5,3.5,2,2.2,10]
  function use(j){
   const id=slots[j]
-  if(state!=='play'||warning>0||hp<=0||bh<=0||id==null||id<0||lock>time||pct(j)<1)return
+  if(state!=='play'||warning>0||hp<=0||bh<=0||id==null||id<0||lock>time||pct(j)<1||cena.on())return
   if([2,12].includes(id)&&hp>=max){juice.pop('PV CHEIOS',225,604,ice,14);return}
   lock=time+4;energy[j]=0
   if(!id){atos.fire();return}
   atos.countUse();record.supers=(record.supers||0)+1
-  juice.banner(titleOf(id).toUpperCase(),'',gold,1);juice.slowmo(.18,.32);mix.play('ultimate',id);mix.buzz(55)
-  active.push({id,start:time,end:time+duration[id],next:time+.15,n:0,count:3,cool:0,absorbed:0})
   if(id===3||id===7||id===15){clear();hazard.wave()}
-  if(id===8)iceTime=Math.max(iceTime,time+5)
+  // Direct damage happens inside the show. Lasting powers start when it ends.
+  cena.play('p'+id,titleOf(id).toUpperCase(),id-1,blow[id]||0,blow[id]?null:()=>{
+   active.push({id,start:time,end:time+duration[id],next:time+.15,n:0,count:3,cool:0,absorbed:0})
+   if(id===8)iceTime=Math.max(iceTime,time+5)
+  })
  }
  function tick(dt){
   budget=Math.min(5,budget+6*dt);gain(dt*1.45)

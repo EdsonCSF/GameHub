@@ -1,6 +1,6 @@
 // Border Rebote 0.17 • mixer, synthesized effects, looping music and vibration.
 const mix=(()=>{
- const prefs={music:.4,sfx:.9,vibe:true,shake:true}
+ const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
  const cache=new Map()
  function ready(){
@@ -43,6 +43,8 @@ const mix=(()=>{
  // Short non-musical cues. Stacked hazards of one type share a voice.
  const recent=new Map()
  const bank={
+  gather:()=>{duck(.3,3);tone(90,720,.85,'sawtooth',.13);tone(60,240,.85,'triangle',.5);hiss(.85,260,.34,0,'bandpass',6200);run([392,523,659,784,1047],.075,'chip',.13,.1)},
+  release:()=>{hiss(.4,5200,.55,0,'lowpass',240);tone(420,38,.5,'triangle',.8);tone(1200,200,.2,'thin',.16)},
   ultimate:id=>{
    duck(.42,.7)
    if([2,6,12].includes(id)){

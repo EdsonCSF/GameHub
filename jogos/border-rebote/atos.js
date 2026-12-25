@@ -40,20 +40,10 @@ const atos=(()=>{
  function big(d,art,size,speed=-620,dx=0,extra={}){shot(x+dx,600,0,speed,d,gold,true);Object.assign(shots.at(-1),{art,size,giant:true},extra)}
  function fire(){
   if(state!=='play'||warning>0||hp<=0)return
-  const w=gun(),s=styles[w],m=1.35*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
-  juice.banner(supers[s].toUpperCase(),'',gold,.9);juice.slowmo(.14,.3);mix.play('super',s);mix.buzz(45);shake=6;sprite&&events.push({r:[0,1,2,3,0,1,3,1,1,0,3,2][s],u:x,y:590,size:150,t:time})
-  if(s===0)big(44*m,12,74)
-  if(s===1)for(const i of [-1,1])big(22*m,5,46,-680,i*70)
-  if(s===2){embers=8;for(let i=0;i<13;i++)later(i*.06,()=>{shot(x+(Math.random()-.5)*30,615,0,-760,3*m,gold,true);shots.at(-1).flameArt=true});later(.8,()=>embers=8)}
-  if(s===3)for(let i=0;i<3;i++)later(i*.17,()=>beam(15*m))
-  if(s===4)for(let i=0;i<8;i++)later(i*.07,()=>shot(x+(i%2?24:-24),610,0,-640,5.6*m,gold,true))
-  if(s===5){let n=0;for(const p of shots)if(p.w>0&&!p.dead&&n<12){p.dead=true;n++;events.push({arc:true,t:time,u:x,y:620,x2:p.x,y2:p.y});burst(p.x,p.y,ice,6)}laser=0;events.push({arc:true,t:time,u:x,y:620,x2:bx,y2:146});damage((28+n*2)*m,5,5,true);impact(1,bx,146,150)}
-  if(s===6)big(12*m,0,84,-560,0,{onHit:()=>grind=2})
-  if(s===7){iceTime=Math.max(iceTime,time+2.2);big(32*m,1,70,-820)}
-  if(s===8)big(26*m,6,70,-600,0,{onHit:()=>{acid=12;armor=0}})
-  if(s===9)for(let i=-6;i<=6;i++){shot(x,620,i*46,-860,i?4.2*m:9*m,gold);shots.at(-1).kind=9;later(0,()=>{})}
-  if(s===10)beam(46*m)
-  if(s===11)for(const i of [-1,0,1])big(15*m,12,46,-700,i*40)
+  const w=gun(),s=styles[w],m=1.15*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
+  // Totals per ammunition family. The show in cena.js spends them blow by blow.
+  const total=[62,60,58,62,62,66,66,56,58,64,68,64][s]*m
+  cena.play('c'+s,supers[s].toUpperCase(),100+s,total)
  }
  function beam(d){events.push({beam:true,u:bx,t:time});damage(d,3,3,true);impact(3,bx,146,120);shake=7;mix.play('rail')}
  function tick(dt){

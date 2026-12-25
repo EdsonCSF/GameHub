@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.18.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.19.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,20 +16,21 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.18.0"></script>
-<script src="juice.js?v=0.18.0"></script>
-<script src="chief.js?v=0.18.0"></script>
-<script src="meta.js?v=0.18.0"></script>
-<script src="loot.js?v=0.18.0"></script>
-<script src="especiais.js?v=0.18.0"></script>
-<script src="atos.js?v=0.18.0"></script>
-<script src="hazard.js?v=0.18.0"></script>
-<script src="route.js?v=0.18.0"></script>
-<script src="tactics.js?v=0.18.0"></script>
-<script src="front.js?v=0.18.0"></script>
-<script src="supply.js?v=0.18.0"></script>
-<script src="defense.js?v=0.18.0"></script>
-<script src="destruction.js?v=0.18.0"></script>
+<script src="mix.js?v=0.19.0"></script>
+<script src="juice.js?v=0.19.0"></script>
+<script src="chief.js?v=0.19.0"></script>
+<script src="meta.js?v=0.19.0"></script>
+<script src="loot.js?v=0.19.0"></script>
+<script src="cena.js?v=0.19.0"></script>
+<script src="especiais.js?v=0.19.0"></script>
+<script src="atos.js?v=0.19.0"></script>
+<script src="hazard.js?v=0.19.0"></script>
+<script src="route.js?v=0.19.0"></script>
+<script src="tactics.js?v=0.19.0"></script>
+<script src="front.js?v=0.19.0"></script>
+<script src="supply.js?v=0.19.0"></script>
+<script src="defense.js?v=0.19.0"></script>
+<script src="destruction.js?v=0.19.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -58,7 +59,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.18.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.19.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -420,6 +421,7 @@ function icon(id,u,y,z){
  else atos.skillArt(atos.skillOf(id),u,y,z)
 }
 function shop(){
+ if(cena.theater())return
  rect(0,0,450,800,ink)
  label('OFICINA',104,42,26);creditPlate(269,16,162,45,false)
  ;[...categories,'Especiais'].forEach((n,i)=>button(n,12+i%4*107,80+Math.floor(i/4)*47,104,44,()=>chooseTab(i),i===tab?gold:ice,16))
@@ -613,12 +615,12 @@ function backdrop(idx){
  }else if(hangar.naturalWidth)g.drawImage(hangar,-4,1,458,804)
 }
 function crate(u,t,n=1){supply.crate(u,t,n)}
-function start(){front.reset();wreck.reset();supply.reset();plan();chief.reset();route.reset();loot.reset();hazard.reset();meta.calm();lastXP=lastLevelUps=0;warning=boss?3:elite||event>=0?2:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=Math.round(playerHP(eq[0])*(1+meta.support()/100));bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(has(1)?8:0)+(eq[0]===26?6:0);first=true;bonus=(has(0)?1.5:0)+(eq[2]===18?2:0);defense.reset();tactics.reset();juice.reset();atos.reset();especiais.reset();if(boss||elite)mix.play('alarm')}
+function start(){front.reset();wreck.reset();supply.reset();plan();chief.reset();route.reset();loot.reset();hazard.reset();meta.calm();lastXP=lastLevelUps=0;warning=boss?3:elite||event>=0?2:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=Math.round(playerHP(eq[0])*(1+meta.support()/100));bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(has(1)?8:0)+(eq[0]===26?6:0);first=true;bonus=(has(0)?1.5:0)+(eq[2]===18?2:0);defense.reset();tactics.reset();juice.reset();atos.reset();especiais.reset();cena.reset();if(boss||elite)mix.play('alarm')}
 function count(n){return build.filter(i=>i===n).length}
 function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
 function pulse(){if(cd>0)return;juice.raised();shield=(eq[0]===3?1:.65)+(has(11)?.25:0);cycle=cd=Math.max(2,5-count(1)*.45-(eq[2]===10))}
 function shot(u,y,v,w,d,c,seek=false){shots.push({x:u,y,v,w,d,c,seek})}
-function hurt(d,k=3){if(hit>0||shield>0||especiais.intercept())return;d=atos.taken(d);if(!d){hit=.25;return}if(hp>0)wreck.player(k);gotHit=true;const lost=defense.hurt(Math.max(0,d*route.fury()-barrier-(eq[0]===14?heal(2):0)-(has(15)?2:0)));hp-=lost;juice.hurt(lost);barrier=0;hit=.42;shake=6;burst(x,660,red,18);sound(120)}
+function hurt(d,k=3){if(cena.on()||hit>0||shield>0||especiais.intercept())return;d=atos.taken(d);if(!d){hit=.25;return}if(hp>0)wreck.player(k);gotHit=true;const lost=defense.hurt(Math.max(0,d*route.fury()-barrier-(eq[0]===14?heal(2):0)-(has(15)?2:0)));hp-=lost;juice.hurt(lost);barrier=0;hit=.42;shake=6;burst(x,660,red,18);sound(120)}
 function openBox(b){
  const t=b.t
  if([11,12,14,15,16,17,19].includes(t))record.rare++
@@ -729,7 +731,7 @@ shots=shots.filter(s=>!s.dead&&s.y>75&&s.y<730&&s.x>0&&s.x<450);boxes=boxes.filt
 if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';if(state==='won'){if(eq[4]===40)record.flames++;if(eq[4]===41)record.chemical++;record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;if(event>=0)record.events=(record.events||0)+1;if(elite)record.elites=(record.elites||0)+1;const again=stage<frontier;loot.settle();earned=Math.round(reward(zone,boss,(stage-1)%6)*(elite?1.6:1)*(again?.35:1));cash+=earned;meta.finish(again);finishXP(true,again);build=[];if(!again){frontier++;stage=frontier;pending=true}save()}else if(charge===0){charge=1;loot.settle();if(stage===frontier)lossRun++;finishXP(false);save()}mix.buzz(state==='won'?[60,50,120]:[180]);wreck.finish(state)}
 }
 function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
-function draw(){scene();route.doors()}
+function draw(){scene();cena.cover();route.doors()}
 function scene(){
 buttons=[]
 if(!leaving&&!ready()){loadingScreen();return}
@@ -772,7 +774,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.18.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.19.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -814,7 +816,7 @@ if(time<iceTime)label('ESTASE',225,269,17,ice,4);front.effects();if(time<frozen)
 for(let p of sparks){g.save();g.globalAlpha=1-(time-p.t)/.19;tile(kit,8+p.ammo,p.u,p.y+7,51);g.restore()}if(armor>time)label('BLINDADO',bx,216,14,gold,4)
 if(slow>time)label('GELO',x,604,15,ice,3)
 juice.sparks()
-defense.paint();chief.paint();hazard.draw();atos.paint();especiais.paint();wreck.front();tactics.paint();hazard.veil();juice.paint();juice.overlay();if(time<2)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0&&time<2.5)label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
+defense.paint();chief.paint();hazard.draw();atos.paint();especiais.paint();wreck.front();cena.paint();tactics.paint();hazard.veil();juice.paint();juice.overlay();if(time<2)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0&&time<2.5)label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
 loot.paint();versus();if(warning>0&&state==='play')boss?alertBoss():route.alert()
 if(state!=='play'){
 buttons=[];rect(0,0,450,800,'#091425cb');rect(16,130,418,545,ink,22)
@@ -843,5 +845,5 @@ onkeydown=e=>{if(editor.open)return;keys[e.key]=true;if(e.code==='Space'||e.code
 onkeyup=e=>keys[e.key]=false
 onblur=()=>{keys={};if(state==='play')state='paused'}
 let last=0
-function loop(t){let dt=Math.min(.06,(t-last)/1000);last=t;clock+=dt;wreck.tick(dt);mix.update();dt*=route.flow(dt)*juice.flow(dt);while(state==='play'&&ready()&&dt>0){step(Math.min(dt,.01));dt-=.01}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
+function loop(t){let dt=Math.min(.06,(t-last)/1000);last=t;clock+=dt;wreck.tick(dt);mix.update();dt*=route.flow(dt)*cena.flow(dt)*juice.flow(dt);while(state==='play'&&ready()&&dt>0){step(Math.min(dt,.01));dt-=.01}draw();requestAnimationFrame(loop)}requestAnimationFrame(loop)
 </script></html>
