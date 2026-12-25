@@ -14,16 +14,16 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.13.0",
+    "border": "v0.13.1",
     "enduro": "v3.5"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.13.0",
+      "version": "v0.13.1",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Rivais aprendem a antecipar movimentos, disputar caixas e reagir ao Rebote. Consulte o perfil na pausa."
+      "summary": "A IA evolui a cada 25 níveis do rival. Chefes ganham um grau extra e os inimigos iniciais reagem mais rápido."
     },
     {
       "game": "dungeon",
