@@ -15,9 +15,17 @@
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
     "border": "v0.13.1",
-    "enduro": "v3.5"
+    "enduro": "v3.5",
+    "ascensao": "v2.2.0"
   },
   "entries": [
+    {
+      "game": "ascensao",
+      "version": "v2.2.0",
+      "kind": "new",
+      "title": "Stellar Runner Ascensão Galáctica",
+      "summary": "Nova versão em teste: campanha espacial, hangar, evolução por peça e batalha."
+    },
     {
       "game": "border",
       "version": "v0.13.1",
@@ -45,13 +53,6 @@
       "kind": "update",
       "title": "Genesis Colony",
       "summary": "Novas eras, construções e indicador de população."
-    },
-    {
-      "game": "predio23",
-      "version": "v0.33.0",
-      "kind": "update",
-      "title": "Prédio 23",
-      "summary": "Controles, mochila e menus simplificados."
     }
   ]
 }
