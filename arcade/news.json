@@ -16,15 +16,15 @@
     "dungeon": "v3.1.0",
     "border": "v0.13.1",
     "enduro": "v3.5",
-    "ascensao": "v2.4.0"
+    "ascensao": "v2.5.0"
   },
   "entries": [
     {
       "game": "ascensao",
-      "version": "v2.4.0",
+      "version": "v2.5.0",
       "kind": "update",
       "title": "Stellar Runner Ascensão Galáctica",
-      "summary": "O mapa galáctico voltou. Enfrente chefes com partes destrutíveis, equipe drones autônomos e ganhe caixas nas fases e nas missões diárias."
+      "summary": "A campanha continua após a fase 60. Explore o mapa original, ataque com o Dash e escolha cartas ilustradas. Chefes combinam golpes a cada nova volta."
     },
     {
       "game": "border",
