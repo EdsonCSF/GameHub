@@ -1,0 +1,25 @@
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#010711;color:white;display:grid;place-items:center;height:100dvh;font:700 15px system-ui}
+main{width:min(100vw,56dvh);aspect-ratio:420/750;position:relative;overflow:hidden;container-type:inline-size;background:radial-gradient(at top,#133658,#020818 75%);box-shadow:0 0 70px #0f518044}
+canvas,section{width:100%;height:100%;position:absolute;inset:0}
+canvas,button{touch-action:none}
+section{overflow:auto;text-align:center;padding:3%;font-size:3.6cqw}
+section.flight{pointer-events:none;padding:0;overflow:hidden}
+button{cursor:pointer;color:white;text-transform:uppercase;font:bold italic 3.4cqw system-ui;background:linear-gradient(#21537b,#06162d 60%,#113657);border:1px solid #5edfff;border-radius:2cqw;box-shadow:inset 0 0 0 2px #031120,0 3px 0 #0007;min-height:11cqw;padding:2cqw;pointer-events:auto}
+button:active{filter:brightness(1.6)}
+.gold,.selected{background:linear-gradient(#fff290,#ffb41e 45%,#ee7a00);color:#201200;border-color:#ffe675}
+.gold{font-size:6cqw;width:100%;margin:2cqw 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1.4cqw;margin:2cqw 0}
+.row button{flex:1}
+.hero{width:106%;margin:0 -3%;display:block}
+.ship{height:21cqw;width:21cqw;margin:auto;background-size:300% 400%;animation:float 2s infinite alternate ease-in-out}
+@keyframes float{to{transform:translateY(-1.5cqw)}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw;margin:3cqw 0}
+.grid button{font-size:3cqw}
+h2{font:900 italic 6cqw system-ui;margin:3cqw;color:#ffbd47}
+small{color:#8ce9ff;font-size:3cqw}
+.full{width:100%;display:block}
+.controls{position:absolute;bottom:2%;left:2%;width:96%;display:flex;gap:1%}
+.controls button{width:24%;height:14cqw}
+.pause{position:absolute;top:1%;right:2%}
+.modal{background:#010817db;display:flex;flex-direction:column;justify-content:center;gap:2cqw}
