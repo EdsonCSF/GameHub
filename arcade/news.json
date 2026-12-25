@@ -14,11 +14,18 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.17.0",
+    "border": "v0.17.1",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
+    {
+      "game": "border",
+      "version": "v0.17.1",
+      "kind": "update",
+      "title": "Border Shooter Rebote",
+      "summary": "Nova arte para os 9 chefes do Ato 2, 18 elites, 8 pilotos e 13 arenas. Novos projéteis, animações e sons de habilidades e perigos."
+    },
     {
       "game": "border",
       "version": "v0.17.0",
