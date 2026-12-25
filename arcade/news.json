@@ -16,15 +16,15 @@
     "dungeon": "v3.1.0",
     "border": "v0.13.1",
     "enduro": "v3.5",
-    "ascensao": "v2.3.0"
+    "ascensao": "v2.4.0"
   },
   "entries": [
     {
       "game": "ascensao",
-      "version": "v2.3.0",
+      "version": "v2.4.0",
       "kind": "update",
       "title": "Stellar Runner Ascensão Galáctica",
-      "summary": "Os canhões aparecem na nave e recuam a cada disparo. A câmera acompanha a explosão dos chefes e os destroços antes do resultado."
+      "summary": "O mapa galáctico voltou. Enfrente chefes com partes destrutíveis, equipe drones autônomos e ganhe caixas nas fases e nas missões diárias."
     },
     {
       "game": "border",
