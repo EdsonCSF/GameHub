@@ -14,11 +14,18 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.21.0",
+    "border": "v0.22.0",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
+    {
+      "game": "border",
+      "version": "v0.22.0",
+      "kind": "update",
+      "title": "Border Shooter Rebote",
+      "summary": "Tridente disponível na Oficina, ícones e animações dos especiais do Ato 2 renovados e Templo egípcio na batalha contra Anúbis."
+    },
     {
       "game": "border",
       "version": "v0.21.0",
