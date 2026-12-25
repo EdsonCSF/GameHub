@@ -1,4 +1,4 @@
-import { bosses, missions, level, guns } from "./data.js?v=24";
+import { bosses, missions, level, guns } from "./data.js?v=25";
 export function instruments(c, m, art) {
   const b = m.boss,
     t = m.time;
@@ -9,7 +9,7 @@ export function instruments(c, m, art) {
   function text(s, x, y, sz = 12, col = "#e5f6ff") {
     c.fillStyle = col;
     c.font = "bold " + sz + "px Arial,sans-serif";
-    c.fillText(s, x, y);
+    c.fillText(s, x, y, x === 12 ? 45 : x === 61 ? 232 : 420 - x);
   }
   function gauge(x, y, w, h, f, col, steps = 0) {
     box(x - 1, y - 1, w + 2, h + 2, "#405974");
@@ -60,7 +60,17 @@ export function instruments(c, m, art) {
     b ? "#ff485b" : "#28dcfa",
     b ? 3 : 0,
   );
-  text("Abates " + m.kills + "    •    Série " + m.streak, 13, 53, 11);
+  text(
+    "Rival LV " +
+      m.lv +
+      "   •   Abates " +
+      m.kills +
+      "   •   Série " +
+      m.streak,
+    13,
+    53,
+    11,
+  );
   text(
     m.mode === 3 ? "Base " + m.base + "%" : "Coleta  +" + m.salvage,
     265,

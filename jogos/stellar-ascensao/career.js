@@ -1,5 +1,5 @@
-import { ships, pilots, guns, gear, rank, price } from "./data.js?v=24";
-import { sound } from "./audio.js?v=24";
+import { ships, pilots, guns, gear, rank, price } from "./data.js?v=25";
+import { sound } from "./audio.js?v=25";
 const classes = { ship: ships, pilot: pilots, gun: guns, ...gear };
 const grades = ["Comum", "Rara", "Épica", "Lendária"];
 const colors = ["#ccdcee", "#64caff", "#e696ff", "#ffc348"];
@@ -34,7 +34,7 @@ export function credit(p, m) {
   const output = ["Maestria " + ships[key] + " • " + Math.min(n, 30) + "/30"];
   if (!p.first[m.n]) {
     p.first[m.n] = true;
-    const grade = m.n === 60 ? 3 : m.mode === 5 ? 2 : m.mode === 2 ? 1 : 0;
+    const grade = m.n % 60 === 0 ? 3 : m.mode === 5 ? 2 : m.mode === 2 ? 1 : 0;
     p.cases[grade]++;
     output.push("Caixa " + grades[grade]);
   }

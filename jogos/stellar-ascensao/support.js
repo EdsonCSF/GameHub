@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=24";
-import { circle, line } from "./effects.js?v=24";
+import { sound } from "./audio.js?v=25";
+import { circle, line } from "./effects.js?v=25";
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function nearest(d, list) {
   let best = null;
@@ -89,59 +89,17 @@ export function support(m, dt) {
     m.shield = Math.min(m.capacity, m.shield + m.recharge * dt);
   }
 }
-export function shield(c, m) {
+export function shield(c, m, icons) {
   if (!m.shield) return;
   const i = m.p.shield,
-    col = ["#40eaff", "#00e4ae", "#ffbd47", "#cf84ff"][i];
-  const pulse = m.time - m.lastDamage < 0.28 || m.cool[2] > 11;
-  const r = 38 + Math.sin(m.time * 4) * 1.5;
+    pulse = m.time - m.lastDamage < 0.3 || m.cool[2] > 11;
+  const size = 99 + 3 * Math.sin(m.time * 4) + (pulse ? 7 : 0);
   c.save();
   c.translate(m.x, m.y);
-  c.lineWidth = pulse ? 3 : 1.5;
-  const g = c.createRadialGradient(0, 0, 16, 0, 0, r);
-  g.addColorStop(0, col + "00");
-  g.addColorStop(0.78, col + "27");
-  g.addColorStop(1, col + (pulse ? "ef" : "8a"));
-  circle(c, 0, 0, r, g, true);
-  if (i === 0) {
-    circle(c, 0, 0, r, col);
-    circle(c, 0, 0, r - 4, col + "88");
-  }
-  if (i === 1) {
-    c.save();
-    circle(c, 0, 0, r, col);
-    c.clip();
-    c.globalAlpha = pulse ? 0.76 : 0.34;
-    c.lineWidth = 1;
-    for (let a = -3; a <= 3; a++)
-      for (let b = -3; b <= 3; b++) {
-        c.beginPath();
-        for (let j = 0; j < 6; j++)
-          c.lineTo(
-            a * 15 + 10 * Math.cos((j * Math.PI) / 3),
-            b * 17.32 + (a % 2) * 8.66 + 10 * Math.sin((j * Math.PI) / 3),
-          );
-        c.closePath();
-        c.stroke();
-      }
-    c.restore();
-  }
-  if (i === 2)
-    for (let j = 0; j < 4; j++) {
-      c.beginPath();
-      const a = m.time + (j * Math.PI) / 2;
-      c.arc(0, 0, r, a, a + 1.14);
-      c.strokeStyle = col;
-      c.lineWidth = 4;
-      c.stroke();
-    }
-  if (i === 3) {
-    c.rotate(m.time * 0.43);
-    for (let j = 0; j < 6; j++) {
-      c.rotate(Math.PI / 3);
-      line(c, 41, 0, 20.5, 35.51, j % 2 ? col : "#98cbff");
-      line(c, 41, 0, -20.5, 35.51, col + "88", 1);
-    }
-  }
+  if (i !== 1) c.rotate(m.time * [0.17, 0, 1.3, 0.38][i]);
+  c.globalCompositeOperation = "screen";
+  c.globalAlpha = pulse ? 1 : 0.55 + (0.36 * m.shield) / m.capacity;
+  c.drawImage(icons, 144 * i, 0, 144, 144, -size / 2, -size / 2, size, size);
+  if (pulse) circle(c, 0, 0, size * 0.43, "#ffffffaa");
   c.restore();
 }

@@ -1,4 +1,5 @@
-import { mounted } from "./rig.js?v=24";
+import { sector } from "./campaign.js?v=25";
+import { mounted } from "./rig.js?v=25";
 import {
   rank,
   stats,
@@ -12,8 +13,8 @@ import {
   missions,
   bosses,
   level,
-} from "./data.js?v=24";
-import { regions } from "./encounters.js?v=24";
+} from "./data.js?v=25";
+import { regions } from "./encounters.js?v=25";
 export const lists = { ship: ships, gun: guns, pilot: pilots, ...gear };
 const titles = ["Naves", "Canhões", "Pilotos", "Escudos", "Drones", "Motores"];
 const types = Object.keys(lists);
@@ -63,38 +64,21 @@ const names = {
 };
 const btn = (id, txt, css = "") =>
   '<button data-id="' + id + '" class="' + css + '">' + txt + "</button>";
-function portrait(type, i) {
+function portrait(type, i, shipId = 0) {
   if (type === "drone")
     return (
       '<i class="tile bot" style="background-position:' +
       (i * 100) / 3 +
       '% center"></i>'
     );
-  if (type === "shield") {
-    const color = ["#40eaff", "#00e4ae", "#ffbd47", "#cf84ff"][i];
+  if (type === "shield")
     return (
-      '<i class="tile field"><svg viewBox="-50 -50 100 100" height="100%" stroke-width="3" stroke="' +
-      color +
-      '" fill="' +
-      color +
-      '26"><circle r="39"/>' +
-      [
-        "<circle r='32'/>",
-        Array.from(
-          { length: 7 },
-          (_, n) =>
-            "<path transform='rotate(" +
-            n * 60 +
-            ") translate(" +
-            (n ? 21 : 0) +
-            " 0)' d='M0 -12L10 -6V6L0 12L-10 6V-6Z'/>",
-        ).join(""),
-        "<circle r='34' stroke-width='8' stroke-dasharray='39 14.4'/>",
-        "<path d='M0 -45L39 -22V22L0 45L-39 22V-22ZM0 -45L0 45M-39 22L39 -22M-39 -22L39 22'/>",
-      ][i] +
-      "</svg></i>"
+      '<i class="tile field" style="background-position:' +
+      (i * 100) / 3 +
+      '% 0">' +
+      portrait("ship", shipId) +
+      "</i>"
     );
-  }
   const face = type === "pilot",
     ship = type === "ship",
     cols = ship ? 3 : 4,
@@ -137,7 +121,7 @@ function wallet(p) {
 export function lobby(p) {
   return (
     wallet(p) +
-    '<div class="stage"><div class="brand">STELLAR <em>RUNNER</em><small>ASCENSÃO GALÁCTICA</small></div>' +
+    '<div class="stage"><img class="wordmark" src="art/title.webp" alt="Stellar Runner • Ascensão Galáctica">' +
     mounted(p, portrait("ship", p.ship)) +
     '<div class="plate">' +
     ships[p.ship] +
@@ -158,7 +142,9 @@ export function lobby(p) {
       "Mapa galáctico • Fase " +
         p.stage +
         "<small>" +
-        regions[Math.floor((p.stage - 1) / 6)] +
+        regions[sector(p.stage).z] +
+        " • Rival LV " +
+        sector(p.stage).lv +
         "</small>",
       "gold",
     ) +
@@ -172,12 +158,16 @@ export function lobby(p) {
     btn("shop2", "Diárias") +
     '</div><div class="row">' +
     btn("training", "Treino") +
-    btn("infinite", "Infinito") +
+    btn("infinite", "Sobreviver") +
     btn("goals", "Medalhas") +
     btn("sound", p.muted ? "Som OFF" : "Som ON") +
     "</div>" +
-    btn("hub", "‹ Meleka Games", "hub") +
-    " <small>v2.4.0</small></div>"
+    btn(
+      "hub",
+      '<img src="../../arcade/slime.webp" alt="Voltar ao Meleka Games"> Meleka',
+      "hub",
+    ) +
+    " <small>v2.5.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;
@@ -235,7 +225,7 @@ export function workshop(p, type, i) {
     .map((name, j) =>
       btn(
         "item" + j,
-        portrait(type, j) +
+        portrait(type, j, p.ship) +
           "<b>" +
           name +
           "</b><small>" +
@@ -271,7 +261,7 @@ export function workshop(p, type, i) {
     tiles +
     "</div>" +
     '<div class="inspect"><div class="desc">' +
-    portrait(type, i) +
+    portrait(type, i, p.ship) +
     "<div>" +
     lists[type][i] +
     " · NV " +
@@ -301,67 +291,64 @@ export function workshop(p, type, i) {
   );
 }
 export function route(p, n) {
-  const z = Math.floor((n - 1) / 6);
-  const track = regions
-    .map((name, i) => {
-      const x = i % 2 === 0 ? 27 : 73,
-        y = 912 - i * 94;
-      const state = i === z ? "opened" : i * 6 >= p.stage ? "sealed" : "";
+  const { z, cycle, lv } = sector(n);
+  const points = [
+    [88, 702],
+    [562, 618],
+    [95, 549],
+    [571, 478],
+    [93, 412],
+    [579, 341],
+    [99, 271],
+    [571, 193],
+    [105, 125],
+    [570, 51],
+  ];
+  const track = points
+    .map(([x, y], i) => {
+      const id = i + cycle * 10;
       return (
-        '<button data-id="zone' +
-        i +
-        '" class="orbit ' +
-        state +
-        '" style="top:' +
-        y +
-        "px;left:" +
-        x +
-        '%"><i class="planet" style="background-position:' +
-        (i % 2) * 100 +
-        "% " +
-        Math.floor(i / 2) * 25 +
-        '%"></i><span>' +
-        String(i + 1).padStart(2, "0") +
-        " • " +
-        name +
-        "</span></button>"
+        '<button aria-label="' +
+        regions[i] +
+        '" data-id="zone' +
+        id +
+        '" class="pin ' +
+        (i === z ? "opened" : id * 6 >= p.stage ? "pending" : "cleared") +
+        '" style="left:' +
+        x / 6.6 +
+        "%;top:" +
+        y / 7.95 +
+        '%"></button>'
       );
     })
     .join("");
-  const path = regions
-    .slice(1)
-    .map(
-      (_, i) =>
-        "C " +
-        (i % 2 ? 73 : 27) +
-        " " +
-        (860 - i * 94) +
-        " " +
-        (i % 2 ? 27 : 73) +
-        " " +
-        (870 - i * 94) +
-        " " +
-        (i % 2 ? 27 : 73) +
-        " " +
-        (818 - i * 94),
-    )
-    .join(" ");
   return (
     '<div class="bar">' +
     btn("home", "‹ Menu") +
     "<b>MAPA GALÁCTICO</b>" +
     btn("build", "Hangar") +
-    '</div><div class="routes"><div class="stars"><svg viewBox="0 0 100 978" preserveAspectRatio="none"><path d="M27 912 ' +
-    path +
-    '" stroke="#ffc368" stroke-dasharray="6 5" fill="none" stroke-width="2.6" vector-effect="non-scaling-stroke"/></svg>' +
+    "</div>" +
+    (p.stage > 60
+      ? '<div class="cycles">' +
+        (cycle ? btn("prevCycle", "‹ Volta") : "<span></span>") +
+        "Volta " +
+        (cycle + 1) +
+        (p.stage > 60 * (cycle + 1)
+          ? btn("nextCycle", "Volta ›")
+          : "<span></span>") +
+        "</div>"
+      : "") +
+    '<div class="routes"><div class="originalMap">' +
     track +
     '</div></div><div class="depart"><b>' +
     regions[z] +
     '</b><small id="zone">' +
     bosses[z] +
+    " • Rival LV " +
+    lv +
     '</small><div class="stops">' +
     Array.from({ length: 6 }, (_, j) => {
-      const f = z * 6 + j + 1;
+      const f = cycle * 60 + z * 6 + j + 1;
       return btn(
         "go" + f,
         f +
@@ -381,7 +368,7 @@ export function assembly(p) {
   const slot = (t) =>
     btn(
       t,
-      portrait(t, p[t]) +
+      portrait(t, p[t], p.ship) +
         "<small>" +
         titles[types.indexOf(t)] +
         " · " +
@@ -411,7 +398,9 @@ export function assembly(p) {
     slot("pilot") +
     slot("drone") +
     "</div></div>" +
-    '<small>Maestria • Cada 3 vitórias com a nave dão +3% de dano, até 30 vitórias</small><div class="attributes">' +
+    "<small>LV " +
+    level(p) +
+    ' • Cada nível dá +3% de casco e +2% de dano.<br>Por volta completa • +15% de casco e +10% de dano.<br>Maestria • +3% de dano a cada 3 vitórias, até 30 vitórias.</small><div class="attributes">' +
     [
       ["Casco", s.hp, 340],
       ["Escudo", s.capacity, 245],

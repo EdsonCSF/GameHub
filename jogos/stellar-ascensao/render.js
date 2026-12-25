@@ -1,23 +1,30 @@
-import { environment, flagship, announcement } from "./theater.js?v=24";
-import { shield } from "./support.js?v=24";
-import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=24";
-import { hardpoints } from "./rig.js?v=24";
-import { instruments } from "./instruments.js?v=24";
-import { circle, line, hazards, projectiles } from "./effects.js?v=24";
-import { colors, bosses, missions } from "./data.js?v=24";
+import { sprite } from "./animation.js?v=25";
+import { environment, flagship, announcement } from "./theater.js?v=25";
+import { shield } from "./support.js?v=25";
+import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=25";
+import { hardpoints } from "./rig.js?v=25";
+import { instruments } from "./instruments.js?v=25";
+import { circle, line, hazards, projectiles } from "./effects.js?v=25";
+import { colors, bosses, missions } from "./data.js?v=25";
 const art = {};
 export async function preload() {
   await Promise.all(
-    ["s", "e", "b", "sectors", "drones", "faces", "cannons", "fire"].map(
-      async (id) => {
-        const img = (art[id] = new Image());
-        img.src =
-          "art/" +
-          ({ b: "boss", s: "flight", e: "hostile" }[id] || id) +
-          ".webp";
-        await img.decode();
-      },
-    ),
+    [
+      "s",
+      "e",
+      "b",
+      "sectors",
+      "drones",
+      "faces",
+      "cannons",
+      "fire",
+      "icons",
+    ].map(async (id) => {
+      const img = (art[id] = new Image());
+      img.src =
+        "art/" + ({ b: "boss", s: "flight", e: "hostile" }[id] || id) + ".webp";
+      await img.decode();
+    }),
   );
 }
 export function render(c, m) {
@@ -37,21 +44,8 @@ export function render(c, m) {
     c.fillText(s, x, y);
   }
   function ship(type, i, x, y, w) {
-    const big = type === "b",
-      cols = big ? 2 : 3,
-      a = big ? 360 : 160,
-      h = big ? 166 : 160;
-    c.drawImage(
-      art[type],
-      (i % cols) * a,
-      Math.floor(i / cols) * h,
-      a,
-      h,
-      x - w / 2,
-      y - (w * h) / a / 2,
-      w,
-      (w * h) / a,
-    );
+    const [src, u, v] = sprite(art, type, i, t);
+    c.drawImage(src, u, v, 160, 160, x - w / 2, y - w / 2, w, w);
   }
   rect(0, 0, 420, 750, "#03091c");
   c.drawImage(
@@ -124,6 +118,15 @@ export function render(c, m) {
   }
   c.globalAlpha = 1;
   wake(c, m, art);
+  if (m.rush) {
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    line(c, m.x, m.rush.y, m.x, m.y, "#33baff47", 34);
+    line(c, m.x, m.rush.y, m.x, m.y, "#95efff", 4);
+    for (const side of [-1, 1])
+      line(c, m.x, m.y - 48, m.x + side * 37, m.y + 12, "cyan", 4);
+    c.restore();
+  }
   if (
     !(m.end === "loss" && m.outro >= 0.37) &&
     !(m.end === "win" && m.outro > 0.25)
@@ -136,7 +139,7 @@ export function render(c, m) {
     ship("s", m.p.ship, 0, 0, 70);
     hardpoints(c, m, art.cannons);
     c.restore();
-    shield(c, m);
+    shield(c, m, art.icons);
     if (m.drone.link)
       line(
         c,
@@ -159,7 +162,7 @@ export function render(c, m) {
       32,
     );
   }
-  if (!m.outro) projectiles(c, m);
+  if (!m.outro) projectiles(c, m, art.icons);
   if (!m.outro) for (const f of m.fx) rect(f.x, f.y, f.t * 9, 3, f.color);
   impacts(c, m, art);
   destruction(c, m, art);

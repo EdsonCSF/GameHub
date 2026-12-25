@@ -21,6 +21,7 @@ export const cards = [
     "Fortaleza",
     "+45 de casco e blindagem",
     (m) => {
+      m.armor = Math.min(0.5, m.armor + 0.07);
       m.max += 45;
       m.hp += 45;
     },
@@ -54,7 +55,7 @@ export function reward(p, m) {
     if (m.hp >= m.max) p.perfect = true;
     if (n === 60) p.final = true;
     if (m.mode === 3 && m.base === 100) p.guardian = true;
-    p.stage = Math.min(60, Math.max(p.stage, n + 1));
+    p.stage = Math.max(p.stage, n + 1);
     p.stars ??= {};
     p.stars[n] = Math.max(
       p.stars[n] || 0,
@@ -69,7 +70,11 @@ export function reward(p, m) {
       p.medals.push(i);
     }
   });
-  const xp = won ? 105 + n * 6 + m.kills * 3 : Math.min(45, m.kills * 3);
+  const z = Math.floor((n - 1) / 6);
+  const base = m.mode === 5 ? 260 + z * 34 : 90 + z * 16 + m.mode * 8;
+  const xp = won
+    ? base + Math.min(m.kills, 30) * 2
+    : Math.min(Math.floor(base * 0.15), m.kills * 3);
   const cash =
     Math.floor(xp * (p.ship === 11 || p.drone === 2 ? 1.25 : 1)) +
     m.salvage +

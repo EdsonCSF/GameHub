@@ -77,11 +77,13 @@ export function stats(p) {
     d = p.drone,
     l = level(p) - 1;
   const bonus = (t) => rank(p, t) - 1;
+  const completed = Math.floor(((p.stage || 1) - 1) / 60);
   const hp = Math.round(
     ([110, 82, 192, 118, 145, 76, 98, 152, 135, 122, 96, 126][s] +
       (p.pilot === 1 ? 40 : 0) +
       [0, 0, 18, 0][m]) *
-      (1 + l * 0.032 + bonus("ship") * 0.115 + bonus("pilot") * 0.035),
+      (1 + bonus("ship") * 0.115 + bonus("pilot") * 0.035) *
+      (1 + 0.03 * l + 0.15 * completed),
   );
   const speed = Math.round(
     ([340, 475, 238, 370, 325, 515, 430, 275, 302, 388, 444, 355][s] +
@@ -94,11 +96,8 @@ export function stats(p) {
     ] /
     (1 + 0.025 * bonus("gun"));
   const damage =
-    (1 +
-      l * 0.026 +
-      p.power * 0.12 +
-      bonus("gun") * 0.125 +
-      bonus("pilot") * 0.042) *
+    (1 + p.power * 0.12 + bonus("gun") * 0.125 + bonus("pilot") * 0.042) *
+    (1 + 0.02 * l + 0.1 * completed) *
     (p.pilot === 6 ? 1.15 : 1) *
     [1, 0.91, 1.03, 1.18, 1.09, 1.08, 1.14, 1.39, 0.99, 1.23, 1.29, 1.32][s];
   const dps =

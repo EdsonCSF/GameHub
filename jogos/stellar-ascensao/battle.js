@@ -1,16 +1,17 @@
-import { support } from "./support.js?v=24";
-import { muzzle } from "./rig.js?v=24";
-import { colors } from "./data.js?v=24";
-import { command, squad } from "./encounters.js?v=24";
-import { sound } from "./audio.js?v=24";
-import { stats } from "./data.js?v=24";
+import { sector, charge } from "./campaign.js?v=25";
+import { support } from "./support.js?v=25";
+import { muzzle } from "./rig.js?v=25";
+import { colors } from "./data.js?v=25";
+import { command, squad } from "./encounters.js?v=25";
+import { sound } from "./audio.js?v=25";
+import { stats } from "./data.js?v=25";
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 export class Battle {
   constructor(p, n) {
     this.p = p;
     this.n = n;
-    this.z = Math.floor((n - 1) / 6);
+    Object.assign(this, sector(n));
     this.mode = (n - 1) % 6;
     Object.assign(this, stats(p));
     this.max = this.hp;
@@ -44,10 +45,10 @@ export class Battle {
     this.chain = [];
     this.streak = 0;
     this.best = 0;
-    this.duration = 24 + this.z + this.mode * 2;
+    this.duration = 24 + Math.min(20, this.zone) + this.mode * 2;
     if (this.mode === 5 || this.mode === 2) {
       const elite = this.mode === 2,
-        hp = (elite ? 480 : 1050) * (1 + 0.36 * this.z);
+        hp = Math.round((elite ? 880 : 1950) * this.strength);
       this.intro = 3;
       this.boss = {
         x: 210,
@@ -80,7 +81,13 @@ export class Battle {
       });
   }
   skill(i) {
-    if (this.intro > 0 || this.cool[i] > 0 || this.end) return;
+    if (
+      (this.rush && i === 0) ||
+      this.intro > 0 ||
+      this.cool[i] > 0 ||
+      this.end
+    )
+      return;
     sound(i === 0 ? 3 : i === 2 ? 6 : 1);
     this.rings.push({
       x: this.x,
@@ -90,22 +97,14 @@ export class Battle {
     });
     this.cool[i] = [this.dash, 14, 12, 18][i];
     if (i === 0) {
-      this.inv = 0.6;
+      this.inv = Math.max(this.inv, 0.76);
+      this.frozen = 0;
+      this.rush = { x: this.x, y: this.y, t: 0 };
+      this.target = { x: this.x, y: this.y };
       this.emitFx("dash", this.x, this.y);
-      this.x = clamp(
-        this.x +
-          (this.target.x === this.x
-            ? this.x > 210
-              ? -105
-              : 105
-            : Math.sign(this.target.x - this.x) * 105),
-        24,
-        396,
-      );
-      this.target.x = this.x;
     }
     if (i === 2)
-      this.shield = Math.min(this.capacity, this.shield + this.capacity * 0.7);
+      this.shield = Math.min(this.capacity, this.shield + this.capacity * 0.55);
     if (i === 1 || i === 3) {
       this.emitFx(i === 1 ? "blast" : "pulse", this.x, this.y);
       if (i === 3) this.overdrive = 3.5;
@@ -113,6 +112,7 @@ export class Battle {
       this.red = [];
       this.burst(this.x, this.y, i === 1 ? "orange" : "violet", 45);
       for (const e of this.enemies) {
+        if (e.y < 45) continue;
         e.hp -= 90;
         e.lastGun = this.lastGun;
       }
@@ -129,7 +129,9 @@ export class Battle {
     this.flash = 0.26;
     this.streak = 0;
     const before = this.shield;
-    this.shield -= (12 + this.z) * (1 - this.armor);
+    this.shield -=
+      Math.min(this.impact, (this.capacity + this.max) * 0.28) *
+      (1 - this.armor);
     if (before > 0 && this.shield <= 0) this.emitFx("break", this.x, this.y);
     if (this.shield < 0) {
       this.hp += this.shield;
@@ -178,7 +180,7 @@ export class Battle {
     this.time += dt;
     if (this.endless) {
       this.wave = Math.floor(this.time / 25);
-      this.z = this.wave % 10;
+      Object.assign(this, sector(1 + 6 * this.wave));
       this.mode = this.wave % 2 === 1 ? 4 : 0;
     }
     this.overdrive = Math.max(0, this.overdrive - dt);
@@ -190,35 +192,54 @@ export class Battle {
     this.hp = Math.min(this.max, this.hp + dt * (this.p.pilot === 5 ? 1.5 : 0));
     this.flash = Math.max(0, this.flash - dt);
     this.hits = this.hits.filter((h) => (h.t -= dt) > 0);
-    let dx = this.target.x - this.x,
-      dy = this.target.y - this.y,
-      k = Math.min(
-        1,
-        (dt * this.speed * (this.frozen > this.time ? 0.47 : 1)) /
-          (Math.hypot(dx, dy) || 1),
-      );
-    this.bank += (clamp(dx * 0.005, -0.29, 0.29) - this.bank) * dt * 10;
-    this.x += dx * k;
-    this.y += dy * k;
-    this.fire -= dt;
-    if (this.fire <= 0) this.shoot();
+    if (this.rush) charge(this, dt);
+    else {
+      let dx = this.target.x - this.x,
+        dy = this.target.y - this.y,
+        k = Math.min(
+          1,
+          (dt * this.speed * (this.frozen > this.time ? 0.47 : 1)) /
+            (Math.hypot(dx, dy) || 1),
+        );
+      this.bank += (clamp(dx * 0.005, -0.29, 0.29) - this.bank) * dt * 10;
+      this.x += dx * k;
+      this.y += dy * k;
+      this.fire -= dt;
+      if (this.fire <= 0) this.shoot();
+    }
     const b = this.boss,
       t = this.time,
       z = this.z;
     command(this, dt);
+    if (b && this.lv >= 5) {
+      b.lockTimer = (b.lockTimer ?? 4.6) - dt;
+      if (b.lockTimer <= 0) {
+        b.lockTimer = Math.max(3.5, 6 - this.ai * 0.6);
+        this.mark = { x: this.x, left: 1.2 };
+      }
+      if (this.mark) {
+        this.mark.left -= dt;
+        if (this.mark.left <= 0) {
+          if (Math.abs(this.x - this.mark.x) < 43) this.hurt();
+          this.mark = null;
+        }
+      }
+    }
     if (b) {
       b.x = 210 + Math.sin(t * (0.8 + z * 0.06)) * (b.size === 160 ? 116 : 50);
       b.y = 169 + Math.sin(t * 1.4) * 11;
       b.fire -= dt;
       if (b.fire <= 0) {
         const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
-        b.fire = 1.5 - phase * 0.22 - z * 0.035;
+        b.fire = (1.52 - phase * 0.21) / this.tempo;
         this.volley(
           b.x,
           b.y + 30,
           3 + phase * 2 + (z % 3),
-          Math.sin(t) * 0.43,
-          142 + z * 8,
+          this.cycle && phase > 0
+            ? Math.atan2(this.x - b.x, Math.max(80, this.y - b.y))
+            : Math.sin(t) * 0.43,
+          150 + Math.min(116, this.lv * 3),
         );
         b.wings.forEach((v, i) => {
           if (v > 0)
@@ -232,13 +253,15 @@ export class Battle {
         });
       }
     }
-    this.spawn -= dt;
+    this.spawn -= dt * this.tempo;
     if (this.spawn <= 0) {
       this.spawn = b
         ? 4
         : this.mode === 1
           ? 2.35
-          : (this.mode === 4 ? 1.12 : 1.48) - z * 0.044;
+          : this.mode === 4
+            ? 1.12
+            : 1.48;
       if (this.endless)
         this.spawn = Math.max(0.55, this.spawn / (1 + 0.07 * this.wave));
       let group = this.mode === 1 ? 3 : b ? 1 : this.mode === 4 ? 3 : 2;
@@ -249,16 +272,15 @@ export class Battle {
               : group === 2
                 ? 75 + i * 186 + Math.random() * 80
                 : 45 + Math.random() * 330,
-          id = Math.floor(Math.random() * Math.min(12, 3 + z + this.mode));
+          id = Math.floor(
+            Math.random() * Math.min(12, 3 + this.zone + this.mode),
+          );
         this.enemies.push({
           x,
           start: x,
           y: -30 - i * 22,
           id,
-          hp:
-            (id === 4 ? 45 : 17) *
-            (1 + z * 0.17) *
-            (1 + 0.16 * (this.wave || 0)),
+          hp: (id === 4 ? 53 : 21) * this.strength,
           fire: 1.4 + i * 0.3,
         });
       }
@@ -269,17 +291,22 @@ export class Battle {
       e.y += dt * (e.id === 3 ? 175 : 73 + z * 4) * (e.slow > t ? 0.45 : 1);
       e.x = clamp(e.start + Math.sin(e.y * 0.014) * 35, 22, 398);
       e.fire -= dt;
-      if (e.fire <= 0 && e.y < this.y) {
-        e.fire = 2.95;
+      if (e.fire <= 0 && e.y > 60 && e.y < this.y) {
+        e.fire = 2.85 / this.tempo;
         this.volley(
           e.x,
           e.y,
-          e.id === 2 ? 3 : 1,
-          Math.atan2(this.x - e.x, this.y - e.y),
-          e.id === 7 ? 285 : 146 + z * 6,
+          e.id === 2 ? 3 : this.ai >= 2 && e.id % 3 === 0 ? 2 : 1,
+          Math.atan2(
+            this.x -
+              e.x +
+              (clamp(this.target.x - this.x, -52, 52) * this.ai) / 6,
+            this.y - e.y,
+          ),
+          e.id === 7 ? 285 : 146 + Math.min(116, this.lv * 3),
         );
       }
-      if (near(this, e, 26)) {
+      if (e.hp > 0 && !this.rush && near(this, e, 26)) {
         this.hurt();
         e.hp = 0;
         e.crashed = true;
@@ -306,7 +333,7 @@ export class Battle {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       for (const e of this.enemies) {
-        if (e.hp <= 0 || s.hit.has(e) || !near(s, e, 24)) continue;
+        if (e.y < 57 || e.hp <= 0 || s.hit.has(e) || !near(s, e, 24)) continue;
         s.hit.add(e);
         this.hit(e, s.d * (e.guard > t ? 0.3 : 1));
         e.hp -= s.d * (e.guard > t ? 0.3 : 1);
@@ -364,8 +391,12 @@ export class Battle {
           this.kills++;
           this.streak++;
           this.best = Math.max(this.best, this.streak);
-          if (this.kills % 3 === 0)
-            this.loot.push({ x: e.x, y: e.y, heal: this.kills % 9 === 0 });
+          if (this.kills % 4 === 0)
+            this.loot.push({
+              x: e.x,
+              y: e.y,
+              item: [0, 0, 2, 1, 0, 3][(this.kills / 4) % 6],
+            });
         }
         this.emitFx("kill", e.x, e.y, e.lastGun ?? 9, e.id);
         sound(1, 1.45);
@@ -410,7 +441,14 @@ export class Battle {
         near(o, this, 31) ||
         (this.p.drone === 2 && near(o, this.drone, 26))
       ) {
-        if (o.heal) this.hp = Math.min(this.max, this.hp + 28);
+        if (o.item === 1 || o.heal)
+          this.hp = Math.min(this.max, this.hp + Math.ceil(this.max * 0.12));
+        else if (o.item === 2)
+          this.shield = Math.min(
+            this.capacity,
+            this.shield + this.capacity * 0.16,
+          );
+        else if (o.item === 3) this.cool[1] = Math.max(0, this.cool[1] - 5);
         else this.salvage += 22;
         this.burst(o.x, o.y, "gold");
         return false;

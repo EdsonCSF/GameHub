@@ -46,7 +46,14 @@ export function mounted(p, html) {
         '%"></span>',
     )
     .join("");
-  return html.replace("</i>", jets + guns + "</i>");
+  return html.replace(
+    "</i>",
+    jets +
+      guns +
+      '<span class="halo" style="background-position:' +
+      (p.shield * 100) / 3 +
+      '% 0"></span></i>',
+  );
 }
 export function muzzle(m, side) {
   const [x, y, , , s] = mounts[m.p.ship];

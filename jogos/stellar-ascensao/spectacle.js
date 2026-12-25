@@ -1,6 +1,6 @@
-import { colors } from "./data.js?v=24";
-import { mounts, burn, muzzle } from "./rig.js?v=24";
-import { line, circle } from "./effects.js?v=24";
+import { colors } from "./data.js?v=25";
+import { mounts, burn, muzzle } from "./rig.js?v=25";
+import { line, circle } from "./effects.js?v=25";
 
 function glow(c, x, y, r, tint) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);

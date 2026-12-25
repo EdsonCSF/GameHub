@@ -1,11 +1,12 @@
-import { market, record, credit, day } from "./career.js?v=24";
-import { rank, price, improveCost } from "./data.js?v=24";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=24";
+import { upgradeSave, sector } from "./campaign.js?v=25";
+import { market, record, credit, day } from "./career.js?v=25";
+import { rank, price, improveCost } from "./data.js?v=25";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=25";
 let selection = 0;
-import { audio, sound } from "./audio.js?v=24";
-import { cards, goals, reward } from "./upgrades.js?v=24";
-import { regions, attacks } from "./encounters.js?v=24";
-import { bosses } from "./data.js?v=24";
+import { audio, sound } from "./audio.js?v=25";
+import { cards, goals, reward } from "./upgrades.js?v=25";
+import { regions, attacks } from "./encounters.js?v=25";
+import { bosses } from "./data.js?v=25";
 import {
   gear,
   ships,
@@ -17,9 +18,9 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=24";
-import { Battle } from "./battle.js?v=24";
-import { render, preload } from "./render.js?v=24";
+} from "./data.js?v=25";
+import { Battle } from "./battle.js?v=25";
+import { render, preload } from "./render.js?v=25";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -42,6 +43,7 @@ try {
 } catch {
   saved = false;
 }
+upgradeSave(p);
 function save() {
   try {
     localStorage.setItem(key, JSON.stringify(p));
@@ -68,6 +70,15 @@ const balance = () =>
   "</span>" +
   (!saved ? "Sem salvamento" : "") +
   "</div>";
+function badge(i) {
+  return (
+    '<i style="background-position:' +
+    ((i % 4) * 100) / 3 +
+    "% " +
+    (Math.floor(i / 4) * 100) / 3 +
+    '%"></i>'
+  );
+}
 function home() {
   day(p);
   practice = false;
@@ -129,7 +140,7 @@ function pause() {
   if (!active || game.end) return;
   active = false;
   screen(
-    "<h2>Pausa</h2>Arraste para pilotar. Disparo automático.<br>Teclado WASD ou setas e teclas 1–4." +
+    "<h2>Pausa</h2>Arraste para pilotar. Tiro automático. Dash ataca à frente e volta sem sofrer dano.<br>Teclado WASD ou setas e teclas 1–4." +
       button("resume", "Continuar", "gold") +
       back,
     "modal",
@@ -163,6 +174,7 @@ function finish() {
         back,
       "modal",
     );
+  const firstCycle = won && chosen % 60 === 0 && chosen === p.stage;
   const oldLV = level(p),
     oldStats = stats(p);
   const { xp, cash, medals } = reward(p, game);
@@ -183,8 +195,8 @@ function finish() {
   screen(
     "<h2>" +
       (won
-        ? chosen === 60
-          ? "Galáxia salva"
+        ? firstCycle
+          ? "Volta concluída<small>+15% de casco e +10% de dano base</small>"
           : "Missão cumprida"
         : game.base <= 0
           ? "Base destruída"
@@ -209,8 +221,8 @@ function finish() {
       gains +
       balance() +
       button(
-        won && chosen < 60 ? "next" : "start",
-        won && chosen < 60 ? "Próxima fase" : "Tentar de novo",
+        won ? "next" : "start",
+        won ? "Próxima fase" : "Tentar de novo",
         "gold",
       ) +
       button("build", "Hangar") +
@@ -237,7 +249,7 @@ panel.onclick = (e) => {
   if (a === "infinite") {
     return screen(
       back +
-        "<h2>Modo infinito</h2><p>O setor muda a cada 25 segundos. Sobreviva e bata seu recorde.</p>" +
+        "<h2>Sobrevivência</h2><p>O setor muda a cada 25 segundos. Sobreviva e bata seu recorde.</p>" +
         button("survive", "Decolar", "gold") +
         "<h2>Top 5 local</h2>" +
         (p.records
@@ -288,6 +300,11 @@ panel.onclick = (e) => {
           )
           .join(""),
     );
+  if (a === "prevCycle" || a === "nextCycle") {
+    const cycle = sector(chosen).cycle + (a === "prevCycle" ? -1 : 1);
+    chosen = Math.min(p.stage, Math.max(1, 60 * cycle + 60));
+    return map();
+  }
   if (a.startsWith("zone")) {
     const z = +a.slice(4);
     if (z * 6 + 1 > p.stage) {
@@ -300,7 +317,7 @@ panel.onclick = (e) => {
   }
   if (a.startsWith("boss")) {
     practice = true;
-    chosen = (+a.slice(4) + 1) * 6;
+    chosen = sector(p.stage).cycle * 60 + (+a.slice(4) + 1) * 6;
     audio(!p.muted);
     game = new Battle(p, chosen);
     return resume();
@@ -485,7 +502,13 @@ function frame(now) {
           .map((id, i) =>
             button(
               "card" + i,
-              cards[id][0] + "<br><small>" + cards[id][1] + "</small>",
+              badge([7, 14, 8, 4, 11, 5, 6, 9][id]) +
+                "<span>" +
+                cards[id][0] +
+                "<small>" +
+                cards[id][1] +
+                "</small></span>",
+              "upgrade",
             ),
           )
           .join(""),

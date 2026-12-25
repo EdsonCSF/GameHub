@@ -1,6 +1,7 @@
-import { bosses } from "./data.js?v=24";
-import { attacks } from "./encounters.js?v=24";
-import { line, circle } from "./effects.js?v=24";
+import { sprite } from "./animation.js?v=25";
+import { bosses } from "./data.js?v=25";
+import { attacks } from "./encounters.js?v=25";
+import { line, circle } from "./effects.js?v=25";
 const palette = [
   "#42ddff",
   "#ff983b",
@@ -103,14 +104,13 @@ export function flagship(c, m, art) {
     w = b.size,
     h = (w * 166) / 360,
     col = palette[z];
-  const srcX = (z % 2) * 360,
-    srcY = Math.floor(z / 2) * 166;
+  const [sheet, srcX, srcY] = sprite(art, "b", z, t);
   c.save();
   c.translate(b.x, b.y);
   const border = [0.2, 0.21, 0.17, 0.24, 0.21, 0.17, 0.21, 0.23, 0.22, 0.2][z];
   function slice(a, f) {
     c.drawImage(
-      art.b,
+      sheet,
       srcX + 360 * a,
       srcY,
       360 * f,
@@ -228,21 +228,23 @@ export function announcement(c, m, art) {
     "#ff9854",
   );
   line(c, 47, 140, 373, 140, "#fe7943");
-  c.drawImage(
-    art.b,
-    (z % 2) * 360,
-    Math.floor(z / 2) * 166,
-    360,
-    166,
-    30,
-    169,
-    360,
-    166,
-  );
+  c.drawImage(...sprite(art, "b", z, 3 - m.intro), 360, 166, 30, 169, 360, 166);
   title(bosses[z].toUpperCase(), 380, 23, "white");
-  title(m.mode === 5 ? attacks[z] : "Destrua as laterais", 412, 17, "#9ee7ff");
+  title(
+    m.mode === 5
+      ? attacks[z] + (m.cycle ? " + ataque combinado" : "")
+      : "Destrua as laterais",
+    412,
+    17,
+    "#9ee7ff",
+  );
   title(Math.ceil(m.intro), 521, 74, "#ffca52");
   line(c, 100, 552, 100 + (220 * m.intro) / 3, 552, "#ffac40", 4);
-  title("Prepare a nave", 595, 16, "#deefff");
+  title(
+    "Rival LV " + m.lv + "   •   Volta " + (m.cycle + 1),
+    595,
+    16,
+    "#deefff",
+  );
   c.restore();
 }

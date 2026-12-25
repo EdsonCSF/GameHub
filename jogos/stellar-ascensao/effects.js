@@ -1,5 +1,5 @@
-import { attacks } from "./encounters.js?v=24";
-import { colors } from "./data.js?v=24";
+import { attacks } from "./encounters.js?v=25";
+import { colors } from "./data.js?v=25";
 export function circle(c, x, y, r, color, solid = false) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -21,6 +21,16 @@ export function line(c, x, y, a, b, color, width = 2) {
   c.lineWidth = 1;
 }
 export function hazards(c, m) {
+  if (m.mark) {
+    const x = m.mark.x;
+    c.fillStyle = "#ff541d35";
+    c.fillRect(x - 43, 235, 86, 385);
+    for (const side of [-1, 1])
+      line(c, x + side * 43, 235, x + side * 43, 620, "#ff9149");
+    circle(c, x, m.y, 8 + 26 * m.mark.left, "#ffbf60");
+    line(c, x - 12, m.y, x + 12, m.y, "#ffb025", 2);
+    line(c, x, m.y - 12, x, m.y + 12, "#ffb025", 2);
+  }
   const e = m.event;
   if (!e) return;
   const warn = e.age < 0;
@@ -49,13 +59,13 @@ export function hazards(c, m) {
   c.font = "bold 15px system-ui";
   c.textAlign = "center";
   c.fillText(
-    attacks[m.z] + "  " + (warn ? Math.ceil(-e.age * 10) / 10 + " s" : "⚠"),
+    attacks[e.kind] + "  " + (warn ? Math.ceil(-e.age * 10) / 10 + " s" : "⚠"),
     210,
     78,
   );
   c.textAlign = "left";
 }
-export function projectiles(c, m) {
+export function projectiles(c, m, icons) {
   c.save();
   c.globalCompositeOperation = "lighter";
   for (const s of [...m.shots, ...m.red]) {
@@ -115,8 +125,8 @@ export function projectiles(c, m) {
   for (const l of m.chain) line(c, l.x, l.y, l.a, l.b, "#aeffff", 4);
   for (const r of m.rings) circle(c, r.x, r.y, r.t * r.r * 2, "#ffc46a");
   for (const o of m.loot) {
-    circle(c, o.x, o.y, 11, o.heal ? "#156" : "#c78012", true);
-    c.fillStyle = "white";
-    c.fillText(o.heal ? "+" : "$", o.x - 4, o.y + 5);
+    const n = o.item || 0,
+      d = 29 + Math.sin(m.time * 6) * 2;
+    c.drawImage(icons, n * 144, 432, 144, 144, o.x - d / 2, o.y - d / 2, d, d);
   }
 }
