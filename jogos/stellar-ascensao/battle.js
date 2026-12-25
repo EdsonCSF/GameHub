@@ -1,161 +1,353 @@
-import {command,squad} from './encounters.js'
-import {sound} from './audio.js'
-import {stats} from './data.js'
-const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
-const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r
-export class Battle{
- constructor(p,n){
-  this.p=p;this.n=n;this.z=Math.floor((n-1)/6);this.mode=(n-1)%6
-  Object.assign(this,stats(p))
-  this.max=this.hp;this.x=210;this.y=550;this.target={x:210,y:550}
-  this.shield=p.ship===8?85:50;if(p.shield===1)this.shield=100;this.base=100;this.time=this.spawn=this.fire=this.kills=this.inv=this.extra=0
-  this.cool=[0,0,0,0];this.enemies=[];this.shots=[];this.red=[];this.fx=[]
-  this.loot=[];this.salvage=0;this.rings=[];this.chain=[];this.streak=0;this.best=0
-  this.duration=24+this.z+this.mode*2
-  if(this.mode===5||this.mode===2){
-   const elite=this.mode===2,hp=(elite?480:1050)*(1+.36*this.z)
-   this.boss={x:210,y:130,hp,max:hp,fire:1,wings:[hp*.13,hp*.13],size:elite?160:310}
-  }
- }
- burst(x,y,color,count=12){
-  for(let i=0;i<count;i++)this.fx.push({x,y,color,vx:Math.random()*300-150,vy:Math.random()*300-150,t:.15+Math.random()*.5})
- }
- skill(i){
-  if(this.cool[i]>0||this.end)return
-  sound(i===0?3:i===2?2:1);this.rings.push({x:this.x,y:this.y,t:0,r:i===0?65:i===2?95:550})
-  this.cool[i]=[this.p.pilot===0?3:this.p.motor===2?3.5:5,14,12,18][i]
-  if(i===0){this.inv=.6;this.x=clamp(this.x+(this.target.x===this.x?(this.x>210?-105:105):Math.sign(this.target.x-this.x)*105),24,396);this.target.x=this.x}
-  if(i===2)this.shield=Math.min(100,this.shield+55)
-  if(i===1||i===3){
-   this.red=[];this.burst(this.x,this.y,i===1?'orange':'violet',45)
-   for(const e of this.enemies)e.hp-=90
-   if(this.boss)this.boss.hp-=this.damage*(i===1?65:this.p.pilot===2?165:100)
-  }
- }
- hurt(){
-  if(this.inv>0)return
-  this.inv=this.p.pilot===4?1.55:.85
-  sound(2);this.streak=0;this.shield-=(15+this.z)*(this.p.shield===3?.65:1)
-  if(this.shield<0){this.hp+=this.shield;this.shield=0}
-  this.burst(this.x,this.y,'cyan')
- }
- volley(x,y,count,angle,speed){
-  for(let i=0;i<count;i++){
-   let a=angle+(i-(count-1)/2)*.27
-   this.red.push({x,y,vx:Math.sin(a)*speed,vy:Math.cos(a)*speed})
-  }
- }
- shoot(){
-  const g=this.p.gun,delay=[.17,.07,.28,.52,.48,.24,.22,.33,.58,.39,.63,.24][g]
-  sound(0,.76+g*.065);this.fire+=delay
-  let count=(g===9?5:g===0||g===4?2:1)+this.extra
-  for(let i=0;i<count;i++){
-   let k=i-(count-1)/2
-   this.shots.push({x:this.x+16*k,y:this.y-18,vx:k*(g===9?64:10),vy:g===3?-360:-610,g,d:delay*47*this.damage/(count-this.extra*.7),hit:new Set()})
-  }
-  if(this.p.drone===3||this.p.pilot===3||this.p.pilot===7)this.shots.push({x:this.x-28,y:this.y,vx:0,vy:-500,g:4,d:delay*9,hit:new Set()})
- }
- tick(dt){
-  if(this.end)return
-  this.time+=dt;this.inv-=dt;this.cool=this.cool.map(v=>Math.max(0,v-dt))
-  if(this.p.pilot===5||this.p.drone===1)this.hp=Math.min(this.max,this.hp+dt*1.2)
-  let dx=this.target.x-this.x,dy=this.target.y-this.y,k=Math.min(1,dt*this.speed*(this.frozen>this.time?.47:1)/(Math.hypot(dx,dy)||1))
-  this.x+=dx*k;this.y+=dy*k
-  this.fire-=dt;if(this.fire<=0)this.shoot()
-  const b=this.boss,t=this.time,z=this.z
-  command(this,dt)
-  if(b){
-   b.x=210+Math.sin(t*(.8+z*.06))*(b.size===160?116:50)
-   b.y=136+Math.sin(t*1.4)*18
-   b.fire-=dt
-   if(b.fire<=0){
-    const phase=b.hp<b.max*.35?2:b.hp<b.max*.7?1:0
-    b.fire=1.5-phase*.22-z*.035
-    this.volley(b.x,b.y+30,3+phase*2+z%3,Math.sin(t)*.43,142+z*8)
-    b.wings.forEach((v,i)=>{if(v>0)this.volley(b.x+(i-.5)*b.size*.5,b.y+18,2,(.5-i)*.45,177+z*5)})
-   }
-  }
-  this.spawn-=dt
-  if(this.spawn<=0){
-   this.spawn=b?5:this.mode===1?2.8:(this.mode===4?.85:1.35)-z*.041
-   let group=this.mode===1?3:1
-   for(let i=0;i<group;i++){
-    let x=group===3?100+i*110:45+Math.random()*330,id=Math.floor(Math.random()*Math.min(12,3+z+this.mode))
-    this.enemies.push({x,start:x,y:-30-i*22,id,hp:(id===4?45:17)*(1+z*.17),fire:1.4+i*.2})
-   }
-  }
-  for(const e of this.enemies){
-   e.limit??=e.hp;squad(this,e,dt)
-   e.y+=dt*(e.id===3?175:73+z*4)*(e.slow>t?.45:1)
-   e.x=clamp(e.start+Math.sin(e.y*.014)*35,22,398)
-   e.fire-=dt
-   if(e.fire<=0&&e.y<this.y){
-    e.fire=2.25;this.volley(e.x,e.y,e.id===2?3:1,Math.atan2(this.x-e.x,this.y-e.y),e.id===7?285:146+z*6)
-   }
-   if(near(this,e,26)){this.hurt();e.hp=0;e.crashed=true}
-   if(e.y>653&&this.mode===3&&e.hp>0)this.base-=10
-  }
-  this.shots=this.shots.filter(s=>{
-   if(s.g===4){
-    const target=this.enemies.find(e=>e.y<s.y)||b
-    if(target)s.vx=clamp((target.x-s.x)*6,-350,350)
-   }
-   if(s.g===11&&s.y<50)s.vy=490
-   if(s.g===11&&s.vy>0)s.vx=(this.x-s.x)*4
-   if(s.g===3)for(const o of this.enemies)if(near(o,s,145))o.start+=(s.x-o.start)*dt*6
-   s.x+=s.vx*dt;s.y+=s.vy*dt
-   for(const e of this.enemies){
-    if(e.hp<=0||s.hit.has(e)||!near(s,e,24))continue
-    s.hit.add(e);e.hp-=s.d*(e.guard>t?.3:1);this.burst(s.x,s.y,'cyan',3)
-    if(s.g===6)e.slow=t+2
-    if(s.g===2){e.fire+=1.4;e.guard=0}
-    if(s.g===8)this.rings.push({x:e.x,y:e.y,t:0,r:115})
-    if([5,8].includes(s.g))for(const o of this.enemies)if(o!==e&&near(o,e,s.g===5?185:115)){
-     o.hp-=s.d*.7
-     if(s.g===5)this.chain.push({x:e.x,y:e.y,a:o.x,b:o.y,t:.18})
+import { command, squad } from "./encounters.js";
+import { sound } from "./audio.js";
+import { stats } from "./data.js?v=22";
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
+export class Battle {
+  constructor(p, n) {
+    this.p = p;
+    this.n = n;
+    this.z = Math.floor((n - 1) / 6);
+    this.mode = (n - 1) % 6;
+    Object.assign(this, stats(p));
+    this.max = this.hp;
+    this.x = 210;
+    this.y = 550;
+    this.target = { x: 210, y: 550 };
+    this.shield = this.capacity;
+    this.hits = [];
+    this.flash = 0;
+    this.base = 100;
+    this.time = this.spawn = this.fire = this.kills = this.inv = this.extra = 0;
+    this.cool = [0, 0, 0, 0];
+    this.enemies = [];
+    this.shots = [];
+    this.red = [];
+    this.fx = [];
+    this.loot = [];
+    this.salvage = 0;
+    this.rings = [];
+    this.chain = [];
+    this.streak = 0;
+    this.best = 0;
+    this.duration = 24 + this.z + this.mode * 2;
+    if (this.mode === 5 || this.mode === 2) {
+      const elite = this.mode === 2,
+        hp = (elite ? 480 : 1050) * (1 + 0.36 * this.z);
+      this.boss = {
+        x: 210,
+        y: 130,
+        hp,
+        max: hp,
+        fire: 1,
+        wings: [hp * 0.13, hp * 0.13],
+        size: elite ? 160 : 310,
+      };
     }
-    if(![7,10,11].includes(s.g))return false
-   }
-   if(b&&Math.abs(s.y-b.y)<b.size*.17){
-    let offset=(s.x-b.x)/b.size,i=offset>0?1:0
-    if(Math.abs(offset)<.15||Math.abs(offset)<.47&&b.wings[i]>0){
-     if(Math.abs(offset)>.15){
-      b.wings[i]-=s.d
-      if(b.wings[i]<=0){this.burst(s.x,s.y,'orange',36);b.hp-=b.max*.08}
-     }
-     b.hp-=s.d;this.burst(s.x,s.y,'#ffc559',4);return false
+  }
+  hit(o, d) {
+    if (d < 6 && this.hits.length > 2) return;
+    this.hits.push({ x: o.x, y: o.y, value: Math.round(d), t: 0.42 });
+  }
+  burst(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++)
+      this.fx.push({
+        x,
+        y,
+        color,
+        vx: Math.random() * 300 - 150,
+        vy: Math.random() * 300 - 150,
+        t: 0.15 + Math.random() * 0.5,
+      });
+  }
+  skill(i) {
+    if (this.cool[i] > 0 || this.end) return;
+    sound(i === 0 ? 3 : i === 2 ? 2 : 1);
+    this.rings.push({
+      x: this.x,
+      y: this.y,
+      t: 0,
+      r: i === 0 ? 65 : i === 2 ? 95 : 550,
+    });
+    this.cool[i] = [this.dash, 14, 12, 18][i];
+    if (i === 0) {
+      this.inv = 0.6;
+      this.x = clamp(
+        this.x +
+          (this.target.x === this.x
+            ? this.x > 210
+              ? -105
+              : 105
+            : Math.sign(this.target.x - this.x) * 105),
+        24,
+        396,
+      );
+      this.target.x = this.x;
     }
-   }
-   return s.y>0&&s.y<650
-  })
-  this.enemies=this.enemies.filter(e=>{
-   if(e.hp<=0){if(!e.crashed){
-     this.kills++;this.streak++;this.best=Math.max(this.best,this.streak)
-     if(this.kills%3===0)this.loot.push({x:e.x,y:e.y,heal:this.kills%9===0})
+    if (i === 2)
+      this.shield = Math.min(this.capacity, this.shield + this.capacity * 0.7);
+    if (i === 1 || i === 3) {
+      this.red = [];
+      this.burst(this.x, this.y, i === 1 ? "orange" : "violet", 45);
+      for (const e of this.enemies) e.hp -= 90;
+      if (this.boss)
+        this.boss.hp -=
+          this.damage * (i === 1 ? 65 : this.p.pilot === 2 ? 165 : 100);
     }
-    sound(1,1.45);this.burst(e.x,e.y,'orange')}
-   return e.hp>0&&e.y<=653
-  })
-  if(this.p.drone===0&&this.red.length&&Math.floor(t*60)%180===0)this.red.shift()
-  this.red=this.red.filter(r=>{
-   r.x+=dt*r.vx;r.y+=dt*r.vy
-   if(near(r,this,r.rock?25:15)){if(this.p.shield===2&&this.shield>0&&b)b.hp-=18;this.hurt();return false}
-   return r.y<670&&r.x>0&&r.x<420
-  })
-  this.loot=this.loot.filter(o=>{
-   o.y+=dt*95
-   if(near(o,this,this.p.drone===2?220:90)){o.x+=(this.x-o.x)*dt*7;o.y+=(this.y-o.y)*dt*8}
-   if(near(o,this,31)){
-    if(o.heal)this.hp=Math.min(this.max,this.hp+28)
-    else this.salvage+=22
-    this.burst(o.x,o.y,'gold');return false
-   }
-   return o.y<650
-  })
-  this.rings=this.rings.filter(o=>(o.t+=dt)<.55)
-  this.chain=this.chain.filter(o=>(o.t-=dt)>0)
-  this.fx=this.fx.filter(f=>{f.x+=f.vx*dt;f.y+=f.vy*dt;return (f.t-=dt)>0})
-  if(this.hp<=0||this.base<=0)this.end='loss'
-  else if(b?b.hp<=0:t>=this.duration)this.end='win'
- }
+  }
+  hurt() {
+    if (this.inv > 0) return;
+    this.inv = this.p.pilot === 4 ? 1.55 : 0.85;
+    sound(2);
+    this.flash = 0.26;
+    this.streak = 0;
+    this.shield -= (12 + this.z) * (1 - this.armor);
+    if (this.shield < 0) {
+      this.hp += this.shield;
+      this.shield = 0;
+    }
+    this.burst(this.x, this.y, "cyan");
+  }
+  volley(x, y, count, angle, speed) {
+    for (let i = 0; i < count; i++) {
+      let a = angle + (i - (count - 1) / 2) * 0.27;
+      this.red.push({ x, y, vx: Math.sin(a) * speed, vy: Math.cos(a) * speed });
+    }
+  }
+  shoot() {
+    const g = this.p.gun,
+      delay = this.delay;
+    sound(0, 0.76 + g * 0.065);
+    this.fire += delay;
+    let count = (g === 9 ? 5 : g === 0 || g === 4 ? 2 : 1) + this.extra;
+    for (let i = 0; i < count; i++) {
+      let k = i - (count - 1) / 2;
+      this.shots.push({
+        x: this.x + 16 * k,
+        y: this.y - 18,
+        vx: k * (g === 9 ? 64 : 10),
+        vy: g === 3 ? -360 : -610,
+        g,
+        d: (delay * this.dps) / (count - this.extra * 0.7),
+        hit: new Set(),
+      });
+    }
+    if (this.droneDps > 0)
+      this.shots.push({
+        x: this.x + (this.x > 350 ? -46 : 46),
+        y: this.y,
+        vx: 0,
+        vy: -500,
+        g: 4,
+        d: delay * this.droneDps,
+        hit: new Set(),
+      });
+  }
+  tick(dt) {
+    if (this.end) return;
+    this.time += dt;
+    this.inv -= dt;
+    this.cool = this.cool.map((v) => Math.max(0, v - dt));
+    this.hp = Math.min(this.max, this.hp + dt * this.regen);
+    this.flash = Math.max(0, this.flash - dt);
+    this.hits = this.hits.filter((h) => (h.t -= dt) > 0);
+    let dx = this.target.x - this.x,
+      dy = this.target.y - this.y,
+      k = Math.min(
+        1,
+        (dt * this.speed * (this.frozen > this.time ? 0.47 : 1)) /
+          (Math.hypot(dx, dy) || 1),
+      );
+    this.x += dx * k;
+    this.y += dy * k;
+    this.fire -= dt;
+    if (this.fire <= 0) this.shoot();
+    const b = this.boss,
+      t = this.time,
+      z = this.z;
+    command(this, dt);
+    if (b) {
+      b.x = 210 + Math.sin(t * (0.8 + z * 0.06)) * (b.size === 160 ? 116 : 50);
+      b.y = 136 + Math.sin(t * 1.4) * 18;
+      b.fire -= dt;
+      if (b.fire <= 0) {
+        const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
+        b.fire = 1.5 - phase * 0.22 - z * 0.035;
+        this.volley(
+          b.x,
+          b.y + 30,
+          3 + phase * 2 + (z % 3),
+          Math.sin(t) * 0.43,
+          142 + z * 8,
+        );
+        b.wings.forEach((v, i) => {
+          if (v > 0)
+            this.volley(
+              b.x + (i - 0.5) * b.size * 0.5,
+              b.y + 18,
+              2,
+              (0.5 - i) * 0.45,
+              177 + z * 5,
+            );
+        });
+      }
+    }
+    this.spawn -= dt;
+    if (this.spawn <= 0) {
+      this.spawn = b
+        ? 4
+        : this.mode === 1
+          ? 2.35
+          : (this.mode === 4 ? 1.12 : 1.48) - z * 0.044;
+      let group = this.mode === 1 ? 3 : b ? 1 : this.mode === 4 ? 3 : 2;
+      for (let i = 0; i < group; i++) {
+        let x =
+            group === 3
+              ? 100 + i * 110
+              : group === 2
+                ? 75 + i * 186 + Math.random() * 80
+                : 45 + Math.random() * 330,
+          id = Math.floor(Math.random() * Math.min(12, 3 + z + this.mode));
+        this.enemies.push({
+          x,
+          start: x,
+          y: -30 - i * 22,
+          id,
+          hp: (id === 4 ? 45 : 17) * (1 + z * 0.17),
+          fire: 1.4 + i * 0.3,
+        });
+      }
+    }
+    for (const e of this.enemies) {
+      e.limit ??= e.hp;
+      squad(this, e, dt);
+      e.y += dt * (e.id === 3 ? 175 : 73 + z * 4) * (e.slow > t ? 0.45 : 1);
+      e.x = clamp(e.start + Math.sin(e.y * 0.014) * 35, 22, 398);
+      e.fire -= dt;
+      if (e.fire <= 0 && e.y < this.y) {
+        e.fire = 2.95;
+        this.volley(
+          e.x,
+          e.y,
+          e.id === 2 ? 3 : 1,
+          Math.atan2(this.x - e.x, this.y - e.y),
+          e.id === 7 ? 285 : 146 + z * 6,
+        );
+      }
+      if (near(this, e, 26)) {
+        this.hurt();
+        e.hp = 0;
+        e.crashed = true;
+      }
+      if (e.y > 653 && this.mode === 3 && e.hp > 0) this.base -= 10;
+    }
+    this.shots = this.shots.filter((s) => {
+      if (s.g === 4) {
+        const target = this.enemies.find((e) => e.y < s.y) || b;
+        if (target) s.vx = clamp((target.x - s.x) * 6, -350, 350);
+      }
+      if (s.g === 11 && s.y < 50) s.vy = 490;
+      if (s.g === 11 && s.vy > 0) s.vx = (this.x - s.x) * 4;
+      if (s.g === 3)
+        for (const o of this.enemies)
+          if (near(o, s, 145)) o.start += (s.x - o.start) * dt * 6;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      for (const e of this.enemies) {
+        if (e.hp <= 0 || s.hit.has(e) || !near(s, e, 24)) continue;
+        s.hit.add(e);
+        this.hit(e, s.d * (e.guard > t ? 0.3 : 1));
+        e.hp -= s.d * (e.guard > t ? 0.3 : 1);
+        this.burst(s.x, s.y, "cyan", 3);
+        if (s.g === 6) e.slow = t + 2;
+        if (s.g === 2) {
+          e.fire += 1.4;
+          e.guard = 0;
+        }
+        if (s.g === 8) this.rings.push({ x: e.x, y: e.y, t: 0, r: 115 });
+        if ([5, 8].includes(s.g))
+          for (const o of this.enemies)
+            if (o !== e && near(o, e, s.g === 5 ? 185 : 115)) {
+              o.hp -= s.d * 0.7;
+              if (s.g === 5)
+                this.chain.push({ x: e.x, y: e.y, a: o.x, b: o.y, t: 0.18 });
+            }
+        if (![7, 10, 11].includes(s.g)) return false;
+      }
+      if (b && Math.abs(s.y - b.y) < b.size * 0.17) {
+        let offset = (s.x - b.x) / b.size,
+          i = offset > 0 ? 1 : 0;
+        if (
+          Math.abs(offset) < 0.15 ||
+          (Math.abs(offset) < 0.47 && b.wings[i] > 0)
+        ) {
+          if (Math.abs(offset) > 0.15) {
+            b.wings[i] -= s.d;
+            if (b.wings[i] <= 0) {
+              this.burst(s.x, s.y, "orange", 36);
+              b.hp -= b.max * 0.08;
+            }
+          }
+          this.hit(s, s.d);
+          b.hp -= s.d;
+          this.burst(s.x, s.y, "#ffc559", 4);
+          return false;
+        }
+      }
+      return s.y > 0 && s.y < 650;
+    });
+    this.enemies = this.enemies.filter((e) => {
+      if (e.hp <= 0) {
+        if (!e.crashed) {
+          this.kills++;
+          this.streak++;
+          this.best = Math.max(this.best, this.streak);
+          if (this.kills % 3 === 0)
+            this.loot.push({ x: e.x, y: e.y, heal: this.kills % 9 === 0 });
+        }
+        sound(1, 1.45);
+        this.burst(e.x, e.y, "orange");
+      }
+      return e.hp > 0 && e.y <= 653;
+    });
+    if (
+      this.p.drone === 0 &&
+      this.red.length &&
+      Math.floor(t * 60) % (190 - 10 * this.droneLevel) === 0
+    )
+      this.red.shift();
+    this.red = this.red.filter((r) => {
+      r.x += dt * r.vx;
+      r.y += dt * r.vy;
+      if (near(r, this, r.rock ? 25 : 15)) {
+        if (this.p.shield === 2 && this.shield > 0 && b) b.hp -= 18;
+        this.hurt();
+        return false;
+      }
+      return r.y < 670 && r.x > 0 && r.x < 420;
+    });
+    this.loot = this.loot.filter((o) => {
+      o.y += dt * 95;
+      if (near(o, this, this.magnet)) {
+        o.x += (this.x - o.x) * dt * 7;
+        o.y += (this.y - o.y) * dt * 8;
+      }
+      if (near(o, this, 31)) {
+        if (o.heal) this.hp = Math.min(this.max, this.hp + 28);
+        else this.salvage += 22;
+        this.burst(o.x, o.y, "gold");
+        return false;
+      }
+      return o.y < 650;
+    });
+    this.rings = this.rings.filter((o) => (o.t += dt) < 0.55);
+    this.chain = this.chain.filter((o) => (o.t -= dt) > 0);
+    this.fx = this.fx.filter((f) => {
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      return (f.t -= dt) > 0;
+    });
+    if (this.hp <= 0 || this.base <= 0) this.end = "loss";
+    else if (b ? b.hp <= 0 : t >= this.duration) this.end = "win";
+  }
 }
