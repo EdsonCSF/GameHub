@@ -1,6 +1,6 @@
-import { colors } from "./data.js?v=26";
-import { mounts, burn, muzzle } from "./rig.js?v=26";
-import { line, circle } from "./effects.js?v=26";
+import { colors } from "./data.js?v=27";
+import { mounts, burn, muzzle } from "./rig.js?v=27";
+import { line, circle } from "./effects.js?v=27";
 
 function glow(c, x, y, r, tint) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -30,7 +30,7 @@ function fire(c, img, x, y, width, age) {
 }
 function fragments(c, art, type, id, x, y, size, t) {
   if (t < 0 || t > 1.6) return;
-  const boss = type === "b",
+  const boss = type === "b" || type === "rivals",
     cols = boss ? 2 : 3,
     w = boss ? 360 : 160,
     h = boss ? 166 : 160;
@@ -228,7 +228,7 @@ export function destruction(c, m, art) {
   fragments(
     c,
     art,
-    won ? "b" : "s",
+    won ? (m.bossId >= 10 ? "rivals" : "b") : "s",
     won ? m.z : m.p.ship,
     x,
     y,

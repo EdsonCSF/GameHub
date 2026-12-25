@@ -1,8 +1,17 @@
-import { portrait } from "./panels.js?v=26";
-import { ships, pilots, guns, gear, rank, price } from "./data.js?v=26";
-import { sound } from "./audio.js?v=26";
+import { portrait } from "./panels.js?v=27";
+import {
+  grades,
+  rarity,
+  ships,
+  pilots,
+  guns,
+  gear,
+  rank,
+  price,
+} from "./data.js?v=27";
+import { sound } from "./audio.js?v=27";
 const classes = { ship: ships, pilot: pilots, gun: guns, ...gear };
-const grades = ["Comum", "Rara", "Épica", "Lendária"];
+
 const colors = ["#ccdcee", "#64caff", "#e696ff", "#ffc348"];
 const tasks = [
   ["Abata 20 inimigos", 20],
@@ -37,9 +46,9 @@ export function credit(p, m) {
     ...drops,
     "Maestria " + ships[key] + " • " + Math.min(n, 30) + "/30",
   ];
-  if (!p.first[m.n]) {
+  if (m.mode === 5 && !p.first[m.n]) {
     p.first[m.n] = true;
-    const grade = m.n % 60 === 0 ? 3 : m.mode === 5 ? 2 : m.mode === 2 ? 1 : 0;
+    const grade = m.n % 60 === 0 ? 3 : m.n % 18 === 0 ? 2 : 1;
     p.cases[grade]++;
     output.push("Caixa " + grades[grade]);
   }
@@ -50,8 +59,8 @@ export function claim(p, i) {
   if (!tasks[i] || p.daily.taken.includes(i) || p.daily.counts[i] < tasks[i][1])
     return false;
   p.daily.taken.push(i);
-  p.cases[i]++;
-  if (p.daily.taken.length === 3) p.cases[3]++;
+  p.cash += [40, 75, 110][i];
+  if (p.daily.taken.length === 3) p.cases[1]++;
   return true;
 }
 export function openCase(p, i) {
@@ -59,32 +68,26 @@ export function openCase(p, i) {
   if (!p.cases[i]) return;
   p.cases[i]--;
   p.opened = (p.opened || 0) + 1;
-  const coins = [90, 195, 390, 720][i];
-  p.cash += coins;
-  const possible = catalog.filter(
-    (o) =>
-      o.i &&
-      !p.owned.includes(o.id) &&
-      price(o.type, o.i) <= [240, 560, 1050, Infinity][i],
-  );
-  const pick = possible[Math.floor(Math.random() * possible.length)];
-  if (pick) {
-    p.owned.push(pick.id);
-    return { part: pick, coins, label: "Item desbloqueado" };
-  }
-  const upgrades = catalog.filter(
-    (o) => p.owned.includes(o.id) && rank(p, o.type, o.i) < 8,
-  );
-  const item = upgrades[Math.floor(Math.random() * upgrades.length)];
-  if (item) {
-    p.ranks ??= {};
-    p.ranks[item.id] = rank(p, item.type, item.i) + 1;
-    return { part: item, coins, label: "Melhoria • NV " + p.ranks[item.id] };
+  const pool = catalog.filter((o) => rarity(o.type, o.i) === i);
+  const part = pool[Math.floor(Math.random() * pool.length)];
+  let coins = [35, 80, 160, 320][i],
+    label = "Item desbloqueado";
+  if (!p.owned.includes(part.id)) p.owned.push(part.id);
+  else {
+    const n = rank(p, part.type, part.i);
+    if (n < 8) {
+      p.ranks ??= {};
+      p.ranks[part.id] = n + 1;
+      label = "Repetido • NV " + n + " → " + (n + 1);
+    } else {
+      coins *= 3;
+      label = "NV 8 • Repetido convertido em moedas";
+    }
   }
   p.cash += coins;
-  return { coins: coins * 2, label: "Toda a coleção no máximo" };
+  return { part, label, coins };
 }
-const prices = [350, 740, 1520, 2900];
+const prices = [580, 1550, 3450, 6900];
 const types = {
   ship: "Nave",
   pilot: "Piloto",
@@ -186,6 +189,8 @@ export function storePage(p, tab, message = "") {
             o.name +
             "</b><small>" +
             types[o.type] +
+            " • " +
+            grades[rarity(o.type, o.i)] +
             "</small>" +
             button(
               "deal" + id,
@@ -213,7 +218,7 @@ export function storePage(p, tab, message = "") {
       button("build", "Abrir hangar", "gold");
   } else if (tab === 1) {
     body =
-      '<small>Após 4 s de combate, pegue a caixa com a nave ou o drone Coletor. Ganhe também na primeira vitória e nas diárias. O treino não dá prêmios.</small><div class="duo">' +
+      '<small>Cada caixa sorteia 1 dos 14 itens da sua raridade, todos com a mesma chance. Repetido sobe 1 nível. No NV 8, rende o triplo de moedas.</small><div class="duo">' +
       grades
         .map((g, i) =>
           button(
@@ -232,15 +237,31 @@ export function storePage(p, tab, message = "") {
           ),
         )
         .join("") +
-      "</div>";
+      "</div><details><summary>Como ganhar • Itens por raridade</summary><p>Após 8 s e 3 abates ou contra um chefe, há 18% de chance de uma caixa por missão. Sobrevivência faz novo sorteio a cada 45 s. Pegue com a nave ou o Coletor. Treino sem prêmios.</p><p>Caixas em voo • 75% comuns, 20% raras, 4,5% épicas e 0,5% lendárias. Primeira vitória contra chefe de setor dá rara, múltiplos de 18 dão épica e cada volta completa dá lendária.</p>" +
+      grades
+        .map(
+          (g, i) =>
+            '<p><b style="color:' +
+            colors[i] +
+            '">' +
+            g +
+            "</b><br>" +
+            catalog
+              .filter((o) => rarity(o.type, o.i) === i)
+              .map((o) => o.name)
+              .join(" • ") +
+            "</p>",
+        )
+        .join("") +
+      "</details>";
   } else {
     body =
-      "<h2>Missões diárias</h2><small>Renovação à meia-noite do dispositivo. Complete as três para receber uma caixa lendária.</small>" +
+      "<h2>Missões diárias</h2><small>Renovação à meia-noite do dispositivo. Resgate as três para receber uma caixa rara.</small>" +
       tasks
         .map(
           ([text, total], i) =>
             '<div class="offer">' +
-            chest(i) +
+            '<i class="coin" style="width:13cqw"></i>' +
             '<div><progress max="' +
             total +
             '" value="' +
@@ -252,8 +273,8 @@ export function storePage(p, tab, message = "") {
             " / " +
             total +
             " • " +
-            grades[i] +
-            "</small></div>" +
+            [40, 75, 110][i] +
+            " moedas</small></div>" +
             button(
               "claim" + i,
               p.daily.taken.includes(i)
@@ -308,7 +329,11 @@ export function market(p, a) {
     return storePage(
       p,
       2,
-      claim(p, +a.slice(5)) ? "Recompensa enviada para Caixas" : "",
+      claim(p, +a.slice(5))
+        ? p.daily.taken.length === 3
+          ? "Moedas e caixa rara recebidas"
+          : "Moedas recebidas"
+        : "",
     );
 }
 export function record(p, m) {

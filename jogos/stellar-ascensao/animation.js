@@ -2,7 +2,7 @@
 // weapon hardpoints stationary. Move outer fins and light the energy cells.
 const strips = new Map();
 export function sprite(art, type, id, time) {
-  const boss = type === "b",
+  const boss = type === "b" || type === "rivals",
     enemy = type === "e",
     w = boss ? 360 : 160,
     h = boss ? 166 : 160,

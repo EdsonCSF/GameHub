@@ -1,12 +1,12 @@
-import { upgradeSave, sector } from "./campaign.js?v=26";
-import { medalsPage, market, record, credit, day } from "./career.js?v=26";
-import { rank, price, improveCost } from "./data.js?v=26";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=26";
+import { upgradeSave, sector } from "./campaign.js?v=27";
+import { medalsPage, market, record, credit, day } from "./career.js?v=27";
+import { rank, price, improveCost } from "./data.js?v=27";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=27";
 let selection = 0;
-import { audio, sound, quiet, score } from "./audio.js?v=26";
-import { cards, goals, reward } from "./upgrades.js?v=26";
-import { regions, attacks } from "./encounters.js?v=26";
-import { bosses } from "./data.js?v=26";
+import { audio, sound, quiet, score } from "./audio.js?v=27";
+import { cards, goals, reward } from "./upgrades.js?v=27";
+import { regions, attacks } from "./encounters.js?v=27";
+import { bosses } from "./data.js?v=27";
 import {
   gear,
   ships,
@@ -18,9 +18,9 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=26";
-import { Battle } from "./battle.js?v=26";
-import { render, preload } from "./render.js?v=26";
+} from "./data.js?v=27";
+import { Battle } from "./battle.js?v=27";
+import { render, preload } from "./render.js?v=27";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -29,6 +29,7 @@ if (ctx.setTransform) {
   canvas.height = 1125;
   ctx.setTransform(1.5, 0, 0, 1.5, 0, 0);
 }
+let trainingId = 0;
 let practice = false,
   options = [];
 let p = initial(),
@@ -96,10 +97,12 @@ function training() {
         .map((name, i) =>
           button(
             "boss" + i,
-            '<div class="boss" style="background-position:' +
+            '<div class="boss ' +
+              (i >= 10 ? "challenger" : "") +
+              '" style="background-position:' +
               (i % 2) * 100 +
               "% " +
-              Math.floor(i / 2) * 25 +
+              Math.floor((i % 10) / 2) * 25 +
               '%"></div>' +
               name +
               "<br><small>" +
@@ -172,7 +175,7 @@ function finish() {
       "<h2>Treino • " +
         (won ? "Vitória" : "Derrota") +
         "</h2>" +
-        bosses[game.z] +
+        bosses[game.bossId] +
         " • " +
         Math.floor(game.time) +
         " s" +
@@ -308,9 +311,11 @@ panel.onclick = (e) => {
   }
   if (a.startsWith("boss")) {
     practice = true;
-    chosen = sector(p.stage).cycle * 60 + (+a.slice(4) + 1) * 6;
+    trainingId = +a.slice(4);
+    chosen = sector(p.stage).cycle * 60 + ((trainingId % 10) + 1) * 6;
     audio(!p.muted);
     game = new Battle(p, chosen);
+    if (practice) game.bossId = trainingId;
     return resume();
   }
   if (a === "hub") {
@@ -378,6 +383,7 @@ panel.onclick = (e) => {
   if (a === "next" || a === "start") {
     audio(!p.muted);
     game = new Battle(p, chosen);
+    if (practice) game.bossId = trainingId;
     return resume();
   }
   if (a === "pause") return pause();

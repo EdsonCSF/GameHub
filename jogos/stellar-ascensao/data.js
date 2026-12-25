@@ -18,7 +18,7 @@ export const skills = [
   "Drone auxiliar",
 ];
 export const bosses =
-  "Leviatã Orbital|Colosso de Ferro|Espectro Rubro|Devorador|Imperatriz Glacial|Hélios|Rainha da Colmeia|Ômega-9|Singularidade|Imperador do Vazio".split(
+  "Leviatã Orbital|Colosso de Ferro|Espectro Rubro|Devorador|Imperatriz Glacial|Hélios|Rainha da Colmeia|Ômega-9|Singularidade|Imperador do Vazio|Tubarão Azul|Britador|Morcego Carmesim|Espectro de Marfim|Raia Boreal|Serafim Solar|Besouro Ônix|Caranguejo de Aço|Louva-Deus Astral|Monarca Sombrio".split(
     "|",
   );
 export const missions = [
@@ -59,12 +59,45 @@ export const initial = () => ({
 });
 export const level = (p) => 1 + Math.floor(Math.sqrt(p.xp / 60));
 export const gear = {
-  shield: ["Bolha", "Colmeia", "Refletor", "Prisma"],
-  drone: ["Sentinela", "Médico", "Coletor", "Artilheiro"],
-  motor: ["Turbo", "Duplo", "Iônico", "Fusão"],
+  shield: [
+    "Bolha",
+    "Colmeia",
+    "Refletor",
+    "Prisma",
+    "Brasa",
+    "Geada",
+    "Égide",
+    "Vórtice",
+  ],
+  drone: [
+    "Sentinela",
+    "Médico",
+    "Coletor",
+    "Artilheiro",
+    "Condutor",
+    "Sitiador",
+    "Lâmina",
+    "Custódio",
+  ],
+  motor: [
+    "Turbo",
+    "Duplo",
+    "Iônico",
+    "Fusão",
+    "Nitro",
+    "Polar",
+    "Dobra",
+    "Aurora",
+  ],
 };
+export const grades = ["Comum", "Rara", "Épica", "Lendária"];
+export const rarity = (type, i) =>
+  Math.floor(i / (type === "ship" || type === "gun" ? 3 : 2));
+export const rival = (zone, cycle, elite = false) =>
+  zone + 10 * ((cycle + Number(elite)) % 2);
 export const rank = (p, type, i = p[type]) => p.ranks?.[type + i] || 1;
 export const price = (type, i) =>
+  [1, 2, 3, 5][rarity(type, i)] *
   i *
   { ship: 145, pilot: 130, gun: 110, shield: 185, motor: 170, drone: 200 }[
     type
@@ -81,13 +114,13 @@ export function stats(p) {
   const hp = Math.round(
     ([110, 82, 192, 118, 145, 76, 98, 152, 135, 122, 96, 126][s] +
       (p.pilot === 1 ? 40 : 0) +
-      [0, 0, 18, 0][m]) *
+      [0, 0, 18, 0, -12, 32, 0, 16][m]) *
       (1 + bonus("ship") * 0.115 + bonus("pilot") * 0.035) *
       (1 + 0.03 * l + 0.15 * completed),
   );
   const speed = Math.round(
     ([340, 475, 238, 370, 325, 515, 430, 275, 302, 388, 444, 355][s] +
-      [0, 68, -18, 104][m]) *
+      [0, 68, -18, 104, 148, -26, 46, 85][m]) *
       (1 + 0.045 * bonus("motor")),
   );
   const delay =
@@ -105,19 +138,23 @@ export function stats(p) {
     [48, 65, 53, 56, 45, 52, 50, 62, 73, 80, 90, 59][g] *
     damage;
   const capacity = Math.round(
-    ([55, 114, 66, 82][p.shield] + (s === 8 ? 50 : 0)) *
+    ([55, 114, 66, 82, 92, 108, 156, 102][p.shield] + (s === 8 ? 50 : 0)) *
       (1 + 0.14 * bonus("shield") + 0.015 * l),
   );
   const dash = Math.max(
     1.5,
-    [5, 5.6, 3.2, 4.3][m] * (p.pilot === 0 ? 0.65 : 1) - 0.18 * bonus("motor"),
+    [5, 5.6, 3.2, 4.3, 5.1, 4.8, 2.7, 3.8][m] * (p.pilot === 0 ? 0.65 : 1) -
+      0.18 * bonus("motor"),
   );
   const droneDps =
-    ([6, 3, 4, 18][d] + (p.pilot === 3 ? 10 : p.pilot === 7 ? 13 : 0)) *
+    ([6, 3, 4, 18, 12, 19, 16, 9][d] +
+      (p.pilot === 3 ? 10 : p.pilot === 7 ? 13 : 0)) *
     (1 + 0.15 * bonus("drone"));
   const regen =
     (d === 1 ? 1.6 + 0.45 * bonus("drone") : 0) + (p.pilot === 5 ? 1.5 : 0);
-  const armor = [0, 0, 0.06, 0][m] + (p.shield === 3 ? 0.26 : 0);
+  const armor =
+    [0, 0, 0.06, 0, 0, 0.12, 0, 0.04][m] +
+    (p.shield === 3 ? 0.26 : p.shield === 6 ? 0.16 : 0);
   return {
     hp,
     speed,
@@ -130,7 +167,9 @@ export function stats(p) {
     regen,
     armor,
     magnet: d === 2 ? 210 + 20 * bonus("drone") : 90,
-    recharge: capacity * [0.115, 0.048, 0.055, 0.064][p.shield],
+    recharge:
+      capacity *
+      [0.115, 0.048, 0.055, 0.064, 0.074, 0.07, 0.035, 0.091][p.shield],
     droneLevel: rank(p, "drone"),
   };
 }

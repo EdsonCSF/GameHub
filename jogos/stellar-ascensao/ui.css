@@ -1185,3 +1185,24 @@ meter::-webkit-meter-optimum-value {
     opacity: 1;
   }
 }
+.tile.prime,
+.halo.prime {
+  background-image: url(art/prime.webp);
+  background-size: 400% 300%;
+}
+.boss.challenger {
+  background-image: url(art/rivals.webp);
+}
+.market details {
+  text-align: left;
+  padding: 3cqw;
+  background: #051329;
+  border: 1px solid #215a89;
+  border-radius: 3cqw;
+  line-height: 1.45;
+}
+.market summary {
+  cursor: pointer;
+  padding: 2cqw;
+  color: #ffcb69;
+}

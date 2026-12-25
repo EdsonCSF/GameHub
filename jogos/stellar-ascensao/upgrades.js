@@ -49,7 +49,7 @@ export const goals = [
     "Tenha 6 naves",
     (p) => p.owned.filter((k) => k.startsWith("ship")).length >= 6,
   ],
-  ["Hangar completo", "Desbloqueie os 44 itens", (p) => p.owned.length >= 44],
+  ["Hangar completo", "Desbloqueie os 56 itens", (p) => p.owned.length >= 56],
   [
     "Engenharia",
     "Leve uma peça ao NV 8",

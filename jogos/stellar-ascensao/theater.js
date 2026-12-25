@@ -1,7 +1,7 @@
-import { sprite } from "./animation.js?v=26";
-import { bosses } from "./data.js?v=26";
-import { attacks } from "./encounters.js?v=26";
-import { line, circle } from "./effects.js?v=26";
+import { sprite } from "./animation.js?v=27";
+import { bosses } from "./data.js?v=27";
+import { attacks } from "./encounters.js?v=27";
+import { line, circle } from "./effects.js?v=27";
 const palette = [
   "#42ddff",
   "#ff983b",
@@ -104,7 +104,12 @@ export function flagship(c, m, art) {
     w = b.size,
     h = (w * 166) / 360,
     col = palette[z];
-  const [sheet, srcX, srcY] = sprite(art, "b", z, t);
+  const [sheet, srcX, srcY] = sprite(
+    art,
+    m.bossId >= 10 ? "rivals" : "b",
+    z,
+    t,
+  );
   c.save();
   c.translate(b.x, b.y);
   const border = [0.2, 0.21, 0.17, 0.24, 0.21, 0.17, 0.21, 0.23, 0.22, 0.2][z];
@@ -228,11 +233,19 @@ export function announcement(c, m, art) {
     "#ff9854",
   );
   line(c, 47, 140, 373, 140, "#fe7943");
-  c.drawImage(...sprite(art, "b", z, 3 - m.intro), 360, 166, 30, 169, 360, 166);
-  title(bosses[z].toUpperCase(), 380, 23, "white");
+  c.drawImage(
+    ...sprite(art, m.bossId >= 10 ? "rivals" : "b", z, 3 - m.intro),
+    360,
+    166,
+    30,
+    169,
+    360,
+    166,
+  );
+  title(bosses[m.bossId].toUpperCase(), 380, 23, "white");
   title(
-    m.mode === 5
-      ? attacks[z] + (m.cycle ? " + ataque combinado" : "")
+    m.mode === 5 || m.bossId >= 10
+      ? attacks[m.bossId] + (m.cycle ? " + ataque combinado" : "")
       : "Destrua as laterais",
     412,
     17,

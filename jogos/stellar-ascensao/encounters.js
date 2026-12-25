@@ -21,20 +21,32 @@ export const attacks = [
   "Reconstrução",
   "Poço gravitacional",
   "Colapso do vazio",
+  "Mandíbulas",
+  "Perfuração",
+  "Sangria",
+  "Eco fantasma",
+  "Estilhaços polares",
+  "Espadas solares",
+  "Ninhada",
+  "Pinças de aço",
+  "Corte em X",
+  "Coroa do eclipse",
 ];
 const bound = (x) => Math.max(34, Math.min(386, x));
 export function command(m, dt) {
   const b = m.boss;
-  if (!b || m.mode !== 5) return;
+  if (!b || (m.mode !== 5 && m.bossId < 10)) return;
   b.timer = (b.timer ?? 2.5) - dt;
   if (b.timer <= 0) {
     b.round = (b.round || 0) + 1;
     const kind =
       m.cycle && b.round % 2 === 0
         ? (m.z + 1 + ((m.cycle - 1) % 8)) % 9
-        : m.z === 9
-          ? [5, 8, 2, 0][b.round % 4]
-          : m.z;
+        : m.bossId >= 10
+          ? m.bossId
+          : m.z === 9
+            ? [5, 8, 2, 0][b.round % 4]
+            : m.z;
     const targets = [
       [m.x],
       [55, 160, 265, 370],
@@ -45,6 +57,17 @@ export function command(m, dt) {
       [90, 210, 330],
       [b.x],
       [m.x],
+      [m.x], // The original tenth boss cycles through the earlier attack patterns.
+      [bound(m.x - 65), bound(m.x + 65)],
+      [m.x],
+      [m.x],
+      [75, 345],
+      [m.x],
+      [48, 155, 265, 372],
+      [110, 310],
+      [40, 380],
+      [66, 354],
+      [b.x],
     ][kind];
     m.event = { kind, xs: targets, age: -1.35 };
     b.timer = (b.hp > b.max * 0.5 ? 7 : 5.4) / Math.min(1.45, m.tempo);
@@ -56,6 +79,75 @@ export function command(m, dt) {
   if (!a.fired) {
     a.fired = true;
     switch (a.kind) {
+      case 10:
+        for (const x of a.xs) m.volley(x, 180, 3, (210 - x) * 0.002, 190);
+        break;
+      case 11:
+        for (let j = 0; j < 4; j++)
+          m.red.push({
+            x: a.xs[0],
+            y: 183 - j * 53,
+            vx: 0,
+            vy: 245,
+            rock: true,
+          });
+        break;
+      case 12:
+        if (!m.rush && Math.abs(m.x - a.xs[0]) < 39) {
+          const steal = Math.min(28, m.shield);
+          m.shield -= steal;
+          b.hp = Math.min(b.max, b.hp + steal * 4);
+          m.lastDamage = m.time;
+        }
+        break;
+      case 13:
+        for (const x of a.xs) {
+          m.volley(x, 173, 4, 0, 158);
+          m.volley(x, 173, 3, 0, 240);
+        }
+        break;
+      case 14:
+        for (let j = -2; j <= 2; j++)
+          m.red.push({ x: b.x, y: b.y, vx: j * 56, vy: 224, ice: true });
+        break;
+      case 15:
+        break;
+      case 16:
+        for (const x of a.xs)
+          m.enemies.push({
+            x,
+            start: x,
+            y: 130,
+            id: 6,
+            hp: 19 * m.strength,
+            fire: 0.65,
+          });
+        break;
+      case 17:
+        for (const x of a.xs)
+          for (let j = 0; j < 3; j++)
+            m.red.push({
+              x,
+              y: 265 + j * 72,
+              vx: (x < 210 ? 1 : -1) * 124,
+              vy: 132,
+            });
+        break;
+      case 18:
+        for (const x of a.xs)
+          m.volley(x, 155, 4, (x < 210 ? 1 : -1) * 0.53, 251);
+        break;
+      case 19:
+        for (let j = 0; j < 13; j++) {
+          let angle = (j - 6) * 0.214;
+          m.red.push({
+            x: b.x,
+            y: b.y,
+            vx: Math.sin(angle) * 208,
+            vy: Math.cos(angle) * 208,
+          });
+        }
+        break;
       case 1:
         for (const x of a.xs)
           m.red.push({ x, y: 64, vx: 0, vy: 184, rock: true });
@@ -93,11 +185,13 @@ export function command(m, dt) {
     }
   }
   if (
-    [0, 5].includes(a.kind) &&
+    [0, 5, 15].includes(a.kind) &&
     a.age < 0.62 &&
     a.xs.some((x) => Math.abs(m.x - x) < 21)
   )
     m.hurt();
+  if (!m.rush && a.kind === 14 && a.age < 0.3 && Math.abs(m.x - a.xs[0]) < 55)
+    m.frozen = m.time + 1.4;
   if (!m.rush && a.kind === 4 && Math.abs(m.x - a.xs[0]) < 55)
     m.frozen = m.time + 1;
   if (!m.rush && a.kind === 8) {

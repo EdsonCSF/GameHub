@@ -7,9 +7,9 @@ let wins = 0;
 for (let n = 1; n <= 60; n++) {
   const p = initial();
   Object.assign(p, {
-    shield: n % 4,
-    drone: n % 4,
-    motor: n % 4,
+    shield: n % 8,
+    drone: n % 8,
+    motor: n % 8,
     xp: (n - 1) * 230,
     power: Math.min(15, Math.floor(n / 4)),
     gun: (n - 1) % 12,

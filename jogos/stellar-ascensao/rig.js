@@ -14,7 +14,16 @@ export const mounts = [
   [0.246, 0.005, 0.17, 0.31, 0.92],
   [0.14, 0.067, 0, 0.38, 0.93],
 ];
-export const burn = ["#36dbff", "#ff8729", "#b980ff", "#ffcd40"];
+export const burn = [
+  "#36dbff",
+  "#ff8729",
+  "#b980ff",
+  "#ffcd40",
+  "#ff3528",
+  "#56e5ff",
+  "#ff56e8",
+  "#fffba0",
+];
 export function mounted(p, html) {
   const [x, y, n, h, s] = mounts[p.ship],
     g = p.gun;
@@ -50,8 +59,10 @@ export function mounted(p, html) {
     "</i>",
     jets +
       guns +
-      '<span class="halo" style="background-position:' +
-      (p.shield * 100) / 3 +
+      '<span class="halo ' +
+      (p.shield >= 4 ? "prime" : "") +
+      '" style="background-position:' +
+      ((p.shield % 4) * 100) / 3 +
       '% 0"></span></i>',
   );
 }

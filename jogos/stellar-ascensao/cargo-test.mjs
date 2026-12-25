@@ -7,13 +7,17 @@ for (const training of [true, false]) {
   const m = new Battle(initial(), 1);
   m.training = training;
   m.inv = 30;
+  m.kills = 3;
+  const orig = Math.random;
+  Math.random = () => 0.1;
   m.spawn = 30;
-  for (let i = 0; i < 600; i++) m.tick(1 / 60);
+  for (let i = 0; i < 900; i++) m.tick(1 / 60);
+  Math.random = orig;
   assert.equal(m.cargo.length, training ? 0 : 1);
 }
 const a = initial();
 day(a);
-a.cash = 3000;
+a.cash = 7000;
 market(a, "crate3");
 assert.equal(a.cash, 100);
 assert.equal(a.cases[3], 1);

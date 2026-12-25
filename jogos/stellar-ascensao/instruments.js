@@ -1,4 +1,4 @@
-import { bosses, missions, level, pilots } from "./data.js?v=26";
+import { bosses, missions, level, pilots } from "./data.js?v=27";
 export function instruments(c, m, art) {
   const b = m.boss,
     t = m.time;
@@ -63,7 +63,7 @@ export function instruments(c, m, art) {
   text("VS", 171, 35, 19, "#ffc553");
   label(
     b
-      ? bosses[m.z]
+      ? bosses[m.bossId]
       : m.endless
         ? "Onda " + (1 + (m.wave || 0))
         : missions[m.mode],

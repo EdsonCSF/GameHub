@@ -71,7 +71,7 @@ click("home");
 click("goals");
 click("home");
 click("training");
-for (let b = 0; b < 10; b++) {
+for (let b = 0; b < 20; b++) {
   click("boss" + b);
   for (let i = 0; i < 6000; i++) {
     next((1600 + 6000 * b + i) * 17);
@@ -81,4 +81,4 @@ for (let b = 0; b < 10; b++) {
   click("training");
   assert.equal(JSON.stringify(state), before);
 }
-console.log("10 practice battles, unchanged save");
+console.log("20 practice battles, unchanged save");

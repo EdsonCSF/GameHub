@@ -1,5 +1,5 @@
-import { attacks } from "./encounters.js?v=26";
-import { colors } from "./data.js?v=26";
+import { attacks } from "./encounters.js?v=27";
+import { colors } from "./data.js?v=27";
 export function circle(c, x, y, r, color, solid = false) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -35,11 +35,11 @@ export function hazards(c, m) {
   if (!e) return;
   const warn = e.age < 0;
   for (const x of e.xs) {
-    if ([0, 1, 4, 5].includes(e.kind)) {
-      const w = e.kind === 4 ? 110 : 42;
+    if ([0, 1, 4, 5, 11, 12, 14, 15].includes(e.kind)) {
+      const w = [4, 14].includes(e.kind) ? 110 : e.kind === 12 ? 78 : 42;
       c.fillStyle = warn
         ? "#ff4d443d"
-        : e.kind === 4
+        : [4, 14].includes(e.kind)
           ? "#81eaff66"
           : "#ff88238a";
       c.fillRect(x - w / 2, 220, w, 530);
@@ -73,7 +73,40 @@ export function projectiles(c, m, icons, cases) {
       col = colors[g] || "#ff3249";
     c.shadowColor = col;
     c.shadowBlur = 0;
-    if (g === 4) {
+    if (s.ice) {
+      for (let i = 0; i < 3; i++) {
+        const a = m.time * 3 + (i * Math.PI) / 3;
+        line(
+          c,
+          x - 11 * Math.cos(a),
+          y - 11 * Math.sin(a),
+          x + 11 * Math.cos(a),
+          y + 11 * Math.sin(a),
+          "#85eaff",
+          3,
+        );
+      }
+    } else if (g === 6) {
+      for (let i = 0; i < 3; i++) {
+        const a = m.time * 4 + (i * Math.PI) / 3;
+        line(
+          c,
+          x - 8 * Math.cos(a),
+          y - 8 * Math.sin(a),
+          x + 8 * Math.cos(a),
+          y + 8 * Math.sin(a),
+          col,
+          2,
+        );
+      }
+      line(c, x, y, x, y + 21, col, 2);
+    } else if (g === 9) {
+      circle(c, x, y, 5, col, true);
+      line(c, x, y, x - s.vx * 0.032, y + 18, "orange", 3);
+    } else if (g === 10) {
+      line(c, x, y, x, y + 41, col, 6);
+      for (let i = 0; i < 3; i++) circle(c, x, y + 11 * i, 6, "#ffc377");
+    } else if (g === 4) {
       c.save();
       c.translate(x, y);
       c.rotate(Math.atan2(s.vx, -s.vy));
@@ -86,6 +119,18 @@ export function projectiles(c, m, icons, cases) {
       circle(c, x, y, 17, "#c07335", true);
       circle(c, x + 3, y, 10, "#372431", true);
     } else if ([2, 3, 8].includes(g)) {
+      if (g === 3 || g === 8)
+        for (let j = 0; j < (g === 3 ? 2 : 5); j++) {
+          const a = m.time * 7 + j * (g === 3 ? Math.PI : 1.256);
+          circle(
+            c,
+            x + 14 * Math.cos(a),
+            y + 14 * Math.sin(a),
+            g === 3 ? 4 : 2,
+            col,
+            true,
+          );
+        }
       circle(c, x, y, 10, col);
       circle(c, x, y, 6, col, true);
       circle(c, x, y, 14 + 3 * Math.sin(m.time * 24), col);

@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=26";
-import { circle, line } from "./effects.js?v=26";
+import { sound } from "./audio.js?v=27";
+import { circle, line } from "./effects.js?v=27";
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function nearest(d, list) {
   let best = null;
@@ -70,8 +70,12 @@ export function support(m, dt) {
   );
   d.x += dx * k;
   d.y += dy * k;
+  if (type === 7 && m.shield < m.capacity && t - m.lastDamage > 1.5) {
+    m.shield = Math.min(m.capacity, m.shield + dt * (3 + m.droneLevel));
+    d.link = m;
+  }
   if (target && d.fire <= 0 && m.droneDps > 0) {
-    d.fire = type === 3 ? 0.36 : 0.78;
+    d.fire = type === 5 ? 1.35 : type === 3 ? 0.36 : 0.78;
     const a = Math.atan2(target.y - d.y, target.x - d.x);
     m.shots.push({
       x: d.x,
@@ -80,10 +84,10 @@ export function support(m, dt) {
       vy: 500 * Math.sin(a),
       d: m.droneDps * d.fire,
       hit: new Set(),
-      g: 4,
+      g: { 4: 5, 5: 8, 6: 11 }[type] ?? 4,
       auto: target,
     });
-    if (type === 3) sound(7);
+    if (type >= 3) sound(7);
   }
   if (t - m.lastDamage > 3.5 && m.shield < m.capacity) {
     m.shield = Math.min(m.capacity, m.shield + m.recharge * dt);
@@ -96,10 +100,21 @@ export function shield(c, m, icons) {
   const size = 99 + 3 * Math.sin(m.time * 4) + (pulse ? 7 : 0);
   c.save();
   c.translate(m.x, m.y);
-  if (i !== 1) c.rotate(m.time * [0.17, 0, 1.3, 0.38][i]);
+  if (i !== 1)
+    c.rotate(m.time * [0.17, 0, 1.3, 0.38, 0.47, -0.46, 0.33, -1.14][i]);
   c.globalCompositeOperation = "screen";
   c.globalAlpha = pulse ? 1 : 0.55 + (0.36 * m.shield) / m.capacity;
-  c.drawImage(icons, 144 * i, 0, 144, 144, -size / 2, -size / 2, size, size);
+  c.drawImage(
+    icons,
+    144 * (i % 4),
+    0,
+    144,
+    144,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+  );
   if (pulse) circle(c, 0, 0, size * 0.43, "#ffffffaa");
   c.restore();
 }

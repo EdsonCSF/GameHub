@@ -1,11 +1,11 @@
-import { sprite } from "./animation.js?v=26";
-import { environment, flagship, announcement } from "./theater.js?v=26";
-import { shield } from "./support.js?v=26";
-import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=26";
-import { hardpoints } from "./rig.js?v=26";
-import { instruments } from "./instruments.js?v=26";
-import { circle, line, hazards, projectiles } from "./effects.js?v=26";
-import { colors, bosses, missions } from "./data.js?v=26";
+import { sprite } from "./animation.js?v=27";
+import { environment, flagship, announcement } from "./theater.js?v=27";
+import { shield } from "./support.js?v=27";
+import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=27";
+import { hardpoints } from "./rig.js?v=27";
+import { instruments } from "./instruments.js?v=27";
+import { circle, line, hazards, projectiles } from "./effects.js?v=27";
+import { colors, bosses, missions } from "./data.js?v=27";
 const art = {};
 export async function preload() {
   await Promise.all(
@@ -15,6 +15,8 @@ export async function preload() {
       "b",
       "sectors",
       "drones",
+      "prime",
+      "rivals",
       "faces",
       "cannons",
       "fire",
@@ -140,7 +142,7 @@ export function render(c, m) {
     ship("s", m.p.ship, 0, 0, 70);
     hardpoints(c, m, art.cannons);
     c.restore();
-    shield(c, m, art.icons);
+    shield(c, m, m.p.shield >= 4 ? art.prime : art.icons);
     if (m.drone.link)
       line(
         c,
@@ -148,15 +150,15 @@ export function render(c, m) {
         m.drone.y,
         m.drone.link.x,
         m.drone.link.y,
-        m.p.drone === 1 ? "#66ffad" : "#ffca51",
+        m.p.drone === 1 ? "#66ffad" : m.p.drone === 7 ? "#68deff" : "#ffca51",
         2,
       );
     c.drawImage(
-      art.drones,
-      96 * m.p.drone,
-      0,
-      96,
-      96,
+      m.p.drone >= 4 ? art.prime : art.drones,
+      (m.p.drone >= 4 ? 144 : 96) * (m.p.drone % 4),
+      m.p.drone >= 4 ? 144 : 0,
+      m.p.drone >= 4 ? 144 : 96,
+      m.p.drone >= 4 ? 144 : 96,
       m.drone.x - 16,
       m.drone.y - 16,
       32,

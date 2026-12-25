@@ -1,10 +1,15 @@
-import { sector, charge } from "./campaign.js?v=26";
-import { support } from "./support.js?v=26";
-import { muzzle } from "./rig.js?v=26";
-import { colors } from "./data.js?v=26";
-import { command, squad } from "./encounters.js?v=26";
-import { sound, score } from "./audio.js?v=26";
-import { stats } from "./data.js?v=26";
+import { sector, charge } from "./campaign.js?v=27";
+import { support } from "./support.js?v=27";
+import { muzzle } from "./rig.js?v=27";
+import { colors } from "./data.js?v=27";
+import { command, squad } from "./encounters.js?v=27";
+import { sound, score, cannon } from "./audio.js?v=27";
+import { stats, rival } from "./data.js?v=27";
+export function cargoRoll(random = Math.random) {
+  if (random() >= 0.18) return null;
+  const roll = random();
+  return roll < 0.005 ? 3 : roll < 0.05 ? 2 : roll < 0.25 ? 1 : 0;
+}
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 export class Battle {
@@ -13,12 +18,13 @@ export class Battle {
     this.n = n;
     Object.assign(this, sector(n));
     this.mode = (n - 1) % 6;
+    this.bossId = rival(this.z, this.cycle, this.mode === 2);
     Object.assign(this, stats(p));
     this.max = this.hp;
     this.x = 210;
     this.y = 653;
     this.cargo = [];
-    this.nextCargo = 4;
+    this.nextCargo = 8;
     this.target = { x: 210, y: 653 };
     this.shield = this.capacity;
     this.hits = [];
@@ -100,6 +106,11 @@ export class Battle {
     this.cool[i] = [this.dash, 14, 12, 18][i];
     if (i === 0) {
       this.inv = Math.max(this.inv, 0.76);
+      if (this.p.motor === 7)
+        this.shield = Math.min(
+          this.capacity,
+          this.shield + this.capacity * 0.12,
+        );
       this.frozen = 0;
       this.rush = { x: this.x, y: this.y, t: 0 };
       this.target = { x: this.x, y: this.y };
@@ -131,10 +142,33 @@ export class Battle {
     this.flash = 0.26;
     this.streak = 0;
     const before = this.shield;
+    if (before > 0 && this.p.shield === 4) {
+      for (const e of this.enemies)
+        if (near(e, this, 164)) e.hp -= this.damage * 30;
+      if (this.boss) this.boss.hp -= this.damage * 13;
+      this.rings.push({ x: this.x, y: this.y, r: 154, t: 0 });
+    }
+    if (before > 0 && this.p.shield === 5) {
+      for (const e of this.enemies) e.slow = this.time + 2;
+      for (const s of this.red) {
+        if (!s.chilled) {
+          s.vx *= 0.63;
+          s.vy *= 0.63;
+          s.chilled = true;
+        }
+      }
+    }
+
     this.shield -=
       Math.min(this.impact, (this.capacity + this.max) * 0.28) *
       (1 - this.armor);
-    if (before > 0 && this.shield <= 0) this.emitFx("break", this.x, this.y);
+    if (before > 0 && this.shield <= 0) {
+      this.emitFx("break", this.x, this.y);
+      if (this.p.shield === 7) {
+        this.clearShots = true;
+        this.rings.push({ x: this.x, y: this.y, r: 550, t: 0 });
+      }
+    }
     if (this.shield < 0) {
       this.hp += this.shield;
       this.shield = 0;
@@ -150,7 +184,7 @@ export class Battle {
   shoot() {
     const g = this.p.gun,
       delay = this.delay;
-    sound(0, 0.76 + g * 0.065);
+    cannon(g);
     this.fire += delay * (this.overdrive > 0 ? 0.65 : 1);
     this.side *= -1;
     let count = (g === 9 ? 5 : g === 0 || g === 4 ? 2 : 1) + this.extra;
@@ -234,8 +268,14 @@ export class Battle {
       }
     }
     if (b) {
-      b.x = 210 + Math.sin(t * (0.8 + z * 0.06)) * (b.size === 160 ? 116 : 50);
-      b.y = 188 + Math.sin(t * 1.4) * 11;
+      b.x =
+        210 +
+        Math.sin(t * (0.8 + z * 0.06 + (this.bossId >= 10 ? 0.22 : 0))) *
+          (b.size === 160 ? 116 : 50);
+      b.y =
+        188 +
+        Math.sin(t * 1.4) * 11 +
+        (this.bossId >= 10 ? 18 * (1 - Math.cos(t * 1.7)) : 0);
       b.fire -= dt;
       if (b.fire <= 0) {
         const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
@@ -323,7 +363,9 @@ export class Battle {
     }
     this.shots = this.shots.filter((s) => {
       if (s.auto) {
-        if (s.auto.hp > 0) {
+        s.age = (s.age || 0) + dt;
+        if (s.age > 3.5) return false;
+        if (s.auto.hp > 0 && !s.hit.has(s.auto)) {
           const a = Math.atan2(s.auto.y - s.y, s.auto.x - s.x);
           s.vx = Math.cos(a) * 500;
           s.vy = Math.sin(a) * 500;
@@ -439,16 +481,23 @@ export class Battle {
       }
       return r.y < 750 && r.x > 0 && r.x < 420;
     });
-    if (!this.training && this.time >= this.nextCargo) {
-      const chance = Math.random();
-      const grade =
-        chance < 0.025 ? 3 : chance < 0.14 ? 2 : chance < 0.42 ? 1 : 0;
-      this.loot.push({
-        x: Math.max(104, Math.min(316, this.x)),
-        y: this.boss ? 299 : 137,
-        grade,
-      });
-      this.nextCargo += this.endless ? 30 : Infinity;
+    if (this.clearShots) {
+      this.red = [];
+      this.clearShots = false;
+    }
+    if (
+      !this.training &&
+      this.time >= this.nextCargo &&
+      (this.boss || this.kills >= 3)
+    ) {
+      const grade = cargoRoll();
+      if (grade !== null)
+        this.loot.push({
+          x: 108 + Math.random() * 204,
+          y: this.boss ? 299 : 137,
+          grade,
+        });
+      this.nextCargo += this.endless ? 45 : Infinity;
     }
     this.loot = this.loot.filter((o) => {
       o.y += dt * (o.grade != null ? 88 : 95);

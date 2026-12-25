@@ -62,13 +62,14 @@ day(p);
 const start = stats(p).dps;
 for (let i = 0; i < 3; i++)
   credit(p, { p, end: "win", boss: {}, kills: 7, n: 6, mode: 5 });
-assert.equal(p.cases[2], 1);
+assert.equal(p.cases[1], 1);
 assert(Math.abs(stats(p).dps / start - 1.03) < 0.00001);
 for (let i = 0; i < 3; i++) {
   assert(claim(p, i));
   assert(!claim(p, i));
 }
-assert.equal(p.cases[3], 1);
+assert.equal(p.cases[1], 2);
+assert.equal(p.cases[3], 0);
 for (let i = 0; i < 4; i++)
   while (p.cases[i]) {
     assert(openCase(p, i));

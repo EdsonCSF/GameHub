@@ -1,6 +1,9 @@
-import { sector } from "./campaign.js?v=26";
-import { mounted } from "./rig.js?v=26";
+import { sector } from "./campaign.js?v=27";
+import { mounted } from "./rig.js?v=27";
 import {
+  rarity,
+  grades,
+  rival,
   rank,
   stats,
   price,
@@ -13,8 +16,8 @@ import {
   missions,
   bosses,
   level,
-} from "./data.js?v=26";
-import { regions } from "./encounters.js?v=26";
+} from "./data.js?v=27";
+import { regions } from "./encounters.js?v=27";
 export const lists = { ship: ships, gun: guns, pilot: pilots, ...gear };
 const titles = ["Naves", "Canhões", "Pilotos", "Escudos", "Drones", "Motores"];
 const types = Object.keys(lists);
@@ -39,14 +42,31 @@ const names = {
     "Alta capacidade",
     "Devolve disparos",
     "Reduz dano em 26%",
+    "Contra-ataca ao sofrer dano",
+    "Gela inimigos e tiros",
+    "Alta carga e +16% defesa",
+    "Limpa tiros ao quebrar",
   ],
   drone: [
     "Intercepta tiros",
     "Repara o casco",
     "Busca itens • +25%",
     "Mísseis de apoio",
+    "Raio em cadeia",
+    "Explosão em área",
+    "Lâmina perfurante",
+    "Recarrega o escudo",
   ],
-  motor: ["Equilibrado", "Arrancada", "Dash rápido", "Alta velocidade"],
+  motor: [
+    "Equilibrado",
+    "Arrancada",
+    "Dash rápido",
+    "Alta velocidade",
+    "Velocidade extrema",
+    "Blindagem +12%",
+    "Dash mais frequente",
+    "Dash recupera 12% de escudo",
+  ],
   gun: [
     "Tiro duplo",
     "Rajada rápida",
@@ -65,6 +85,20 @@ const names = {
 const btn = (id, txt, css = "") =>
   '<button data-id="' + id + '" class="' + css + '">' + txt + "</button>";
 export function portrait(type, i, shipId = 0) {
+  if (i >= 4 && ["shield", "motor", "drone"].includes(type)) {
+    const y = { shield: 0, drone: 50, motor: 100 }[type];
+    return (
+      '<i class="tile ' +
+      (type === "shield" ? "field" : "bot") +
+      ' prime" style="background-position:' +
+      ((i - 4) * 100) / 3 +
+      "% " +
+      y +
+      '%">' +
+      (type === "shield" ? portrait("ship", shipId) : "") +
+      "</i>"
+    );
+  }
   if (type === "drone")
     return (
       '<i class="tile bot" style="background-position:' +
@@ -167,7 +201,7 @@ export function lobby(p) {
       '<img src="../../arcade/slime.webp" alt="Voltar ao Meleka Games"> Meleka',
       "hub",
     ) +
-    " <small>v2.6.0</small></div>"
+    " <small>v2.7.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;
@@ -267,6 +301,8 @@ export function workshop(p, type, i) {
     " · NV " +
     n +
     "<small>" +
+    grades[rarity(type, i)] +
+    " • " +
     names[type][i] +
     "</small></div>" +
     btn("map", "Missões") +
@@ -343,7 +379,7 @@ export function route(p, n) {
     '</div></div><div class="depart"><b>' +
     regions[z] +
     '</b><small id="zone">' +
-    bosses[z] +
+    bosses[rival(z, cycle, (n - 1) % 6 === 2)] +
     " • Rival LV " +
     lv +
     '</small><div class="stops">' +

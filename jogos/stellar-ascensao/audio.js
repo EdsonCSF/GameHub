@@ -81,3 +81,60 @@ export function sound(id, rate = 1) {
   a.playbackRate = rate;
   a.play().catch(() => {});
 }
+// Each gun has its own transient, pitch envelope, timbre and tail.
+// A separate bus keeps drone sounds from muting high-cadence weapons.
+const voices = [
+  ["sine", 580, 120, 0.16, 0.19, 1.51],
+  ["triangle", 790, 260, 0.062, 0.105, 0],
+  ["sine", 290, 890, 0.21, 0.17, 1.48],
+  ["triangle", 199, 47, 0.36, 0.2, 0.53],
+  ["sawtooth", 109, 320, 0.26, 0.13, 0.48],
+  ["square", 414, 165, 0.135, 0.085, 1.33],
+  ["sine", 980, 417, 0.18, 0.128, 1.52],
+  ["triangle", 720, 82, 0.19, 0.168, 2.1],
+  ["sawtooth", 230, 50, 0.42, 0.16, 0.5],
+  ["triangle", 560, 145, 0.23, 0.132, 1.26],
+  ["sine", 152, 39, 0.48, 0.29, 2.7],
+  ["triangle", 345, 650, 0.15, 0.138, 1.1],
+];
+let bus;
+export function cannon(g) {
+  if (!enabled || !ctx) return;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  if (!bus) {
+    bus = ctx.createBiquadFilter();
+    bus.type = "lowpass";
+    bus.frequency.value = 1550;
+    bus.connect(ctx.destination);
+  }
+  const [shape, start, end, duration, volume, layer] = voices[g];
+  const t = ctx.currentTime;
+  function strike(delay, type, from, to, seconds, peak) {
+    const osc = ctx.createOscillator(),
+      amp = ctx.createGain(),
+      on = t + delay;
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, on);
+    osc.frequency.exponentialRampToValueAtTime(to, on + seconds);
+    amp.gain.setValueAtTime(0, on);
+    amp.gain.linearRampToValueAtTime(peak, on + 0.004);
+    amp.gain.exponentialRampToValueAtTime(peak * 0.38, on + seconds * 0.44);
+    amp.gain.exponentialRampToValueAtTime(0.0001, on + seconds);
+    osc.connect(amp);
+    amp.connect(bus);
+    osc.start(on);
+    osc.stop(on + seconds + 0.002);
+  }
+  strike(0, shape, start, end, duration, volume);
+  if (layer)
+    strike(
+      g === 5 ? 0.066 : 0.012,
+      "sine",
+      start * layer,
+      end * layer,
+      duration * 0.82,
+      volume * 0.52,
+    );
+  if (g === 4 || g === 8 || g === 10)
+    strike(0, "triangle", 168, 44, 0.16, 0.23);
+}
