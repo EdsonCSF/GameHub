@@ -14,17 +14,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.20.0",
+    "border": "v0.21.0",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.20.0",
+      "version": "v0.21.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Chefes, elites e rivais agora entram em cena antes de soltar o especial. Os 28 especiais do jogador também têm animação em tela cheia."
+      "summary": "Os 11 canhões do Ato 2 ganharam especiais exclusivos, do Sopro do dragão ao Colapso estelar. Chefes e elites também entram em cena antes do golpe."
     },
     {
       "game": "ascensao",
