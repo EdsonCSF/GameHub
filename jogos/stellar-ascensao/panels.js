@@ -1,5 +1,5 @@
-import { sector } from "./campaign.js?v=25";
-import { mounted } from "./rig.js?v=25";
+import { sector } from "./campaign.js?v=26";
+import { mounted } from "./rig.js?v=26";
 import {
   rank,
   stats,
@@ -13,8 +13,8 @@ import {
   missions,
   bosses,
   level,
-} from "./data.js?v=25";
-import { regions } from "./encounters.js?v=25";
+} from "./data.js?v=26";
+import { regions } from "./encounters.js?v=26";
 export const lists = { ship: ships, gun: guns, pilot: pilots, ...gear };
 const titles = ["Naves", "Canhões", "Pilotos", "Escudos", "Drones", "Motores"];
 const types = Object.keys(lists);
@@ -64,7 +64,7 @@ const names = {
 };
 const btn = (id, txt, css = "") =>
   '<button data-id="' + id + '" class="' + css + '">' + txt + "</button>";
-function portrait(type, i, shipId = 0) {
+export function portrait(type, i, shipId = 0) {
   if (type === "drone")
     return (
       '<i class="tile bot" style="background-position:' +
@@ -154,7 +154,7 @@ export function lobby(p) {
     btn("pilot", "Pilotos") +
     '</div><div class="row">' +
     btn("shop0", "Loja") +
-    btn("shop1", "Caixas") +
+    btn("shop1", "Caixas • " + p.cases.reduce((a, b) => a + b, 0)) +
     btn("shop2", "Diárias") +
     '</div><div class="row">' +
     btn("training", "Treino") +
@@ -167,7 +167,7 @@ export function lobby(p) {
       '<img src="../../arcade/slime.webp" alt="Voltar ao Meleka Games"> Meleka',
       "hub",
     ) +
-    " <small>v2.5.0</small></div>"
+    " <small>v2.6.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;

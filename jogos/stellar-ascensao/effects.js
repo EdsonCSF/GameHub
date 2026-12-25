@@ -1,5 +1,5 @@
-import { attacks } from "./encounters.js?v=25";
-import { colors } from "./data.js?v=25";
+import { attacks } from "./encounters.js?v=26";
+import { colors } from "./data.js?v=26";
 export function circle(c, x, y, r, color, solid = false) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
@@ -24,9 +24,9 @@ export function hazards(c, m) {
   if (m.mark) {
     const x = m.mark.x;
     c.fillStyle = "#ff541d35";
-    c.fillRect(x - 43, 235, 86, 385);
+    c.fillRect(x - 43, 235, 86, 515);
     for (const side of [-1, 1])
-      line(c, x + side * 43, 235, x + side * 43, 620, "#ff9149");
+      line(c, x + side * 43, 235, x + side * 43, 750, "#ff9149");
     circle(c, x, m.y, 8 + 26 * m.mark.left, "#ffbf60");
     line(c, x - 12, m.y, x + 12, m.y, "#ffb025", 2);
     line(c, x, m.y - 12, x, m.y + 12, "#ffb025", 2);
@@ -42,8 +42,8 @@ export function hazards(c, m) {
         : e.kind === 4
           ? "#81eaff66"
           : "#ff88238a";
-      c.fillRect(x - w / 2, 220, w, 400);
-      line(c, x, 220, x, 620, warn ? "#ff5454" : "#fff9", warn ? 1 : 6);
+      c.fillRect(x - w / 2, 220, w, 530);
+      line(c, x, 220, x, 750, warn ? "#ff5454" : "#fff9", warn ? 1 : 6);
     } else
       circle(
         c,
@@ -54,18 +54,18 @@ export function hazards(c, m) {
       );
   }
   c.fillStyle = "#200423ee";
-  c.fillRect(65, 59, 290, 26);
+  c.fillRect(65, 84, 290, 23);
   c.fillStyle = "#ffda73";
   c.font = "bold 15px system-ui";
   c.textAlign = "center";
   c.fillText(
     attacks[e.kind] + "  " + (warn ? Math.ceil(-e.age * 10) / 10 + " s" : "⚠"),
     210,
-    78,
+    101,
   );
   c.textAlign = "left";
 }
-export function projectiles(c, m, icons) {
+export function projectiles(c, m, icons, cases) {
   c.save();
   c.globalCompositeOperation = "lighter";
   for (const s of [...m.shots, ...m.red]) {
@@ -125,6 +125,31 @@ export function projectiles(c, m, icons) {
   for (const l of m.chain) line(c, l.x, l.y, l.a, l.b, "#aeffff", 4);
   for (const r of m.rings) circle(c, r.x, r.y, r.t * r.r * 2, "#ffc46a");
   for (const o of m.loot) {
+    if (o.grade != null) {
+      const d = 51 + Math.sin(m.time * 5) * 3;
+      c.save();
+      c.globalCompositeOperation = "screen";
+      circle(
+        c,
+        o.x,
+        o.y,
+        30 + Math.sin(m.time * 5) * 4,
+        ["#f0faff", "#51dbff", "#eb7aff", "#ffc748"][o.grade],
+      );
+      c.drawImage(
+        cases,
+        o.grade * 200,
+        32,
+        200,
+        200,
+        o.x - d / 2,
+        o.y - d / 2,
+        d,
+        d,
+      );
+      c.restore();
+      continue;
+    }
     const n = o.item || 0,
       d = 29 + Math.sin(m.time * 6) * 2;
     c.drawImage(icons, n * 144, 432, 144, 144, o.x - d / 2, o.y - d / 2, d, d);

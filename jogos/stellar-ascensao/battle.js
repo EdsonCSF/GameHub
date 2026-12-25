@@ -1,10 +1,10 @@
-import { sector, charge } from "./campaign.js?v=25";
-import { support } from "./support.js?v=25";
-import { muzzle } from "./rig.js?v=25";
-import { colors } from "./data.js?v=25";
-import { command, squad } from "./encounters.js?v=25";
-import { sound } from "./audio.js?v=25";
-import { stats } from "./data.js?v=25";
+import { sector, charge } from "./campaign.js?v=26";
+import { support } from "./support.js?v=26";
+import { muzzle } from "./rig.js?v=26";
+import { colors } from "./data.js?v=26";
+import { command, squad } from "./encounters.js?v=26";
+import { sound, score } from "./audio.js?v=26";
+import { stats } from "./data.js?v=26";
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const near = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 export class Battle {
@@ -16,8 +16,10 @@ export class Battle {
     Object.assign(this, stats(p));
     this.max = this.hp;
     this.x = 210;
-    this.y = 550;
-    this.target = { x: 210, y: 550 };
+    this.y = 653;
+    this.cargo = [];
+    this.nextCargo = 4;
+    this.target = { x: 210, y: 653 };
     this.shield = this.capacity;
     this.hits = [];
     this.flash = 0;
@@ -172,9 +174,11 @@ export class Battle {
   tick(dt) {
     if (this.end) return;
     if (this.intro > 0) {
-      if (this.intro === 3) sound(4);
       this.intro = Math.max(0, this.intro - dt);
-      if (this.intro < 1e-6) this.intro = 0;
+      if (this.intro < 1e-6) {
+        this.intro = 0;
+        score(this);
+      }
       return;
     }
     this.time += dt;
@@ -184,7 +188,11 @@ export class Battle {
       this.mode = this.wave % 2 === 1 ? 4 : 0;
     }
     this.overdrive = Math.max(0, this.overdrive - dt);
-    this.events = this.events.filter((e) => this.time - e.born < 1.1);
+    this.events = this.events.filter(
+      (e) =>
+        this.time - e.born <
+        (e.type === "kill" || e.type === "wing" ? 1.7 : 1.1),
+    );
 
     support(this, dt);
     this.inv -= dt;
@@ -227,7 +235,7 @@ export class Battle {
     }
     if (b) {
       b.x = 210 + Math.sin(t * (0.8 + z * 0.06)) * (b.size === 160 ? 116 : 50);
-      b.y = 169 + Math.sin(t * 1.4) * 11;
+      b.y = 188 + Math.sin(t * 1.4) * 11;
       b.fire -= dt;
       if (b.fire <= 0) {
         const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
@@ -311,7 +319,7 @@ export class Battle {
         e.hp = 0;
         e.crashed = true;
       }
-      if (e.y > 653 && this.mode === 3 && e.hp > 0) this.base -= 10;
+      if (e.y > 744 && this.mode === 3 && e.hp > 0) this.base -= 10;
     }
     this.shots = this.shots.filter((s) => {
       if (s.auto) {
@@ -320,7 +328,7 @@ export class Battle {
           s.vx = Math.cos(a) * 500;
           s.vy = Math.sin(a) * 500;
         }
-        if (s.y > 630 || s.x < 0 || s.x > 420) return false;
+        if (s.y > 750 || s.x < 0 || s.x > 420) return false;
       } else if (s.g === 4) {
         const target = this.enemies.find((e) => e.y < s.y) || b;
         if (target) s.vx = clamp((target.x - s.x) * 6, -350, 350);
@@ -383,7 +391,7 @@ export class Battle {
           return false;
         }
       }
-      return s.y > 0 && s.y < 650;
+      return s.y > 0 && s.y < 750;
     });
     this.enemies = this.enemies.filter((e) => {
       if (e.hp <= 0) {
@@ -399,10 +407,10 @@ export class Battle {
             });
         }
         this.emitFx("kill", e.x, e.y, e.lastGun ?? 9, e.id);
-        sound(1, 1.45);
+        sound(1, 0.94);
         this.burst(e.x, e.y, "orange");
       }
-      return e.hp > 0 && e.y <= 653;
+      return e.hp > 0 && e.y <= 744;
     });
     this.red = this.red.filter((r) => {
       r.x += dt * r.vx;
@@ -429,10 +437,21 @@ export class Battle {
         this.hurt();
         return false;
       }
-      return r.y < 670 && r.x > 0 && r.x < 420;
+      return r.y < 750 && r.x > 0 && r.x < 420;
     });
+    if (!this.training && this.time >= this.nextCargo) {
+      const chance = Math.random();
+      const grade =
+        chance < 0.025 ? 3 : chance < 0.14 ? 2 : chance < 0.42 ? 1 : 0;
+      this.loot.push({
+        x: Math.max(104, Math.min(316, this.x)),
+        y: this.boss ? 299 : 137,
+        grade,
+      });
+      this.nextCargo += this.endless ? 30 : Infinity;
+    }
     this.loot = this.loot.filter((o) => {
-      o.y += dt * 95;
+      o.y += dt * (o.grade != null ? 88 : 95);
       if (near(o, this, 90)) {
         o.x += (this.x - o.x) * dt * 7;
         o.y += (this.y - o.y) * dt * 8;
@@ -441,7 +460,11 @@ export class Battle {
         near(o, this, 31) ||
         (this.p.drone === 2 && near(o, this.drone, 26))
       ) {
-        if (o.item === 1 || o.heal)
+        if (o.grade != null) {
+          this.cargo.push(o.grade);
+          this.pickupUntil = this.time + 2.1;
+          sound(8);
+        } else if (o.item === 1 || o.heal)
           this.hp = Math.min(this.max, this.hp + Math.ceil(this.max * 0.12));
         else if (o.item === 2)
           this.shield = Math.min(
@@ -453,7 +476,7 @@ export class Battle {
         this.burst(o.x, o.y, "gold");
         return false;
       }
-      return o.y < 650;
+      return o.y < 748;
     });
     this.rings = this.rings.filter((o) => (o.t += dt) < 0.55);
     this.chain = this.chain.filter((o) => (o.t -= dt) > 0);

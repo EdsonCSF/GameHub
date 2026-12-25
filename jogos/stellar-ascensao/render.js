@@ -1,11 +1,11 @@
-import { sprite } from "./animation.js?v=25";
-import { environment, flagship, announcement } from "./theater.js?v=25";
-import { shield } from "./support.js?v=25";
-import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=25";
-import { hardpoints } from "./rig.js?v=25";
-import { instruments } from "./instruments.js?v=25";
-import { circle, line, hazards, projectiles } from "./effects.js?v=25";
-import { colors, bosses, missions } from "./data.js?v=25";
+import { sprite } from "./animation.js?v=26";
+import { environment, flagship, announcement } from "./theater.js?v=26";
+import { shield } from "./support.js?v=26";
+import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=26";
+import { hardpoints } from "./rig.js?v=26";
+import { instruments } from "./instruments.js?v=26";
+import { circle, line, hazards, projectiles } from "./effects.js?v=26";
+import { colors, bosses, missions } from "./data.js?v=26";
 const art = {};
 export async function preload() {
   await Promise.all(
@@ -19,6 +19,7 @@ export async function preload() {
       "cannons",
       "fire",
       "icons",
+      "cases",
     ].map(async (id) => {
       const img = (art[id] = new Image());
       img.src =
@@ -57,9 +58,9 @@ export function render(c, m) {
     -15 + Math.sin(t * 0.22) * 15,
     -40 + Math.sin(t * 0.18) * 22,
     450,
-    702,
+    830,
   );
-  rect(0, 0, 420, 654, "#00081b63");
+  rect(0, 0, 420, 750, "#00081b63");
   c.save();
   environment(c, m);
   if (m.intro > 0) {
@@ -85,7 +86,7 @@ export function render(c, m) {
   for (let i = 0; i < 125; i++)
     rect(
       (i * 157) % 420,
-      (i * 73 + t * (18 + (i % 4) * 20)) % 650,
+      (i * 73 + t * (18 + (i % 4) * 20)) % 750,
       1,
       1 + (i % 3),
       "#94dfff99",
@@ -93,7 +94,7 @@ export function render(c, m) {
   if (
     b &&
     !(m.end === "loss" && m.outro) &&
-    !(m.end === "win" && m.outro >= 0.82)
+    !(m.end === "win" && m.outro >= 1.2)
   )
     flagship(c, m, art);
   if (!m.outro) hazards(c, m);
@@ -128,7 +129,7 @@ export function render(c, m) {
     c.restore();
   }
   if (
-    !(m.end === "loss" && m.outro >= 0.37) &&
+    !(m.end === "loss" && m.outro >= 0.58) &&
     !(m.end === "win" && m.outro > 0.25)
   ) {
     c.save();
@@ -162,7 +163,7 @@ export function render(c, m) {
       32,
     );
   }
-  if (!m.outro) projectiles(c, m, art.icons);
+  if (!m.outro) projectiles(c, m, art.icons, art.cases);
   if (!m.outro) for (const f of m.fx) rect(f.x, f.y, f.t * 9, 3, f.color);
   impacts(c, m, art);
   destruction(c, m, art);
@@ -176,19 +177,27 @@ export function render(c, m) {
   if (m.flash > 0) {
     c.strokeStyle = "#ff5858aa";
     c.lineWidth = m.flash * 26;
-    c.strokeRect(0, 0, 420, 630);
+    c.strokeRect(0, 0, 420, 750);
     c.lineWidth = 1;
   }
   instruments(c, m, art);
   if (m.outro) return;
   const notice =
-    m.overdrive > 0 ? "SOBRECARGA • " + m.overdrive.toFixed(1) + " s" : null;
+    m.pickupUntil > t
+      ? "CAIXA " +
+        ["COMUM", "RARA", "ÉPICA", "LENDÁRIA"][m.cargo.at(-1)] +
+        " • COLETADA"
+      : m.loot.some((o) => o.grade != null && o.y > 168 && o.y < 325)
+        ? "PEGUE A CAIXA"
+        : m.overdrive > 0
+          ? "SOBRECARGA • " + m.overdrive.toFixed(1) + " s"
+          : null;
   if (notice) {
     c.fillStyle = "#030d22e8";
-    c.fillRect(55, 264, 310, 35);
-    rect(55, 264, 310, 2, b && t < 1.5 ? "#ff5349" : "#c475ff");
+    c.fillRect(80, 112, 260, 27);
+    rect(80, 112, 260, 2, b && t < 1.5 ? "#ff5349" : "#c475ff");
     c.textAlign = "center";
-    label(notice, 210, 286);
+    label(notice, 210, 131);
     c.textAlign = "left";
   }
 }

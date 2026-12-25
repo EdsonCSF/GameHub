@@ -1,6 +1,6 @@
-import { colors } from "./data.js?v=25";
-import { mounts, burn, muzzle } from "./rig.js?v=25";
-import { line, circle } from "./effects.js?v=25";
+import { colors } from "./data.js?v=26";
+import { mounts, burn, muzzle } from "./rig.js?v=26";
+import { line, circle } from "./effects.js?v=26";
 
 function glow(c, x, y, r, tint) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -147,10 +147,10 @@ export function impacts(c, m, art) {
       c.restore();
     }
     if (type === "wing" || type === "kill") {
-      const size = type === "wing" ? 139 : 97;
-      if (type === "kill" && t < 0.82)
-        fragments(c, art, "e", e.id, x, y, 53, t * 1.94);
-      fire(c, art.fire, x, y, size, t / 0.87);
+      const size = type === "wing" ? 155 : 106;
+      if (type === "kill" && t < 1.46)
+        fragments(c, art, "e", e.id, x, y, 53, t * 1.07);
+      fire(c, art.fire, x, y, size, t / 1.52);
       if (t < 0.32) {
         c.save();
         c.globalAlpha = 1 - t / 0.32;
@@ -195,26 +195,50 @@ export function destruction(c, m, art) {
   if (!obj) return;
   const { x, y } = obj,
     size = won ? obj.size : 76,
-    delay = won ? 0.82 : 0.37;
+    delay = won ? 1.2 : 0.58;
   const tint = won ? colors[m.lastGun] : "#ff572a";
   for (let j = 0; j < (won ? 7 : 3); j++) {
-    const a = t - j * 0.118;
+    const a = t - j * 0.19;
     fire(
       c,
       art.fire,
       x + Math.sin(j * 8) * size * 0.36,
       y + Math.cos(j * 4) * size * 0.11,
       size * 0.54 + 40,
-      a / 0.87,
+      a / 1.54,
     );
   }
   const age = t - delay;
+  if (age > 0) {
+    for (let i = 0; i < (won ? 9 : 5); i++) {
+      const a = i * 2.4,
+        dt = age - i * 0.14;
+      if (dt > 0)
+        fire(
+          c,
+          art.fire,
+          x + Math.cos(a) * (size * 0.27 + dt * 20),
+          y + Math.sin(a) * (size * 0.18 + dt * 27),
+          size * 0.41 + 53,
+          dt / 1.8,
+        );
+    }
+  }
   if (age < 0) return;
-  fragments(c, art, won ? "b" : "s", won ? m.z : m.p.ship, x, y, size, age);
-  fire(c, art.fire, x, y, size * 1.32 + 70, age / 1.45);
+  fragments(
+    c,
+    art,
+    won ? "b" : "s",
+    won ? m.z : m.p.ship,
+    x,
+    y,
+    size,
+    age * 0.55,
+  );
+  fire(c, art.fire, x, y, size * 1.32 + 70, age / (won ? 3.12 : 2.66));
   c.save();
   c.globalCompositeOperation = "lighter";
-  c.globalAlpha = Math.max(0, 1 - age / 1.12);
+  c.globalAlpha = Math.max(0, 1 - age / 1.9);
   glow(c, x, y, 55 + size * 0.29, tint);
   for (let i = 0; i < 50; i++) {
     const a = i * 2.4,
@@ -228,6 +252,6 @@ export function destruction(c, m, art) {
       i % 2 ? tint : "#ffae44",
     );
   }
-  circle(c, x, y, 15 + age * 285, tint);
+  circle(c, x, y, 15 + age * 166, tint);
   c.restore();
 }

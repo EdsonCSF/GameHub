@@ -25,12 +25,12 @@ d.boss.timer = 1;
 d.enemies.push({ x: 210, y: 402, start: 210, id: 10, fire: 1, hp: 100 });
 d.red.push({ x: d.x, y: d.y, vx: 0, vy: 50 });
 d.skill(0);
-let top = 550;
+let top = 653;
 for (let i = 0; i < 34; i++) {
   d.tick(1 / 60);
   top = Math.min(top, d.y);
 }
-assert(top < 75 && d.y === 550 && d.hp === d.max && d.shield === d.capacity);
+assert(top < 75 && d.y === 653 && d.hp === d.max && d.shield === d.capacity);
 assert.equal(d.boss.max - d.boss.hp, Math.round(d.dps * 1.2));
 assert.equal(d.kills, 1);
 let seed = 2026;

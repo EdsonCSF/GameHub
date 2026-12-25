@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=25";
-import { circle, line } from "./effects.js?v=25";
+import { sound } from "./audio.js?v=26";
+import { circle, line } from "./effects.js?v=26";
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function nearest(d, list) {
   let best = null;
@@ -14,7 +14,7 @@ export function support(m, dt) {
   const target =
     nearest(
       d,
-      m.enemies.filter((e) => e.hp > 0 && e.y > 62 && e.y < 540),
+      m.enemies.filter((e) => e.hp > 0 && e.y > 62 && e.y < 645),
     ) || m.boss;
   d.fire -= dt;
   d.action -= dt;
@@ -63,7 +63,7 @@ export function support(m, dt) {
     }
   }
   const dx = Math.min(395, Math.max(25, x)) - d.x,
-    dy = Math.min(570, Math.max(185, y)) - d.y;
+    dy = Math.min(680, Math.max(185, y)) - d.y;
   const k = Math.min(
     1,
     (dt * (250 + m.droneLevel * 12)) / (Math.hypot(dx, dy) || 1),

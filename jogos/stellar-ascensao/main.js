@@ -1,12 +1,12 @@
-import { upgradeSave, sector } from "./campaign.js?v=25";
-import { market, record, credit, day } from "./career.js?v=25";
-import { rank, price, improveCost } from "./data.js?v=25";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=25";
+import { upgradeSave, sector } from "./campaign.js?v=26";
+import { medalsPage, market, record, credit, day } from "./career.js?v=26";
+import { rank, price, improveCost } from "./data.js?v=26";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=26";
 let selection = 0;
-import { audio, sound } from "./audio.js?v=25";
-import { cards, goals, reward } from "./upgrades.js?v=25";
-import { regions, attacks } from "./encounters.js?v=25";
-import { bosses } from "./data.js?v=25";
+import { audio, sound, quiet, score } from "./audio.js?v=26";
+import { cards, goals, reward } from "./upgrades.js?v=26";
+import { regions, attacks } from "./encounters.js?v=26";
+import { bosses } from "./data.js?v=26";
 import {
   gear,
   ships,
@@ -18,9 +18,9 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=25";
-import { Battle } from "./battle.js?v=25";
-import { render, preload } from "./render.js?v=25";
+} from "./data.js?v=26";
+import { Battle } from "./battle.js?v=26";
+import { render, preload } from "./render.js?v=26";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -52,6 +52,7 @@ function save() {
   }
 }
 function screen(html, style = "") {
+  quiet();
   panel.className = style;
   panel.innerHTML = html;
   panel.scrollTop = 0;
@@ -127,6 +128,7 @@ function map() {
 }
 const actions = ["Dash", "Bomba", "Escudo", "Especial"];
 function resume() {
+  game.training = practice;
   screen(
     button("pause", "Ⅱ", "pause") +
       '<div class="controls">' +
@@ -135,6 +137,7 @@ function resume() {
     "flight",
   );
   active = true;
+  score(game);
 }
 function pause() {
   if (!active || game.end) return;
@@ -150,7 +153,11 @@ function finish() {
   active = false;
   const won = game.end === "win";
   if (game.endless) {
-    const score = record(p, game);
+    const score =
+      record(p, game) +
+      "<small>Caixas coletadas • " +
+      game.cargo.length +
+      "</small>";
     save();
     return screen(
       "<h2>Fim da jornada</h2>" +
@@ -177,8 +184,8 @@ function finish() {
   const firstCycle = won && chosen % 60 === 0 && chosen === p.stage;
   const oldLV = level(p),
     oldStats = stats(p);
-  const { xp, cash, medals } = reward(p, game);
   const progress = credit(p, game);
+  const { xp, cash, medals } = reward(p, game);
   const gains =
     level(p) > oldLV
       ? "<strong>LV " +
@@ -240,7 +247,7 @@ panel.onpointerdown = (e) => {
 panel.onclick = (e) => {
   const a = e.target.closest("button")?.dataset.id;
   if (!a) return;
-  if (/^(shop|deal|case|claim)/.test(a)) {
+  if (/^(shop|deal|case|claim|crate)/.test(a)) {
     audio(!p.muted);
     const html = market(p, a);
     save();
@@ -283,23 +290,7 @@ panel.onclick = (e) => {
     return home();
   }
   if (a === "training") return training();
-  if (a === "goals")
-    return screen(
-      back +
-        "<h2>Medalhas</h2><small>150 moedas por conquista • Receba ao encerrar a missão</small>" +
-        goals
-          .map(
-            ([n, d], i) =>
-              '<p class="award">' +
-              (p.medals?.includes(i) ? "🏅" : "◇") +
-              " " +
-              n +
-              "<br><small>" +
-              d +
-              "</small></p>",
-          )
-          .join(""),
-    );
+  if (a === "goals") return screen(medalsPage(p, goals), "market");
   if (a === "prevCycle" || a === "nextCycle") {
     const cycle = sector(chosen).cycle + (a === "prevCycle" ? -1 : 1);
     chosen = Math.min(p.stage, Math.max(1, 60 * cycle + 60));
@@ -408,7 +399,7 @@ canvas.onpointermove = (e) => {
     d = game.target;
   d.x = Math.min(396, Math.max(24, d.x + k * (e.clientX - drag.x)));
   d.y = Math.min(
-    575,
+    695,
     Math.max(game.boss ? 260 : 95, d.y + k * (e.clientY - drag.y)),
   );
   drag.x = e.clientX;
@@ -453,9 +444,18 @@ function frame(now) {
     );
     d.y = Math.max(
       game.boss ? 260 : 95,
-      Math.min(575, d.y + 7 * (held("s", "arrowdown") - held("w", "arrowup"))),
+      Math.min(695, d.y + 7 * (held("s", "arrowdown") - held("w", "arrowup"))),
     );
+    if (d.y > 555) d.x = Math.max(99, Math.min(321, d.x));
     game.tick(1 / 60);
+    if (!practice && game.cargo.length > (game.deposited || 0)) {
+      day(p);
+      const grade = game.cargo.at(-1);
+      p.cases[grade]++;
+      p.recovered = (p.recovered || 0) + 1;
+      game.deposited = game.cargo.length;
+      save();
+    }
     acc -= 1 / 60;
   }
   render(ctx, game);
@@ -469,17 +469,16 @@ function frame(now) {
   if (game.end) {
     if ((game.boss && game.end === "win") || game.hp <= 0) {
       if (!game.outro) {
-        sound(1, 0.78);
+        sound(5, 0.78);
         screen("", "flight");
       }
       if (
-        game.end === "win" &&
-        game.outro < 0.82 &&
-        game.outro + elapsed >= 0.82
+        game.outro < (game.end === "win" ? 1.2 : 0.58) &&
+        game.outro + elapsed >= (game.end === "win" ? 1.2 : 0.58)
       )
-        sound(1, 0.69);
+        sound(9, game.end === "win" ? 0.95 : 1.2);
       game.outro = (game.outro || 0) + elapsed;
-      if (game.outro < (game.end === "win" ? 2.55 : 2.08)) return;
+      if (game.outro < (game.end === "win" ? 4.6 : 3.52)) return;
     }
     return finish();
   }

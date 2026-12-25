@@ -1,5 +1,6 @@
-import { ships, pilots, guns, gear, rank, price } from "./data.js?v=25";
-import { sound } from "./audio.js?v=25";
+import { portrait } from "./panels.js?v=26";
+import { ships, pilots, guns, gear, rank, price } from "./data.js?v=26";
+import { sound } from "./audio.js?v=26";
 const classes = { ship: ships, pilot: pilots, gun: guns, ...gear };
 const grades = ["Comum", "Rara", "Épica", "Lendária"];
 const colors = ["#ccdcee", "#64caff", "#e696ff", "#ffc348"];
@@ -26,12 +27,16 @@ export function credit(p, m) {
   day(p);
   const win = m.end === "win";
   p.daily.counts[0] += m.kills;
-  if (!win) return "";
+  const drops = (m.cargo || []).map((i) => "Coleta • Caixa " + grades[i]);
+  if (!win) return drops.join("<br>");
   p.daily.counts[1]++;
   if (m.boss) p.daily.counts[2]++;
   const key = m.p.ship;
   const n = (p.master[key] = (p.master[key] || 0) + 1);
-  const output = ["Maestria " + ships[key] + " • " + Math.min(n, 30) + "/30"];
+  const output = [
+    ...drops,
+    "Maestria " + ships[key] + " • " + Math.min(n, 30) + "/30",
+  ];
   if (!p.first[m.n]) {
     p.first[m.n] = true;
     const grade = m.n % 60 === 0 ? 3 : m.mode === 5 ? 2 : m.mode === 2 ? 1 : 0;
@@ -53,6 +58,7 @@ export function openCase(p, i) {
   day(p);
   if (!p.cases[i]) return;
   p.cases[i]--;
+  p.opened = (p.opened || 0) + 1;
   const coins = [90, 195, 390, 720][i];
   p.cash += coins;
   const possible = catalog.filter(
@@ -64,7 +70,7 @@ export function openCase(p, i) {
   const pick = possible[Math.floor(Math.random() * possible.length)];
   if (pick) {
     p.owned.push(pick.id);
-    return pick.name + " desbloqueado • +" + coins + " moedas";
+    return { part: pick, coins, label: "Item desbloqueado" };
   }
   const upgrades = catalog.filter(
     (o) => p.owned.includes(o.id) && rank(p, o.type, o.i) < 8,
@@ -73,10 +79,80 @@ export function openCase(p, i) {
   if (item) {
     p.ranks ??= {};
     p.ranks[item.id] = rank(p, item.type, item.i) + 1;
-    return item.name + " NV " + p.ranks[item.id] + " • +" + coins + " moedas";
+    return { part: item, coins, label: "Melhoria • NV " + p.ranks[item.id] };
   }
   p.cash += coins;
-  return "+" + coins * 2 + " moedas";
+  return { coins: coins * 2, label: "Toda a coleção no máximo" };
+}
+const prices = [350, 740, 1520, 2900];
+const types = {
+  ship: "Nave",
+  pilot: "Piloto",
+  gun: "Canhão",
+  motor: "Motor",
+  drone: "Drone",
+  shield: "Escudo",
+};
+const chest = (i) =>
+  '<i class="case" style="background-position:' +
+  (i * 100) / 3 +
+  '% center"></i>';
+function reveal(p, i, { part, label, coins }) {
+  const picture = part
+    ? portrait(part.type, part.i, p.ship)
+    : '<i class="coin"></i>';
+  return (
+    '<div class="reveal" style="--accent:' +
+    colors[i] +
+    '"><small>CAIXA ' +
+    grades[i].toUpperCase() +
+    "</small><article>" +
+    picture +
+    "<h2>" +
+    (part ? part.name : "Créditos") +
+    "</h2><div>" +
+    (part ? types[part.type] + " • " : "") +
+    label +
+    "</div><strong>◉ +" +
+    coins +
+    " moedas</strong></article>" +
+    button("shop1", "Continuar", "gold") +
+    (p.cases[i] ? button("case" + i, "Abrir outra • " + p.cases[i]) : "") +
+    button("build", "Hangar") +
+    "</div>"
+  );
+}
+export function medalsPage(p, goals) {
+  const won = p.medals || [];
+  return (
+    '<div class="bar">' +
+    button("home", "‹ Menu") +
+    "<b>CONQUISTAS</b><strong>" +
+    won.length +
+    " / " +
+    goals.length +
+    '</strong></div><h2>Galeria de medalhas</h2><progress max="' +
+    goals.length +
+    '" value="' +
+    won.length +
+    '"></progress><small>150 moedas por conquista ao encerrar uma missão da campanha.</small>' +
+    goals
+      .map(
+        ([name, desc, met], i) =>
+          '<article class="award ' +
+          (won.includes(i) ? "earned" : "") +
+          '"><i class="badge">' +
+          (won.includes(i) ? "★" : String(i + 1).padStart(2, "0")) +
+          "</i><div><b>" +
+          name +
+          "</b><small>" +
+          desc +
+          "</small></div><strong>" +
+          (won.includes(i) ? "✓" : met(p) ? "Pronta" : "◉ 150") +
+          "</strong></article>",
+      )
+      .join("")
+  );
 }
 export function storePage(p, tab, message = "") {
   day(p);
@@ -95,41 +171,49 @@ export function storePage(p, tab, message = "") {
     const seed = Number(p.daily.date.replaceAll("-", ""));
     const offers = catalog.filter((o) => o.i);
     p.offers = Array.from(
-      { length: 4 },
+      { length: 8 },
       (_, i) => offers[(seed + 9 * i) % offers.length].id,
     );
     body =
-      "<h2>Ofertas do dia</h2><small>25% de desconto • A compra mantém sua montagem atual</small>" +
+      '<h2>Ofertas do dia</h2><small>25% de desconto • Equipe suas compras no hangar.</small><div class="duo offers">' +
       p.offers
         .map((id) => {
-          const o = catalog.find((it) => it.id === id);
+          const o = catalog.find((x) => x.id === id);
           return (
-            '<div class="offer"><div>' +
+            "<article>" +
+            portrait(o.type, o.i, p.ship) +
+            "<b>" +
             o.name +
-            "<small>" +
-            {
-              ship: "Nave",
-              gun: "Canhão",
-              pilot: "Piloto",
-              shield: "Escudo",
-              motor: "Motor",
-              drone: "Drone",
-            }[o.type] +
-            "</small></div>" +
+            "</b><small>" +
+            types[o.type] +
+            "</small>" +
             button(
               "deal" + id,
               p.owned.includes(id)
                 ? "Adquirido"
                 : "◉ " + Math.floor(price(o.type, o.i) * 0.75),
+              p.owned.includes(id) ? "" : "gold",
             ) +
-            "</div>"
+            "</article>"
           );
         })
         .join("") +
+      '</div><h2>Caixas de suprimentos</h2><small>Compre com moedas do jogo e abra na aba Caixas.</small><div class="duo offers">' +
+      grades
+        .map(
+          (g, i) =>
+            "<article>" +
+            chest(i) +
+            g +
+            button("crate" + i, "◉ " + prices[i], "gold") +
+            "</article>",
+        )
+        .join("") +
+      "</div>" +
       button("build", "Abrir hangar", "gold");
   } else if (tab === 1) {
     body =
-      '<small>Primeira vitória de cada fase nesta atualização e missões diárias concedem caixas. Cada uma contém moedas e um item disponível ou uma melhoria.</small><div class="duo">' +
+      '<small>Após 4 s de combate, pegue a caixa com a nave ou o drone Coletor. Ganhe também na primeira vitória e nas diárias. O treino não dá prêmios.</small><div class="duo">' +
       grades
         .map((g, i) =>
           button(
@@ -155,7 +239,13 @@ export function storePage(p, tab, message = "") {
       tasks
         .map(
           ([text, total], i) =>
-            '<div class="offer"><div>' +
+            '<div class="offer">' +
+            chest(i) +
+            '<div><progress max="' +
+            total +
+            '" value="' +
+            Math.min(total, p.daily.counts[i]) +
+            '"></progress>' +
             text +
             "<small>" +
             Math.min(total, p.daily.counts[i]) +
@@ -185,6 +275,15 @@ export function storePage(p, tab, message = "") {
 export function market(p, a) {
   day(p);
   if (a.startsWith("shop")) return storePage(p, +a.slice(4));
+  if (/^crate[0-3]$/.test(a)) {
+    const i = +a.slice(-1),
+      cost = prices[i];
+    if (p.cash < cost)
+      return storePage(p, 0, "Faltam " + (cost - p.cash) + " moedas");
+    p.cash -= cost;
+    p.cases[i]++;
+    return storePage(p, 1, "Caixa " + grades[i] + " recebida");
+  }
   if (a.startsWith("deal")) {
     const id = a.slice(4),
       o = catalog.find((it) => it.id === id);
@@ -201,7 +300,7 @@ export function market(p, a) {
     const msg = openCase(p, +a.slice(4));
     if (msg) {
       sound(8);
-      return storePage(p, 1, msg);
+      return reveal(p, +a.slice(4), msg);
     }
     return storePage(p, 1, "Ganhe caixas nas fases ou nas diárias");
   }

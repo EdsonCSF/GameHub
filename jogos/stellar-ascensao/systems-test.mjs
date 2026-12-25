@@ -37,7 +37,10 @@ for (let drone = 0; drone < 4; drone++) {
   assert.equal(m.shots[0].auto, m.boss);
   assert.notEqual(m.drone.x, 260);
   if (drone === 0) assert.equal(m.red.length, 0);
-  if (drone === 1) assert(m.hp > m.max - 10);
+  if (drone === 1) {
+    for (let frame = 0; frame < 40; frame++) support(m, dt);
+    assert(m.hp > m.max - 10);
+  }
   if (drone === 2) assert(m.loot[0].x < 280);
   if (drone === 3) assert.equal(m.drone.fire, 0.36);
   m.shield = 1;

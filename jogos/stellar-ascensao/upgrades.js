@@ -44,10 +44,45 @@ export const goals = [
   ["Arsenal", "Adquira 5 itens", (p) => p.owned.length >= 11],
   ["Guardião", "Defenda a base com 100%", (p) => p.guardian],
   ["Ascensão", "Vença o Imperador do Vazio", (p) => p.final],
+  [
+    "Frota de elite",
+    "Tenha 6 naves",
+    (p) => p.owned.filter((k) => k.startsWith("ship")).length >= 6,
+  ],
+  ["Hangar completo", "Desbloqueie os 44 itens", (p) => p.owned.length >= 44],
+  [
+    "Engenharia",
+    "Leve uma peça ao NV 8",
+    (p) => Object.values(p.ranks || {}).includes(8),
+  ],
+  ["Resgate orbital", "Colete 5 caixas em batalha", (p) => p.recovered >= 5],
+  ["Carga preciosa", "Colete 25 caixas em batalha", (p) => p.recovered >= 25],
+  ["Intendente", "Abra 10 caixas", (p) => p.opened >= 10],
+  ["Demolidor", "Destrua 250 inimigos na campanha", (p) => p.destroyed >= 250],
+  [
+    "Lenda estelar",
+    "Destrua 1.000 inimigos na campanha",
+    (p) => p.destroyed >= 1000,
+  ],
+  ["Precisão", "Faça uma série de 30 abates", (p) => p.combo >= 30],
+  ["Caçada", "Vença 10 chefes", (p) => p.bossWins >= 10],
+  ["Comandante", "Vença 50 missões", (p) => p.wins >= 50],
+  [
+    "As da frota",
+    "Acumule 30 vitórias com a mesma nave",
+    (p) => Object.values(p.master || {}).some((x) => x >= 30),
+  ],
+  ["Segunda órbita", "Vença a fase 120", (p) => p.stage > 120],
+  [
+    "Colecionador",
+    "Conquiste 90 estrelas",
+    (p) => Object.values(p.stars || {}).reduce((a, b) => a + b, 0) >= 90,
+  ],
 ];
 export function reward(p, m) {
   const won = m.end === "win",
     n = m.n;
+  p.destroyed = (p.destroyed || 0) + m.kills;
   p.combo = Math.max(p.combo || 0, m.best);
   if (won) {
     p.wins = (p.wins || 0) + 1;
