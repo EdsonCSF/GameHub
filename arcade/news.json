@@ -14,24 +14,24 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.13.1",
+    "border": "v0.17.0",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
+    {
+      "game": "border",
+      "version": "v0.17.0",
+      "kind": "update",
+      "title": "Border Shooter Rebote",
+      "summary": "Ato 2 com 9 chefes, 56 itens, especiais de canhão, uma arena por chefe, história com dois finais e modo infinito."
+    },
     {
       "game": "ascensao",
       "version": "v2.7.0",
       "kind": "update",
       "title": "Stellar Runner Ascensão Galáctica",
       "summary": "Dez novos chefes e novos escudos, motores e drones. Cada canhão tem som próprio. Caixas sorteiam itens da mesma raridade e repetidos sobem de nível."
-    },
-    {
-      "game": "border",
-      "version": "v0.13.1",
-      "kind": "update",
-      "title": "Border Shooter Rebote",
-      "summary": "A IA evolui a cada 25 níveis do rival. Chefes ganham um grau extra e os inimigos iniciais reagem mais rápido."
     },
     {
       "game": "dungeon",
