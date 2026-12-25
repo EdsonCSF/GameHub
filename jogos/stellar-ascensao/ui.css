@@ -23,3 +23,30 @@ small{color:#8ce9ff;font-size:3cqw}
 .controls button{width:24%;height:14cqw}
 .pause{position:absolute;top:1%;right:2%}
 .modal{background:#010817db;display:flex;flex-direction:column;justify-content:center;gap:2cqw}
+.hero{height:80cqw;object-fit:cover;object-position:50% 24%}
+.part,.boss{width:100%;aspect-ratio:144/92;background:url(art/parts.webp) 0 0/400% 600%;border-radius:1.4cqw;margin-bottom:1cqw}
+.portrait{aspect-ratio:1;background-image:url(art/faces.webp);background-size:400% 200%}
+.boss{aspect-ratio:360/166;background-image:url(art/b.webp);background-size:200% 500%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;margin-top:3cqw}
+.award{background:#112746;border-left:3px solid orange;padding:2cqw;text-align:left;margin:2cqw}
+.galaxy{position:relative;margin:0 auto 2cqw;width:79%}
+.zone{position:absolute;width:50%;height:10%;min-height:0;text-align:center;border:none;background:none;box-shadow:none}
+.current{outline:2px solid orange}
+.controls{bottom:0;gap:0;justify-content:space-evenly}
+.controls button{background:none;border:none;box-shadow:none;font-size:2.7cqw;height:16cqw;padding:0}
+.controls button:before{content:"";display:block;background:url(art/buttons.webp) 0 0/400% 100%;margin:auto;width:12cqw;height:12cqw;border-radius:50%}
+.controls button:nth-child(2):before{background-position:33.33% 0}
+.controls button:nth-child(3):before{background-position:66.67% 0}
+.controls button:nth-child(4):before{background-position:100% 0}
+#note{color:#ffca6d;margin:2cqw 0}
+.home header{display:flex;align-items:center;gap:3cqw;margin-bottom:2cqw}
+.home header .row{flex:1}
+.home header .portrait{width:11cqw;border:1px solid cyan;border-radius:50%;margin:0}
+.dock{position:relative;height:82cqw;border:1px solid #3b98cb;border-radius:3cqw;overflow:hidden;background:url(art/sectors.webp) 0 0/200% 500%}
+.logo{height:26cqw;background:url(art/menu.webp) center top/100% auto;mask-image:linear-gradient(#000 85%,transparent)}
+.dock .ship{width:48cqw;height:48cqw;filter:drop-shadow(0 4px 9px #139fff)}
+.name{position:absolute;bottom:0;width:100%;padding:1.5cqw;background:#00152bdd;text-transform:uppercase;font-style:italic}
+.home button .ship,.home button .part{width:14cqw;height:14cqw;margin:0 auto 1cqw}
+.home button .part:not(.portrait){width:22cqw}
+.home .gold{font-size:6.5cqw;padding:3cqw}
+.hint{display:block;font:600 2.8cqw system-ui;text-transform:none;margin:1cqw 0}

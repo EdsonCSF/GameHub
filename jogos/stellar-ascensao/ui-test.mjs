@@ -24,3 +24,16 @@ assert.equal(state.stage,2)
 click('ship');click('item1')
 assert.equal(state.ship,1)
 console.log('menu + hangar + victory + purchase OK')
+const before=JSON.stringify(state)
+click('home');click('goals');click('home');click('training')
+for(let b=0;b<10;b++){
+ click('boss'+b)
+ for(let i=0;i<6000;i++){
+  next((1600+6000*b+i)*17)
+  if(panel.innerHTML.includes('card0'))click('card0')
+  if(panel.innerHTML.includes('Outros chefes'))break
+ }
+ click('training')
+ assert.equal(JSON.stringify(state),before)
+}
+console.log('10 practice battles, unchanged save')

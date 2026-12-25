@@ -1,0 +1,43 @@
+export const cards=[
+ ['Rajada','Mais um disparo',m=>m.extra++],
+ ['Barreira','Recupera todo o escudo',m=>m.shield=100],
+ ['Potência','+35% de dano',m=>m.damage*=1.35],
+ ['Oficina','Restaura 50% do casco',m=>m.hp=Math.min(m.max,m.hp+m.max*.5)],
+ ['Reator','Recarrega as quatro habilidades',m=>m.cool.fill(0)],
+ ['Turbina','+25% de velocidade e +20 de casco',m=>{m.speed*=1.25;m.max+=20;m.hp+=20}],
+ ['Fortaleza','+45 de casco e blindagem',m=>{m.max+=45;m.hp+=45}],
+ ['Pulso','Limpa os tiros e lança uma bomba',m=>{m.cool[1]=0;m.skill(1)}]
+]
+export const goals=[
+ ['Primeiro voo','Vença uma missão',p=>p.wins>=1],
+ ['Mira fria','10 abates sem sofrer dano',p=>p.combo>=10],
+ ['Intocável','Termine com o casco intacto',p=>p.perfect],
+ ['Caça-chefes','Derrube um chefe de setor',p=>p.bossWins>0],
+ ['Veterano','Vença 20 missões',p=>p.wins>=20],
+ ['Arsenal','Adquira 5 itens',p=>p.owned.length>=11],
+ ['Guardião','Defenda a base com 100%',p=>p.guardian],
+ ['Ascensão','Vença o Imperador do Vazio',p=>p.final]
+]
+export function reward(p,m){
+ const won=m.end==='win',n=m.n
+ p.combo=Math.max(p.combo||0,m.best)
+ if(won){
+  p.wins=(p.wins||0)+1
+  if(m.mode===5)p.bossWins=(p.bossWins||0)+1
+  if(m.hp>=m.max)p.perfect=true
+  if(n===60)p.final=true
+  if(m.mode===3&&m.base===100)p.guardian=true
+  p.stage=Math.min(60,Math.max(p.stage,n+1))
+  p.stars??={}
+  p.stars[n]=Math.max(p.stars[n]||0,1+Number(m.hp>=m.max*.5)+Number(m.hp>=m.max*.9))
+ }
+ p.medals??=[]
+ const medals=[]
+ goals.forEach(([name,,check],i)=>{
+  if(check(p)&&!p.medals.includes(i)){medals.push(name);p.medals.push(i)}
+ })
+ const xp=won?105+n*6+m.kills*3:Math.min(45,m.kills*3)
+ const cash=Math.floor(xp*(p.ship===11||p.drone===2?1.25:1))+m.salvage+medals.length*150
+ p.xp+=xp;p.cash+=cash
+ return {xp,cash,medals}
+}
