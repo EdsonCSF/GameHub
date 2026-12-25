@@ -40,7 +40,33 @@ const mix=(()=>{
  }
  // Stepped arpeggios and pitch jumps instead of smooth sweeps.
  const run=(notes,gap,type,v,tail=0)=>notes.forEach((n,i)=>tone(n,n,gap*1.1+(i===notes.length-1?tail:0),type,v,i*gap))
+ // Short non-musical cues. Stacked hazards of one type share a voice.
+ const recent=new Map()
  const bank={
+  danger:type=>{
+   const now=audio.currentTime
+   if(now-(recent.get(type)??-1)<.22)return
+   recent.set(type,now)
+   switch(type){
+    case 'saw': hiss(.52,700,.25,0,'bandpass',3800);tone(95,380,.43,'sawtooth',.09);break
+    case 'harpoon': hiss(.27,5300,.32,0,'lowpass',600);tone(620,90,.2,'triangle',.36);break
+    case 'mine': tone(120,45,.22,'triangle',.55);tone(940,790,.09,'sine',.17,.1);break
+    case 'pool': for(let i=0;i<4;i++)tone(160+i*28,440,.1,'sine',.17,i*.052);break
+    case 'drone': for(let i=0;i<5;i++)hiss(.1,520+i*180,.17,i*.045,'bandpass',300);break
+    case 'magnet': tone(85,360,.55,'triangle',.33);tone(91,390,.55,'triangle',.26);break
+    case 'portal': hiss(.7,330,.35,0,'bandpass',4200);tone(730,62,.56,'sine',.25)
+   }
+  },
+  ability:k=>{
+   switch(k){
+    case 6: tone(135,660,.39,'triangle',.5);hiss(.35,2850,.25,0,'bandpass',210);break
+    case 7: for(let i=0;i<3;i++)tone(760,260,.17,'sine',.32/(i+1),i*.095);break
+    case 8: tone(70,330,.49,'sawtooth',.16);hiss(.46,220,.4,0,'lowpass',2800);break
+    case 9: tone(1800,250,.15,'triangle',.32);tone(250,1800,.24,'triangle',.32,.09);break
+    case 10: for(let i=0;i<6;i++)tone(130+i*31,95,.12,'triangle',.32,i*.045);break
+    case 11: hiss(.5,4900,.3,0,'bandpass',180);tone(680,60,.5,'sine',.28)
+   }
+  },
   click:()=>run([660,990],.035,'chip',.13),
   coin:()=>run([988,1319],.07,'chip',.17,.22),
   tick:()=>run([1319,1760],.03,'chip',.12,.06),

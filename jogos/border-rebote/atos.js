@@ -33,7 +33,8 @@ const atos=(()=>{
  // --- Cannon special --------------------------------------------------------
  const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente']
  let charge=0,queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0,was=false
- function reset(){charge=eq[2]===86?50:0;queue=[];mark=over=streak=bait=ally=grind=used=0;was=false;if(eq[0]===58)barrier+=20}
+ let pulseAt=-1,pulseKind=0,pulseX=0
+ function reset(){pulseAt=-1;charge=eq[2]===86?50:0;queue=[];mark=over=streak=bait=ally=grind=used=0;was=false;if(eq[0]===58)barrier+=20}
  const later=(d,fn)=>queue.push({at:time+d,fn})
  function gain(n){charge=Math.min(100,charge+n*(eq[0]===61?1.2:1)*(currentEffect()===101?1.3:1));if(charge>=100&&!was){was=true;mix.play('ready')}}
  function big(d,art,size,speed=-620,dx=0,extra={}){shot(x+dx,600,0,speed,d,gold,true);Object.assign(shots.at(-1),{art,size,giant:true},extra)}
@@ -59,7 +60,7 @@ const atos=(()=>{
   gain(dt*4.6)
   if(queue.length){const due=queue.filter(q=>q.at<=time);if(due.length){queue=queue.filter(q=>q.at>time);due.forEach(q=>q.fn())}}
   if(grind>0){grind-=dt;damage(dt*22*(gun()>11?1.25:1),6);if(Math.random()<.4)burst(bx+(Math.random()-.5)*50,146,gold,2)}
-  if(ally>time&&time>=allyShot){allyShot=time+.32;shot(allyX(),590,0,-720,5,ice,true);sound(720)}
+  if(ally>time&&time>=allyShot){allyShot=time+.32;shot(allyX(),590,0,-720,5,ice,true);mix.shot(17)}
   if(eq[0]===65&&hp<max*.3&&hp>0)hp=Math.min(max*.3,hp+heal(2)*dt)
  }
  const allyX=()=>Math.max(40,Math.min(410,x+(x>225?-62:62)))
@@ -74,6 +75,8 @@ const atos=(()=>{
  function extra(e){if(e===98&&serialPair%6===0){const [d,,n]=barrels[0]&&allBarrels()[gun()];shot(x,612,0,-900,d*Math.min(2,n),ice);shots.at(-1).kind=0}}
  let allBarrels=()=>barrels
  function skill(k){
+  mix.play('ability',k)
+  pulseAt=time;pulseKind=k;pulseX=x
   if(k===6)barrier=Math.max(barrier,heal(30))
   if(k===7){bait=time+3;baitX=x}
   if(k===8)over=time+4
@@ -108,7 +111,21 @@ const atos=(()=>{
   }
  }
  function paint(){
-  if(ally>time)tile(perils,3,allyX(),606+Math.sin(clock*6)*4,46)
+  const p=(time-pulseAt)/.48
+  if(p>=0&&p<1){
+   const k=pulseKind-6,c=['#58cfff','#7effc8','#ff7548','#b1f8ff','#ffcb49','#c99aff'][k]
+   g.save();g.translate(pulseX,660);g.globalCompositeOperation='lighter'
+   g.strokeStyle=c;g.fillStyle=c;g.globalAlpha=.84*(1-p)
+   const r=26+52*(k===5?1-p:1-(1-p)**2)
+   g.lineWidth=4-3*p
+   for(let j=0;j<6;j++){
+    g.rotate(Math.PI/3)
+    g.beginPath();g.arc(0,0,r,p*2,p*2+.78);g.stroke()
+    g.fillRect(r+5,-2,10*(1-p),4)
+   }
+   g.restore()
+  }
+  if(ally>time)tile(perils,3,allyX(),606+Math.sin(time*6)*4,46,46,.1*Math.sin(time*5))
   if(bait>time){g.save();g.globalAlpha=.45+.15*Math.sin(clock*18);tank(baitX,660,92,eq[0]);g.restore();label('ISCA',baitX,606,13,ice,4)}
   if(over>time){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.strokeStyle=red;g.lineWidth=5;g.beginPath();g.arc(x,660,46+3*Math.sin(clock*20),0,7);g.stroke();g.restore()}
   if(barrier>0&&hp>0){g.save();g.globalAlpha=.55;g.strokeStyle='#ffd98f';g.lineWidth=3;g.setLineDash([9,6]);g.beginPath();g.arc(x,660,49,clock,clock+6.28);g.stroke();g.restore()}

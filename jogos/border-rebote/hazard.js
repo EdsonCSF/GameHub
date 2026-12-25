@@ -3,7 +3,7 @@ const hazard=(()=>{
  let list=[],pull=0,dark=0,press=null,hook=0,next=8,storm=3,name='',nameEnd=0
  function reset(){list=[];pull=dark=hook=0;press=null;next=7+Math.random()*3;storm=3;nameEnd=0}
  const rnd=(a,b)=>a+Math.random()*(b-a),lim=(u,a=45,b=405)=>Math.max(a,Math.min(b,u))
- const add=(type,o)=>list.push({type,t:0,...o})
+ const add=(type,o)=>{mix.play('danger',type);return list.push({type,t:0,...o})}
  const hitPlayer=(k=1)=>{const d=rivalStats().dmg*k*(eq[0]===60?.6:1);hurt(d,6)}
  function back(h){h.dead=true;record.returns=(record.returns||0)+1;tactics.reflected();damage(reflectDamage(h.x,h.y),6,6,true);impact(3,bx,146,100);events.push({returnBeam:true,t:time,u:h.x,x2:bx})}
  const range=()=>eq[2]===19?102:85
@@ -83,7 +83,7 @@ const hazard=(()=>{
  }
  function drawLow(){
   for(const h of list){
-   if(h.type==='pool'){if(h.y<660)tile(perils,6,h.x,h.y,34);else{g.save();g.globalAlpha=Math.min(1,h.life*2)*(.8+.15*Math.sin(clock*7));tile(perils,6,h.x,676,118,58);g.restore()}}
+   if(h.type==='pool'){if(h.y<660)tile(perils,6,h.x,h.y,34);else{g.save();g.globalAlpha=Math.min(1,h.life*2)*(.8+.15*Math.sin(clock*7));tile(perils,6,h.x,676,114+4*Math.sin(h.t*5),54+4*Math.cos(h.t*5));g.restore()}}
    if(h.wait>0&&['saw','harpoon'].includes(h.type)){rect(h.x-23,190,46,510,'#ff414126');rect(h.x-1.5,190,3,510,'#ff7e53aa');label('!',h.x,620,26,gold,4);tile(perils,h.type==='saw'?0:1,h.x,212,44,44,clock*8*(h.type==='saw'))}
   }
  }
@@ -94,7 +94,7 @@ const hazard=(()=>{
    if(h.type==='mine'){const hot=h.life<1.2&&Math.sin(clock*24)>0;tile(perils,2,h.x,h.y,46*(1+(hot?.12:0)));if(h.y>=h.floor){g.save();g.globalAlpha=.4;g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.arc(h.x,h.y,37,0,7);g.stroke();g.restore()}}
    if(h.type==='drone'){if(h.clone){g.save();g.globalAlpha=.8+.12*Math.sin(clock*9+h.home);tank(h.x,h.y,112,enemy,Math.PI,h.flash>time?1:0);g.restore()}else{tile(perils,3,h.x,h.y+Math.sin(h.t*5)*4,h.flash>time?62:56);rect(h.x-18,h.y-36,36,4,ink,2);rect(h.x-18,h.y-36,36*Math.max(0,Math.min(1,h.hp/Math.max(9,bmax*.022))),4,red,2)}}
    if(h.type==='magnet'){const k=h.wait>0?.45:1;g.save();g.globalAlpha=k;tile(perils,4,h.x,h.y,64,64,h.dir*1.57);g.strokeStyle='#ff6fd8';g.lineWidth=3;for(let i=0;i<4;i++){const q=(clock*1.4+i/4)%1,u=h.dir>0?q*380+30:420-q*380;g.globalAlpha=k*.7*Math.sin(q*3.14);g.beginPath();g.moveTo(u-h.dir*8,630);g.lineTo(u+h.dir*4,650);g.lineTo(u-h.dir*8,670);g.stroke()}g.restore()}
-   if(h.type==='portal')tile(perils,8,h.x,h.y,58*(h.wait>.62?1-(h.wait-.62)/.2:1),82)
+   if(h.type==='portal')tile(perils,8,h.x,h.y,58*(h.wait>.62?1-(h.wait-.62)/.2:1),82,h.t*2.4)
   }
   if(hook>time){g.save();g.strokeStyle='#d6e2f4';g.lineWidth=4;g.setLineDash([9,5]);g.beginPath();g.moveTo(bx,180);g.lineTo(x,650);g.stroke();g.restore();label('PRESO!',x,600,16,red,5)}
   if(press){

@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.17.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.17.1</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,19 +16,19 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.17.0"></script>
-<script src="juice.js?v=0.17.0"></script>
-<script src="chief.js?v=0.17.0"></script>
-<script src="meta.js?v=0.17.0"></script>
-<script src="loot.js?v=0.17.0"></script>
-<script src="atos.js?v=0.17.0"></script>
-<script src="hazard.js?v=0.17.0"></script>
-<script src="route.js?v=0.17.0"></script>
-<script src="tactics.js?v=0.17.0"></script>
-<script src="front.js?v=0.17.0"></script>
-<script src="supply.js?v=0.17.0"></script>
-<script src="defense.js?v=0.17.0"></script>
-<script src="destruction.js?v=0.17.0"></script>
+<script src="mix.js?v=0.17.1"></script>
+<script src="juice.js?v=0.17.1"></script>
+<script src="chief.js?v=0.17.1"></script>
+<script src="meta.js?v=0.17.1"></script>
+<script src="loot.js?v=0.17.1"></script>
+<script src="atos.js?v=0.17.1"></script>
+<script src="hazard.js?v=0.17.1"></script>
+<script src="route.js?v=0.17.1"></script>
+<script src="tactics.js?v=0.17.1"></script>
+<script src="front.js?v=0.17.1"></script>
+<script src="supply.js?v=0.17.1"></script>
+<script src="defense.js?v=0.17.1"></script>
+<script src="destruction.js?v=0.17.1"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -57,7 +57,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+(n?'?retry='+Date.now():'')
+   im.src=item.url+'?v=0.17.1'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -172,7 +172,33 @@ function hitTank(s){
  if(r===1)dual=s.pair
  if(r===0&&!s.seek)for(let p of shots)if(p.w>0&&Math.hypot(p.x-s.x,p.y-s.y)<53)p.dead=true
  if(r===7)frozen=time+.48;damage(s.d,r,wreck.kind(s));flash=.058;burst(s.x,s.y,s.c,5);impact(r<4?r:[0,1,3,1,1,0,3][r-4],s.x,s.y,[74,44,41,91,85,58,66,64,74,48,88][r]);s.dead=true;sound(180)}
+// Only mark this volley, leaving reflected and bonus ammunition untouched.
 function fireWeapon(){
+ const firstNew=shots.length,w=gun()
+ launchVolley()
+ if(w<12)return
+ const tint=['#91eeff','#55aeff','#ffbb45','#ff89f9','#ffaa53','#56ddff','#ff672b','#abfaff','#adff41','#83aaff','#cb85ff'][w-12]
+ for(let i=firstNew;i<shots.length;i++){
+  const p=shots[i]
+  if(p.w>=0||p.kind!==atos.styles[w])continue
+  p.c=tint;p.cannon=w
+ }
+}
+function projectile2(s){
+ const angle=Math.atan2(s.v,-s.w),z=Math.sin(time*21+s.x*.03)
+ switch(s.cannon){
+  case 12:tile(perils,1,s.x,s.y,31,49,angle+Math.PI);break
+  case 13:tile(perils,0,s.x,s.y,37,37,time*17*Math.sign(s.v));break
+  case 15:tile(perils,14,s.x,s.y,23+z*2,31,angle);break
+  case 16:tile(perils,12,s.x,s.y,41,41,angle+Math.PI*.75);break
+  case 17:tile(perils,5,s.x,s.y,33+z*3,33+z*3,time*6);break
+  case 20:tile(perils,6,s.x,s.y,29,36,angle+z*.15);break
+  case 22:tile(perils,8,s.x,s.y,28+z*2,28+z*2,time*11);break
+  default:return false
+ }
+ return true
+}
+function launchVolley(){
  let w=gun(),[d,t,n,v]=barrels[w];fireAt=time;serialPair++;extras()
  if(w===12&&serialPair%5===0)d*=2
  if(atos.volley(w,d,v)){heat=t*(has(13)?.92:1)*(bonus>time?.6:1);sound(720);return}
@@ -461,7 +487,7 @@ function cast(j){
  if(k===5)iceTime=Math.max(iceTime,time+2)
  if(k===3)hazard.wave();if(k>5)atos.skill(k)
  cooldowns[k]=durations[k]=k?recharge[k]:cycle
- record.activations++;if(k){msg=storeItems[atos.skillId(k)][0].toUpperCase();mt=.68;sound(900);mix.buzz(15)}
+ record.activations++;if(k){msg=storeItems[atos.skillId(k)][0].toUpperCase();mt=.68;if(k<6)sound(900);mix.buzz(15)}
 }
 function skillHUD(){
  for(let j=0;j<2;j++){
@@ -514,11 +540,12 @@ function save(){try{localStorage.rebote2=JSON.stringify({stage:frontier,cash,own
 try{let o=meta.repair(JSON.parse(localStorage.rebote2));if(o){runPerks=o.runPerks;upgrades=o.upgrades;stars=o.stars;lossRun=o.lossRun;result=o.result;if(result)result.rang=true;for(const k in mix.prefs)if(typeof o.prefs?.[k]===typeof mix.prefs[k])mix.prefs[k]=o.prefs[k];playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});restoreXP(o);frontier=stage;pending=!!o.pending;if(pending){earned=o.earned||0;wonStage=stage-1;plan()}}}catch{try{if(localStorage.rebote2)localStorage.rebote2_copia=localStorage.rebote2}catch{}}
 initialize();defense.install();front.install()
 function sound(f){if(!audio||mute)return
+if(f===720)mix.shot(gun());if(f===250)mix.foeShot(enemyStyle)
 if(!buffer){loading??=fetch('fx.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>buffer=b).catch(()=>{});return}
 let o=audio.createBufferSource(),a=audio.createGain();o.buffer=buffer;o.connect(a).connect(mix.out())
 let big=[120,170,350].includes(f),zap=[190,900,520,300].includes(f)
-o.playbackRate.value=(.95+Math.random()*.1)*(f===720?[1.6,1.9,2.4,.94,1.12,2.1,1.5,2.6,1.25,.9,1.7][atos.styles[gun()]]:f===460?3:f===250?.78:f===180?2:1)
-a.gain.value=big?.8:zap?.62:f===720?.5:f===250?.3:.2;if(f===720)mix.shot(gun());if(f===250)mix.foeShot(enemyStyle);o.start(0,big?1:zap?1.92:0,big?.91:zap?.85:f===460?.12:.34)}
+o.playbackRate.value=(.95+Math.random()*.1)*(f===720?[1.6,1.9,2.4,.94,1.12,2.1,1.5,2.6,1.25,.9,1.7,1.1][atos.styles[gun()]]:f===460?3:f===250?.78:f===180?2:1)
+a.gain.value=big?.8:zap?.62:f===720?.5:f===250?.3:.2;o.start(0,big?1:zap?1.92:0,big?.91:zap?.85:f===460?.12:.34)}
 let fireAt=-2,enemyAt=-2,travel=0,enemyTravel=0
 const counter=[6,4,4,5,6,7,5,7]
 function advantage(gun){return skill>=0&&counter[skill]===gun}
@@ -738,7 +765,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.17.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.17.1  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -758,7 +785,8 @@ if(s.signal>0){
  rect(u-2,194,4,498,'#ff7e5370')
  label('!',u,620,24,gold,3);continue
 }
-if(s.art!=null){tile(perils,s.art,u,y,s.size,s.size,s.art===1?Math.PI:time*9);continue}
+if(s.cannon&&!s.reflected&&projectile2(s))continue
+if(s.art!=null){tile(perils,s.art,u,y,s.size,s.size,s.art===1?Math.PI:s.art===12?Math.PI*.75:time*9);continue}
 if(s.flameArt){sprite(2,0,u,y,42,56);continue}
 if(s.w<0&&!s.reflected){if(s.kind>=8){g.save();g.translate(u,y);g.rotate(Math.atan2(s.v,-s.w));if(s.kind===8)g.filter='hue-rotate(-85deg)';sprite([1,0,3][s.kind-8],0,0,0,35,48);g.restore();continue}if(s.kind>=4){tile(pack,4+s.kind,u,y,43,43,s.kind===6?time*12:Math.atan2(s.v,-s.w));continue}if(s.kind===1&&!s.seek&&effects.naturalWidth){let w=effects.naturalWidth/4,h=effects.naturalHeight/4;g.drawImage(effects,w*.49,h*1.09,w*.31,h*.83,u-8,y-20,16,40)}
 else sprite(s.seek?0:s.kind,0,u,y,s.seek?40:[32,29,30][s.kind],s.seek?48:43);continue}let a=s.ammo??2,z=s.heavy?49:a===0?33:36
