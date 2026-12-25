@@ -4,8 +4,8 @@ const tactics=(()=>{
  const names=['Flanqueador','Atirador','Saqueador']
  let brain
  function reset(){
-  // Six ranks, one per 25 rival levels. Bosses get one extra rank.
-  const rank=Math.min(6,1+Math.floor((enemyLevel()-1)/25)+(boss?1:0))
+  // Six ranks, one every three sectors. Bosses get one extra rank.
+  const rank=Math.min(6,1+Math.floor(zone/3)+(boss?1:0))
   brain={rank,style:(foe+zone)%3,velocity:0,goal:225,sampleX:x,vx:0,seen:0,think:.12,
    move:0,dodge:0,threat:0,hold:0,lastBlock:-10,box:null,ready:boss?3:5,lock:0,
    repairs:0,loot:0,boost:0,rounds:0,toast:'',hide:0,trace:0,mark:0,blocks:0,evades:0,chase:0,baits:0,observed:false,pulse:-1,period:0}
@@ -21,6 +21,7 @@ const tactics=(()=>{
  }
  function reward(t){
   let a=brain
+  if(t>=18)return 'LEVOU AS MOEDAS'
   if(t===0){
    let h=Math.min(bmax-bh,Math.ceil(bmax*.045),45)
    bh+=h;a.repairs++;return '+'+h+' PV'
@@ -101,7 +102,7 @@ const tactics=(()=>{
    a.goal=limit(b.x+19)
    if(time>=a.lock){
     if(Math.abs(bx-b.x)<=54&&bh>0){
-     b.n=0;a.loot++;a.mark=b.x;a.trace=time+.18;burst(b.x,390,red);sound(300)
+     b.n=0;a.loot++;a.mark=b.x;a.trace=time+.18;burst(b.x,390,red);loot.shatter(b.x,b.t);loot.steal(b.t,b.x);sound(300)
      a.toast='RIVAL • '+reward(b.t);a.hide=time+1.15
      cancel();a.ready=time+10-r*.57
     }else cancel('')
@@ -114,6 +115,7 @@ const tactics=(()=>{
  }
  function aimPoint(){
   let a=brain,r=a.rank
+  if(atos.bait()!=null)return atos.bait()
   let lead=limit(a.vx*(.045*r+(a.style===1?.04:0)),-90,90)
   // Against players following our hull, cover the lane we intend to cross.
   if(a.chase>.55&&Math.random()<.065*r+(boss?.16:0)){

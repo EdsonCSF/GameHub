@@ -2,20 +2,23 @@ const atlas=[[0,111,216,211],[217,112,195,211],[416,87,207,245],[3,399,210,115],
 // The guide and conveyor share one probability table, in tenths of a percent.
 const supply=(()=>{
  const rows=[
- ['Reparo',14,0,'Recupera PV do casco'],['Turbo',13,0,'Acelera o canhão por 4 s'],['Mísseis',11,0,'Lança 3 mísseis guiados'],['Recarga',10,0,'Libera skills, exceto Reparo'],
- ['Ricochete',7,1,'Disco a cada 4 salvas'],['Incêndio',6,1,'Queima o alvo após o acerto'],['Corrosão',6,1,'Ácido enfraquece a blindagem'],['Descarga',5,1,'Dissipa um tiro a cada 5 acertos'],
+ ['Reparo',13,0,'Recupera PV do casco'],['Turbo',11,0,'Acelera o canhão por 4 s'],['Mísseis',10,0,'Lança 3 mísseis guiados'],['Recarga',9,0,'Libera skills, exceto Reparo'],
+ ['Ricochete',6,1,'Disco a cada 4 salvas'],['Incêndio',6,1,'Queima o alvo após o acerto'],['Corrosão',6,1,'Ácido enfraquece a blindagem'],['Descarga',5,1,'Dissipa um tiro a cada 5 acertos'],
  ['Perfuração',5,1,'Atravessa caixas e blindagem'],['Fragmentos',5,1,'Dois tiros extras a cada 5 salvas'],
  ['Véu',5,2,'Escudo extra de 15 PV'],['Baluarte',3,3,'Escudo extra de 26 PV'],['Fortaleza',1,4,'Escudo extra de 40 PV'],
  ['Onda',3,2,'Dissipa tiros e cancela o laser'],['Estase',2,3,'Congela tiros e freia o rival por 3 s'],['Potência',2,3,'+25% de dano por 8 s'],
- ['Bombardeio',1,4,'Lança 7 mísseis guiados'],['Supremacia',1,4,'Turbo e +25% de dano por 10 s']]
+ ['Bombardeio',1,4,'Lança 7 mísseis guiados'],['Supremacia',1,4,'Turbo e +25% de dano por 10 s'],
+ ['Moedas',5,1,'Solta créditos na esteira'],['Cofre',1,4,'Uma chuva de créditos']]
  const names=['Comum','Incomum','Rara','Épica','Lendária'],colors=['#dfe7f2','#64ec98','#58beff','#d29aff','#ffbf42']
- const palette=['#55f4ff','#c485ff','#ffc049','#5affa1','#ff5369','#afdcff']
+ const palette=['#55f4ff','#c485ff','#ffc049','#5affa1','#ff5369','#afdcff','#f064ff','#ffe14d','#4d7bff','#ff8a5c','#59ffd6','#ffffff']
  let page=0,powerEnd=0,layer=null
  function weights(n=stage){
   const step=Math.max(0,Math.min(10,Math.floor((n-1)/6)))
-  return rows.map((r,i)=>r[1]*10+step*([-2,-2,-2,-2,0,0,0,0,0,0,1,1,1,1,1,1,1,1][i]))
+  return rows.map((r,i)=>r[1]*10+step*([-2,-2,-2,-2,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0][i]))
  }
+ const coins=t=>atos.coins(event===0&&t===18?4+Math.min(8,Math.floor(zone*.8)):t===18?8+Math.min(20,zone*2):35+Math.min(90,zone*8))
  function roll(random=Math.random()){
+  if(route.coinCrate())return random<.05?19:18
   let bucket=Math.floor(random*1000),w=weights()
   for(let i=0;i<w.length;i++)if((bucket-=w[i])<0)return i
   return 0
@@ -31,13 +34,13 @@ const supply=(()=>{
   }
   if(t===13){
    for(let p of shots)if(p.w>0&&!p.dead){p.dead=true;burst(p.x,p.y,ice,5)}
-   laser=0;impact(3,x,530,330)
+   laser=0;hazard.wave();impact(3,x,530,330)
   }
   if(t===14)iceTime=Math.max(iceTime,time+3)
   if(t===15||t===17)powerEnd=Math.max(powerEnd,time+(t===17?10:8))
   if(t===16)for(let i=-3;i<=3;i++)shot(Math.max(10,Math.min(440,u+i*14)),380,0,-600,eq[0]===12?12:9,gold,true)
   if(t===17)bonus=Math.max(bonus,time+10)
-  if(t>=4&&t<=9)msg=rows[t][0].toUpperCase()+' • '+(effectDuration+(perk===12?3:0))+' s'
+  if(t>=4&&t<=9)msg=rows[t][0].toUpperCase()+' • '+(effectDuration+atos.extend())+' s'
   if(t>=13)msg=rows[t][0].toUpperCase()
   mt=1.45
  }
@@ -47,24 +50,26 @@ const supply=(()=>{
    g.strokeStyle='#95ffe2';g.lineWidth=7;g.lineJoin=g.lineCap='round'
    g.beginPath();g.moveTo(-19,0);g.lineTo(-5,14);g.lineTo(21,-15);g.stroke();g.restore();return
   }
-  spriteAt(k%3,u,v,z,z,k>=3)
+  spriteAt(k%3,u,v,z,z,k%6>=3,k>=6)
  }
- function spriteAt(i,u,v,w,h,more=false){
+ function spriteAt(i,u,v,w,h,more=false,late=false){
   let [a,b,c,d]=more?[[2,29,207,195],[210,28,204,198],[415,28,211,201],[3,254,202,116],[207,254,207,116],[416,254,210,116]][i]:atlas[i]
-  g.drawImage(more?guardArt:shieldArt,a,b,c,d,u-w/2,v-h/2,w,h)
+  g.drawImage(late?more?guardArt2:shieldArt2:more?guardArt:shieldArt,a,b,c,d,u-w/2,v-h/2,w,h)
  }
  function arc(k,s){
   g.save()
   g.globalAlpha=s.flash>time?1:.84+.05*Math.sin(clock*4)
   if(s.flash>time)g.filter='brightness(155%)'
-  spriteAt(k%3+3,0,-53,107+k%3*4,40+k%3*2,k>=3)
+  spriteAt(k%3+3,0,-53,107+k%3*4,40+k%3*2,k%6>=3,k>=6)
   g.restore()
  }
  function symbol(t,u,v,z){
   if(t<4)tile(kit,t,u,v,z)
   else if(t<10)tile(badges,modsFX[t-3],u,v,z)
   else if(t<13)shellIcon(t-10,u,v,z)
-  else tile(badges,[3,5,13,4,12][t-13],u,v,z)
+  else if(t<18)tile(badges,[3,5,13,4,12][t-13],u,v,z)
+  else if(t===18){loot.coin(u-z*.17,v+z*.1,z*.5);loot.coin(u+z*.17,v+z*.1,z*.5);loot.coin(u,v-z*.13,z*.54)}
+  else loot.chest(u,v+z*.06,z*.86)
  }
  function crate(u,t,n){
   const rank=rows[t][2],c=colors[rank]
@@ -82,9 +87,10 @@ const supply=(()=>{
   const w=weights()
   rect(14,30,422,715,'#0e1c30f7',20)
   label('CAIXAS   /   FASE '+stage,225,75,23,gold)
-  label('Chance por aparição  •  '+(page+1)+' / 3',225,109,16)
+  label('Chance por aparição  •  '+(page+1)+' / 4',225,109,16)
   for(let i=0;i<6;i++){
-   let t=page*6+i,[name,,rar,desc]=rows[t],y=134+i*77,c=colors[rar]
+   let t=page*6+i;if(t>=rows.length)break
+   let [name,,rar,desc]=rows[t],y=134+i*77,c=colors[rar]
    rect(27,y,396,70,'#192f49',10);rect(27,y+8,4,54,c,2)
    symbol(t,68,y+35,55)
    fitName(name,159,y+21,121,16,white);label(names[rar],283,y+21,14,c)
@@ -93,7 +99,7 @@ const supply=(()=>{
   }
   label('Caixas raras ou melhores ganham chance',225,614,14,ice)
   label('a cada 6 fases, até a fase 61.',225,633,14,ice)
-  for(let j of [-1,1])button(j<0?'‹':'›',j<0?36:332,660,82,54,()=>page=(page+3+j)%3,ice,24)
+  for(let j of [-1,1])button(j<0?'‹':'›',j<0?36:332,660,82,54,()=>page=(page+4+j)%4,ice,24)
   button('GUIA',129,660,192,54,()=>state='guide')
  }
  function hud(){
@@ -103,6 +109,6 @@ const supply=(()=>{
   }
   if(time<powerEnd)label('+25% DANO • '+Math.ceil(powerEnd-time)+' s',225,552,15,gold,4)
  }
- return {weights,roll,reset,open,arc,shellIcon,crate,info,hud,palette,layer:()=>layer,
+ return {coins,symbol,tint:t=>colors[rows[t][2]],weights,roll,reset,open,arc,shellIcon,crate,info,hud,palette,layer:()=>layer,
   guide:()=>{page=0;state='supply'},power:()=>time<powerEnd?1.25:1}
 })()

@@ -11,12 +11,12 @@ const wreck=(()=>{
   last=now
   const src=audio.createBufferSource(),vol=audio.createGain()
   src.buffer=clip;src.playbackRate.value=[1,1.25,.93,1.16,.91,1.38,1.13,1.41,.84,1.19,.87,1.07][k]*(chief?.69:big?.86:1.65)
-  src.connect(vol).connect(audio.destination)
-  vol.gain.value=chief?.94:big?.78:.24
+  src.connect(vol).connect(mix.out())
+  vol.gain.value=chief?1.25:big?1.1:.8;mix.boom(big?chief?2:1:0)
   if(!big)vol.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.37)
   src.start(0,.005)
  }
- function kind(s){return s.freeze?7:s.flame?2:s.corrosive?8:s.track?4:s.heavy?10:s.orbit||s.bounce?6:s.source??(s.seek?4:s.kind??0)}
+ function kind(s){return s.freeze?7:s.flame?2:s.corrosive?8:s.track?4:s.heavy?10:s.orbit||s.bounce?6:(s.source??(s.seek?4:s.kind??0))%12}
  function reset(){blasts=[];marks=[];end=null;kill=loss=now=0;last=-1;prime()}
  function blast(u,v,k,r,delay=0,big=false){
   const b={u,v,k,r,t:now+delay,big,delaySound:delay>0}
@@ -46,7 +46,7 @@ const wreck=(()=>{
   blasts=blasts.filter(b=>now-b.t<(b.big?2.8:.85))
   if(state==='cinema'){
    end.t+=dt
-   if(end.t>=end.d)state=end.result
+   if(end.t>=end.d){state=end.result;mix.play(state==='won'?'win':'lose');if(state==='won'&&lastLevelUps)setTimeout(()=>mix.play('level'),1300)}
   }
  }
  function camera(){
@@ -73,7 +73,7 @@ const wreck=(()=>{
    for(let i=0;i<10;i++){g.rotate(2.4);g.globalAlpha=.22+.6*clamp(1-(now-t)/2);g.fillStyle=colors[k];g.fillRect(r*(.19+.19*seed(i)),0,r*.09,1.4)}
    g.restore()
   }
-  const a=arenaIndex(),c=['#ffd98f','#ff823d','#d6faff','#ffbc62','#5ffaff'][a]
+  const a=arenaIndex(),c=['#ffd98f','#ff823d','#d6faff','#ffbc62','#5ffaff','#b9c4ff','#a8b8c8','#ffc04a','#6fe6ff','#ffe2a0','#ff86d2','#8ad0ff','#eef2f8','#ffc94a','#ffd76a','#ffc873','#ffb347','#5fe0d0'][a]
   for(let i=0;i<38;i++){
    let u=(seed(i)*450+Math.sin(i+now)*13+450)%450,v=90+((seed(i+41)*620+now*(a===2?40:-30)+620000)%620+620)%620
    for(let b of blasts){let age=now-b.t;if(age<0||age>.7)continue

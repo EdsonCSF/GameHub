@@ -15,7 +15,7 @@ const front=(()=>{
   if(!audio||mute||!clips[i]?.duration||time-last[i]<.72)return
   last[i]=time
   const src=audio.createBufferSource(),vol=audio.createGain()
-  src.buffer=clips[i];vol.gain.value=.36;src.connect(vol).connect(audio.destination);src.start()
+  src.buffer=clips[i];vol.gain.value=.36;src.connect(vol).connect(mix.out());src.start()
  }
  function reset(){fireUntil=acidUntil=0;last.fill(-2)}
  function plume(i,u,v,t){
@@ -45,7 +45,7 @@ const front=(()=>{
  function emblem(){
   if(!boss||bh<=0)return
   g.save();g.translate(bx,146)
-  let c=bh<bmax*.45?'#ff502d':'#ffd256'
+  let c=chief.phase()>2?'#ff502d':'#ffd256'
   let halo=g.createRadialGradient(0,0,27,0,0,64)
   halo.addColorStop(0,c+'a0');halo.addColorStop(1,c+'00');rect(-65,-65,130,130,halo)
   for(let side of [-1,1]){
@@ -78,8 +78,9 @@ const front=(()=>{
    ['flames','Incendiário','Vença com Incêndio equipado',[1,10,30]],
    ['chemical','Alquimista','Vença com Corrosão equipada',[1,10,30]]
   ]
+  tracks.push(['perfects','No último instante','Faça rebotes perfeitos',[5,25,100,300,800]],['stars','Constelação','Ganhe estrelas',[6,20,50,100,162]],['ups','Mecânico','Melhore peças',[1,5,15,40,80]],['elites','Caça aos elites','Vença pilotos de elite',[1,5,15,30,60]],['coins','Tesoureiro','Pegue créditos nas caixas',[50,250,1000,3000,8000]],['stars','Galáxia','Ganhe estrelas',[220,324]],['combo','Maestro','Alcance um combo de',[10,20,35,50,80]],['supers','Força total','Use o especial do canhão',[5,25,100,300,1000]],['returns','Devolução','Rebata serras, minas e arpões',[3,15,60,200]],['cuts','Corta-correntes','Corte arpões com o Rebote',[1,10,40]],['drones','Céu limpo','Derrube drones e miragens',[5,25,100,300]],['events','Imprevisível','Vença fases especiais',[1,5,15,30]],['deep','Fronteira','Vença até a fase',[54,72,90,108,150,200,300]],['items2','Arsenal dos Arautos','Compre itens do Ato 2',[1,7,14,28,42,56]],['final2','A história','Conclua os dois atos',[1]])
   for(let [key,title,desc,steps] of tracks){
-   record[key]??=0
+   if(key!=='items2'&&key!=='deep'&&key!=='lv')record[key]??=0
    steps.forEach((n,i)=>medals.push([title+' '+(i+1),desc,key,n,30+20*i+(key==='bosses'?40:0)]))
   }
  }
