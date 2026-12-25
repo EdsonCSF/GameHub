@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.22.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.23.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,21 +16,21 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.22.0"></script>
-<script src="juice.js?v=0.22.0"></script>
-<script src="chief.js?v=0.22.0"></script>
-<script src="meta.js?v=0.22.0"></script>
-<script src="loot.js?v=0.22.0"></script>
-<script src="cena.js?v=0.22.0"></script>
-<script src="especiais.js?v=0.22.0"></script>
-<script src="atos.js?v=0.22.0"></script>
-<script src="hazard.js?v=0.22.0"></script>
-<script src="route.js?v=0.22.0"></script>
-<script src="tactics.js?v=0.22.0"></script>
-<script src="front.js?v=0.22.0"></script>
-<script src="supply.js?v=0.22.0"></script>
-<script src="defense.js?v=0.22.0"></script>
-<script src="destruction.js?v=0.22.0"></script>
+<script src="mix.js?v=0.23.0"></script>
+<script src="juice.js?v=0.23.0"></script>
+<script src="chief.js?v=0.23.0"></script>
+<script src="meta.js?v=0.23.0"></script>
+<script src="loot.js?v=0.23.0"></script>
+<script src="cena.js?v=0.23.0"></script>
+<script src="especiais.js?v=0.23.0"></script>
+<script src="atos.js?v=0.23.0"></script>
+<script src="hazard.js?v=0.23.0"></script>
+<script src="route.js?v=0.23.0"></script>
+<script src="tactics.js?v=0.23.0"></script>
+<script src="front.js?v=0.23.0"></script>
+<script src="supply.js?v=0.23.0"></script>
+<script src="defense.js?v=0.23.0"></script>
+<script src="destruction.js?v=0.23.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -59,7 +59,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.22.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.23.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -69,7 +69,7 @@ async function loadArt(item){
 }
 function requiredArt(){
  if(state==='home')return assets.filter(a=>a.priority)
- if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[specialsArt,cannonArt,cannonArt2,specialVfx,specialVfx2,templeArt,perils,worlds,worlds2,worlds3,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
+ if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[strikeArt,enemyArt,pulseArt,specialsArt,cannonArt,cannonArt2,specialVfx,specialVfx2,templeArt,perils,worlds,worlds2,worlds3,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
  if(state==='story')return assets.filter(a=>a.im===tales||a.priority)
  if(state==='medals')return assets.filter(a=>a.im===badges)
  if(state==='guide'||state==='supply')return assets.filter(a=>a.im===kit||a.im===badges||a.im===guardArt||a.im===shieldArt)
@@ -98,10 +98,39 @@ const homes=[1,3,0,2,14,4,15,16,17,5,8,6,11,7,10,12,9,13],sceneOf=z=>homes[z%18]
 const arenaIndex=()=>sceneOf(zone)
 let arcTime=0,frozen=0,pathTime=0
 function gun(){return atos.gunOf(eq[1])}
-function emblem(){
+let brandStart=-1,brandMask
+function emblem(animated=false){
  if(!logo.naturalWidth)return
- let w=Math.min(402,210*logo.naturalWidth/logo.naturalHeight),h=w*logo.naturalHeight/logo.naturalWidth
- g.drawImage(logo,225-w/2,176-h/2,w,h)}
+ const w=Math.min(402,210*logo.naturalWidth/logo.naturalHeight),h=w*logo.naturalHeight/logo.naturalWidth
+ if(!animated||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){g.drawImage(logo,225-w/2,176-h/2,w,h);return}
+ if(brandStart<0)brandStart=clock
+ const t=clock-brandStart,age=t-.49,p=Math.max(0,1-t/.49),bounce=age<0?0:Math.abs(Math.sin(age*19))*Math.exp(-age*8)
+ g.save();g.beginPath();g.rect(0,69,450,238);g.clip();g.translate(225,176+5*bounce);g.scale(w/400,h/181);g.translate(-200,-90.5)
+ if(t<1.25){
+  for(const side of [-1,1]){
+   g.save();g.globalAlpha=1-p*p
+   g.translate(200,72+side*(p*p*87+12*bounce));g.scale(1-.17*p,1-.14*p);g.translate(-200,-72)
+   g.beginPath();g.rect(0,side<0?0:72,400,side<0?72:110);g.clip();g.drawImage(logo,0,0,400,181);g.restore()
+  }
+ }else g.drawImage(logo,0,0,400,181)
+ if(age>=0&&age<.55)for(let i=0;i<26;i++){
+  const s=i%2?1:-1,a=i*2.4,u=200+s*(136+age*(80+i*4)),v=74+Math.sin(a)*age*135+age*age*115
+  g.save();g.translate(u,v);g.rotate(a);g.globalAlpha=1-age/.55;g.fillStyle=i%3?'#ffb52b':'#fffad0';g.fillRect(-6,-1,12,2);g.restore()
+ }
+ const q=(age-.16)%5.8
+ if(q>=0&&q<1){
+  if(!brandMask){brandMask=document.createElement('canvas');brandMask.width=800;brandMask.height=362}
+  const m=brandMask.getContext('2d'),u=q*570-74
+  m.setTransform(2,0,0,2,0,0);m.clearRect(0,0,400,181);m.drawImage(logo,0,0,400,181)
+  m.globalCompositeOperation='source-in'
+  const grad=m.createLinearGradient(u-45,96,u+45,122)
+  ;['#ffe37900','#fff18266','#fffff9ed','#fffaba70','#ffdf5900'].forEach((c,i)=>grad.addColorStop(i/4,c))
+  m.fillStyle=grad;m.fillRect(0,0,400,181);m.globalCompositeOperation='source-over'
+  g.drawImage(brandMask,70,144,660,141,35,72,330,70.5)
+ }
+ g.restore()
+}
+
 let page=0,enemy=4,ammo=2,cycle=5,beltX=0,backTo='home',sparks=[]
 const guardArt=art("guarda")
 const shieldArt=art("escudos")
@@ -141,6 +170,7 @@ function versus(){
 let pending=false,embers=0,events=[],barrier=0,dual=0,serialPair=0,first=true
 const perks=[['Arranque','Comece com 1,5 s de turbo'],['Para-choque','Absorva 8 do primeiro dano'],['Comboio','Caixas chegam 15% mais cedo'],['Reserva','Primeira caixa abre com um tiro'],['Salva extra','Cada caixa de mísseis lança mais um'],['Prorrogação','Cada turbo dura mais 1 s']]
 function offers(){return defense.offers()}
+const strikeArt=art('golpes'),enemyArt=art('ameacas'),pulseArt=art('pulsos')
 const cannonArt2=art('ultimas2'),specialVfx2=art('poderes2'),templeArt=art('arena-templo')
 const specialVfx=art('poderes'),specialsArt=art('especiais'),cannonArt=art('ultimas')
 const effects=art('impactos'),faces2=art('chefes2'),elites1=art('elites'),elites2=art('elites2'),crew2=art('equipe2'),badges2=art('modulos2'),shieldArt2=art('escudos2'),guardArt2=art('guarda2'),worlds2=art('arenas2'),worlds3=art('arenas3'),perils=art('perigos'),eventArt=art('eventos'),tales=art('historia')
@@ -749,7 +779,7 @@ shots=shots.filter(s=>!s.dead&&s.y>75&&s.y<730&&s.x>0&&s.x<450);boxes=boxes.filt
 if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';if(state==='won'){if(eq[4]===40)record.flames++;if(eq[4]===41)record.chemical++;record.wins++;if(boss)record.bosses++;if(!gotHit)record.perfect++;if(event>=0)record.events=(record.events||0)+1;if(elite)record.elites=(record.elites||0)+1;const again=stage<frontier;loot.settle();earned=Math.round(reward(zone,boss,(stage-1)%6)*(elite?1.6:1)*(again?.35:1));cash+=earned;meta.finish(again);finishXP(true,again);build=[];if(!again){frontier++;stage=frontier;pending=true}save()}else if(charge===0){charge=1;loot.settle();if(stage===frontier)lossRun++;finishXP(false);save()}mix.buzz(state==='won'?[60,50,120]:[180]);wreck.finish(state)}
 }
 function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
-function draw(){scene();cena.cover();route.doors()}
+function draw(){if(state!=='home')brandStart=-1;scene();cena.cover();route.doors()}
 function scene(){
 buttons=[]
 if(!leaving&&!ready()){loadingScreen();return}
@@ -779,7 +809,7 @@ else label('Meleka',89,45,15,ink)
 button('',129,22,158,45,editName,white)
 fitName(playerName||'MEU NOME',208,46,118,16,ink)
 creditPlate(291,22,146,45,true)
-emblem()
+emblem(true)
 tank(100,360,157,eq[0],1.28);tank(342,360,151,enemy,Math.PI+1.28)
 label('VS',225,360,32,white,8)
  meta.star(209,428,8,true);label(meta.starCount(),233,429,14,white,4)
@@ -792,7 +822,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.22.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.23.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -802,7 +832,7 @@ label('Bônus total sobre a montagem  •  +'+(level()-1)*3+'% PV  /  +'+(level(
 label('Rebote no último instante é PERFEITO: +50% de dano',225,520,14,gold);label('Cada rebote soma combo e dano. Levar tiro zera.',225,545,14,ice);label('Estrelas: vida, tempo e combo. A cada 10, um cofre.',225,570,14);label('Bônus se acumulam até você vencer o chefe do setor.',225,595,14);label('Chefes têm 3 fases. Fuja das faixas marcadas com !',225,620,14,gold);label('Especiais Q/R • Acerte e rebata para carregar.',225,645,14,ice)
 button('CAIXAS E CHANCES',30,677,220,55,supply.guide,ice,15);button('VOLTAR',261,677,158,55,()=>state='home')
 }else{
-if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white)}
+if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white);tile(enemyArt,chief.busy()&&chief.name()[0]==='Olho vermelho'?5:3,aim,116,laser>.28?42:58)}
 cena.loom();hazard.drawLow()
 for(let b of boxes)crate(b.x,b.t,b.n)
 for(let s of shots)juice.trail(s)
@@ -811,6 +841,11 @@ if(s.signal>0){
  rect(u-22,194,44,498,'#ff414134')
  rect(u-2,194,4,498,'#ff7e5370')
  label('!',u,620,24,gold,3);continue
+}
+if(s.cast!=null){
+ const a=s.cast,foe=a>=16,i=foe?a-16:a,z=s.heavy?51:s.bomb?43:36
+ const spin=foe?[6,7,9,15].includes(i):[3,5,9].includes(i)
+ tile(foe?enemyArt:strikeArt,i,u,y,z,z,spin?time*6:Math.atan2(-s.v,s.w)+(foe||i===7?0:Math.PI));continue
 }
 if(s.cannon&&!s.reflected&&projectile2(s))continue
 if(s.shell){tile(specialVfx,3,u,y,35,52,Math.atan2(s.v,-s.w));continue}

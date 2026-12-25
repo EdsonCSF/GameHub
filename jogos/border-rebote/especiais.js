@@ -203,7 +203,7 @@ const especiais=(()=>{
     ring(x,660,42+4*Math.sin(t*7),c)
     for(let i=0;i<8;i++){
      const q=(t+i*.137)%1,u=x+40*Math.sin(i*4+t)
-     g.globalAlpha=Math.sin(q*Math.PI);rect(u-6,679-q*90,12,4,c);rect(u-2,675-q*90,4,12,c)
+     g.globalAlpha=Math.sin(q*Math.PI);tile(pulseArt,8+Math.floor(q*4),u,680-q*90,27)
     }
     g.globalAlpha=1
     if(id===6)tile(specialVfx,1,wing(),600+4*Math.sin(t*8),53)
@@ -216,7 +216,7 @@ const especiais=(()=>{
      for(let j=0;j<6;j++)g.lineTo(u+29*Math.sin(j*Math.PI/3),510+23*Math.cos(j*Math.PI/3))
      g.closePath();g.fillStyle='#22baff58';g.fill();g.strokeStyle=ice;g.lineWidth=2;g.stroke()
     }
-    rect(0,508,450,3,white)
+    rect(0,508,450,3,white);for(let u=45;u<450;u+=90)tile(pulseArt,1+Math.floor(t*4)%2,u,509,74,61)
    }
    if(id===4){
     for(let s of [-1,1]){
@@ -230,6 +230,7 @@ const especiais=(()=>{
     g.globalAlpha=1-q;ring(bx,146,18+q*510,gold,11);ring(bx,146,10+q*470,white,4)
     tile(specialVfx,12+Math.min(3,Math.floor(q*4)),bx,146,165+q*160)
    }
+   if(id===8)tile(strikeArt,12,225,450,62)
    if(id===8||id===9||id===13){
     for(let i=0;i<(id===13?5:15);i++){
      const q=(t*(id===13?1.65:.55)+i*.217)%1,u=20+(i*137)%410
@@ -256,7 +257,7 @@ const especiais=(()=>{
     for(let i=1;i<=18;i++)g.lineTo(x+(m.u-x)*i/18+17*Math.sin(i*9+time*58),606-25*i)
     g.lineWidth=w;g.strokeStyle=w===8?'#248bff':white;g.stroke()
    }
-   ring(m.u,146,20+84*p,m.k===2?gold:ice,5)
+   tile(pulseArt,(m.k===5?0:12)+Math.min(3,Math.floor(p*4)),m.u,146,72+94*p);ring(m.u,146,20+84*p,m.k===2?gold:ice,5)
    g.restore()
   }
   g.restore()
