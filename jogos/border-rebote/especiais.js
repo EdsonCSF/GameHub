@@ -22,8 +22,8 @@ const especiais=(()=>{
  const price=1100
  const ownedId=id=>id===0||Number.isInteger(id)&&id>=1&&id<items.length&&!!(record.specialMask&(1<<id))
  const pair=()=>[ownedId(record.leftPower)?record.leftPower:0,record.rightSlot===1&&ownedId(record.rightPower)?record.rightPower:-1]
- const titleOf=id=>id<0?'Vazio':id?items[id][0]:atos.supers[atos.styles[gun()]]
- function icon(id,u,v,z){tile(id>0?specialsArt:cannonArt,id<0?12:id?id-1:atos.styles[gun()],u,v,z)}
+ const titleOf=id=>id<0?'Vazio':id?items[id][0]:atos.supers[atos.showOf(gun())]
+ function icon(id,u,v,z){id?tile(id>0?specialsArt:cannonArt,id<0?12:id-1,u,v,z):atos.badge(atos.showOf(gun()),u,v,z)}
  let side=0,pick=0,first=0,note='',until=0
  function select(i){side=i;pick=Math.max(0,pair()[i]);first=Math.floor(pick/6)*6;note=''}
  function say(t){note=t;until=clock+2;mix.play('deny')}
@@ -58,7 +58,7 @@ const especiais=(()=>{
   rect(14,260,422,104,'#203650',12);icon(pick,62,299,70)
   fitName(titleOf(pick),264,283,298,21,gold)
   fitName((pick>10?'ATO 2':pick?'ATO 1':'DO CANHÃO')+'   •   '+items[pick][2]+' DE CARGA',265,308,295,13,ice)
-  fitName(pick?items[pick][3]:cena.text('c'+atos.styles[gun()]),225,346,399,15,white)
+  fitName(pick?items[pick][3]:cena.text('c'+atos.showOf(gun())),225,346,399,15,white)
   for(let j=0;j<6&&first+j<items.length;j++){
    const id=first+j,u=14+142*(j%3),v=374+106*Math.floor(j/3),on=slots.indexOf(id)
    rect(u,v,137,100,id===pick?gold:'#314861',10);rect(u+2,v+2,133,96,'#16283e',9)
@@ -67,7 +67,7 @@ const especiais=(()=>{
    buttons.push({x:u,y:v,w:137,h:100,fn:()=>{pick=id;note=''}})
   }
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?18:346,588,86,42,()=>{first=(first+j*6+18)%18;pick=first;note=''},white,22)
-  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.styles[gun()],titleOf(pick).toUpperCase(),pick?pick-1:100+atos.styles[gun()],pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
+  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
   fitName(note&&clock<until?note:locked?'O espaço extra é permanente. Especiais vendidos à parte.':'Acertos e rebotes aceleram a carga dos dois lados.',225,646,420,14,ice)
   const action=locked?'ABRIR DIREITA • '+price+' CR':blocked?'LIBERA NO ATO 2':slots[side]===pick?'EQUIPADO':slots[1-side]===pick?slots[side]<0?'EM USO NO OUTRO LADO':'TROCAR LADOS':ownedId(pick)?'EQUIPAR':'COMPRAR E EQUIPAR • '+items[pick][1]+' CR'
   button(action,26,663,398,54,buy,gold,17)

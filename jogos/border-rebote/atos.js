@@ -31,7 +31,10 @@ const atos=(()=>{
  const pilotArt=(id,u,v,z)=>id<58?tile(crew,id<12?id-8:id-12,u,v,z):tile(crew2,id-80,u,v,z)
 
  // --- Cannon special --------------------------------------------------------
- const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente']
+ const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente','Caçada','Moinho de lâminas','Colmeia','Espectro','Terremoto','Gaiola iônica','Sopro do dragão','Zero absoluto','Praga','Trilho de Gauss','Colapso estelar']
+ // Act 2 cannons own a special. The others share one per ammunition family.
+ const showOf=w=>w>11&&w<23?w:styles[w]
+ const badge=(k,u,v,z)=>{if(k<12)return tile(cannonArt,k,u,v,z);const m=guns2,a=m.naturalWidth/4,b=m.naturalHeight/3,c=cena.tone('c'+k);g.save();const q=g.createRadialGradient(u,v,0,u,v,z*.44);q.addColorStop(0,c+'cc');q.addColorStop(1,'#0c1428');g.beginPath();g.arc(u,v,z*.44,0,7);g.fillStyle=q;g.fill();g.save();g.clip();if(a)g.drawImage(m,(k-12)%4*a+a*.25,Math.floor((k-12)/4)*b,a*.5,b*.62,u-z*.24,v-z*.4,z*.48,z*.6*1.32);g.restore();g.strokeStyle='#5a3300';g.lineWidth=z*.1;g.beginPath();g.arc(u,v,z*.44,0,7);g.stroke();g.strokeStyle='#ffc62e';g.lineWidth=z*.065;g.stroke();g.restore()}
  let queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0
  let pulseAt=-1,pulseKind=0,pulseX=0
  function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=20}
@@ -40,10 +43,10 @@ const atos=(()=>{
  function big(d,art,size,speed=-620,dx=0,extra={}){shot(x+dx,600,0,speed,d,gold,true);Object.assign(shots.at(-1),{art,size,giant:true},extra)}
  function fire(){
   if(state!=='play'||warning>0||hp<=0)return
-  const w=gun(),s=styles[w],m=1.15*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
+  const w=gun(),s=showOf(w),m=1.15*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
   // Totals per ammunition family. The show in cena.js spends them blow by blow.
-  const total=[62,60,58,62,62,66,66,56,58,64,68,64][s]*m
-  cena.play('c'+s,supers[s].toUpperCase(),100+s,total)
+  const total=[62,60,58,62,62,66,66,56,58,64,68,64,64,66,64,64,68,64,62,58,60,68,66][s]*m
+  cena.play('c'+s,supers[s].toUpperCase(),s>11?200+s:100+s,total)
  }
  function beam(d){events.push({beam:true,u:bx,t:time});damage(d,3,3,true);impact(3,bx,146,120);shake=7;mix.play('rail')}
  function tick(dt){
@@ -111,7 +114,7 @@ const atos=(()=>{
   if(mark>time)label('MARCADO',bx,214,12,red,4)
  }
  return {ids,shieldIds,items,recharge,bodies,res,barrels,styles,hullNames,gunNames,body,gunOf,skillOf,skillId,shieldOf,shieldId,newer,open,fx,skillArt,pilotArt,
-  bind:(a,b)=>{globalIds=a;allBarrels=b},reset,gain,fire,tick,power,strike,extra,skill,volley,taken,coins,extend,supers,countUse:()=>used++,paint,bait:()=>bait>time?baitX:null,used:()=>used,charge:()=>100*especiais.pct(0)}
+  bind:(a,b)=>{globalIds=a;allBarrels=b},reset,gain,fire,tick,power,strike,extra,skill,volley,taken,coins,extend,supers,showOf,badge,countUse:()=>used++,paint,bait:()=>bait>time?baitX:null,used:()=>used,charge:()=>100*especiais.pct(0)}
 })()
 
 // Scenes shown at the start and after sectors 9 and 18. Text appears letter by letter.
