@@ -24,8 +24,8 @@ const hazard=(()=>{
   ['SERRA',()=>saw(x)],['ARPÃO DE GELO',()=>harpoon(x,true)],['POÇA ÁCIDA',()=>pool(x)],['LEQUE',()=>{for(let i=-3;i<=3;i++)chief.send(bx,190,i*82,{},.88)}],['TIRO CERTEIRO',()=>chief.lane(x,{signal:.6})],['TRIDENTE',()=>{for(const i of [-1,0,1])chief.lane(lim(x+i*62))}]]
  function armed(){
   // Teach first: rivals start using their cannon special in the second half of sector one.
-  if(stage<4||time<next||chief.busy()||laser>0||bh<=0||time<iceTime)return
-  const [n,fn]=arms[enemyStyle];name=n;nameEnd=time+1.3;fn();mix.play('foe');attack=Math.max(attack,1.1);next=time+(boss||elite?15:11.5)-Math.min(3,zone*.22)
+  if(stage<4||time<next||chief.busy()||laser>0||bh<=0||time<iceTime||cena.on())return
+  const [n,fn]=arms[enemyStyle];if(boss||elite){name=n;nameEnd=time+1.3;mix.play('foe')}else cena.strip(n);fn();attack=Math.max(attack,1.1);next=time+(boss||elite?15:11.5)-Math.min(3,zone*.22)
  }
  // --- Events ------------------------------------------------------------------
  function events_(){

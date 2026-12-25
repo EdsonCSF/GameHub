@@ -44,6 +44,8 @@ const mix=(()=>{
  const recent=new Map()
  const bank={
   gather:()=>{duck(.3,3);tone(90,720,.85,'sawtooth',.13);tone(60,240,.85,'triangle',.5);hiss(.85,260,.34,0,'bandpass',6200);run([392,523,659,784,1047],.075,'chip',.13,.1)},
+  menace:big=>{duck(.25,big?1.6:1);tone(big?98:131,big?46:62,.95,'sawtooth',.2);tone(big?104:139,big?49:66,.95,'sawtooth',.16);tone(55,37,1,'triangle',.7);hiss(.9,190,.4,0,'bandpass',big?1900:2600);run([220,208,196,185],.13,'square',.12,.2)},
+  unleash:big=>{hiss(big?.8:.5,3600,.7,0,'lowpass',120);tone(big?190:240,30,big?.85:.55,'triangle',.9);run([622,440,622,440],.07,'square',.12)},
   release:()=>{hiss(.4,5200,.55,0,'lowpass',240);tone(420,38,.5,'triangle',.8);tone(1200,200,.2,'thin',.16)},
   ultimate:id=>{
    duck(.42,.7)
