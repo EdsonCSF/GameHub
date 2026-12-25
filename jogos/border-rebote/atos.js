@@ -32,15 +32,15 @@ const atos=(()=>{
 
  // --- Cannon special --------------------------------------------------------
  const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente']
- let charge=0,queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0,was=false
+ let queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0
  let pulseAt=-1,pulseKind=0,pulseX=0
- function reset(){pulseAt=-1;charge=eq[2]===86?50:0;queue=[];mark=over=streak=bait=ally=grind=used=0;was=false;if(eq[0]===58)barrier+=20}
+ function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=20}
  const later=(d,fn)=>queue.push({at:time+d,fn})
- function gain(n){charge=Math.min(100,charge+n*(eq[0]===61?1.2:1)*(currentEffect()===101?1.3:1));if(charge>=100&&!was){was=true;mix.play('ready')}}
+ function gain(n){especiais.gain(n*.4)}
  function big(d,art,size,speed=-620,dx=0,extra={}){shot(x+dx,600,0,speed,d,gold,true);Object.assign(shots.at(-1),{art,size,giant:true},extra)}
  function fire(){
-  if(charge<100||state!=='play'||warning>0||hp<=0)return
-  const w=gun(),s=styles[w],m=(w>11?1.25:1)*(eq[2]===80?1.25:1);charge=0;was=false;used++;record.supers=(record.supers||0)+1
+  if(state!=='play'||warning>0||hp<=0)return
+  const w=gun(),s=styles[w],m=1.35*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
   juice.banner(supers[s].toUpperCase(),'',gold,.9);juice.slowmo(.14,.3);mix.play('super',s);mix.buzz(45);shake=6;sprite&&events.push({r:[0,1,2,3,0,1,3,1,1,0,3,2][s],u:x,y:590,size:150,t:time})
   if(s===0)big(44*m,12,74)
   if(s===1)for(const i of [-1,1])big(22*m,5,46,-680,i*70)
@@ -57,9 +57,9 @@ const atos=(()=>{
  }
  function beam(d){events.push({beam:true,u:bx,t:time});damage(d,3,3,true);impact(3,bx,146,120);shake=7;mix.play('rail')}
  function tick(dt){
-  gain(dt*4.6)
+
   if(queue.length){const due=queue.filter(q=>q.at<=time);if(due.length){queue=queue.filter(q=>q.at>time);due.forEach(q=>q.fn())}}
-  if(grind>0){grind-=dt;damage(dt*22*(gun()>11?1.25:1),6);if(Math.random()<.4)burst(bx+(Math.random()-.5)*50,146,gold,2)}
+  if(grind>0){grind-=dt;damage(dt*29.7*(gun()>11?1.25:1),6);if(Math.random()<.4)burst(bx+(Math.random()-.5)*50,146,gold,2)}
   if(ally>time&&time>=allyShot){allyShot=time+.32;shot(allyX(),590,0,-720,5,ice,true);mix.shot(17)}
   if(eq[0]===65&&hp<max*.3&&hp>0)hp=Math.min(max*.3,hp+heal(2)*dt)
  }
@@ -99,17 +99,6 @@ const atos=(()=>{
  }
  const coins=n=>Math.round(n*(eq[0]===62?1.5:1)*(eq[2]===83?1.3:1))
  const extend=()=>(has(12)?3:0)+(eq[0]===66?2:0)+(eq[2]===87?2:0)
- function button3(){
-  const e=currentEffect(),two=e!==38,u=two?120:158,w=two?100:134,full=charge>=100,z=full?.5+.5*Math.sin(clock*8):0
-  rect(u,717,w,50,'#091629ef',12);if(full){g.save();g.globalAlpha=.55+.45*z;rect(u-3,714,w+6,56,gold,14);g.restore();rect(u,717,w,50,'#5a3d06',12)}
-  rect(u+8,756,w-16,5,'#40516a',2);rect(u+8,756,(w-16)*charge/100,5,full?white:gold,2)
-  label('ESPECIAL',u+w/2,731,two?13:15,full?white:'#a9bbd0');fitName(full?'TOQUE!':supers[styles[gun()]],u+w/2,746,w-14,11,gold)
-  if(full)buttons.push({x:u-6,y:708,w:w+12,h:66,fn:fire})
-  if(two){
-   const left=Math.max(0,dropEnd-time);rect(226,717,104,50,'#091629ef',12);fx(e,248,740,36);fitName(storeItems[e][0],296,733,60,13,white)
-   label(left?Math.ceil(left)+' s':'AUTO',296,749,12,left?gold:ice);if(left){rect(234,760,88,4,'#40516a',2);rect(234,760,88*Math.min(1,left/(effectDuration+extend())),4,ice,2)}
-  }
- }
  function paint(){
   const p=(time-pulseAt)/.48
   if(p>=0&&p<1){
@@ -132,7 +121,7 @@ const atos=(()=>{
   if(mark>time)label('MARCADO',bx,214,12,red,4)
  }
  return {ids,shieldIds,items,recharge,bodies,res,barrels,styles,hullNames,gunNames,body,gunOf,skillOf,skillId,shieldOf,shieldId,newer,open,fx,skillArt,pilotArt,
-  bind:(a,b)=>{globalIds=a;allBarrels=b},reset,gain,fire,tick,power,strike,extra,skill,volley,taken,coins,extend,hud:button3,paint,bait:()=>bait>time?baitX:null,used:()=>used,charge:()=>charge}
+  bind:(a,b)=>{globalIds=a;allBarrels=b},reset,gain,fire,tick,power,strike,extra,skill,volley,taken,coins,extend,supers,countUse:()=>used++,paint,bait:()=>bait>time?baitX:null,used:()=>used,charge:()=>100*especiais.pct(0)}
 })()
 
 // Scenes shown at the start and after sectors 9 and 18. Text appears letter by letter.

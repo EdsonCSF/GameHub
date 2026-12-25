@@ -43,6 +43,23 @@ const mix=(()=>{
  // Short non-musical cues. Stacked hazards of one type share a voice.
  const recent=new Map()
  const bank={
+  ultimate:id=>{
+   duck(.42,.7)
+   if([2,6,12].includes(id)){
+    hiss(.9,340,.23,0,'bandpass',3600)
+    for(let i=0;i<4;i++)tone(280+i*70,1100+i*65,.35,'sine',.2,i*.115)
+   }else if(id===3||id===16){
+    tone(100,440,.65,'triangle',.6);hiss(.66,6000,.3,0,'bandpass',440)
+    tone(680,660,.48,'sine',.14,.19)
+   }else if(id===4){
+    for(let i=0;i<2;i++){hiss(1.65,300,.55,i*.23,'bandpass',2100);tone(150,56,1.4,'sawtooth',.09,i*.23)}
+   }else if(id===11||id===8){
+    hiss(.88,4700,.4,0,'bandpass',130);tone(650,35,.87,'triangle',.55);tone(672,40,.93,'triangle',.38)
+   }else if([7,13,15].includes(id)){
+    tone(47,280,.18,'triangle',.45);tone(160,33,.95,'triangle',.8,.15)
+    hiss(.91,4800,.65,.15,'lowpass',150)
+   }else bank.super([0,3,4,5,11,0,7,0,10,7,9,6,4,2,5,10,1][id])
+  },
   danger:type=>{
    const now=audio.currentTime
    if(now-(recent.get(type)??-1)<.22)return

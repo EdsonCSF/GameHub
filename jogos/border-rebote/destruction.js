@@ -74,6 +74,44 @@ const wreck=(()=>{
    g.restore()
   }
   const a=arenaIndex(),c=['#ffd98f','#ff823d','#d6faff','#ffbc62','#5ffaff','#b9c4ff','#a8b8c8','#ffc04a','#6fe6ff','#ffe2a0','#ff86d2','#8ad0ff','#eef2f8','#ffc94a','#ffd76a','#ffc873','#ffb347','#5fe0d0'][a]
+  // Animate the margins, keeping enemy fire and warnings legible.
+  g.save()
+  g.globalCompositeOperation='lighter'
+  for(const side of [-1,1]){
+   g.save();g.translate(side<0?0:450,95);g.scale(-side,1)
+   for(let i=0;i<6;i++){
+    const k=i*1.047+side,q=(now*(.09+.012*(a%4))+i/6+1)%1
+    const u=24+12*Math.sin(k+now),v=585*(1-q)
+    g.globalAlpha=.22+.16*Math.sin(k+now*2)
+    g.strokeStyle=c;g.fillStyle=c;g.lineWidth=1.6
+    g.beginPath()
+    switch(a){
+     case 0:case 16: // moving hazard stripes
+      g.moveTo(4,v);g.lineTo(21,v-13);g.lineTo(21,v-8);g.lineTo(4,v+5);g.fill();break
+     case 1:case 13: // heat rising from vents
+      g.moveTo(15,v);g.bezierCurveTo(u,v-25,5,v-41,22,v-67);g.stroke();break
+     case 2:case 12: // ice and lunar dust
+      g.save();g.translate(u,585-v);g.rotate(k+now*.8)
+      for(let n=0;n<3;n++){g.rotate(1.047);g.fillRect(-5,-.8,10,1.6)}g.restore();break
+     case 3:case 9: // pressure plumes and drifting desert sand
+      g.ellipse(13,v,24*q+6,7+q*11,k*.1,0,6.29);g.stroke();break
+     case 4:case 10:
+      if((now+k+8)%3<.58)for(let n=0;n<10;n++)g.lineTo(16+11*Math.sin(n*7+now*17),i*94+n*9)
+      g.stroke();break
+     case 5:case 14:
+      g.arc(12,49+i*95,12,now+k,now+k+4.6);g.stroke();g.fillRect(10+12*Math.cos(now+k),47+i*95+12*Math.sin(now+k),4,4);break
+     case 6:case 11:
+      g.moveTo(u,v);g.quadraticCurveTo(u-24,v+19,u+7,v+40);g.quadraticCurveTo(u+10,v+20,u,v);g.fill();break
+     case 7:case 15:
+      for(let j=0;j<6;j++)g.lineTo(18+14*Math.sin(j*1.047),49+i*94+14*Math.cos(j*1.047))
+      g.closePath();g.stroke();break
+     case 8:case 17:
+      g.arc(u,v,3+7*q,0,6.29);g.stroke();g.fillRect(u-2,v-4,3,2);break
+    }
+   }
+   g.restore()
+  }
+  g.restore()
   for(let i=0;i<38;i++){
    let u=(seed(i)*450+Math.sin(i+now)*13+450)%450,v=90+((seed(i+41)*620+now*(a===2?40:-30)+620000)%620+620)%620
    for(let b of blasts){let age=now-b.t;if(age<0||age>.7)continue
