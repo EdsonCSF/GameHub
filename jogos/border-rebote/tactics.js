@@ -4,7 +4,8 @@ const tactics=(()=>{
  const names=['Flanqueador','Atirador','Saqueador']
  let brain
  function reset(){
-  const rank=Math.min(6,1+Math.floor((enemyLevel()-1)/4)+(boss?1:0))
+  // Six ranks, one per 25 rival levels. Bosses get one extra rank.
+  const rank=Math.min(6,1+Math.floor((enemyLevel()-1)/25)+(boss?1:0))
   brain={rank,style:(foe+zone)%3,velocity:0,goal:225,sampleX:x,vx:0,seen:0,think:.12,
    move:0,dodge:0,threat:0,hold:0,lastBlock:-10,box:null,ready:boss?3:5,lock:0,
    repairs:0,loot:0,boost:0,rounds:0,toast:'',hide:0,trace:0,mark:0,blocks:0,evades:0,chase:0,baits:0,observed:false,pulse:-1,period:0}
@@ -45,7 +46,7 @@ const tactics=(()=>{
   let a=brain,r=a.rank,dt=time-a.seen
   a.vx=limit(.42*a.vx+.58*(x-a.sampleX)/dt,-380,380);a.sampleX=x;a.seen=time
   a.chase=.77*a.chase+.23*(Math.abs(x-bx)<82?1:0)
-  a.think=time+.39-.044*r+Math.random()*.08
+  a.think=time+.323-.033*r+Math.random()*.08
   const incoming=[]
   for(let s of shots){
    if(s.dead||s.w>=0)continue
@@ -59,18 +60,18 @@ const tactics=(()=>{
    let b=boxes.filter(b=>value(b)>0).sort((p,q)=>value(q)-value(p))[0]
    if(b){
     a.ready=time+2.8
-    if(Math.random()<.18+.071*r+(a.style===2?.21:0)){
+    if(Math.random()<.255+.0585*r+(a.style===2?.21:0)){
      a.box=b;a.lock=time+1.52-.072*r
     }
    }
   }
   if(a.box)return
-  if(time>=a.dodge&&incoming.some(u=>Math.abs(u-bx)<50)&&Math.random()<.14+r*.094){
+  if(time>=a.dodge&&incoming.some(u=>Math.abs(u-bx)<50)&&Math.random()<.25+r*.076){
    // Pick the side with more clearance. Commit briefly to avoid jitter.
    let options=[bx-87,bx+87,bx-137,bx+137].filter(u=>u>=43&&u<=407)
    let score=u=>Math.min(133,...incoming.map(p=>Math.abs(p-u)))-.22*Math.abs(u-bx)+Math.random()*21
    a.goal=options.map(u=>[score(u),u]).sort((p,q)=>q[0]-p[0])[0][1]
-   a.move=time+.47;a.dodge=time+2.1-r*.18;a.evades++;return
+   a.move=time+.47;a.dodge=time+1.8-r*.13;a.evades++;return
   }
   if(time<a.move)return
   let side=bx<120?1:bx>330?-1:Math.random()<.5?-1:1
@@ -137,7 +138,7 @@ const tactics=(()=>{
  }
  function spread(){
   const a=brain
-  if(a.rank<=1)return phase===2?53:108
+  if(a.rank<=1&&enemyLevel()<=3)return phase===2?53:108
   // Fan fire across a runner's route, narrower against slow or cornered targets.
   if(Math.abs(a.vx)>120)return 102
   if(a.sampleX<93||a.sampleX>357||slow>time)return 45
