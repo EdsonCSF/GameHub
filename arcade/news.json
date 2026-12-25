@@ -14,11 +14,18 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.17.1",
+    "border": "v0.18.0",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
+    {
+      "game": "border",
+      "version": "v0.18.0",
+      "kind": "update",
+      "title": "Border Shooter Rebote",
+      "summary": "Dois espaços para especiais, 16 poderes na Oficina e recarga por acertos e rebotes. Novas animações nas 18 arenas."
+    },
     {
       "game": "border",
       "version": "v0.17.1",
