@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.33.0",
+    "predio23": "v0.37.0",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -18,6 +18,13 @@
     "ascensao": "v2.9.0"
   },
   "entries": [
+    {
+      "game": "predio23",
+      "version": "v0.37.0",
+      "kind": "update",
+      "title": "Prédio 23",
+      "summary": "Mapa da cidade, loja, conquistas com prêmios, elevadores e aparelhos novos, com sons e músicas. Seu progresso continua salvo."
+    },
     {
       "game": "border",
       "version": "v0.27.0",
@@ -45,13 +52,6 @@
       "kind": "update",
       "title": "O Último Refúgio TD",
       "summary": "Porto da Ressaca: seis novos infectados, sete chefes e apoio aéreo."
-    },
-    {
-      "game": "genesis",
-      "version": "v4.7.0",
-      "kind": "update",
-      "title": "Genesis Colony",
-      "summary": "Novas eras, construções e indicador de população."
     }
   ]
 }
