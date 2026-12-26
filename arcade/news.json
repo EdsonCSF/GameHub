@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.26.1",
+    "border": "v0.27.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.26.1",
+      "version": "v0.27.0",
       "kind": "update",
       "title": "Border Shooter Duel",
-      "summary": "O duelo de tanques ganhou nome e emblema novos. Seu progresso, seu arsenal e a habilidade Rebote continuam com você."
+      "summary": "Dezoito chefes e elites foram redesenhados, e as criaturas dos especiais agora aparecem na frente de tanques e caixas. Seu progresso continua salvo."
     },
     {
       "game": "ascensao",
