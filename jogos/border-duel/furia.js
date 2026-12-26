@@ -225,7 +225,7 @@ const furia=(()=>{
   every(n,.5,W,()=>{p=u;u=x;t0=A.t;const w=u;spot(w,96,{warn:.66*s,dur:.2,k:1.1,boom:130,hit:()=>{zone(w-34,w+34,{warn:.35,dur:1.9,look:'venom',k:.45,soft:true,quiet:true})}})})
   A.pose=t=>{const q=(t-t0)/(.66*s);if(q<0)return [225,300,1,0];if(q<.7)return [mix2(p,u,ease(q*1.8)),330-60*smooth(q*1.4),1,.1*sn(t*22)];if(q<1)return [u,mix2(270,FLOOR-62,((q-.7)/.3)**2),1.15,0];return [u,mix2(FLOOR-62,330,smooth((q-1.12)*3)),1.02,0]}
   A.top=t=>(t-t0)/(.66*s)>.65
-  A.under=t=>{if(!A.shown)return;const p0=[bx,172],p1=[bx+70*sn(t*4),250],p2=[A.u-90*sn(t*4),A.v-130],p3=[A.u,A.v-30],bz=k=>{const m=1-k;return [0,1].map(j=>m*m*m*p0[j]+3*m*m*k*p1[j]+3*m*k*k*p2[j]+k*k*k*p3[j])};g.globalAlpha*=C((A.len-t)*5)*C(t*5);ribbon(partsArt,15,bz,0,1,58,{x:.31,w:.37,y:.05,h:.9,res:44,step:7})}
+  A.behind=t=>{if(!A.shown)return;g.save();const p0=[bx,172],p1=[bx+70*sn(t*4),250],p2=[A.u-90*sn(t*4),A.v-130],p3=[A.u,A.v-30],bz=k=>{const m=1-k;return [0,1].map(j=>m*m*m*p0[j]+3*m*m*k*p1[j]+3*m*k*k*p2[j]+k*k*k*p3[j])};g.globalAlpha*=C((A.len-t)*5)*C(t*5);ribbon(partsArt,15,bz,0,1,58,{x:.31,w:.37,y:.05,h:.9,res:44,step:7});g.restore()}
   return .5+n*W+1}],
  ['Shuriken de vidro','A linha mostra o ricochete',(L,s)=>{ // One huge blade, predicted bounce path.
   const n=1+L,W=1.62*s;let pts=null,t0=0
@@ -473,19 +473,20 @@ const furia=(()=>{
   cena.avatar(A.id,A.b,A.u,A.v,z*(1+.018*sn(A.t*7)),A.r);g.restore()
  }
  const clip=()=>{g.save();g.beginPath();g.rect(-10,82,470,640);g.clip()}
- // Below shots and tanks.
+ // The floor: marks, safe areas and backdrops, below shots and tanks.
  function low(){
   if(!A)return
   clip();g.save();g.globalAlpha*=.34*C(A.t*4)*C((A.len-A.t)*4);rect(-10,82,470,640,'#050814');g.restore()
   g.save();A.under(A.t);g.restore();for(const z of A.zones)paintZone(z,true)
   for(const q of A.safe){const c=val(q.c),k=C(q.t*6)*C((q.d-q.t)*6),w=q.w;g.save();g.globalAlpha*=k;const f=g.createLinearGradient(0,FLOOR-110,0,FLOOR+50);f.addColorStop(0,'#35d6ff00');f.addColorStop(1,'#35d6ff');g.save();g.globalAlpha*=.42+.12*sn(A.t*10);g.fillStyle=f;g.fillRect(c-w/2,FLOOR-110,w,158);g.restore();rect(c-w/2,FLOOR+42,w,6,'#7df3ff',3);g.strokeStyle='#7df3ff';g.lineWidth=5;g.lineCap='round';const v=FLOOR-92+7*sn(A.t*9);g.beginPath();g.moveTo(c-13,v-8);g.lineTo(c,v+5);g.lineTo(c+13,v-8);g.stroke();g.restore()}
-  if(!A.top(A.t))body();g.restore()
+  g.restore()
  }
  // Above everything in the arena.
  function high(){
   clip()
   if(A){
-   if(A.top(A.t)){body();if(Math.abs(A.u-x)<120&&A.v>FLOOR-190&&hp>0){g.save();g.globalAlpha*=.5;g.strokeStyle='#7df3ff';g.lineWidth=3;g.beginPath();g.arc(x,FLOOR,46,0,TAU);g.stroke();g.restore()}}
+   // The creature covers tanks, boxes and shots. Only its own attack is painted over it.
+   A.behind?.(A.t);body();if(A.top(A.t)){if(Math.abs(A.u-x)<120&&A.v>FLOOR-190&&hp>0){g.save();g.globalAlpha*=.5;g.strokeStyle='#7df3ff';g.lineWidth=3;g.beginPath();g.arc(x,FLOOR,46,0,TAU);g.stroke();g.restore()}}
    for(const z of A.zones)paintZone(z,false)
    g.save();A.over(A.t);g.restore()
    for(const m of A.flies){g.save();m.draw(m);g.restore()}
