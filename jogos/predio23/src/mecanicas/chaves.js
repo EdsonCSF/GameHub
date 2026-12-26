@@ -9,6 +9,9 @@ glyph33.chave47='M14 10A5 5 0 1 0 9 14L10 13L12 15V17H14V19H16V21H20V17L13.500 1
 glyph33.escada47='M2 21H7V16H12V11H17V6H22'
 glyph33.dica47='M9 18H15M10 21H14M12 3A6 6 0 0 0 8 13Q9 14 9 16H15Q15 14 16 13A6 6 0 0 0 12 3'
 glyph33.bau47='M3 10Q3 5 8 5H16Q21 5 21 10V20H3ZM3 12H21M10 10H14V15H10Z'
+for(let i=0;i<4;i++){ico46['chave'+i]=['chaves',i,4,1];ico46['escada'+i]=['escada',i,4,2];ico46['bau'+i]=['bau',i,4,2]}
+Object.assign(pasta46,{chaves:'cenario',escada:'cenario',bau:'cenario'})
+Object.assign(nome46,{chave47:'chave3',escada47:'escada0',bau47:'bau3',dica47:'ac_ajuda'})
 // O sorteio fica guardado até a fase ser vencida: repetir a fase não cria chaves novas.
 function prepara47(){
  fase47=null;uso47=alvo47=null;abre47=0;giro47=null
@@ -54,8 +57,8 @@ function acao47(){
  if(mode!=='play'||slide||hidden()||arrival>0||uso47)return null
  if(near30()&&op()==='R')return {nome:'Girar',arte:'ac_inverter',fn(){undo=null;reverseId=p;giro47={id:p,t:0};face*=-1;x=240-x;som45('m23-agarrar',.8);feedback(20)}}
  if(near30()&&op()==='F')return {nome:'Fixar',arte:'ac_fixar',fn(){undo=null;lockId=p;som45('m23-bater',.8);const Q=salaXY34(p);if(Q)clipe45('impacto',8,Q[0]+120,Q[1]+90,150,.5)}}
- if(junto47(fase47?.porta)){const q=fase47.porta,ok=destino47()>=0&&(q.aberta||qtd47(q.cor));return {nome:q.aberta?q.dir>0?'Subir':'Descer':'Abrir',glifo:q.aberta?'escada47':'chave47',cor:ok?cores47[q.cor][1]:'#7f8ca6',fn:porta47}}
- if(junto47(fase47?.bau)&&!fase47.bau.aberto){const q=fase47.bau;return {nome:'Abrir baú',glifo:'chave47',cor:qtd47(q.cor)?cores47[q.cor][1]:'#7f8ca6',fn:bau47}}
+ if(junto47(fase47?.porta)){const q=fase47.porta,ok=destino47()>=0&&(q.aberta||qtd47(q.cor));return {nome:q.aberta?q.dir>0?'Subir':'Descer':'Abrir',glifo:q.aberta?'escada47':'chave47',folha:q.aberta?['escada',q.cor+4,2,26,38]:['chaves',q.cor,1,40,40],apaga:!ok,cor:ok?cores47[q.cor][1]:'#7f8ca6',fn:porta47}}
+ if(junto47(fase47?.bau)&&!fase47.bau.aberto){const q=fase47.bau;return {nome:'Abrir baú',glifo:'chave47',folha:['chaves',q.cor,1,40,40],apaga:!qtd47(q.cor),cor:qtd47(q.cor)?cores47[q.cor][1]:'#7f8ca6',fn:bau47}}
  if((duel===15||duel===22||duel===23||level===21)&&p!==lift&&!op())return {nome:lockId===p?'Soltar':'Fixar',arte:'ac_fixar',fn(){undo=null;lockId=lockId===p?-1:p;som45('m23-agarrar',.8)}}
  return null
 }
@@ -63,7 +66,9 @@ function botao47(){
  const a=acao47();if(!a)return false
  const y=large?456:460,h=524-y,pul=quiet?.6:.5+.5*Math.sin(performance.now()/190)
  g.save();g.shadowBlur=8+12*pul;g.shadowColor=a.cor||'#7dffb0';plate33(587,y,108,h,'#134a4c',a.cor||'#7dffb0');g.restore()
- if(!a.arte||!desenho46(a.arte,641,y+h/2-9,40))glyph(a.glifo||'tools',641,y+h/2-9,32,a.cor||'#7dffb0')
+ const [n,i,l,w,H]=a.folha||[];g.save();if(a.apaga)g.globalAlpha=.4
+ if(!(a.arte?desenho46(a.arte,641,y+h/2-9,40):a.folha&&cel40(n,i,4,l,641-w/2,y+h/2-9-H/2,w,H)))glyph(a.glifo||'tools',641,y+h/2-9,32,a.cor||'#7dffb0')
+ g.restore()
  txt(a.nome,641,y+h-12,Math.min(16,100/a.nome.length*1.6),'white');zones.push([587,y,108,h,a.fn]);return true
 }
 const acaoTecla47=action
@@ -171,7 +176,7 @@ panel30=function(){
  painelBase47();if(!kit30.tray||mode!=='play')return
  // chaveiro permanente
  rect(560,427,400,28,'#020923');txt('CHAVES',640,441,14,'#a9c6ea')
- for(let c=0;c<4;c++){g.save();if(!qtd47(c))g.globalAlpha=.28;chave47(c,700+c*65,441,27);g.restore();txt(String(qtd47(c)),724+c*65,441,15,qtd47(c)?'white':'#6f7f9c')}
+ for(let c=0;c<4;c++){g.save();if(!qtd47(c))g.globalAlpha=.28;else luz40(700+c*65,441,19,cores47[c][1],.75);chave47(c,700+c*65,441,29);g.restore();txt(String(qtd47(c)),724+c*65,441,15,qtd47(c)?'white':'#6f7f9c')}
 }
 let alvo47=null
 function dica47(){

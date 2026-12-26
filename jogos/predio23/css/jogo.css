@@ -225,3 +225,5 @@ button:focus-visible{outline:3px solid gold}
 
 #panel .oficina37 .card37:disabled:not(.on37){filter:none;background:linear-gradient(150deg,#122844,#0a1730)}
 #panel .oficina37 .card37:disabled:not(.on37) em{color:#ff9aa6}
+
+.spr46.alto46{aspect-ratio:256/368;width:auto!important;justify-self:center}

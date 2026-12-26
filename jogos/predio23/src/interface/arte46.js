@@ -11,7 +11,7 @@ const pasta46={itens:'cenario','oficina-itens':'cenario',aparelhos:'cenario','ap
 function desenho46(k,x,y,s){const q=pega46(k);if(!q||!tem45(q[0]))return false;g.save();cel40(q[0],q[1],q[2],q[3],x-s/2,y-s/2,s,s);g.restore();return true}
 function html46(k){
  const [n,i,c,l]=pega46(k)
- return '<i class="spr46'+(n==='pip-visuais'?' px46':'')+'" style="background-image:url(assets/'+pasta46[n]+'/'+n+'.webp);background-size:'+c*100+'% '+l*100+'%;background-position:'+(c>1?i%c*100/(c-1):0)+'% '+(l>1?Math.floor(i/c)*100/(l-1):0)+'%"></i>'
+ return '<i class="spr46'+(n==='escada'?' alto46':'')+(n==='pip-visuais'?' px46':'')+'" style="background-image:url(assets/'+pasta46[n]+'/'+n+'.webp);background-size:'+c*100+'% '+l*100+'%;background-position:'+(c>1?i%c*100/(c-1):0)+'% '+(l>1?Math.floor(i/c)*100/(l-1):0)+'%"></i>'
 }
 const nome46={spray:'spray',cell:'pilha',fog:'fumaca',emp:'pulso',bait:'isca',card:'cartao0',doc:'arquivo',cross:'kit',power:'energia',cam:'central',lift:'elevador',bolt:'energia',radar:'opS'}
 list33=function(rows){

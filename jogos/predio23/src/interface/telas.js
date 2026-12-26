@@ -12,7 +12,7 @@ lesson30=function(){
  if(sector===2)passos.push(passo41('kit','Resgate','Encontre o técnico.','#ff8a94'))
  if(chips.length)passos.push(passo41('cartao'+sector,'Cartão'+(chips.length>1?' ×'+chips.length:''),relay>=0?'Pegue e passe no leitor.':'Pegue antes de sair.',gold))
  if(terminal>=0&&!toStreet())passos.push(passo41('energia','Energia','Desligue o painel e recarregue no gerador.',gold))
- if(fase47?.porta)passos.push(passo41('escada47','Escada '+cores47[fase47.porta.cor][0],(fase47.porta.dir>0?'Sobe':'Desce')+' uma sala. Abre com a chave da cor.',cores47[fase47.porta.cor][1]))
+ if(fase47?.porta)passos.push(passo41('escada'+fase47.porta.cor,'Escada '+cores47[fase47.porta.cor][0],(fase47.porta.dir>0?'Sobe':'Desce')+' uma sala. Abre com a chave da cor.',cores47[fase47.porta.cor][1]))
  passos.push(passo41('elevador','Saída',toStreet()?'Porta para a rua.':'Elevador com luz verde.','#5dffa4'))
  const quem=level===13?'Helena':level===22?'Dante':level%2?'Lia':'PIP'
  modal('','<div class="inicio41" style="--p:'+palettes[level-1]+'"><div class="capa41"><div class="vista" style="background:'+artStyle(level-1)+'"></div><div class="nome41"><em>'+floorCode()+' · '+floorName(sector)+'</em><strong>'+site(level)+'</strong><span>'+tower()[0]+'</span></div></div><div class="dados41">'+(sector===0?fala41(quem,tower()[4]):sector===1?fala41('Lia','Aqui o M-23 só move salas vizinhas à vaga.'):fala41('Otávio','Tem gente presa neste andar. Tire todos daí.'))+'<div class="passos41">'+(passos.length>6?[...passos.slice(0,5),passos.at(-1)]:passos).join('')+'</div><div class="metas41"><span>★ Concluir</span><span>★ Sem alerta</span><span>★ Até '+limit(level,sector)+' movimentos</span></div></div></div>',[['▶ Jogar',resume],['Central',central]])

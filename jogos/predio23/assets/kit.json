@@ -25,5 +25,8 @@
  "ceu2": "assets/mapa/ceu2.webp",
  "rua": "assets/mapa/rua.webp",
  "oficina-itens": "assets/cenario/oficina-itens.webp",
- "acoes": "assets/cenario/acoes.webp"
+ "acoes": "assets/cenario/acoes.webp",
+ "chaves": "assets/cenario/chaves.webp",
+ "escada": "assets/cenario/escada.webp",
+ "bau": "assets/cenario/bau.webp"
 }
