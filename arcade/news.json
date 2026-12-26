@@ -19,18 +19,18 @@
   },
   "entries": [
     {
-      "game": "ascensao",
-      "version": "v2.8.0",
-      "kind": "update",
-      "title": "Stellar Runner Ascensão Galáctica",
-      "summary": "Rebata tiros com o escudo, intercepte orbes e use o especial de cada canhão. Escolha uma doutrina por nave no hangar e conquiste seis novas medalhas."
-    },
-    {
       "game": "border",
       "version": "v0.25.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
       "summary": "Chefes e elites ganham 36 golpes próprios. A criatura invocada sai do tanque e ataca você, com marcas no chão para desviar."
+    },
+    {
+      "game": "ascensao",
+      "version": "v2.8.0",
+      "kind": "update",
+      "title": "Stellar Runner Ascensão Galáctica",
+      "summary": "Rebata tiros com o escudo, intercepte orbes e use o especial de cada canhão. Escolha uma doutrina por nave no hangar e conquiste seis novas medalhas."
     },
     {
       "game": "dungeon",
