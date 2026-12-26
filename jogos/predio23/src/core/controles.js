@@ -1,8 +1,8 @@
 function action(k){if(mode!=='play'&&mode!=='edit')return;if(kit30.tray){kit30.tray=false;if(k==='bag')return;if(k!=='pause'&&k!=='bag'&&k!=='q')return}if(arrival>0&&k!=='pause')return;if(k==='locker'&&mode==='play'&&!slide)return lockerAction();if(hidden()&&k!=='pause'&&k!=='bag'){if(k==='duck')lockerAction();return}if(k==='bag')return mode==='play'?toggle33():bag();if(k=='bait')return lure();if(k=='duck'&&mode=='play'&&!slide&&!j){crouch=!crouch;return}if(k=='jump')crouch=false;if(k=='pause')return pause();if(k=='q')return m23();if(k=='z')return back();if(k=='jump'&&!j&&!slide&&mode=='play'){v=320;beep(540)}keys[k]=1}
 let pointers={},drag=null,itemDrag=null
 function point30(e){
- const r=c.getBoundingClientRect(),a=(e.clientX-r.left)/r.width,b=(e.clientY-r.top)/r.height
- return {X:960*(rotated?b:a),Y:530*(rotated?1-a:b)}
+ const [u,v]=noPalco(e,c.getBoundingClientRect())
+ return {X:960*u,Y:530*v}
 }
 c.onpointerup=e=>{
  if(itemDrag?.id===e.pointerId){
@@ -21,10 +21,10 @@ c.onpointerup=e=>{
  }
 if(drag?.id==e.pointerId&&mode=='edit'){c.onpointermove(e);let i=drag.i,from=swap===-1?progress30(drag)*.82:0,accept=Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<10||progress30(drag)>=.5;drag=null;if(!accept)return;if(swap!==-1)specialMove(i);else shift(i,from)}}
 c.onpointercancel=()=>{drag=null;itemDrag=null}
-c.onpointermove=e=>{if(itemDrag?.id===e.pointerId)Object.assign(itemDrag,point30(e));if(drag?.id==e.pointerId&&swap===-1){let r=c.getBoundingClientRect();drag.x=960*(rotated?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width);drag.y=530*(rotated?1-(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height);drag.y=46+(drag.y-46)*408/381}}
+c.onpointermove=e=>{if(itemDrag?.id===e.pointerId)Object.assign(itemDrag,point30(e));if(drag?.id==e.pointerId&&swap===-1){const q=point30(e);drag.x=q.X;drag.y=q.Y;drag.y=46+(drag.y-46)*408/381}}
 
 function hold(e,k){pointers[e.pointerId]=k;action(k)}
-c.onpointerdown=e=>{e.preventDefault();let r=c.getBoundingClientRect(),X=960*(rotated?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width),Y=530*(rotated?1-(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height)
+c.onpointerdown=e=>{e.preventDefault();let {X,Y}=point30(e)
 if(mode==='play'&&kit30.tray&&slot33(X,Y)>=0){
  itemDrag={id:e.pointerId,i:slot33(X,Y),X,Y};c.setPointerCapture(e.pointerId);return
 }

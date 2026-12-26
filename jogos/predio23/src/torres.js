@@ -225,7 +225,7 @@ function manual30(ret,page=0){
  const tabs=['Controles','Itens','Salas','Chaves']
  const rows=[
  [['room','M-23','Pausa o jogo. Mova uma sala para o espaço livre.'],['run','Avançar','Arrancada curta na direção de Nico.'],['duck','Agachar','Passe por baixo de drones e lasers. Câmeras ainda veem Nico.'],['bait','Isca','Atrai o guarda para o lado em que Nico está olhando.']],
- [['emp','Pulso','Para guardas e sensores por 5 s. Pelo M-23, dura '+(6+2*rank('pulse'))+' s.'],['spray','Spray','Arraste até uma câmera próxima para cegá-la por 10 s.'],['fog','Fumaça','Esconde Nico por 5 s. Evite encostar nos guardas.'],['cell','Pilha','Recupera 5 de energia. Sem pilha, troque 3 movimentos por 3 de energia.']],
+ [['emp','Pulso','Congela todos os guardas, câmeras, drones e lasers do andar por 5 s. Use para passar por eles. Pelo M-23, dura '+(6+2*rank('pulse'))+' s.'],['spray','Spray','Arraste até uma câmera próxima para cegá-la por 10 s.'],['fog','Fumaça','Esconde Nico por 5 s. Evite encostar nos guardas.'],['cell','Pilha','Recupera 5 de energia. Sem pilha, troque 3 movimentos por 3 de energia.']],
  [['cam','Câmeras','Entre na sala e toque em Desligar.'],['bolt','Energia','Passe no painel. Volte e toque em Recarregar para o elevador.'],['radar','Radar','Fique parado no centro durante o pulso vermelho.'],['lift','Elevador','Os números mostram cartões usados e exigidos.']],
  [['chave47','Chaves','Aparecem ao acaso em quatro cores. Ficam na mochila até você usar.'],['escada47','Escadas','A seta mostra se a porta sobe ou desce. Precisa haver uma sala na direção dela.'],['bau47','Baús','Rendem estrelas para a loja e uma pilha.'],['dica47','Dica','Se a escada estiver apagada, mova os blocos até ligar as duas salas.']]
  ]

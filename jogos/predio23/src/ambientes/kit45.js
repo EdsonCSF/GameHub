@@ -90,7 +90,7 @@ let negou45=false
 const entradaBase45=enterRoom
 enterRoom=function(X,Y){
  if(!tem45('elevador-cabine')||!tem45('elevador-porta')||!tem45('elevador-moldura'))return entradaBase45(X,Y)
- const u=1-arrival/DUR40,ab=u<.3?smooth31(u/.3):u>.72?1-smooth31((u-.72)/.18):1,some=u>.9?1-(u-.9)/.1:1,anda=clamp31((u-.3)/.38)
+ const u=Math.min(1,passou48()/PORTA48),ab=u<.3?smooth31(u/.3):u>.72?1-smooth31((u-.72)/.18):1,some=u>.9?1-(u-.9)/.1:1,anda=clamp31((u-.3)/.38)
  g.save();g.beginPath();g.rect(X-2,Y,242,125);g.clip();g.globalAlpha=some
  vao45(X+52,Y+125,.86,ab,false,()=>{if(anda<.45)sprite31(anda>0?'nico_walk':'nico_idle',11*anda,-4,anda*30,1,1.62)})
  rect(X+27,Y+30,50,12,'#02060f','#5dffa4');txt(floorCode(),X+52,Y+36.500,10,'#5dffa4')

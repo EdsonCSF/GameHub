@@ -145,7 +145,7 @@ const DUR40=1.7
 const startBase40=start
 start=function(...a){const r=startBase40(...a);arrival=DUR40;return r}
 enterRoom=function(X,Y){
- const u=1-arrival/DUR40,ab=u<.3?smooth31(u/.3):u>.72?1-smooth31((u-.72)/.2):1,some=u>.9?1-(u-.9)/.1:1,anda=clamp31((u-.3)/.38)
+ const u=Math.min(1,passou48()/PORTA48),ab=u<.3?smooth31(u/.3):u>.72?1-smooth31((u-.72)/.2):1,some=u>.9?1-(u-.9)/.1:1,anda=clamp31((u-.3)/.38)
  g.save();g.beginPath();g.rect(X,Y,240,125);g.clip();g.globalAlpha=some
  g.save();g.globalCompositeOperation='screen';const q=g.createLinearGradient(X+40,0,X+190,0);q.addColorStop(0,'#ffdf9a99');q.addColorStop(1,'transparent');g.globalAlpha=.7*ab*some;g.fillStyle=q;g.beginPath();g.moveTo(X+20,Y+42);g.lineTo(X+76,Y+42);g.lineTo(X+190,Y+125);g.lineTo(X+10,Y+125);g.fill();g.restore()
  rect(X+4,Y+20,86,105,aco40.e);rect(X+6,Y+22,82,103,'#33476a');rect(X+6,Y+22,82,2,aco40.c)
