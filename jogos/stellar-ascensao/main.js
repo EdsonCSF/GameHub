@@ -1,12 +1,13 @@
-import { upgradeSave, sector } from "./campaign.js?v=27";
-import { medalsPage, market, record, credit, day } from "./career.js?v=27";
-import { rank, price, improveCost } from "./data.js?v=27";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=27";
+import { upgradeSave, sector } from "./campaign.js?v=28";
+import { medalsPage, market, record, credit, day } from "./career.js?v=28";
+import { rank, price, improveCost } from "./data.js?v=28";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=28";
+import {tactics} from './nova.js?v=28'
 let selection = 0;
-import { audio, sound, quiet, score } from "./audio.js?v=27";
-import { cards, goals, reward } from "./upgrades.js?v=27";
-import { regions, attacks } from "./encounters.js?v=27";
-import { bosses } from "./data.js?v=27";
+import { audio, sound, quiet, score } from "./audio.js?v=28";
+import { cards, goals, reward } from "./upgrades.js?v=28";
+import { regions, attacks } from "./encounters.js?v=28";
+import { bosses } from "./data.js?v=28";
 import {
   gear,
   ships,
@@ -18,9 +19,9 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=27";
-import { Battle } from "./battle.js?v=27";
-import { render, preload } from "./render.js?v=27";
+} from "./data.js?v=28";
+import { Battle } from "./battle.js?v=28";
+import { render, preload } from "./render.js?v=28";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -146,7 +147,7 @@ function pause() {
   if (!active || game.end) return;
   active = false;
   screen(
-    "<h2>Pausa</h2>Arraste para pilotar. Tiro automático. Dash ataca à frente e volta sem sofrer dano.<br>Teclado WASD ou setas e teclas 1–4." +
+    "<h2>Pausa</h2>Arraste para pilotar. Tiro automático. Dash ataca à frente e volta sem sofrer dano.<br>Escudo no impacto devolve tiros. Mire nos orbes para destruí-los. Ases dourados rendem 12 moedas.<br>Teclado WASD ou setas e teclas 1–4." +
       button("resume", "Continuar", "gold") +
       back,
     "modal",
@@ -218,7 +219,7 @@ function finish() {
       " • " +
       game.kills +
       (game.kills === 1 ? " abate • Sequência " : " abates • Sequência ") +
-      game.best +
+      game.best + "<br>Rebotes " + game.parries + " • Orbes destruídos " + game.stops +
       "<br>+" +
       xp +
       " XP • +" +
@@ -291,6 +292,10 @@ panel.onclick = (e) => {
     save();
     audio(!p.muted);
     return home();
+  }
+  if(a==='tactics'||/^path[012]$/.test(a)){
+    if(a!=='tactics'){p.paths??={};p.paths[p.ship]=Number(a.at(-1));save()}
+    return screen(tactics(p),'market')
   }
   if (a === "training") return training();
   if (a === "goals") return screen(medalsPage(p, goals), "market");
@@ -432,7 +437,7 @@ let last = 0,
 function frame(now) {
   requestAnimationFrame(frame);
   const elapsed = Math.min(0.1, (now - last) / 1000);
-  acc += elapsed;
+  acc += elapsed * (game?.cast?.age < .62 ? .64 : game?.kick > 0 ? .8 : 1);
   last = now;
   if (!active) {
     acc = 0;
@@ -490,7 +495,7 @@ function frame(now) {
   }
   if (
     (game.boss || game.duration - game.time > 3) &&
-    game.time > 10 + 14 * (game.card || 0) &&
+    !game.cast && game.time > 10 + 14 * (game.card || 0) &&
     (!game.endless || !game.card || game.card < 8)
   ) {
     active = false;

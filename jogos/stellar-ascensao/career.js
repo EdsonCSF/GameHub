@@ -1,4 +1,4 @@
-import { portrait } from "./panels.js?v=27";
+import { portrait } from "./panels.js?v=28";
 import {
   grades,
   rarity,
@@ -8,8 +8,8 @@ import {
   gear,
   rank,
   price,
-} from "./data.js?v=27";
-import { sound } from "./audio.js?v=27";
+} from "./data.js?v=28";
+import { sound } from "./audio.js?v=28";
 const classes = { ship: ships, pilot: pilots, gun: guns, ...gear };
 
 const colors = ["#ccdcee", "#64caff", "#e696ff", "#ffc348"];

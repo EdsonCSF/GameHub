@@ -138,3 +138,23 @@ export function cannon(g) {
   if (g === 4 || g === 8 || g === 10)
     strike(0, "triangle", 168, 44, 0.16, 0.23);
 }
+
+// Short, low register transients, independent of cannon cooldowns.
+let lastCue = -1
+export function cue(id,type=0){
+  if(!enabled||!ctx||ctx.state!=='running')return
+  const now=ctx.currentTime
+  if(now-lastCue<.048)return
+  lastCue=now
+  const [from,to,duration]=[[220,870,.19],[67,380,.56],[62,126,.74],[252,59,.32],[162,31,.33],[460,92,.15]][id]
+  for(const layer of [1,1.5]){
+    const wave=ctx.createOscillator(),amp=ctx.createGain()
+    wave.type=layer===1?'sine':'triangle'
+    wave.frequency.setValueAtTime(from*layer*(1+type*.17),now)
+    wave.frequency.exponentialRampToValueAtTime(to*layer,now+duration)
+    amp.gain.setValueAtTime(0,now)
+    amp.gain.linearRampToValueAtTime(layer===1?.145:.047,now+.013)
+    amp.gain.exponentialRampToValueAtTime(.0001,now+duration)
+    wave.connect(amp).connect(ctx.destination);wave.start(now);wave.stop(now+duration+.01)
+  }
+}

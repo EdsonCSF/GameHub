@@ -78,10 +78,17 @@ export const goals = [
     "Conquiste 90 estrelas",
     (p) => Object.values(p.stars || {}).reduce((a, b) => a + b, 0) >= 90,
   ],
+  ["Contra-ataque", "Rebata 10 projéteis com defesa perfeita",p=>p.parries>=10],
+  ["Muralha estelar", "Rebata 100 projéteis com defesa perfeita",p=>p.parries>=100],
+  ["Interceptador", "Destrua 10 orbes com tiros",p=>p.stops>=10],
+  ["Antimatéria", "Destrua 50 orbes com tiros",p=>p.stops>=50],
+  ["Duelo aéreo", "Abata 10 ases de marcas douradas",p=>p.aces>=10],
+  ["Esquadrão de ouro", "Abata 100 ases de marcas douradas",p=>p.aces>=100],
 ];
 export function reward(p, m) {
   const won = m.end === "win",
     n = m.n;
+  for(const id of ["parries","stops","aces"]) p[id]=(p[id]||0)+(m[id]||0);
   p.destroyed = (p.destroyed || 0) + m.kills;
   p.combo = Math.max(p.combo || 0, m.best);
   if (won) {

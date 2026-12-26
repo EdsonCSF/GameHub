@@ -1,5 +1,5 @@
-import { attacks } from "./encounters.js?v=27";
-import { colors } from "./data.js?v=27";
+import { attacks } from "./encounters.js?v=28";
+import { colors } from "./data.js?v=28";
 export function circle(c, x, y, r, color, solid = false) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);

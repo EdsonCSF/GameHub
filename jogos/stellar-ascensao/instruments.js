@@ -1,4 +1,4 @@
-import { bosses, missions, level, pilots } from "./data.js?v=27";
+import { bosses, missions, level, pilots } from "./data.js?v=28";
 export function instruments(c, m, art) {
   const b = m.boss,
     t = m.time;
@@ -11,10 +11,11 @@ export function instruments(c, m, art) {
     c.font = "bold " + sz + "px Arial,sans-serif";
     c.fillText(s, x, y, 420 - x);
   }
-  function gauge(x, y, w, h, f, col, steps = 0) {
+  function gauge(x, y, w, h, f, col, steps = 0,lag=0) {
     box(x - 1, y - 1, w + 2, h + 2, "#405974");
     box(x, y, w, h, "#091326");
     const len = w * Math.max(0, Math.min(1, f));
+    if(lag>f)box(x,y,w*Math.min(1,lag),h,"#ffe5ac");
     box(x, y, len, h, col);
     box(x, y, len, 2, "#ffffff77");
     for (let i = 1; i < steps; i++)
@@ -50,7 +51,7 @@ export function instruments(c, m, art) {
     112,
     "#80ffc1",
   );
-  gauge(49, 35, 113, 7, m.hp / m.max, "#22dd96", 6);
+  gauge(49, 35, 113, 7, m.hp / m.max, "#22dd96", 6,m.lagHp/m.max);
   label(
     "ESC " + Math.ceil(m.shield) + "/" + m.capacity,
     6,
@@ -92,7 +93,7 @@ export function instruments(c, m, art) {
     7,
     b ? b.hp / b.max : m.endless ? (t % 25) / 25 : t / m.duration,
     "#ff4b5d",
-    5,
+    5,b?m.lagBoss/b.max:0,
   );
   label(
     m.mode === 3 ? "BASE " + m.base + "%" : "ABATES " + m.kills,
@@ -101,7 +102,7 @@ export function instruments(c, m, art) {
     82,
     "#ffdaa1",
   );
-  label("SÉRIE " + m.streak, 290, 60, 68, "#ffdaa1");
+  label(m.streak>=3?"×"+m.streak+" +"+Math.min(20,4*Math.floor(m.streak/3))+"%":"SÉRIE " + m.streak, 290, 60, 68, "#ffdaa1");
   label(m.endless ? "∞" : "F" + m.n, 6, 77, 50, "#ffcf71", 14);
   label("CARTA", 60, 76, 43, "#dbb4ff", 11);
   gauge(

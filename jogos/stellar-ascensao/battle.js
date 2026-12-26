@@ -1,10 +1,12 @@
-import { sector, charge } from "./campaign.js?v=27";
-import { support } from "./support.js?v=27";
-import { muzzle } from "./rig.js?v=27";
-import { colors } from "./data.js?v=27";
-import { command, squad } from "./encounters.js?v=27";
-import { sound, score, cannon } from "./audio.js?v=27";
-import { stats, rival } from "./data.js?v=27";
+import { sector, charge } from "./campaign.js?v=28";
+import { support } from "./support.js?v=28";
+import { muzzle } from "./rig.js?v=28";
+import { colors } from "./data.js?v=28";
+import { command, squad } from "./encounters.js?v=28";
+import { sound, score, cannon } from "./audio.js?v=28";
+import { stats, rival } from "./data.js?v=28";
+import {init,reflect,cast,combat} from './nova.js?v=28'
+import {cue} from './audio.js?v=28'
 export function cargoRoll(random = Math.random) {
   if (random() >= 0.18) return null;
   const roll = random();
@@ -20,7 +22,7 @@ export class Battle {
     this.mode = (n - 1) % 6;
     this.bossId = rival(this.z, this.cycle, this.mode === 2);
     Object.assign(this, stats(p));
-    this.max = this.hp;
+    init(this);this.max = this.hp;
     this.x = 210;
     this.y = 653;
     this.cargo = [];
@@ -51,12 +53,12 @@ export class Battle {
     this.salvage = 0;
     this.rings = [];
     this.chain = [];
-    this.streak = 0;
+    this.streak = 0;this.aces=0;
     this.best = 0;
     this.duration = 24 + Math.min(20, this.zone) + this.mode * 2;
     if (this.mode === 5 || this.mode === 2) {
       const elite = this.mode === 2,
-        hp = Math.round((elite ? 880 : 1950) * this.strength);
+        hp = Math.round((elite ? 880 : 1950) * this.strength * (1+Math.min(.32,.135*this.cycle)));
       this.intro = 3;
       this.boss = {
         x: 210,
@@ -116,12 +118,13 @@ export class Battle {
       this.target = { x: this.x, y: this.y };
       this.emitFx("dash", this.x, this.y);
     }
+    if(i===2)this.guardUntil=this.time+(this.path===1?.65+.05*this.patent:.45);
     if (i === 2)
       this.shield = Math.min(this.capacity, this.shield + this.capacity * 0.55);
     if (i === 1 || i === 3) {
       this.emitFx(i === 1 ? "blast" : "pulse", this.x, this.y);
-      if (i === 3) this.overdrive = 3.5;
-      this.lastGun = i === 1 ? 9 : 8;
+      if(i===3){this.overdrive=3.5;cast(this);return}
+      this.lastGun = 9;
       this.red = [];
       this.burst(this.x, this.y, i === 1 ? "orange" : "violet", 45);
       for (const e of this.enemies) {
@@ -131,7 +134,7 @@ export class Battle {
       }
       if (this.boss)
         this.boss.hp -=
-          this.damage * (i === 1 ? 65 : this.p.pilot === 2 ? 165 : 100);
+          this.damage * 65;
     }
   }
   hurt() {
@@ -200,7 +203,7 @@ export class Battle {
           (count === 1 ? (origin.x - this.x) * 1.45 : 0),
         vy: g === 3 ? -360 : -610,
         g,
-        d: (delay * this.dps) / (count - this.extra * 0.7),
+        d: (delay * this.dps * (1+.04*Math.min(5,Math.floor(this.streak/3)))) / (count - this.extra * 0.7),
         hit: new Set(),
       });
     }
@@ -228,6 +231,9 @@ export class Battle {
         (e.type === "kill" || e.type === "wing" ? 1.7 : 1.1),
     );
 
+    this.lagHp=Math.max(this.hp,(this.lagHp??this.max)-dt*this.max*.32);
+    if(this.boss)this.lagBoss=Math.max(this.boss.hp,(this.lagBoss??this.boss.max)-dt*this.boss.max*.32);
+    this.kick=Math.max(0,(this.kick||0)-dt);
     support(this, dt);
     this.inv -= dt;
     this.cool = this.cool.map((v) => Math.max(0, v - dt));
@@ -253,6 +259,7 @@ export class Battle {
       t = this.time,
       z = this.z;
     command(this, dt);
+    combat(this,dt);
     if (b && this.lv >= 5) {
       b.lockTimer = (b.lockTimer ?? 4.6) - dt;
       if (b.lockTimer <= 0) {
@@ -276,7 +283,7 @@ export class Battle {
         188 +
         Math.sin(t * 1.4) * 11 +
         (this.bossId >= 10 ? 18 * (1 - Math.cos(t * 1.7)) : 0);
-      b.fire -= dt;
+      b.fire -= dt * (b.slow > t ? .5 : 1);
       if (b.fire <= 0) {
         const phase = b.hp < b.max * 0.35 ? 2 : b.hp < b.max * 0.7 ? 1 : 0;
         b.fire = (1.52 - phase * 0.21) / this.tempo;
@@ -303,6 +310,7 @@ export class Battle {
     }
     this.spawn -= dt * this.tempo;
     if (this.spawn <= 0) {
+      this.formation=(this.formation||0)+1;
       this.spawn = b
         ? 4
         : this.mode === 1
@@ -323,12 +331,14 @@ export class Battle {
           id = Math.floor(
             Math.random() * Math.min(12, 3 + this.zone + this.mode),
           );
+        const ace=!b && this.zone>=2 && this.formation%4===0 && i===0;
         this.enemies.push({
+          ace,
           x,
           start: x,
           y: -30 - i * 22,
           id,
-          hp: (id === 4 ? 53 : 21) * this.strength,
+          hp: (id === 4 ? 53 : 21) * this.strength * (ace?1.65:1),
           fire: 1.4 + i * 0.3,
         });
       }
@@ -338,13 +348,17 @@ export class Battle {
       squad(this, e, dt);
       e.y += dt * (e.id === 3 ? 175 : 73 + z * 4) * (e.slow > t ? 0.45 : 1);
       e.x = clamp(e.start + Math.sin(e.y * 0.014) * 35, 22, 398);
+      if(e.ace){
+        e.x=clamp(e.start+Math.sin(t*2.8)*81,26,394);
+        if(e.y>95&&e.y<390)e.y-=dt*24;
+      }
       e.fire -= dt;
       if (e.fire <= 0 && e.y > 60 && e.y < this.y) {
-        e.fire = 2.85 / this.tempo;
+        e.fire = (e.ace?2.15:2.85) / this.tempo;
         this.volley(
           e.x,
           e.y,
-          e.id === 2 ? 3 : this.ai >= 2 && e.id % 3 === 0 ? 2 : 1,
+          e.ace ? 4 : e.id === 2 ? 3 : this.ai >= 2 && e.id % 3 === 0 ? 2 : 1,
           Math.atan2(
             this.x -
               e.x +
@@ -382,6 +396,14 @@ export class Battle {
           if (near(o, s, 145)) o.start += (s.x - o.start) * dt * 6;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
+      for(const o of this.orbs)if(o.hp>0&&o.age>=.93&&near(o,s,25)){
+        o.hp-=s.d;
+        if(o.hp<=0){
+          this.stops++;this.intercept=t+.7;this.emitFx('nova',o.x,o.y,s.g);
+          this.burst(o.x,o.y,'#fc9',22);cue(5)
+        }
+        return false;
+      }
       for (const e of this.enemies) {
         if (e.y < 57 || e.hp <= 0 || s.hit.has(e) || !near(s, e, 24)) continue;
         s.hit.add(e);
@@ -439,6 +461,7 @@ export class Battle {
       if (e.hp <= 0) {
         if (!e.crashed) {
           this.kills++;
+          if(e.ace){this.aces++;this.salvage+=12;this.emitFx('nova',e.x,e.y,9)}
           this.streak++;
           this.best = Math.max(this.best, this.streak);
           if (this.kills % 4 === 0)
@@ -457,6 +480,7 @@ export class Battle {
     this.red = this.red.filter((r) => {
       r.x += dt * r.vx;
       r.y += dt * r.vy;
+      if(reflect(this,r))return false;
       if (near(r, this, r.rock ? 25 : 15)) {
         if (
           this.p.shield === 2 &&

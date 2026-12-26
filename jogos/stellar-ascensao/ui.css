@@ -1206,3 +1206,8 @@ meter::-webkit-meter-optimum-value {
   padding: 2cqw;
   color: #ffcb69;
 }
+.assembly .row button {flex:1;width:auto}
+.doctrine {display:flex;align-items:center;text-align:left;width:100%;margin:1.2cqw 0;font-size:4.2cqw}
+.doctrine i {width:18cqw;height:18cqw;flex:none;background:url(art/nova.webp) 0 0/400% 400%;mix-blend-mode:screen}
+.doctrine span {padding-left:2cqw}
+.doctrine small {display:block;line-height:1.35}

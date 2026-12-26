@@ -1,5 +1,5 @@
-import { sound } from "./audio.js?v=27";
-import { circle, line } from "./effects.js?v=27";
+import { sound } from "./audio.js?v=28";
+import { circle, line } from "./effects.js?v=28";
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function nearest(d, list) {
   let best = null;

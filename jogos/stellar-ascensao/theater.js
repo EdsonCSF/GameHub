@@ -1,7 +1,7 @@
-import { sprite } from "./animation.js?v=27";
-import { bosses } from "./data.js?v=27";
-import { attacks } from "./encounters.js?v=27";
-import { line, circle } from "./effects.js?v=27";
+import { sprite } from "./animation.js?v=28";
+import { bosses } from "./data.js?v=28";
+import { attacks } from "./encounters.js?v=28";
+import { line, circle } from "./effects.js?v=28";
 const palette = [
   "#42ddff",
   "#ff983b",
@@ -224,7 +224,7 @@ export function announcement(c, m, art) {
   function title(s, y, size, color) {
     c.fillStyle = color;
     c.font = "bold " + size + "px Arial";
-    c.fillText(s, 210, y);
+    c.fillText(s, 210, y,384);
   }
   title(
     m.mode === 5 ? "⚠  CHEFE À VISTA" : "ALERTA  /  ELITE",
@@ -251,6 +251,7 @@ export function announcement(c, m, art) {
     17,
     "#9ee7ff",
   );
+  title(["Orbe glacial • reduz velocidade","Orbe solar • incendeia o casco","Orbe escuro • drena o escudo"][m.bossId%3],442,15,"#ffbe75");
   title(Math.ceil(m.intro), 521, 74, "#ffca52");
   line(c, 100, 552, 100 + (220 * m.intro) / 3, 552, "#ffac40", 4);
   title(

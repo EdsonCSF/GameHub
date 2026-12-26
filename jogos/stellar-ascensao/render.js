@@ -1,11 +1,12 @@
-import { sprite } from "./animation.js?v=27";
-import { environment, flagship, announcement } from "./theater.js?v=27";
-import { shield } from "./support.js?v=27";
-import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=27";
-import { hardpoints } from "./rig.js?v=27";
-import { instruments } from "./instruments.js?v=27";
-import { circle, line, hazards, projectiles } from "./effects.js?v=27";
-import { colors, bosses, missions } from "./data.js?v=27";
+import { sprite } from "./animation.js?v=28";
+import { environment, flagship, announcement } from "./theater.js?v=28";
+import { shield } from "./support.js?v=28";
+import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=28";
+import { hardpoints } from "./rig.js?v=28";
+import { instruments } from "./instruments.js?v=28";
+import { circle, line, hazards, projectiles } from "./effects.js?v=28";
+import { colors, bosses, missions } from "./data.js?v=28";
+import {novaRender,callout} from './nova-render.js?v=28'
 const art = {};
 export async function preload() {
   await Promise.all(
@@ -21,7 +22,7 @@ export async function preload() {
       "cannons",
       "fire",
       "icons",
-      "cases",
+      "cases","nova",
     ].map(async (id) => {
       const img = (art[id] = new Image());
       img.src =
@@ -70,6 +71,7 @@ export function render(c, m) {
     announcement(c, m, art);
     return;
   }
+  if(m.kick>0&&!m.outro)c.translate(Math.cos(t*87)*m.kick*30,Math.sin(t*74)*m.kick*22);
   if (m.flash > 0)
     c.translate(
       Math.sin(t * 88) * m.flash * 12,
@@ -107,7 +109,13 @@ export function render(c, m) {
     c.globalAlpha = e.cloaked ? 0.28 : 1;
     c.save();
     c.translate(e.x, e.y);
-    c.rotate(-0.15 * Math.cos(e.y * 0.014));
+    if(e.ace){
+      c.rotate(.24*Math.sin(t*2.8));
+      for(const side of [-1,1]){
+        line(c,side*24,9,side*31,-6,"#ffb840",3);
+        line(c,side*31,-6,side*25,-20,"#ffe590",2);
+      }
+    }else c.rotate(-0.15 * Math.cos(e.y * 0.014));
     ship("e", e.id, 0, 0, e.id === 4 ? 75 : 56);
     if (e.lit > t) {
       c.globalCompositeOperation = "lighter";
@@ -117,6 +125,7 @@ export function render(c, m) {
     c.restore();
     if (e.hp < e.limit) bar(e.x - 16, e.y - 29, 32, e.hp / e.limit, "#ff704c");
     c.globalAlpha = 1;
+    if(e.burn>t)circle(c,e.x,e.y,24+Math.sin(t*19)*3,"#ff9832");
     if (e.guard > t || e.slow > t) circle(c, e.x, e.y, 26, "cyan");
   }
   c.globalAlpha = 1;
@@ -167,6 +176,7 @@ export function render(c, m) {
   }
   if (!m.outro) projectiles(c, m, art.icons, art.cases);
   if (!m.outro) for (const f of m.fx) rect(f.x, f.y, f.t * 9, 3, f.color);
+  if(!m.outro)novaRender(c,m,art);
   impacts(c, m, art);
   destruction(c, m, art);
   c.restore();
@@ -184,6 +194,7 @@ export function render(c, m) {
   }
   instruments(c, m, art);
   if (m.outro) return;
+  callout(c,m,art);
   const notice =
     m.pickupUntil > t
       ? "CAIXA " +

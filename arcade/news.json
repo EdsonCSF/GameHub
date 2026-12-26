@@ -10,28 +10,27 @@
     "mundo": "v5.4",
     "spider": "v19",
     "aranhas": "v7.2",
-    "runner": "v1.9",
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
     "border": "v0.24.1",
     "enduro": "v3.5",
-    "ascensao": "v2.7.0"
+    "ascensao": "v2.8.0"
   },
   "entries": [
+    {
+      "game": "ascensao",
+      "version": "v2.8.0",
+      "kind": "update",
+      "title": "Stellar Runner Ascensão Galáctica",
+      "summary": "Rebata tiros com o escudo, intercepte orbes e use o especial de cada canhão. Escolha uma doutrina por nave no hangar e conquiste seis novas medalhas."
+    },
     {
       "game": "border",
       "version": "v0.24.1",
       "kind": "update",
       "title": "Border Shooter Rebote",
       "summary": "Voltou a entrada com retrato grande. Os especiais das 18 elites e dos 18 chefes avançam do tanque rival em direção ao jogador."
-    },
-    {
-      "game": "ascensao",
-      "version": "v2.7.0",
-      "kind": "update",
-      "title": "Stellar Runner Ascensão Galáctica",
-      "summary": "Dez novos chefes e novos escudos, motores e drones. Cada canhão tem som próprio. Caixas sorteiam itens da mesma raridade e repetidos sobem de nível."
     },
     {
       "game": "dungeon",

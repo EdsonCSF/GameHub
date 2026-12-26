@@ -42,5 +42,5 @@ const result = reward(a, m);
 assert(result.medals.includes("Lenda estelar"));
 assert(result.medals.includes("Segunda órbita"));
 assert(result.medals.includes("Carga preciosa"));
-assert.equal(goals.length, 22);
+assert.equal(goals.length, 28);
 console.log("Cargo, training, purchases, reveal and medals OK");
