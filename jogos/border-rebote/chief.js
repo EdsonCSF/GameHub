@@ -3,6 +3,8 @@ const chief=(()=>{
  const specials=[['Chuva de brasas','Use a faixa livre'],['Enxame','Rebata os mísseis em sequência'],['Corredor','Siga a brecha'],['Laser triplo','Mova-se a cada mira'],['Decreto','Bordas primeiro, centro depois'],
   ['Olho vermelho','Fuja do feixe ou rebata'],['Espelhos','Os tiros voltam pelas paredes'],['Rolo compressor','Tiros lentos em curva'],['Maré','Atravesse a onda pela brecha'],
   ['Polaridade','O ímã puxa. Resista!'],['Arpoada','Corte a corrente com o Rebote'],['Colheita','As serras vão e voltam'],['Ninho','Não encoste nas minas'],['Enxame real','Derrube os drones'],['Prensa de luz','Fique entre os feixes'],['Eclipse','Escuridão com mísseis'],['Miragem','Só um deles é real'],['Convergência','Tudo ao mesmo tempo']]
+ const eliteNames=['Rasante de fogo','Vespas guiadas','Investida de aço','Tríade orbital','Coroa explosiva','Presa rubra','Shuriken de vidro','Pêndulo de ferro','Tridente polar','Bobina inversa','Besta abissal','Corte tóxico','Incubadora','Patrulha dourada','Armadilha de aço','Asas da noite','Ilusão da raposa','Giro astral']
+ const title=id=>boss?specials[id][0]:eliteNames[id]
  let shown=0,part=1,immune=0,busy=0,next=0,queue=[],sweep=null,open=-9
  const big=()=>boss||elite,parts=()=>boss?3:2,move=()=>boss?bossId:route.special()
  function reset(){shown=0;part=1;immune=busy=0;next=boss?12:9;queue=[];sweep=null;open=-9}
@@ -42,7 +44,7 @@ const chief=(()=>{
   const at=time;later(.75,()=>{});let before=queue.length,len=perform(id,boss?part:part>1&&zone>1?2:1)
   for(const q of queue.slice(before))q.at+=.75
   busy=at+.75+len;next=busy+9-part;attack=Math.max(attack,.6)
-  cena.rival(specials[id][0],specials[id][1],.75+len,shown!==part,id);shown=part
+  cena.rival(title(id),specials[id][1],.75+len,shown!==part,id);shown=part
  }
  // Health stops at each third, so no burst can skip a phase.
  function gate(){
@@ -74,5 +76,5 @@ const chief=(()=>{
  }
  // Notches on the rival health bar.
  function notches(u,v,w){if(big())for(const k of boss?[1/3,2/3]:[1/2])rect(u+w*k-1,v-1,2,12,ink)}
- return {casting,later,send,reset,tick,gate,paint,notches,lane,immune:()=>big()&&time<immune,busy:()=>big()&&time<busy,phase:()=>boss?part:1,name:()=>specials[move()],next:()=>Math.max(0,next-time)}
+ return {casting,later,send,reset,tick,gate,paint,notches,lane,immune:()=>big()&&time<immune,busy:()=>big()&&time<busy,phase:()=>boss?part:1,name:()=>[title(move()),specials[move()][1]],next:()=>Math.max(0,next-time)}
 })()

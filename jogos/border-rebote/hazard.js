@@ -101,7 +101,12 @@ const hazard=(()=>{
    const p=press.t,on=p>1.7,l=press.c-press.w,r=press.c+press.w;g.save();g.globalAlpha=on?.42:.16;rect(-5,94,l+5,612,red);rect(r,94,460-r,612,red);g.globalAlpha=1;for(const u of [l,r]){rect(u-(on?5:2),94,on?10:4,612,on?white:red);if(on)rect(u-9,94,18,612,'#ff515b66');const side=u===l?1:-1;for(const y of [264,452,636])tile(enemyArt,14,u-side*29,y,76,84,side>0?0:Math.PI)}g.restore()
    if(!on)label('FIQUE ENTRE OS FEIXES',225,560,17,gold,5)
   }
-  if(nameEnd>time)label(name,Math.max(100,Math.min(350,bx)),218,15,red,5)
+  if(nameEnd>time){
+   const p=(1.3-nameEnd+time)/1.3,u=Math.max(92,Math.min(358,bx)),id=boss?bossId:route.special()
+   g.save();g.globalAlpha=Math.min(1,(1-p)*4)
+   for(const side of [-1,1])cena.avatar(id,boss,u+side*(60+14*Math.sin(p*3.14)),153+26*p,64+18*Math.sin(6*p),side*.22)
+   label(name,u,218,15,boss?gold:ice,5);g.restore()
+  }
  }
  // Night leaves a lamp on the player and a faint one on the rival. Projectiles keep their glow.
  function veil(){

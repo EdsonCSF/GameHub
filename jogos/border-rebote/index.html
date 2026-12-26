@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.23.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.24.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,21 +16,21 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.23.0"></script>
-<script src="juice.js?v=0.23.0"></script>
-<script src="chief.js?v=0.23.0"></script>
-<script src="meta.js?v=0.23.0"></script>
-<script src="loot.js?v=0.23.0"></script>
-<script src="cena.js?v=0.23.0"></script>
-<script src="especiais.js?v=0.23.0"></script>
-<script src="atos.js?v=0.23.0"></script>
-<script src="hazard.js?v=0.23.0"></script>
-<script src="route.js?v=0.23.0"></script>
-<script src="tactics.js?v=0.23.0"></script>
-<script src="front.js?v=0.23.0"></script>
-<script src="supply.js?v=0.23.0"></script>
-<script src="defense.js?v=0.23.0"></script>
-<script src="destruction.js?v=0.23.0"></script>
+<script src="mix.js?v=0.24.0"></script>
+<script src="juice.js?v=0.24.0"></script>
+<script src="chief.js?v=0.24.0"></script>
+<script src="meta.js?v=0.24.0"></script>
+<script src="loot.js?v=0.24.0"></script>
+<script src="cena.js?v=0.24.0"></script>
+<script src="especiais.js?v=0.24.0"></script>
+<script src="atos.js?v=0.24.0"></script>
+<script src="hazard.js?v=0.24.0"></script>
+<script src="route.js?v=0.24.0"></script>
+<script src="tactics.js?v=0.24.0"></script>
+<script src="front.js?v=0.24.0"></script>
+<script src="supply.js?v=0.24.0"></script>
+<script src="defense.js?v=0.24.0"></script>
+<script src="destruction.js?v=0.24.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -59,7 +59,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.23.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.24.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -170,6 +170,7 @@ function versus(){
 let pending=false,embers=0,events=[],barrier=0,dual=0,serialPair=0,first=true
 const perks=[['Arranque','Comece com 1,5 s de turbo'],['Para-choque','Absorva 8 do primeiro dano'],['Comboio','Caixas chegam 15% mais cedo'],['Reserva','Primeira caixa abre com um tiro'],['Salva extra','Cada caixa de mísseis lança mais um'],['Prorrogação','Cada turbo dura mais 1 s']]
 function offers(){return defense.offers()}
+const invocations=['chefes-furia1','chefes-furia2','elites-furia1','elites-furia2'].map(n=>art(n))
 const strikeArt=art('golpes'),enemyArt=art('ameacas'),pulseArt=art('pulsos')
 const cannonArt2=art('ultimas2'),specialVfx2=art('poderes2'),templeArt=art('arena-templo')
 const specialVfx=art('poderes'),specialsArt=art('especiais'),cannonArt=art('ultimas')
@@ -822,7 +823,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.23.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.24.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -832,7 +833,7 @@ label('Bônus total sobre a montagem  •  +'+(level()-1)*3+'% PV  /  +'+(level(
 label('Rebote no último instante é PERFEITO: +50% de dano',225,520,14,gold);label('Cada rebote soma combo e dano. Levar tiro zera.',225,545,14,ice);label('Estrelas: vida, tempo e combo. A cada 10, um cofre.',225,570,14);label('Bônus se acumulam até você vencer o chefe do setor.',225,595,14);label('Chefes têm 3 fases. Fuja das faixas marcadas com !',225,620,14,gold);label('Especiais Q/R • Acerte e rebata para carregar.',225,645,14,ice)
 button('CAIXAS E CHANCES',30,677,220,55,supply.guide,ice,15);button('VOLTAR',261,677,158,55,()=>state='home')
 }else{
-if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white);tile(enemyArt,chief.busy()&&chief.name()[0]==='Olho vermelho'?5:3,aim,116,laser>.28?42:58)}
+if(laser>0){rect(aim-27,94,54,635,laser>.28?'#ff30304d':red);rect(aim-2,94,4,635,white);tile(enemyArt,chief.busy()&&(boss?bossId:route.special())===5?5:3,aim,116,laser>.28?42:58)}
 cena.loom();hazard.drawLow()
 for(let b of boxes)crate(b.x,b.t,b.n)
 for(let s of shots)juice.trail(s)
