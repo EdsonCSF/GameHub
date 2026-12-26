@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.25.0",
+    "border": "v0.26.0",
     "enduro": "v3.5",
     "ascensao": "v2.8.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.25.0",
+      "version": "v0.26.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Chefes e elites ganham 36 golpes próprios. A criatura invocada sai do tanque e ataca você, com marcas no chão para desviar."
+      "summary": "Os 18 chefes ganham um golpe de fúria na última fase. Novos mapa, portão do hangar e explosão nuclear, e especiais redesenhados."
     },
     {
       "game": "ascensao",
