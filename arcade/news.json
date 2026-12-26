@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.37.0",
+    "predio23": "v0.39.0",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,10 +20,10 @@
   "entries": [
     {
       "game": "predio23",
-      "version": "v0.37.0",
+      "version": "v0.39.0",
       "kind": "update",
       "title": "Prédio 23",
-      "summary": "Mapa da cidade, loja, conquistas com prêmios, elevadores e aparelhos novos, com sons e músicas. Seu progresso continua salvo."
+      "summary": "Ache chaves coloridas para abrir escadas entre salas e baús com estrelas. As ações agora são feitas no próprio cenário. Seu progresso continua salvo."
     },
     {
       "game": "border",
