@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.0",
+    "predio23": "v0.39.1",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,7 +20,7 @@
   "entries": [
     {
       "game": "predio23",
-      "version": "v0.39.0",
+      "version": "v0.39.1",
       "kind": "update",
       "title": "Prédio 23",
       "summary": "Ache chaves coloridas para abrir escadas entre salas e baús com estrelas. As ações agora são feitas no próprio cenário. Seu progresso continua salvo."
