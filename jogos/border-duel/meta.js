@@ -1,4 +1,4 @@
-// Border Rebote 0.15 • stars, sector bonuses, part upgrades, settings, result screen and save repair.
+// Border Shooter Duel 0.15 • stars, sector bonuses, part upgrades, settings, result screen and save repair.
 let runPerks=[],upgrades={},stars={},lossRun=0,result=null
 const has=i=>runPerks.includes(i)
 const tier=id=>upgrades[id]||0

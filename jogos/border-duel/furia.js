@@ -1,4 +1,4 @@
-// Border Rebote 0.25 • living specials. The summoned creature IS the attack: 18 for chiefs, 18 for elites, none shared.
+// Border Shooter Duel 0.25 • living specials. The summoned creature IS the attack: 18 for chiefs, 18 for elites, none shared.
 // Everything runs on the play clock. Red marks where it will hurt, blue marks where to stand.
 const furia=(()=>{
  const TAU=Math.PI*2,FLOOR=660,TOP=196

@@ -1,4 +1,4 @@
-// Border Rebote 0.17 • arena hazards shared by chiefs, elites, events and armed rivals. All are announced first.
+// Border Shooter Duel 0.17 • arena hazards shared by chiefs, elites, events and armed rivals. All are announced first.
 const hazard=(()=>{
  let list=[],pull=0,dark=0,press=null,hook=0,next=8,storm=3,name='',nameEnd=0
  function reset(){list=[];pull=dark=hook=0;press=null;next=7+Math.random()*3;storm=3;nameEnd=0}

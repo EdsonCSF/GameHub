@@ -1,4 +1,4 @@
-// Border Rebote 0.15 • three-phase chiefs. Every special leaves a way out and is announced first.
+// Border Shooter Duel 0.15 • three-phase chiefs. Every special leaves a way out and is announced first.
 const chief=(()=>{
  const title=id=>furia.name(id,boss)
  let shown=0,part=1,immune=0,busy=0,next=0,queue=[],sweep=null,open=-9

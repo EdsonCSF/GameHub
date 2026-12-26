@@ -13,24 +13,24 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.26.0",
+    "border": "v0.26.1",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
+    {
+      "game": "border",
+      "version": "v0.26.1",
+      "kind": "update",
+      "title": "Border Shooter Duel",
+      "summary": "O duelo de tanques ganhou nome e emblema novos. Seu progresso, seu arsenal e a habilidade Rebote continuam com você."
+    },
     {
       "game": "ascensao",
       "version": "v2.9.0",
       "kind": "update",
       "title": "Stellar Runner Ascensão Galáctica",
       "summary": "Nova tela inicial animada: sua nave chega, o logo se monta com impacto e você decola direto para a sua fase."
-    },
-    {
-      "game": "border",
-      "version": "v0.26.0",
-      "kind": "update",
-      "title": "Border Shooter Rebote",
-      "summary": "Os 18 chefes ganham um golpe de fúria na última fase. Novos mapa, portão do hangar e explosão nuclear, e especiais redesenhados."
     },
     {
       "game": "dungeon",

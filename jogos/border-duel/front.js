@@ -1,4 +1,4 @@
-// Border Shooter Rebote • v0.12
+// Border Shooter Duel • v0.12
 const front=(()=>{
  let page=0,filter=0,fireUntil=0,acidUntil=0
  const clips=[],last=[-2,-2]

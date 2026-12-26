@@ -1,4 +1,4 @@
-// Border Rebote 0.10.0 • defense, rewards and combat readouts
+// Border Shooter Duel 0.10.0 • defense, rewards and combat readouts
 const defense=(()=>{
  const res=[10,0,20,5,8,12,18,3,9,4,15,19,...atos.res]
  const cap=i=>Math.round(modules[i][1]*meta.scale(6,atos.shieldId(i)))

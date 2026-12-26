@@ -1,4 +1,4 @@
-// Border Shooter Rebote 0.10.0
+// Border Shooter Duel 0.10.0
 const wreck=(()=>{
  const colors=['#ffae38','#40eeff','#ff5721','#c886ff','#ff8135','#52bbff','#f3c7ff','#a8f6ff','#adff42','#ffdd74','#ff6861','#ffbe6c']
  const tau=Math.PI*2,clamp=n=>Math.min(1,Math.max(0,n)),seed=i=>(Math.sin(i*348.72)*15831%1+1)%1

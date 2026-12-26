@@ -1,4 +1,4 @@
-// Border Rebote 0.17 • Act 2 catalogue, cannon specials and story.
+// Border Shooter Duel 0.17 • Act 2 catalogue, cannon specials and story.
 // Ids 58–113 are permanent: hulls 58–68, cannons 69–79, pilots 80–87, paint 88–95, effects 96–101, skills 102–107, shields 108–113.
 const atos=(()=>{
  const span=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i)

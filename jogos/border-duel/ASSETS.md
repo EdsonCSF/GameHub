@@ -1,4 +1,4 @@
-# Artes provisórias do Rebote v0.17
+# Artes provisórias de Border Shooter Duel v0.17
 Trocar a arte = substituir o arquivo pelo mesmo nome, com a mesma grade. Nenhum código muda.
 Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mesmo estilo do Ato 1.
 

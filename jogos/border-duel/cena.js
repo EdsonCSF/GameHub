@@ -1,4 +1,4 @@
-// Border Rebote 0.19 • staged specials: pilot cut-in, full-screen show and a counted final blow.
+// Border Shooter Duel 0.19 • staged specials: pilot cut-in, full-screen show and a counted final blow.
 // Keys: c0–c11 are cannon specials by ammunition family, p1–p16 are the purchased ones.
 const cena=(()=>{
  const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=k=>1-(1-clamp(k))**3,smooth=k=>{k=clamp(k);return k*k*(3-2*k)}

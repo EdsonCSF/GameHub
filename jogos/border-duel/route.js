@@ -1,4 +1,4 @@
-// Border Rebote 0.16 • special stages, pilot variants, campaign map and arena doors.
+// Border Shooter Duel 0.16 • special stages, pilot variants, campaign map and arena doors.
 let frontier=1,elite=false,event=-1
 const route=(()=>{
  const kinds=[['Caravana','Esteira rápida e cheia de créditos','#ffca44'],['Meteoros','Saia das faixas marcadas com !','#ff7952'],['Morte súbita','Os dois lados causam 60% a mais','#ff515b'],

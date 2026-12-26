@@ -1,4 +1,4 @@
-// Border Rebote 0.15 • perfect rebound, combo, hit feedback and battle particles.
+// Border Shooter Duel 0.15 • perfect rebound, combo, hit feedback and battle particles.
 const juice=(()=>{
  const windowTime=.17
  let combo=0,peak=0,last=-9,slow=0,rate=1,pops=[],sum=0,sumAt=0,edge=0,lagP=0,lagE=0,ring=0,at=-9,text=null,lesson=0,perfects=0,punch=0

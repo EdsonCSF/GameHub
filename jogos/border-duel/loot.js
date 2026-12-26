@@ -1,4 +1,4 @@
-// Border Rebote 0.16 • crate bursts, prizes that travel to the tank and jumping coins.
+// Border Shooter Duel 0.16 • crate bursts, prizes that travel to the tank and jumping coins.
 const loot=(()=>{
  let shards=[],prizes=[],coins=[],haul=0,bump=0
  const spot=[404,97]

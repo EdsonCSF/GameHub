@@ -1,4 +1,4 @@
-// Border Rebote 0.17 • mixer, synthesized effects, looping music and vibration.
+// Border Shooter Duel 0.17 • mixer, synthesized effects, looping music and vibration.
 const mix=(()=>{
  const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
