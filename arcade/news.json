@@ -13,7 +13,7 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.24.1",
+    "border": "v0.25.0",
     "enduro": "v3.5",
     "ascensao": "v2.8.0"
   },
@@ -27,10 +27,10 @@
     },
     {
       "game": "border",
-      "version": "v0.24.1",
+      "version": "v0.25.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Voltou a entrada com retrato grande. Os especiais das 18 elites e dos 18 chefes avançam do tanque rival em direção ao jogador."
+      "summary": "Chefes e elites ganham 36 golpes próprios. A criatura invocada sai do tanque e ataca você, com marcas no chão para desviar."
     },
     {
       "game": "dungeon",
