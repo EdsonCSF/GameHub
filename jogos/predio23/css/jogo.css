@@ -213,3 +213,15 @@ button:focus-visible{outline:3px solid gold}
 .stars34 .off34 b{background-position:100% 50%}
 .stars34{line-height:1}
 .medalha45{display:block;width:2.9em;height:2.9em;margin:-.3em 0 auto -.35em;background:url(../assets/telas/medalhas.webp) calc(var(--i)*50%) 0/300% 100%;filter:drop-shadow(0 1px 3px #000)}
+
+/* Figuras dos itens */
+.spr46{display:block;width:2em;height:2em;background-repeat:no-repeat;flex:none}
+.px46{image-rendering:pixelated}
+.card37 .spr46{width:4.3em;height:4.3em;margin:0 auto auto;filter:drop-shadow(0 .15em .25em #000a)}
+#panel .oficina37 .card37{min-height:10.4em}
+.passo41 .spr46{width:2.2em;height:2.2em}.passo41{grid-template-columns:2.2em 1fr}
+.rows33>span.com46{grid-template-columns:2.4em 5em 1fr;padding-block:.3em}.rows33 .spr46{width:2.4em;height:2.4em}
+.palco41 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated}
+
+#panel .oficina37 .card37:disabled:not(.on37){filter:none;background:linear-gradient(150deg,#122844,#0a1730)}
+#panel .oficina37 .card37:disabled:not(.on37) em{color:#ff9aa6}

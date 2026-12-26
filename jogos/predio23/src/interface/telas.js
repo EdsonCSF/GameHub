@@ -2,19 +2,20 @@
 const face41=who=>{const [a,b,w]=portraits[who==='Nico'?'PIP':who]||portraits.PIP;const q=who==='Nico'?[720,100,165]:[a,b,w];return '<i class="rosto41" style="background-size:'+1672/q[2]*100+'% auto;background-position:'+q[0]/(1672-q[2])*100+'% '+q[1]/(941-q[2])*100+'%"></i>'}
 portrait=who=>face41(who)
 const fala41=(who,s)=>'<div class="fala41">'+face41(who)+'<div><b>'+who+'</b>'+s+'</div></div>'
-const passo41=(ic,t,d,c=cyan)=>'<div class="passo41">'+svg37(ic,c)+'<div><b>'+t+'</b><small>'+d+'</small></div></div>'
+const passo41=(ic,t,d,c=cyan)=>'<div class="passo41">'+(pega46(ic)?html46(ic):svg37(ic,c))+'<div><b>'+t+'</b><small>'+d+'</small></div></div>'
 const icone41={A:'radar',V:'room',C:'duck',B:'bait',E:'bolt',T:'jump',L:'swap',M:'bag',R:'swap',F:'hide',H:'fog',G:'cell',D:'run',S:'radar',W:'emp',Y:'undo',K:'tools',P:'spray'}
 lesson30=function(){
  const conta={};for(const s of job.code)conta[s]=(conta[s]||0)+1
- const passos=Object.entries(conta).map(([s,n])=>passo41(icone41[s]||'bolt',ops[s][0]+(n>1?' ×'+n:''),ops[s][1]))
+ const passos=Object.entries(conta).map(([s,n])=>passo41('op'+s,ops[s][0]+(n>1?' ×'+n:''),ops[s][1]))
  if(!passos.length)passos.push(passo41('room','M-23','Desça a sala do Nico até a vaga.'))
- if(sector===1)passos.push(passo41('doc','Arquivo','Pegue e decifre a prova.','#7cc8ff'))
- if(sector===2)passos.push(passo41('cross','Resgate','Encontre o técnico.','#ff8a94'))
- if(chips.length)passos.push(passo41('card','Cartão'+(chips.length>1?' ×'+chips.length:''),relay>=0?'Pegue e passe no leitor.':'Pegue antes de sair.',gold))
- if(terminal>=0&&!toStreet())passos.push(passo41('power','Energia','Desligue o painel e recarregue no gerador.',gold))
- passos.push(passo41(toStreet()?'r':'lift','Saída',toStreet()?'Porta para a rua.':'Elevador com luz verde.','#5dffa4'))
+ if(sector===1)passos.push(passo41('arquivo','Arquivo','Pegue e decifre a prova.','#7cc8ff'))
+ if(sector===2)passos.push(passo41('kit','Resgate','Encontre o técnico.','#ff8a94'))
+ if(chips.length)passos.push(passo41('cartao'+sector,'Cartão'+(chips.length>1?' ×'+chips.length:''),relay>=0?'Pegue e passe no leitor.':'Pegue antes de sair.',gold))
+ if(terminal>=0&&!toStreet())passos.push(passo41('energia','Energia','Desligue o painel e recarregue no gerador.',gold))
+ if(fase47?.porta)passos.push(passo41('escada47','Escada '+cores47[fase47.porta.cor][0],(fase47.porta.dir>0?'Sobe':'Desce')+' uma sala. Abre com a chave da cor.',cores47[fase47.porta.cor][1]))
+ passos.push(passo41('elevador','Saída',toStreet()?'Porta para a rua.':'Elevador com luz verde.','#5dffa4'))
  const quem=level===13?'Helena':level===22?'Dante':level%2?'Lia':'PIP'
- modal('','<div class="inicio41" style="--p:'+palettes[level-1]+'"><div class="capa41"><div class="vista" style="background:'+artStyle(level-1)+'"></div><div class="nome41"><em>'+floorCode()+' · '+floorName(sector)+'</em><strong>'+site(level)+'</strong><span>'+tower()[0]+'</span></div></div><div class="dados41">'+(sector===0?fala41(quem,tower()[4]):sector===1?fala41('Lia','Aqui o M-23 só move salas vizinhas à vaga.'):fala41('Otávio','Tem gente presa neste andar. Tire todos daí.'))+'<div class="passos41">'+passos.slice(0,6).join('')+'</div><div class="metas41"><span>★ Concluir</span><span>★ Sem alerta</span><span>★ Até '+limit(level,sector)+' movimentos</span></div></div></div>',[['▶ Jogar',resume],['Central',central]])
+ modal('','<div class="inicio41" style="--p:'+palettes[level-1]+'"><div class="capa41"><div class="vista" style="background:'+artStyle(level-1)+'"></div><div class="nome41"><em>'+floorCode()+' · '+floorName(sector)+'</em><strong>'+site(level)+'</strong><span>'+tower()[0]+'</span></div></div><div class="dados41">'+(sector===0?fala41(quem,tower()[4]):sector===1?fala41('Lia','Aqui o M-23 só move salas vizinhas à vaga.'):fala41('Otávio','Tem gente presa neste andar. Tire todos daí.'))+'<div class="passos41">'+(passos.length>6?[...passos.slice(0,5),passos.at(-1)]:passos).join('')+'</div><div class="metas41"><span>★ Concluir</span><span>★ Sem alerta</span><span>★ Até '+limit(level,sector)+' movimentos</span></div></div></div>',[['▶ Jogar',resume],['Central',central]])
  panel.firstChild.classList.add('cheia41');preview32(level-1)
 }
 const modalBase41=modal

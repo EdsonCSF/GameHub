@@ -177,13 +177,13 @@ function panel30(){
  if(!noticeOn&&mode==='play'&&p===k.station&&power&&cameras.length)msg='Toque em Desligar para cortar as câmeras'
  if(!noticeOn&&mode==='play'&&p===terminal&&power)msg='Vá ao painel central para cortar a energia'
  if(!noticeOn&&mode==='play'&&op()==='D'&&time>=k.ready)msg='Avançar faz Nico disparar para a frente. Cruze o centro assim.'
- const text=k.tray?(items33().includes(3)?'Pulso paralisa guardas e sensores por 5 s. ':'')+(items33().includes(0)?'Arraste o spray até a câmera.':'Toque em um item para usar.'):slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
+ const text=k.tray?(items33().includes(0)?'Toque para usar. Arraste o spray até a câmera.':'Toque em um item para usar.'):slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
  rect(0,427,960,28,'#020923ee')
  txt(text,10,441,Math.min(16,1080/text.length),noticeOn?gold:cyan,'left')
  txt(k.tray?'':focus,949,441,15,k.alarm>time?'#ff7c70':gold,'right')
  if(itemDrag){
   const {X,Y,i}=itemDrag
-  rect(X-39,Y-18,78,36,'#072240dd',cyan);txt(['Spray','Pilha','Fumaça','Pulso','Ação'][i],X,Y,15,cyan)
+  rect(X-39,Y-18,78,36,'#072240dd',cyan);txt(['Spray','Pilha','Fumaça','Pulso','','Gancho','PIP'][i],X,Y,15,cyan)
  }
  
 }
@@ -222,11 +222,12 @@ function progress30(d){
 }
 function saveFX(){try{localStorage.p23fx=JSON.stringify([quiet,haptic])}catch{}}
 function manual30(ret,page=0){
- const tabs=['Controles','Itens','Salas']
+ const tabs=['Controles','Itens','Salas','Chaves']
  const rows=[
  [['room','M-23','Pausa o jogo. Mova uma sala para o espaço livre.'],['run','Avançar','Arrancada curta na direção de Nico.'],['duck','Agachar','Passe por baixo de drones e lasers. Câmeras ainda veem Nico.'],['bait','Isca','Atrai o guarda para o lado em que Nico está olhando.']],
  [['emp','Pulso','Para guardas e sensores por 5 s. Pelo M-23, dura '+(6+2*rank('pulse'))+' s.'],['spray','Spray','Arraste até uma câmera próxima para cegá-la por 10 s.'],['fog','Fumaça','Esconde Nico por 5 s. Evite encostar nos guardas.'],['cell','Pilha','Recupera 5 de energia. Sem pilha, troque 3 movimentos por 3 de energia.']],
- [['cam','Câmeras','Entre na sala e toque em Desligar.'],['bolt','Energia','Passe no painel. Volte e toque em Recarregar para o elevador.'],['radar','Radar','Fique parado no centro durante o pulso vermelho.'],['lift','Elevador','Os números mostram cartões usados e exigidos.']]
+ [['cam','Câmeras','Entre na sala e toque em Desligar.'],['bolt','Energia','Passe no painel. Volte e toque em Recarregar para o elevador.'],['radar','Radar','Fique parado no centro durante o pulso vermelho.'],['lift','Elevador','Os números mostram cartões usados e exigidos.']],
+ [['chave47','Chaves','Aparecem ao acaso em quatro cores. Ficam na mochila até você usar.'],['escada47','Escadas','A seta mostra se a porta sobe ou desce. Precisa haver uma sala na direção dela.'],['bau47','Baús','Rendem estrelas para a loja e uma pilha.'],['room','Dica','Se a escada estiver apagada, mova os blocos até ligar as duas salas.']]
  ]
  modal('Como jogar',list33(rows[page]),tabs.map((s,i)=>[s,i===page?null:()=>manual30(ret,i)]).concat([['Voltar',ret]]))
 }

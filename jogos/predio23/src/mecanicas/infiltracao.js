@@ -35,8 +35,8 @@ function props(id,X,Y){
  if(id===documentRoom&&!found||id===workerRoom&&!rescued){
   const doc=id===documentRoom
   tag33(X+120,Y+16,doc?'doc':'cross',doc?'Arquivo':'Resgate')
-  if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+112,Y+125,time*6,-1,1.38)
-  if(doc)item40('arquivo',X+120,Y+80,'#7cc8ff');else item40('kit',X+154,Y+84,'#ff8a94')
+  if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+(lado46(id)?188:112),Y+125,time*6,-1,1.38)
+  if(doc)item40('arquivo',X+(lado46(id)?194:120),Y+80,'#7cc8ff');else item40('kit',X+(lado46(id)?216:154),Y+84,'#ff8a94')
  }
  if(id===laser&&power&&time>=frozen){
   rect(X+66,Y+78,108,3,'#ff405b')

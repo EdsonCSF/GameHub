@@ -25,7 +25,7 @@ function tela37(titulo,sub,cards,pe,cols=4,cls=''){
   b.className='card37'+(c.on?' on37':'')+(c.dot?' dot37':'')+(c.cls?' '+c.cls:'')
   if(c.arte)b.style.background='linear-gradient(0deg,#050d22f2 24%,#050d2270 62%,#050d2218),'+c.arte
   if(c.cor)b.style.setProperty('--c',c.cor)
-  b.innerHTML=(c.ic?svg37(c.ic,c.cor):'')+(c.topo||'')+'<b>'+c.t+'</b>'+(c.d?'<small>'+c.d+'</small>':'')+(c.pct!=null?'<i class="barra37"><i style="width:'+Math.min(100,c.pct*100)+'%"></i></i>':'')+(c.tag?'<em>'+c.tag+'</em>':'')
+  b.innerHTML=(c.img?html46(c.img):c.ic?svg37(c.ic,c.cor):'')+(c.topo||'')+'<b>'+c.t+'</b>'+(c.d?'<small>'+c.d+'</small>':'')+(c.pct!=null?'<i class="barra37"><i style="width:'+Math.min(100,c.pct*100)+'%"></i></i>':'')+(c.tag?'<em>'+c.tag+'</em>':'')
   b.disabled=!c.fn
   b.onclick=e=>{if(e.detail&&performance.now()<ignoreTap)return;beep();c.fn()}
   grade.append(b)
@@ -132,8 +132,8 @@ workshop=function(ret=central,aba=0){
  if(typeof ret!=='function'||ret===menu)ret=central
  const ferr=[['pip',2,'PIP','Localiza a próxima sala','radar'],['boots',3,'Botas','Abafam passos e quedas','run'],['decoy',4,'Isca dupla','Duas distrações por andar','bait'],['shield',5,'Blindagem','Sensores demoram o dobro','M12 2L21 6Q21 17 12 22Q3 17 3 6Z']]
  const nomes=['Equipamentos','Salas','Furtividade','Pulso e PIP'],ic=[['M12 2V13M12 13Q18 13 18 18Q18 22 13 22M8 6L12 2L16 6','power','swap'],['fog','bait','duck'],['cell','emp','radar']]
- const cs=aba===0?ferr.map(([k,c,n,d,i])=>({t:n,d,ic:i,cor:gold,on:log.tools[k],tag:log.tools[k]?'✓ Equipado':'⚙ '+c,dot:!log.tools[k]&&log.parts>=c,fn:!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();festa37();workshop(ret,0)}:null}))
- :branches[aba-1].map(([k,t,d],i)=>{const pr=cost((aba-1)*3+i,k),max=rank(k)>=2;return{t,d,ic:ic[aba-1][i],cor:cyan,on:max,topo:'<span class="niv37">'+[0,1].map(q=>'<i class="'+(q<rank(k)?'x':'')+'"></i>').join('')+'</span>',tag:max?'✓ Máximo':'⚙ '+pr,dot:!max&&log.parts>=pr,fn:max||log.parts<pr?null:()=>{log.skills??={};log.skills[k]=rank(k)+1;log.parts-=pr;save();festa37();workshop(ret,aba)}}})
+ const cs=aba===0?ferr.map(([k,c,n,d,i])=>({t:n,d,img:k,cor:gold,on:log.tools[k],tag:log.tools[k]?'✓ Equipado':'⚙ '+c,dot:!log.tools[k]&&log.parts>=c,fn:!log.tools[k]&&log.parts>=c?()=>{log.parts-=c;log.tools[k]=true;save();festa37();workshop(ret,0)}:null}))
+ :branches[aba-1].map(([k,t,d],i)=>{const pr=cost((aba-1)*3+i,k),max=rank(k)>=2;return{t,d,img:k==='cell'?'cell':k,cor:cyan,on:max,topo:'<span class="niv37">'+[0,1].map(q=>'<i class="'+(q<rank(k)?'x':'')+'"></i>').join('')+'</span>',tag:max?'✓ Máximo':'⚙ '+pr,dot:!max&&log.parts>=pr,fn:max||log.parts<pr?null:()=>{log.skills??={};log.skills[k]=rank(k)+1;log.parts-=pr;save();festa37();workshop(ret,aba)}}})
  const a=tela37('OFICINA',moeda37(),cs,[...nomes.map((s,i)=>[s,i===aba?null:()=>workshop(ret,i)]),['Voltar',ret]],aba?3:4,'oficina37 abas37')
 }
 upgrades=(ret,tab=0)=>workshop(central,tab+1)
@@ -254,7 +254,7 @@ records=function(){
  l.innerHTML='<h3>Andares mais rápidos</h3>'+(rap.length?rap.slice(0,8).map(([id,v],i)=>'<div><b>'+(i+1)+'</b><span>'+place(+id)+'</span><span>'+v.moves+' mov.</span><strong>'+v.seconds+' s</strong><em>'+'★'.repeat(v.stars)+'</em></div>').join(''):'<p>Vença um andar para registrar sua marca.</p>')
  panel.firstChild.insertBefore(l,panel.firstChild.querySelector(':scope > button'))
 }
-function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.37.0 · Meleka Games · Edson CSF · dez/2026',[
+function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.39.0 · Meleka Games · Edson CSF · dez/2026',[
  {t:'Como jogar',d:'Controles, itens e salas',arte:cel37(9),ic:'info37',fn:()=>manual30(info37)},
  {t:'História',d:'Reveja a abertura',arte:'url(assets/cenas/Nico.webp) 0 45% / 200% auto',ic:'play',cor:gold,fn:()=>cut('NOVA AURORA • 02h13','Lia','Nico, ainda estou aqui. Não confie nos elevadores.',0,info37,'Voltar')},
  {t:'Teclado',d:'Atalhos e controle',arte:cel37(8),ic:'tools',cor:'#a9c6ea',fn:bindings},

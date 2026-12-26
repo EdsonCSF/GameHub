@@ -27,7 +27,7 @@ function expanded(){
  }
  if(duel){
   const [name,art,who,line]=encounters[duel]
-  story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use o Pulso.',15:' Fixe a sala TRAVA em Ações.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de Pulso.':''),resume);return true
+  story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use o Pulso.',15:' No centro da sala TRAVA, toque em Fixar.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de Pulso.':''),resume);return true
  }
  if(special){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])

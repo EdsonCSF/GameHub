@@ -39,7 +39,7 @@ function city(page=districtPage){
  })
 }
 function briefing(){
- const lines={3:['Otávio','Use ESCONDER junto ao armário azul. Espere o guarda passar e toque em SAIR. Pular não evita a captura.'],2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','A câmera vê mesmo agachado. Use o Pulso ou Mochila → Fumaça. Sob o drone, agache.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Abra Ações no manipulador.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
+ const lines={3:['Otávio','Use ESCONDER junto ao armário azul. Espere o guarda passar e toque em SAIR. Pular não evita a captura.'],2:['Otávio','Os dutos do hospital levam à outra ala. Entre agachado.'],4:['Lia','A câmera vê mesmo agachado. Use o Pulso ou Mochila → Fumaça. Sob o drone, agache.'],8:['Otávio','Há um caminho entre os sensores. Salte sobre o feixe baixo.'],12:['Lia','A polaridade das salas pode ser invertida. Vá ao centro da sala e toque em Girar.'],13:['Helena','O Anexo 13 nunca existiu. Apaguem os registros e tranquem a equipe.'],16:['PIP','Pressão crítica nas tubulações. A luz verde indica passagem segura.'],20:['Dante','Se você libertar ÍRIS, a diretoria perde tudo. Ainda posso parar os trilhos.'],23:['Lia','Nico, eu estou na cobertura. ÍRIS quer salvar os técnicos. Ouça o que ela tem a dizer.']}
  const [who,line]=lines[level]||['PIP','Leitura dos módulos concluída.']
  const msg=job.code.split('').map((s,i)=>(i+1)+'. '+ops[s].join(' · ')).join('<br>')
  story(here(),['arquivo','seguranca','laboratorio','oficina','servidores'][level%5],who,(sector===0?line+'<br>':'')+msg+'<br>Depois · '+hint(),resume)
@@ -101,7 +101,7 @@ function gamepad(){
  if(tap(14))gallery31(castPage-1);if(tap(15))gallery31(castPage+1);if(tap(0))toggle31();if(tap(1))extras()
  }else if(mode==='edit'){
  cursor=(cursor+12+(tap(14)?-1:tap(15)?1:tap(12)?4:tap(13)?-4:0))%12
- if(tap(0))shift(cursor);if(tap(3))m23();if(tap(2))actions()
+ if(tap(0))shift(cursor);if(tap(3))m23();if(tap(2))dica47()
  }else if(mode==='modal'){
  const buttons=[...panel.querySelectorAll('button:enabled')]
  if(tap(12)||tap(13))buttons[(buttons.indexOf(document.activeElement)+(tap(12)?-1:1)+buttons.length)%buttons.length]?.focus()

@@ -10,7 +10,7 @@ pad33(857,96,'menu37','Menu','pause',cyan,null,true)
 g.save();g.translate(0,46);g.scale(1,381/408);g.translate(0,-46);g.beginPath();g.rect(0,46,960,408);g.clip()
 let z=mode=='edit'||slide?1:1+(zoom-1)*smooth31(1-(kit30.zoomIn||0)/.23),idx=board.indexOf(p)
 let pan=(n,w)=>Math.min(0,Math.max(w*(1-z),w/2-n*z))
-g.translate(pan(idx%4*240+x,960),46+pan((2-(idx>>2))*136+80,408)+(!quiet&&impact>time?Math.sin(t)*2:0));g.scale(z,z);g.translate(0,-46);{const [u,w,k]=camera35();g.translate(480+u,250+w);g.scale(k,k);g.translate(-480,-250)}
+g.translate(pan(idx%4*240+x,960),46+pan((2-(idx>>2))*136+80,408)+(!quiet&&impact>time?Math.sin(t)*2:0));g.scale(z,z);g.translate(0,-46);{const [u,w,k]=camera35();g.translate(480+u,250+w);g.scale(k,k);g.translate(-480,-250);estrutura46()}
 const preview=drag&&mode==='edit'&&swap===-1&&allowed(drag.i)&&progress30(drag)>.015?railState(drag.i,board.indexOf(-1),null,progress30(drag)*.82):null
 const moving=slide||preview
 frente45=[]

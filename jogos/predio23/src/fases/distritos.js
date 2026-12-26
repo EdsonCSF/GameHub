@@ -9,8 +9,8 @@ const ops={
  T:['FEIXE','Pule sobre o emissor no centro'],
  L:['CABO','Junte CABO e TOMADA lado a lado na mesma linha'],
  M:['CARGA','Leve a sala CARGA para a linha de baixo'],
- R:['GIRO','Entre na sala GIRO e inverta a polaridade no M-23 → Ações'],
- F:['TRAVA','Na sala TRAVA, use Fixar no M-23 → Ações'],
+ R:['GIRO','Vá ao centro da sala GIRO e toque em Girar'],
+ F:['TRAVA','Vá ao centro da sala TRAVA e toque em Fixar'],
  H:['VAPOR','Cruze o centro na luz verde ou use o Pulso'],
  G:['GELO','Passe pelo centro durante o aquecimento laranja']
 }
@@ -38,7 +38,7 @@ const warm=()=>time%5>2.5
 function objective(){
  if(op()&&'DSWYKP'.includes(op()))return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length
  if(job.program)return 'Automático · '+Math.ceil(job.program.when-time)+' s';if(!op())return ''
- return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length+' · '+['Chegue e pare','Use o duto','Agache','Isca ou espere','Corte a força','Pule','Una à tomada','Desça a carga','M-23 › Ações','M-23 › Ações',warm()?'Passe agora':'Espere',warm()?'Passe agora':'Espere'][Object.keys(ops).indexOf(op())]
+ return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length+' · '+['Chegue e pare','Use o duto','Agache','Isca ou espere','Corte a força','Pule','Una à tomada','Desça a carga','Toque em Girar','Toque em Fixar',warm()?'Passe agora':'Espere',warm()?'Passe agora':'Espere'][Object.keys(ops).indexOf(op())]
 }
 function completeOp(){
  if(!op())return
@@ -97,27 +97,6 @@ function districtArt(id,X,Y){ threatArt(id,X,Y)
  if(trained(4)&&guards.includes(id))txt('⚠',X+213,Y+23,18,gold)
  if(trained(0)&&terminal===id&&power)txt('⚡',X+60,Y+79,25,gold)
 }
-function actions(message=''){
- if(slide)return
- const run=fn=>()=>{undo=null;swap=-1;fn();resume()}
- const hereIndex=board.indexOf(p)
- const dest=board[hereIndex+(hereIndex>=4?-4:4)]
- const list=[
- [lockId===p?'Soltar sala':'Fixar sala',p===lift?null:run(()=>lockId=lockId===p?-1:p)],
- ['Inverter sala',run(()=>{reverseId=reverseId===p?-1:p;face*=-1;x=240-x})],
- ['Gancho vertical × '+job.rope,job.rope&&dest>=0?run(()=>{job.rope--;p=dest;inv=1;moves++}):null],
- ['PIP • cortar energia',log.tools.pip&&power&&terminal>=0&&job.battery?run(()=>{power=false;job.battery--}):null],
- ['Mais ações',()=>modal('Mais ações','',['Programar em 3 s','Memorizar salas','Restaurar salas','Voltar'].map((name,i)=>[name,[programMove,()=>{memory=[...board];show('edit')},memory?run(()=>{board=memory;memory=null;moves++}):null,()=>actions()][i]]))],
- ['Ajuda',assist],['Voltar',()=>show('edit')]
- ]
- modal('M-23 • '+here(),message||(op()?ops[op()][1]:goal()||hint()),list.filter(a=>a[1]))
-}
-function assist(){
- helper=Math.min(3,helper+1)
- const id=op()?target():marks[phase]??(relay>=0&&remaining()?relay:targetRoom())
- const pos=board.indexOf(id)
- modal('AJUDA • '+helper,(op()?ops[op()][1]:goal()||hint())+(helper>1?'<br>Linha '+(3-(pos>>2))+' · coluna '+(pos%4+1):'')+(helper>2?'<br>Use o resgate para ir até o alvo. A medalha de movimentos será perdida.':''),[['Voltar',()=>actions()],...(helper===3?[['Resgate',()=>{p=id;x=85;inv=4;moves+=limit(level,sector)+1;charge++;undo=null;resume()}]]:[])])
-}
 function threatTick(dt){
  if(hidden()||time<frozen||time<smoke)return
  let a=job.ids.at(-1)
@@ -173,12 +152,6 @@ function footprint(){
  }
  let walls=level===3||level===5?[3,7,11]:level===4||level===7?[0,11]:level===8||level===10?[3]:[11]
  for(let cell of walls)if(board[cell]>=0&&cell!==lift)board[cell]=-2
-}
-function programMove(){
- const i=board.findIndex((id,i)=>id===p&&allowed(i))
- if(i<0)return actions('Alinhe a sala do Nico à vaga antes de programar.')
- job.program={id:p,when:time+3}
- undo=null;resume()
 }
 function validateLayout(){
  const ids=board.filter(v=>v>=0)

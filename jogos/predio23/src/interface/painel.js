@@ -70,20 +70,12 @@ function controls33(k,label){
   pad33(8,129,'undo','Desfazer','z',cyan,k.undos)
   if(k.energy<k.max)pad33(146,116,'cell','Pilha',()=>item30(1),gold,k.cells)
   if(danger33()&&emp)pad33(270,117,'emp','Pulso '+(6+2*rank('pulse'))+'s',pulseEMP,cyan,emp)
-  pad33(396,153,'tools','Ações',actions)
+  pad33(396,153,'dica47','Dica',dica47,gold)
   pad33(558,197,'swap',swap!==-1?'Cancelar':charge?'Trocar':'Socorro +4',extraSwap,gold,charge)
   pad33(766,186,'play','Retomar','q',cyan)
  }else if(k.tray){
   const ids=items33(),w=765/ids.length
-  ids.forEach((i,j)=>{
-   const x=8+j*w
-   const name=['Spray',k.cells?'Pilha':'Gerar +3','Fumaça','Pulso','Avançar'][i]
-   plate33(x,458,w-7,66,'#11223e','#385577')
-   glyph(['spray','cell','fog','emp','run'][i],x+20,491,24,cyan)
-   txt(name,x+39,479,15,'white','left')
-   if(i!==4)txt([k.spray,k.cells,job.stock,emp][i],x+w-22,479,15,gold)
-   txt(['Cega 10 s',k.cells?'+5 energia':'Custa 3 mov.','Oculta 5 s','Paralisa 5 s',time<k.ready?'Aguarde '+Math.ceil(k.ready-time)+' s':'Arrancada'][i],x+39,504,13,'#aedaee','left')
-  })
+  bandeja46(ids,w)
   pad33(780,172,'undo','Voltar',()=>k.tray=false)
  }else{
   // Ações ficam sempre na tela. A mochila guarda só itens.
@@ -93,7 +85,7 @@ function controls33(k,label){
   if(!hidden())pad33(291,98,'run',espera?Math.ceil(k.ready-time)+' s':'Avançar',()=>{if(mode==='play'&&!slide&&!hidden()&&arrival<=0)dash33()},espera?'#5f7594':gold)
   if((guards.length||op()==='B')&&bait)pad33(395,82,'bait','Isca','bait',gold,bait)
   if(!hidden())pad33(483,98,'bag','Mochila',toggle33,gold)
-  if(!dash)pad33(587,108,label==='Desligar'?'power':'tools',label,special30,'#7dffb0')
+  if(!botao47()&&!dash)pad33(587,108,label==='Desligar'?'power':'tools',label,special30,'#7dffb0')
   pad33(701,108,lock?'hide':'jump',lock?hidden()?'Sair':'Esconder':'Pular',lock?'locker':'jump',cyan)
   pad33(817,135,'room','M-23','q',cyan)
  }

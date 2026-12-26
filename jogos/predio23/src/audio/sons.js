@@ -1,9 +1,10 @@
 // Sons gravados e músicas. Se um arquivo falhar, o jogo volta ao som gerado por código.
 const listaSons45='alerta antena aparelho capturado cartao chuva compra elevador-livre elevador-negado elevador-porta elevador-viagem estrela item leitor m23-abrir m23-agarrar m23-bater-pesado m23-bater m23-correr passo resgate vitoria'.split(' ')
-const sons45={};let pediu45=false,fala45=0
+const sons45={};const ogg46=!!new Audio().canPlayType('audio/ogg; codecs="vorbis"')
+let pediu45=false,fala45=0
 function carrega45(){
  if(pediu45||!audio)return;pediu45=true
- for(const n of listaSons45)fetch('assets/sons/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const q=audio.decodeAudioData(b,ok,no);q?.catch?.(no)})).then(b=>sons45[n]=b).catch(()=>{})
+ for(const n of listaSons45)fetch('assets/sons/'+n+(n==='chuva'&&ogg46?'.ogg':'.mp3')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const q=audio.decodeAudioData(b,ok,no);q?.catch?.(no)})).then(b=>sons45[n]=b).catch(()=>{})
 }
 function som45(n,vol=.7,rate=1,loop=false){
  if(!sound||!audio||!sons45[n])return null
@@ -25,7 +26,7 @@ const faixas45={};let atual45=null
 const musicas45=()=>{const q=atual45&&faixas45[atual45];return !!q&&!q.falhou}
 function faixa45(n){
  if(faixas45[n])return faixas45[n]
- const a=new Audio('assets/musicas/'+n+'.mp3');a.loop=true;a.preload='auto';a.volume=0;a.onerror=()=>{a.falhou=true}
+ const a=new Audio('assets/musicas/'+n+(n==='inicio'&&ogg46?'.ogg':'.mp3'));a.loop=true;a.preload='auto';a.volume=0;a.onerror=()=>{a.falhou=true}
  return faixas45[n]=a
 }
 let final45=false
@@ -59,7 +60,7 @@ setInterval(()=>{
   if(!alvo&&a.volume<.02&&!a.paused)a.pause()
  }
  const molhado=!document.hidden&&sound&&(mode==='menu'||mode==='mapa'||mode==='trip'&&toStreet())
- if(molhado&&!chuvaSom45)chuvaSom45=som45('chuva',.2,1,true)
+ if(molhado&&!chuvaSom45)chuvaSom45=som45('chuva',.16,1,true)
  else if(!molhado&&chuvaSom45){chuvaSom45.stop();chuvaSom45=null}
 },120)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const a of Object.values(faixas45))a.pause()})
