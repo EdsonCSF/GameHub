@@ -1,7 +1,7 @@
-import { sprite } from "./animation.js?v=28";
-import { bosses } from "./data.js?v=28";
-import { attacks } from "./encounters.js?v=28";
-import { line, circle } from "./effects.js?v=28";
+import { sprite } from "./animation.js?v=29";
+import { bosses } from "./data.js?v=29";
+import { attacks } from "./encounters.js?v=29";
+import { line, circle } from "./effects.js?v=29";
 const palette = [
   "#42ddff",
   "#ff983b",

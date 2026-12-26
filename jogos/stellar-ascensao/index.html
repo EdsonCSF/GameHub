@@ -3,11 +3,18 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
-  /><title>Stellar Runner • Ascensão Galáctica v2.8.0</title>
-  <link rel="stylesheet" href="ui.css?v=2.8.0" />
+  /><title>Stellar Runner • Ascensão Galáctica v2.9.0</title>
+  <link rel="stylesheet" href="ui.css?v=2.9.0" />
+  <link rel="stylesheet" href="opening.css?v=2.9.0" />
   <main>
     <canvas width="420" height="750"></canvas>
-    <section id="panel">Preparando o hangar…</section>
+    <section id="panel" class="loading">
+      <b>Preparando o hangar</b>
+      <div role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100">
+        <i id="load"></i>
+      </div>
+      <span id="loaded">0%</span>
+    </section>
   </main>
-  <script type="module" src="main.js?v=2.8.0"></script>
+  <script type="module" src="main.js?v=2.9.0"></script>
 </html>

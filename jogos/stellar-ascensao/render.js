@@ -1,16 +1,16 @@
-import { sprite } from "./animation.js?v=28";
-import { environment, flagship, announcement } from "./theater.js?v=28";
-import { shield } from "./support.js?v=28";
-import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=28";
-import { hardpoints } from "./rig.js?v=28";
-import { instruments } from "./instruments.js?v=28";
-import { circle, line, hazards, projectiles } from "./effects.js?v=28";
-import { colors, bosses, missions } from "./data.js?v=28";
-import {novaRender,callout} from './nova-render.js?v=28'
+import { sprite } from "./animation.js?v=29";
+import { environment, flagship, announcement } from "./theater.js?v=29";
+import { shield } from "./support.js?v=29";
+import { wake, propulsion, impacts, destruction } from "./spectacle.js?v=29";
+import { hardpoints } from "./rig.js?v=29";
+import { instruments } from "./instruments.js?v=29";
+import { circle, line, hazards, projectiles } from "./effects.js?v=29";
+import { colors, bosses, missions } from "./data.js?v=29";
+import {novaRender,callout} from './nova-render.js?v=29'
 const art = {};
-export async function preload() {
-  await Promise.all(
-    [
+export async function preload(step) {
+  let done = 0;
+  const files = [
       "s",
       "e",
       "b",
@@ -22,12 +22,15 @@ export async function preload() {
       "cannons",
       "fire",
       "icons",
-      "cases","nova",
-    ].map(async (id) => {
+      "cases","nova","title","galaxy","craft",
+    ];
+  await Promise.all(
+    files.map(async (id) => {
       const img = (art[id] = new Image());
       img.src =
         "art/" + ({ b: "boss", s: "flight", e: "hostile" }[id] || id) + ".webp";
       await img.decode();
+      step?.(++done, files.length);
     }),
   );
 }

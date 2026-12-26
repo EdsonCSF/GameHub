@@ -1,6 +1,6 @@
-import {rites} from './nova.js?v=28'
-import {line,circle} from './effects.js?v=28'
-import {pilots,colors} from './data.js?v=28'
+import {rites} from './nova.js?v=29'
+import {line,circle} from './effects.js?v=29'
+import {pilots,colors} from './data.js?v=29'
 
 export function novaRender(c,m,art){
  const t=m.time,s=m.cast

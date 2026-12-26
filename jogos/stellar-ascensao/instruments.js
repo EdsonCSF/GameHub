@@ -1,4 +1,4 @@
-import { bosses, missions, level, pilots } from "./data.js?v=28";
+import { bosses, missions, level, pilots } from "./data.js?v=29";
 export function instruments(c, m, art) {
   const b = m.boss,
     t = m.time;

@@ -34,6 +34,7 @@ function click(id) {
   assert(panel.innerHTML.includes('data-id="' + id + '"'), id);
   panel.onclick({ target: { closest: () => ({ dataset: { id } }) } });
 }
+click("lobby");
 for (let a of [
   "build",
   "ship",

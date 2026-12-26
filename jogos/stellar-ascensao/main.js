@@ -1,13 +1,13 @@
-import { upgradeSave, sector } from "./campaign.js?v=28";
-import { medalsPage, market, record, credit, day } from "./career.js?v=28";
-import { rank, price, improveCost } from "./data.js?v=28";
-import { assembly, lobby, route, workshop, lists } from "./panels.js?v=28";
-import {tactics} from './nova.js?v=28'
+import { upgradeSave, sector } from "./campaign.js?v=29";
+import { medalsPage, market, record, credit, day } from "./career.js?v=29";
+import { rank, price, improveCost } from "./data.js?v=29";
+import { assembly, lobby, route, workshop, lists } from "./panels.js?v=29";
+import {tactics} from './nova.js?v=29'
 let selection = 0;
-import { audio, sound, quiet, score } from "./audio.js?v=28";
-import { cards, goals, reward } from "./upgrades.js?v=28";
-import { regions, attacks } from "./encounters.js?v=28";
-import { bosses } from "./data.js?v=28";
+import { audio, sound, quiet, score, cue } from "./audio.js?v=29";
+import { cards, goals, reward } from "./upgrades.js?v=29";
+import { regions, attacks } from "./encounters.js?v=29";
+import { bosses } from "./data.js?v=29";
 import {
   gear,
   ships,
@@ -19,9 +19,16 @@ import {
   stats,
   key,
   initial,
-} from "./data.js?v=28";
-import { Battle } from "./battle.js?v=28";
-import { render, preload } from "./render.js?v=28";
+} from "./data.js?v=29";
+import { Battle } from "./battle.js?v=29";
+import { render, preload } from "./render.js?v=29";
+import {
+  loading,
+  opening,
+  animate,
+  depart,
+  soundLabel,
+} from "./opening.js?v=29";
 const panel = document.querySelector("section"),
   canvas = document.querySelector("canvas"),
   ctx = canvas.getContext("2d");
@@ -89,6 +96,13 @@ function home() {
   game = null;
   ctx.clearRect(0, 0, 420, 750);
   screen(lobby(p), "home");
+}
+function title() {
+  day(p);
+  active = false;
+  game = null;
+  screen(opening(p), "opening");
+  animate(panel);
 }
 function training() {
   screen(
@@ -286,6 +300,23 @@ panel.onclick = (e) => {
     game.endless = true;
     game.duration = Infinity;
     return resume();
+  }
+  if (a === "enter" || a === "lobby") {
+    audio(!p.muted);
+    if (!p.muted) cue(1);
+    return depart(panel, () => {
+      if (a === "lobby") return home();
+      chosen = p.stage;
+      map();
+    });
+  }
+  if (a === "mute") {
+    p.muted = !p.muted;
+    save();
+    audio(!p.muted);
+    if (!p.muted) cue(0);
+    e.target.closest("button").textContent = soundLabel(p);
+    return;
   }
   if (a === "sound") {
     p.muted = !p.muted;
@@ -526,9 +557,9 @@ function frame(now) {
     );
   }
 }
-preload()
+preload(loading)
   .then(() => {
-    home();
+    title();
     requestAnimationFrame(frame);
   })
   .catch(() =>

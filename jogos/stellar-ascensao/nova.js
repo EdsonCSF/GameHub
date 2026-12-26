@@ -1,5 +1,5 @@
-import {cue} from './audio.js?v=28'
-import {colors,ships,guns} from './data.js?v=28'
+import {cue} from './audio.js?v=29'
+import {colors,ships,guns} from './data.js?v=29'
 
 export const rites = [
  ['Estrela dupla',0,'Rajada dupla em todos os alvos'],

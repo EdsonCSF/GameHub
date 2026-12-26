@@ -15,22 +15,22 @@
     "dungeon": "v3.1.0",
     "border": "v0.26.0",
     "enduro": "v3.5",
-    "ascensao": "v2.8.0"
+    "ascensao": "v2.9.0"
   },
   "entries": [
+    {
+      "game": "ascensao",
+      "version": "v2.9.0",
+      "kind": "update",
+      "title": "Stellar Runner Ascensão Galáctica",
+      "summary": "Nova tela inicial animada: sua nave chega, o logo se monta com impacto e você decola direto para a sua fase."
+    },
     {
       "game": "border",
       "version": "v0.26.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
       "summary": "Os 18 chefes ganham um golpe de fúria na última fase. Novos mapa, portão do hangar e explosão nuclear, e especiais redesenhados."
-    },
-    {
-      "game": "ascensao",
-      "version": "v2.8.0",
-      "kind": "update",
-      "title": "Stellar Runner Ascensão Galáctica",
-      "summary": "Rebata tiros com o escudo, intercepte orbes e use o especial de cada canhão. Escolha uma doutrina por nave no hangar e conquiste seis novas medalhas."
     },
     {
       "game": "dungeon",

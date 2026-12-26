@@ -1,5 +1,5 @@
-import { sector } from "./campaign.js?v=28";
-import { mounted } from "./rig.js?v=28";
+import { sector } from "./campaign.js?v=29";
+import { mounted } from "./rig.js?v=29";
 import {
   rarity,
   grades,
@@ -16,8 +16,8 @@ import {
   missions,
   bosses,
   level,
-} from "./data.js?v=28";
-import { regions } from "./encounters.js?v=28";
+} from "./data.js?v=29";
+import { regions } from "./encounters.js?v=29";
 export const lists = { ship: ships, gun: guns, pilot: pilots, ...gear };
 const titles = ["Naves", "Canhões", "Pilotos", "Escudos", "Drones", "Motores"];
 const types = Object.keys(lists);
@@ -201,7 +201,7 @@ export function lobby(p) {
       '<img src="../../arcade/slime.webp" alt="Voltar ao Meleka Games"> Meleka',
       "hub",
     ) +
-    " <small>v2.8.0</small></div>"
+    " <small>v2.9.0</small></div>"
   );
 }
 const fmt = (n) => Math.round(n * 10) / 10;
@@ -399,7 +399,7 @@ export function route(p, n) {
     "</div>"
   );
 }
-import {paths,path,mastery} from './nova.js?v=28'
+import {paths,path,mastery} from './nova.js?v=29'
 export function assembly(p) {
   const s = stats(p);
   const slot = (t) =>
