@@ -65,29 +65,32 @@ const route=(()=>{
   const i=Math.max(0,Math.min(4,Math.floor(k))),t=Math.max(0,Math.min(1,k-i)),p=n=>nodes[Math.max(0,Math.min(5,n))],[a,b,c,d]=[p(i-1),p(i),p(i+1),p(i+2)]
   return [0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3))
  }
- function road(to,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let k=0;k<=to+.001;k+=.05)g.lineTo(...point(k));g.stroke()}
+ // Painted track: dark plates everywhere, gold light on the part already won.
+ const lane=(i,a,b,w=36)=>ribbon(trailArt,i,point,a,b,w,{x:.355,w:.29,y:.13,h:.74,res:44,step:4,shift:a*150})
+ const node=(i,u,v,r,k=1.6)=>tile(trailArt,i,u,v,r*2*k)
  const limit=()=>Math.max(17,Math.floor((frontier-1)/6)+1)
  function map(){
   buttons=[];const base=sector*6,reach=frontier-base-1
   backdrop(sceneOf(sector));rect(-4,0,458,800,'#07101dA0')
-  g.save();g.lineCap=g.lineJoin='round'
-  road(5,'#0a1422',30);road(5,'#33475f',22);road(5,'#22334a',14)
+  g.save();g.globalAlpha=.55;g.translate(0,7);g.filter='none';g.strokeStyle='#04080f';g.lineCap=g.lineJoin='round';g.lineWidth=34;g.beginPath();for(let k=0;k<=5;k+=.05)g.lineTo(...point(k));g.stroke();g.restore()
+  tile(trailArt,3,nodes[5][0],nodes[5][1]+6,226);lane(2,0,5)
   const travel=moving?Math.min(1,(clock-at)/1.15):1,ease=travel*travel*(3-2*travel)
   const fresh=moving&&(frontier-1)%6===0,goal=Math.min(5,reach),pos=reach>=0&&reach<=5?(moving&&!fresh?goal-1+ease:goal):-1
-  if(reach>0){road(Math.min(5,pos<0?5:pos),gold,9)}
+  const won=reach<=0&&pos<=0?0:Math.min(5,pos<0?reach>5?5:0:pos);if(won>0)lane(1,0,won);if(pos>=0&&pos<5&&!moving)lane(0,pos,Math.min(5,pos+1)*1)
+  g.save()
   // Moving studs show the direction of travel.
-  for(let i=0;i<20;i++){const k=(i/20+clock*.045)%1*5,[u,v]=point(k);g.globalAlpha=k<=(pos<0?(reach>5?5:-1):pos)?.95:.28;rect(u-2,v-2,4,4,white,2)}
+  for(let i=0;i<20;i++){const k=(i/20+clock*.045)%1*5,[u,v]=point(k);const lit=k<=(pos<0?(reach>5?5:-1):pos);if(lit)tile(dustArt,8,u,v,30)}
   g.restore();g.globalAlpha=1
   for(let i=0;i<6;i++){
    const s=base+i+1,q=peek(s),[u,v]=nodes[i],done=s<frontier,now=s===frontier,lock=s>frontier,c=color(q),r=i===5?62:q.elite||q.event>=0?33:27
    const p=now&&!moving?.5+.5*Math.sin(clock*5):0
    if(now&&!moving){g.save();const k=clock*.9%1;g.globalAlpha=1-k;g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.arc(u,v,r+k*30,0,7);g.stroke();g.restore()}
    if(s===sel&&!now){g.beginPath();g.arc(u,v,r+7,0,7);g.strokeStyle=white;g.lineWidth=3;g.stroke()}
-   g.beginPath();g.arc(u,v+4,r+2,0,7);g.fillStyle='#050b14';g.fill()
-   g.beginPath();g.arc(u,v,r+p*3,0,7);g.fillStyle=lock?'#1a2a3f':done?'#2a3f5a':'#214a63';g.fill();g.lineWidth=5;g.strokeStyle=lock&&!q.boss?'#48607c':done?gold:c;g.stroke()
+   g.beginPath();g.arc(u,v,r+2,0,7);g.fillStyle=lock?'#101c2d':done?'#23364f':'#174058';g.fill()
    if(q.boss||q.elite){g.save();g.beginPath();g.arc(u,v,r-2,0,7);g.clip();portrait(q.boss,q.foe,u,v+r*.1,r*2.05,q.tint,-1,lock);g.restore()}
    else if(q.event>=0){g.save();if(lock)g.globalAlpha=.4;eventIcon(q.event,u,v,54);g.restore()}
    else label(s,u,v+1,24,lock?'#7f93ad':white)
+   const hexed=q.boss||q.elite||q.event>=0;node(hexed?done?9:q.boss?11:lock?10:q.elite?12:8:done?5:lock?6:4,u,v,r+p*2.5,hexed?1.5:1.56)
    if(q.boss){rect(u-72,v+48,144,27,ink,8,2);fitName(q.name.toUpperCase(),u,v+62,132,16,done?gold:red)}
    else if(q.elite||q.event>=0){rect(u-37,v+r-6,74,17,ink,6);fitName(kind(q),u,v+r+3,68,11,c)}
    if(done){const w=q.boss?v+88:v+r+(q.elite||q.event>=0?20:14);for(let j=0;j<3;j++)meta.star(u+(j-1)*17,w,7.5,j<(stars[s]||0))}
@@ -130,13 +133,13 @@ const route=(()=>{
  // Compact sector strip on the home screen.
  function strip(v){
   const base=Math.floor((frontier-1)/6)*6
-  rect(38,v-29,374,58,'#081320c8',14);rect(66,v-6,290,5,'#33475f',3);rect(66,v-6,Math.max(0,(frontier-base-1)*55),5,gold,3)
+  rect(38,v-29,374,58,'#081320c8',14);const line=k=>[66+k*302,v-4],far=Math.max(0,frontier-base-1)*55/302;ribbon(trailArt,2,line,0,1,15,{x:.355,w:.29,y:.13,h:.74});if(far>0)ribbon(trailArt,1,line,0,Math.min(1,far),15,{x:.355,w:.29,y:.13,h:.74})
   for(let i=0;i<6;i++){
    const s=base+i+1,q=peek(s),u=66+i*55,done=s<frontier,now=s===frontier,c=color(q)
-   if(i===5){g.beginPath();g.arc(u+27,v,27,0,7);g.fillStyle='#2b1622';g.fill();g.lineWidth=3;g.strokeStyle=red;g.stroke();g.save();g.beginPath();g.arc(u+27,v,25,0,7);g.clip();portrait(true,q.foe,u+27,v+3,54,q.tint);g.restore();continue}
+   if(i===5){g.beginPath();g.arc(u+27,v,22,0,7);g.fillStyle='#2b1622';g.fill();g.save();g.beginPath();g.arc(u+27,v,22,0,7);g.clip();portrait(true,q.foe,u+27,v+3,48,q.tint);g.restore();node(11,u+27,v,22,1.48);continue}
    const r=14+(now?1.5*Math.sin(clock*5):0)
-   g.beginPath();g.arc(u,v-4,r,0,7);g.fillStyle=done?gold:now?ice:'#1c2d43';g.fill();g.lineWidth=3;g.strokeStyle=done||now?ink:c;g.stroke()
-   label(s,u,v-3,s>99?10:13,done||now?ink:white)
+   g.beginPath();g.arc(u,v-4,r-2,0,7);g.fillStyle=done?'#5a4310':now?'#0d4d5c':'#101c2d';g.fill();node(done?5:now?4:q.elite?12:q.event>=0?9:6,u,v-4,r-1,1.58)
+   label(s,u,v-3,s>99?9:12,white)
    if(done)for(let j=0;j<3;j++)meta.star(u+(j-1)*11,v+18,5,j<(stars[s]||0))
    else if(q.elite||q.event>=0)label(q.elite?'ELITE':'EVENTO',u,v+18,9,c)
   }
@@ -144,30 +147,60 @@ const route=(()=>{
  }
 
  // --- Doors ---------------------------------------------------------------
- function launch(s){if(door)return;door={s,t:0,ready:false};mix.play('door')}
+ // The two leaves of a hangar gate slide in, stop for a breath and slam. Dust, sparks and plates fly from the seam.
+ const SLAM=.62,OPEN=1.72,END=2.3
+ let bits=[],jolt=0
+ function launch(s){if(door)return;door={s,t:0,ready:false};bits=[];jolt=0;mix.play('door')}
+ function slam(){
+  jolt=1;mix.play('clang');mix.boom(1);mix.buzz([70,30,40])
+  const add=(i,u,v,a,b,z,d,o={})=>bits.push({i,u,v,a,b,z,d,t:0,r:0,s:0,...o})
+  for(let y=20;y<800;y+=62)for(const s of [-1,1])add(4,225+s*20,y+Math.random()*30,s*(70+Math.random()*110),-14-Math.random()*26,96+Math.random()*60,.8+Math.random()*.55,{puff:true})
+  for(let i=0;i<9;i++)add(0,225,50+i*90,0,0,150+Math.random()*70,.36+Math.random()*.16,{spark:true})
+  for(let i=0;i<26;i++){const s=i%2?1:-1;add(14,225,Math.random()*800,s*(160+Math.random()*420),-220+Math.random()*320,26+Math.random()*26,.45+Math.random()*.4,{g:620,aim:true})}
+  for(let i=0;i<16;i++){const s=i%2?1:-1;add(12+i%2,225,Math.random()*760,s*(60+Math.random()*250),-260+Math.random()*200,12+Math.random()*16,.9+Math.random()*.5,{g:980,s:(Math.random()-.5)*20})}
+  for(const y of [12,790])for(let i=0;i<7;i++)add(15,20+i*68,y,(Math.random()-.5)*60,(y<400?1:-1)*(16+Math.random()*30),110+Math.random()*50,1+Math.random()*.4,{puff2:true})
+ }
  function flow(real){
   if(!door)return 1
-  door.t+=real
-  if(!door.ready&&door.t>=.42){door.ready=true;stage=door.s;start();mix.play('clang');mix.buzz(30)}
-  if(door.t>=1.55)door=null
+  const was=door.t;door.t+=real
+  if(was<SLAM&&door.t>=SLAM)slam()
+  if(!door.ready&&door.t>=SLAM+.02){door.ready=true;stage=door.s;start()}
+  if(was<OPEN&&door.t>=OPEN){mix.play('door');jolt=.35;for(let i=0;i<10;i++)bits.push({i:15,u:225,v:i*86,a:(i%2?1:-1)*(30+Math.random()*50),b:-10,z:90,d:.7,t:0,r:0,s:0,puff2:true})}
+  jolt*=Math.exp(-real*7)
+  for(const p of bits){p.t+=real;p.u+=p.a*real;p.v+=p.b*real;if(p.g)p.b+=p.g*real;else{p.a*=1-real*2.2}p.r+=p.s*real}bits=bits.filter(p=>p.t<p.d)
+  if(door.t>=END)door=null
   return door?0:1
  }
  function doors(){
   if(!door)return
-  const t=door.t,k=t<.42?(t/.42)**2:t<1.12?1:1-((t-1.12)/.43)**2,q=peek(door.s),c=color(q)
+  const t=door.t,q=peek(door.s),c=color(q),e=k=>k*k*(3-2*k)
+  // 0 open, 1 shut: fast run, short stop at 72%, then the slam.
+  const k=t<.3?.72*e(t/.3):t<.44?.72+.02*Math.sin((t-.3)*90)*(1-(t-.3)/.14):t<SLAM?.72+.28*((t-.44)/(SLAM-.44))**2.4:t<OPEN?1:1-Math.min(1,(t-OPEN)/(END-OPEN))**2.2
+  const sh=mix.prefs.shake?jolt*11:0;g.save();g.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh)
+  g.save();g.globalAlpha=.6*k;rect(-12,-12,474,824,'#02050b');g.restore()
   for(const s of [-1,1]){
-   g.save();g.translate(s<0?-232*(1-k):232*(1-k),0);const a=s<0?0:225
-   const h=g.createLinearGradient(a,0,a+225,0);h.addColorStop(s<0?0:1,'#101d30');h.addColorStop(s<0?1:0,'#2d435f');g.fillStyle=h;g.fillRect(a-(s<0?8:0),-8,233,816)
-   for(let i=0;i<5;i++)rect(a+20,28+i*158,185,128,'#0c172640',10,2)
-   const e=s<0?203:225;g.save();g.beginPath();g.rect(e,-8,22,816);g.clip();g.fillStyle=gold;g.fillRect(e,-8,22,816);g.fillStyle=ink;for(let y=-30;y<830;y+=36){g.beginPath();g.moveTo(e,y);g.lineTo(e+22,y+(s<0?-18:18));g.lineTo(e+22,y+18+(s<0?-18:18));g.lineTo(e,y+18);g.fill()}g.restore();g.restore()
+   const off=(s<0?-1:1)*238*(1-k),rebound=s*-3*jolt*Math.sin(t*60)
+   g.save();g.translate(off+rebound,0)
+   if(gateArt.naturalWidth){const w=gateArt.naturalWidth,h=gateArt.naturalHeight;g.drawImage(gateArt,s<0?0:w/2,0,w/2,h,s<0?-6:225,-6,231,812)}else rect(s<0?-6:225,-6,231,812,'#1b2b44')
+   // Moving edge throws a shadow on the arena.
+   if(k<1){const m=s<0?225:225,f=g.createLinearGradient(m,0,m+s*-34,0);f.addColorStop(0,'#000000aa');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(s<0?225:191,-6,34,812)}
+   // Warning lamps pulse while it moves.
+   const l=k<1?.35+.65*Math.abs(Math.sin(t*14)):.5+.2*Math.sin(t*5);for(const y of [332,489]){g.save();g.globalAlpha=l;const u=s<0?112:338,f=g.createRadialGradient(u,y,2,u,y,60);f.addColorStop(0,'#ff3a2a');f.addColorStop(1,'#ff3a2a00');g.globalCompositeOperation='lighter';g.fillStyle=f;g.fillRect(u-60,y-60,120,120);g.restore()}
+   g.restore()
   }
-  if(k>.98){
-   rect(38,282,374,212,ink,20,3);rect(38,282,374,212,'#13243a',20)
+  if(jolt>.25){g.save();g.globalAlpha=(jolt-.25)*1.1;g.globalCompositeOperation='lighter';const f=g.createLinearGradient(165,0,285,0);f.addColorStop(0,'#ffb04a00');f.addColorStop(.5,'#fff0c8');f.addColorStop(1,'#ffb04a00');g.fillStyle=f;g.fillRect(165,-6,120,812);g.restore()}
+  for(const p of bits){const n=p.t/p.d;g.save();g.globalAlpha=p.puff||p.puff2?.8*(1-n):Math.min(1,(1-n)*2.5);const i=p.puff?4+Math.min(3,Math.floor(n*4)):p.spark?Math.min(3,Math.floor(n*4)):p.i,z=p.z*(p.puff||p.puff2?.7+n*.9:1);tile(dustArt,i,p.u,p.v,z,z,p.aim?Math.atan2(p.b,p.a)+Math.PI/4:p.puff?(p.a>0?1.57:-1.57):p.r);g.restore()}
+  const pop=Math.min(1,Math.max(0,(t-SLAM-.12)/.2))*Math.min(1,Math.max(0,(OPEN-t)/.1))
+  if(pop>0){
+   g.save();g.globalAlpha=pop;g.translate(225,388);g.scale(1.25-.25*pop,1.25-.25*pop);g.translate(-225,-388)
+   rect(30,274,390,228,'#05090fcc',22);rect(38,282,374,212,'#13243af2',20);rect(38,282,374,5,c,3);rect(38,489,374,5,c,3)
    atos.pilotArt(eq[2],124,370,108);portrait(q.boss,q.foe,326,370,108,q.tint)
    label('VS',225,370,40,white,6);label((q.boss?'CHEFE ':'FASE ')+door.s,225,312,22,gold)
    fitName(playerName||storeItems[eq[2]][0],124,446,140,17,ice);fitName(q.name,326,446,150,17,c)
    label(q.special?q.special[0]:q.event>=0?kinds[q.event][1]:scenes[sceneOf(Math.floor((door.s-1)/6))],225,474,14,white)
+   g.restore()
   }
+  g.restore()
  }
  // Announcement for elites and events, after the doors open.
  function alert(){

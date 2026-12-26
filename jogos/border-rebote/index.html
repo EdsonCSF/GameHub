@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.25.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter • Rebote v0.26.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -16,22 +16,22 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.25.0"></script>
-<script src="juice.js?v=0.25.0"></script>
-<script src="chief.js?v=0.25.0"></script>
-<script src="meta.js?v=0.25.0"></script>
-<script src="loot.js?v=0.25.0"></script>
-<script src="cena.js?v=0.25.0"></script>
-<script src="furia.js?v=0.25.0"></script>
-<script src="especiais.js?v=0.25.0"></script>
-<script src="atos.js?v=0.25.0"></script>
-<script src="hazard.js?v=0.25.0"></script>
-<script src="route.js?v=0.25.0"></script>
-<script src="tactics.js?v=0.25.0"></script>
-<script src="front.js?v=0.25.0"></script>
-<script src="supply.js?v=0.25.0"></script>
-<script src="defense.js?v=0.25.0"></script>
-<script src="destruction.js?v=0.25.0"></script>
+<script src="mix.js?v=0.26.0"></script>
+<script src="juice.js?v=0.26.0"></script>
+<script src="chief.js?v=0.26.0"></script>
+<script src="meta.js?v=0.26.0"></script>
+<script src="loot.js?v=0.26.0"></script>
+<script src="cena.js?v=0.26.0"></script>
+<script src="furia.js?v=0.26.0"></script>
+<script src="especiais.js?v=0.26.0"></script>
+<script src="atos.js?v=0.26.0"></script>
+<script src="hazard.js?v=0.26.0"></script>
+<script src="route.js?v=0.26.0"></script>
+<script src="tactics.js?v=0.26.0"></script>
+<script src="front.js?v=0.26.0"></script>
+<script src="supply.js?v=0.26.0"></script>
+<script src="defense.js?v=0.26.0"></script>
+<script src="destruction.js?v=0.26.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -60,7 +60,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.25.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.26.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -69,8 +69,8 @@ async function loadArt(item){
  item.failed=true
 }
 function requiredArt(){
- if(state==='home')return assets.filter(a=>a.priority)
- if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[strikeArt,enemyArt,pulseArt,specialsArt,cannonArt,cannonArt2,specialVfx,specialVfx2,templeArt,perils,worlds,worlds2,worlds3,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
+ if(state==='home')return assets.filter(a=>a.priority||a.im===trailArt)
+ if(state==='shop')return assets.filter(a=>a.priority||a.im===crew||a.im===badges||a.im===guardArt||a.im===shieldArt||[partsArt,energyArt,dustArt,nukeArt,variantArt,trailArt,strikeArt,enemyArt,pulseArt,specialsArt,cannonArt,cannonArt2,specialVfx,specialVfx2,templeArt,perils,worlds,worlds2,worlds3,crew2,badges2,guardArt2,shieldArt2,hulls2,guns2].includes(a.im))
  if(state==='story')return assets.filter(a=>a.im===tales||a.priority)
  if(state==='medals')return assets.filter(a=>a.im===badges)
  if(state==='guide'||state==='supply')return assets.filter(a=>a.im===kit||a.im===badges||a.im===guardArt||a.im===shieldArt)
@@ -142,6 +142,21 @@ function tile(im,i,u,v,w,h=w,rot=0){
  if(im===pack){let row=Math.floor(i/4),top=[0,117,243,353][row],end=[116,242,351,460][row],cx=[62,173,287,403][i%4],sw=row===3?107:108;g.save();g.translate(u,v);g.rotate(rot);g.drawImage(im,(cx-sw/2)*im.naturalWidth/460,top*im.naturalHeight/460,sw*im.naturalWidth/460,(end-top)*im.naturalHeight/460,-w*.46,-h*.46,w*.92,h*.92);g.restore();return}
  g.save();g.translate(u,v);g.rotate(rot)
  g.drawImage(im,(i%4+.025)*a,(Math.floor(i/4)+.025)*b,a*.95,b*.95,-w/2,-h/2,w,h);g.restore()}
+// Paints a texture along a curve: at(k) gives [u,v] for k from a to b. The sprite stands upright in its cell.
+function ribbon(im,i,at,a,b,w,o={}){
+ if(!im.naturalWidth)return
+ const z=im.naturalWidth/4,x0=(i%4+(o.x??.36))*z,y0=(Math.floor(i/4)+(o.y??.16))*z,sw=(o.w??.28)*z,sh=(o.h??.68)*z,loop=w*sh/sw,step=o.step||5
+ let [u,v]=at(a),run=o.shift||0
+ const n=Math.max(1,Math.ceil((b-a)*(o.res||60)))
+ for(let j=1;j<=n;j++){
+  const [m,e]=at(a+(b-a)*j/n),l=Math.hypot(m-u,e-v);if(l<step&&j<n)continue
+  // Mirrored repeat, so the seam never shows.
+  let q=((run/loop)%2+2)%2;q=q>1?2-q:q
+  const hs=Math.min(sh,l/loop*sh)
+  g.save();g.translate((u+m)/2,(v+e)/2);g.rotate(Math.atan2(m-u,-(e-v)));g.drawImage(im,x0,y0+q*(sh-hs),sw,hs,-w/2,-l/2-.9,w,l+1.8);g.restore()
+  run+=l;u=m;v=e
+ }
+}
 function arsenal(from){plan();backTo=from;slot=0;chooseTab(0);state='shop'}
 function pilot(){return eq[2]<12?eq[2]-8:eq[2]-12}
 const rivals={4:'Ruptor',5:'Foguete',6:'Cerco',7:'Tesla',8:'Titã',16:'Disco',17:'Salva',18:'Obus',19:'Arco'}
@@ -173,6 +188,7 @@ const perks=[['Arranque','Comece com 1,5 s de turbo'],['Para-choque','Absorva 8 
 function offers(){return defense.offers()}
 const invocations=['chefes-furia1','chefes-furia2','elites-furia1','elites-furia2'].map(n=>art(n))
 const strikeArt=art('golpes'),enemyArt=art('ameacas'),pulseArt=art('pulsos')
+const partsArt=art('pecas'),energyArt=art('energia'),dustArt=art('poeira'),nukeArt=art('nuclear'),variantArt=art('variantes'),gateArt=art('portao'),trailArt=art('trilha')
 const cannonArt2=art('ultimas2'),specialVfx2=art('poderes2'),templeArt=art('arena-templo')
 const specialVfx=art('poderes'),specialsArt=art('especiais'),cannonArt=art('ultimas')
 const effects=art('impactos'),faces2=art('chefes2'),elites1=art('elites'),elites2=art('elites2'),crew2=art('equipe2'),badges2=art('modulos2'),shieldArt2=art('escudos2'),guardArt2=art('guarda2'),worlds2=art('arenas2'),worlds3=art('arenas3'),perils=art('perigos'),eventArt=art('eventos'),tales=art('historia')
@@ -824,7 +840,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.25.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.26.0  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -852,6 +868,7 @@ if(s.signal>0){
 if(s.cast!=null){
  const a=s.cast,foe=a>=16,i=foe?a-16:a,z=s.heavy?51:s.bomb?43:36
  const spin=foe?[6,7,9,15].includes(i):[3,5,9].includes(i)
+ if(!foe&&i===11){tile(partsArt,0,u,y,z*1.25,z*1.5,Math.atan2(-s.v,s.w)+Math.PI);continue}
  tile(foe?enemyArt:strikeArt,i,u,y,z,z,spin?time*6:Math.atan2(-s.v,s.w)+(foe||i===7?0:Math.PI));continue
 }
 if(s.cannon&&!s.reflected&&projectile2(s))continue

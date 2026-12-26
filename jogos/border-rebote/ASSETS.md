@@ -18,3 +18,10 @@ Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mes
 | arenas2.webp | 3x3, 1560x1560, sem transparência | Órbita, Cemitério, Colmeia, Abismo, Miragem, Tempestade, Catacumba, Lua Morta, Núcleo |
 | arenas3.webp | 2x2, 1040x1040, sem transparência | Palácio, Templo, Escavação, Fossa |
 | historia.webp | 2x2, 900x860, sem transparência | Prólogo, Fim do Ato 1, Fim do Ato 2, Infinito (reserva) |
+| pecas.webp | 4x4, 1024x1024 | Tridente, Foice, Armadilha, Favo vazio, Âncora, Pata, Ferrão, Viseira, Crânio, Dardo, Mira laser, Feixe fino, Esteira acesa, Esteira apagada, Cetro, Corpo de cobra |
+| energia.webp | 4x4, 1024x1024 | Feixes roxo e ciano (fino, largo), Emissores roxo e ciano, Impactos roxo e ciano, Mel (gota, respingo, poça, favo), Placas ciano e roxa, Raio, Anel roxo |
+| poeira.webp | 4x4, 1024x1024 | Faíscas (4 quadros), Poeira (4), Onda (4), Estilhaço, Estilhaço azul, Risco de faísca, Fumaça |
+| nuclear.webp | 3x3, 960x960 | Nove quadros do cogumelo, base alinhada |
+| variantes.webp | 4x4, 1200x1200 | Estrelas em 5 cores, Raios roxo e dourado, Feixe neutro (brilho e núcleo), Espectro, Tríade e Olho sem os lasers pintados |
+| trilha.webp | 4x4, 1280x1280 | Trilhos ciano, dourado e apagado, Cruz, Anéis e Hexágonos em 4 estados, Curvas |
+| portao.webp | 900x1600, sem transparência | Portão do hangar, dividido ao meio |

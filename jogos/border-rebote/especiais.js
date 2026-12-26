@@ -210,12 +210,7 @@ const especiais=(()=>{
     if(id===12){if(t<2)ring(x,660,50,white);tile(specialVfx,7,x,562+7*Math.sin(t*7),98,71)}
    }
    if(id===3){
-    for(let i=-1;i<10;i++){
-     const u=i*52+t*40%52
-     g.beginPath()
-     for(let j=0;j<6;j++)g.lineTo(u+29*Math.sin(j*Math.PI/3),510+23*Math.cos(j*Math.PI/3))
-     g.closePath();g.fillStyle='#22baff58';g.fill();g.strokeStyle=ice;g.lineWidth=2;g.stroke()
-    }
+    for(let i=-1;i<6;i++)tile(partsArt,7,i*90+t*40%90,508+3*Math.sin(t*5+i),104,78)
     rect(0,508,450,3,white);for(let u=45;u<450;u+=90)tile(pulseArt,1+Math.floor(t*4)%2,u,509,74,61)
    }
    if(id===4){
@@ -242,8 +237,7 @@ const especiais=(()=>{
    if(id===10)for(let u of [104,346]){ring(u,536,28,ice);tile(specialVfx,2,u,536,61,61,Math.atan2(bx-u,390))}
    if(id===11){
     tile(specialVfx,8+Math.floor(t*9)%4,225,365,135+18*Math.sin(t*7),135,t*4)
-    g.translate(225,365);g.rotate(t*2)
-    for(let i=0;i<7;i++){g.rotate(.898);g.strokeStyle='#cc8aff88';g.lineWidth=3;g.beginPath();g.moveTo(0,65);g.quadraticCurveTo(110,63,130,-80);g.stroke()}
+    for(let i=0;i<3;i++){const q=1-(t*.9+i/3)%1;g.save();g.globalAlpha*=1-q;tile(energyArt,15,225,365,110+230*q,110+230*q,t*2);g.restore()}
    }
    if(id===16)for(let i=0;i<a.count;i++)tile(specialVfx,6,x+49*Math.cos(t*3+i*2.094),660+46*Math.sin(t*3+i*2.094),29)
    g.restore()
@@ -251,12 +245,8 @@ const especiais=(()=>{
   for(const m of marks){
    const p=(time-m.t)/.55
    g.save();g.globalAlpha=1-p
-   if(m.k===3){rect(m.u-18,0,36,151,'#ff442baa');rect(m.u-5,0,10,151,white)}
-   if(m.k===5)for(let w of [8,2]){
-    g.beginPath();g.moveTo(x,606)
-    for(let i=1;i<=18;i++)g.lineTo(x+(m.u-x)*i/18+17*Math.sin(i*9+time*58),606-25*i)
-    g.lineWidth=w;g.strokeStyle=w===8?'#248bff':white;g.stroke()
-   }
+   if(m.k===3){cena.kit.beam(m.u,82,151,24,'#ff442b')}
+   if(m.k===5)cena.kit.bolt(x,606,m.u,156,'#59a8ff',Math.floor(time*24),7,17)
    tile(pulseArt,(m.k===5?0:12)+Math.min(3,Math.floor(p*4)),m.u,146,72+94*p);ring(m.u,146,20+84*p,m.k===2?gold:ice,5)
    g.restore()
   }
