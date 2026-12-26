@@ -38,7 +38,7 @@ const hazard=(()=>{
  }
  function tick(dt){
   pull=0;armed();if(event>2)events_()
-  if(hook>time)pull+=(bx-target)*.7
+  pull+=furia.pull();if(hook>time)pull+=(bx-target)*.7
   for(const h of list){
    h.t+=dt;if(h.wait>0){h.wait-=dt;continue}
    const near=shield>0&&Math.hypot(h.x-x,h.y-660)<range()
@@ -84,12 +84,12 @@ const hazard=(()=>{
  function drawLow(){
   for(const h of list){
    if(h.type==='pool'){if(h.y<660)tile(perils,6,h.x,h.y,34);else{g.save();g.globalAlpha=Math.min(1,h.life*2)*(.8+.15*Math.sin(clock*7));tile(perils,6,h.x,676,114+4*Math.sin(h.t*5),54+4*Math.cos(h.t*5));g.restore()}}
-   if(h.wait>0&&['saw','harpoon'].includes(h.type)){rect(h.x-23,190,46,510,'#ff414126');rect(h.x-1.5,190,3,510,'#ff7e53aa');label('!',h.x,620,26,gold,4);tile(h.ice?strikeArt:enemyArt,h.type==='saw'?11:h.ice?7:10,h.x,212,44,44,clock*8*(h.type==='saw'))}
+   if(h.wait>0&&['saw','harpoon'].includes(h.type)){rect(h.x-23,190,46,510,'#ff414126');rect(h.x-1.5,190,3,510,'#ff7e53aa');label('!',h.x,620,26,gold,4);tile(h.ice||h.type==='saw'?strikeArt:enemyArt,h.type==='saw'?6:h.ice?7:10,h.x,212,44,44,clock*8*(h.type==='saw'))}
   }
  }
  function draw(){
   for(const h of list){
-   if(h.type==='saw'&&!(h.wait>0)){g.save();g.strokeStyle='#8d9bb3';g.lineWidth=3;g.setLineDash([7,5]);g.beginPath();g.moveTo(bx,176);g.lineTo(h.x,h.y);g.stroke();g.restore();tile(enemyArt,11,h.x,h.y,72,72,h.r)}
+   if(h.type==='saw'&&!(h.wait>0)){g.save();g.strokeStyle='#8d9bb3';g.lineWidth=3;g.setLineDash([7,5]);g.beginPath();g.moveTo(bx,176);g.lineTo(h.x,h.y);g.stroke();g.restore();tile(strikeArt,6,h.x,h.y,72,72,h.r)}
    if(h.type==='harpoon'&&!(h.wait>0)){g.save();g.strokeStyle=h.ice?'#9fe8ff':'#aab7cc';g.lineWidth=4;g.setLineDash([9,5]);g.beginPath();g.moveTo(bx,180);g.lineTo(h.x,h.y);g.stroke();g.restore();tile(h.ice?strikeArt:enemyArt,h.ice?7:10,h.x,h.y,54,66)}
    if(h.type==='mine'){const hot=h.life<1.2&&Math.sin(clock*24)>0;tile(enemyArt,12,h.x,h.y,46*(1+(hot?.12:0)));if(h.y>=h.floor){g.save();g.globalAlpha=.4;g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.arc(h.x,h.y,37,0,7);g.stroke();g.restore()}}
    if(h.type==='drone'){if(h.clone){g.save();g.globalAlpha=.8+.12*Math.sin(clock*9+h.home);tank(h.x,h.y,112,enemy,Math.PI,h.flash>time?1:0);g.restore()}else{tile(enemyArt,13,h.x,h.y+Math.sin(h.t*5)*4,h.flash>time?62:56);rect(h.x-18,h.y-36,36,4,ink,2);rect(h.x-18,h.y-36,36*Math.max(0,Math.min(1,h.hp/Math.max(9,bmax*.022))),4,red,2)}}
@@ -102,10 +102,10 @@ const hazard=(()=>{
    if(!on)label('FIQUE ENTRE OS FEIXES',225,560,17,gold,5)
   }
   if(nameEnd>time){
-   const p=(1.3-nameEnd+time)/1.3,u=Math.max(92,Math.min(358,bx)),id=boss?bossId:route.special()
+   const p=(1.3-nameEnd+time)/1.3,u=Math.max(92,Math.min(358,bx))
    g.save();g.globalAlpha=Math.min(1,(1-p)*4)
-   for(const side of [-1,1])cena.avatar(id,boss,u+side*(60+14*Math.sin(p*3.14)),153+26*p,64+18*Math.sin(6*p),side*.22)
-   label(name,u,218,15,boss?gold:ice,5);g.restore()
+   tile(strikeArt,enemyStyle,u,190,58+10*Math.sin(p*6))
+   label(name,u,232,15,boss?gold:ice,5);g.restore()
   }
  }
  // Night leaves a lamp on the player and a faint one on the rival. Projectiles keep their glow.

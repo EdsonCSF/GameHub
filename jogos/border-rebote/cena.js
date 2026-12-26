@@ -234,7 +234,7 @@ const cena=(()=>{
  function rival(name,tip,len,full,id){
   const c=ink24[id]
   const quick=mix.prefs.scene===false,card=quick?.45:full?1.15:.7
-  foe={id,card,name:name.toUpperCase(),tip,c,i:0,len,intro:card+(quick?0:full?(boss?1.55:1.32):.88),rank:boss?'CHEFE':'ELITE',who:rivalName()}
+  foe={id,card,name:name.toUpperCase(),tip,c,i:0,len,intro:card,rank:boss?'CHEFE':'ELITE',who:rivalName()}
   mix.play('menace',boss);mix.buzz(boss?[50,40,50]:35)
  }
  function flash2(name,id){strip={id,name,t:0,who:rivalName()};mix.play('foe')}
@@ -243,11 +243,11 @@ const cena=(()=>{
   if(foe){
    if(state!=='play'){if(state!=='paused')foe=null;return 0}
    foe.i+=real
-   if(!foe.sounded&&foe.i>=foe.card+(foe.intro-foe.card)*.24&&mix.prefs.scene!==false){
+   if(!foe.sounded&&foe.i>=foe.card*.72&&mix.prefs.scene!==false){
     foe.sounded=true
     mix.play('super',[2,4,0,3,9,10,6,16,19,17,12,6,8,4,0,13,21,22][foe.id])
    }
-   if(foe.i>=foe.intro){aura={id:foe.id,c:foe.c,len:foe.len,t:0,start:time,key:time};juice.banner(foe.name,foe.tip,foe.c,1.6);mix.play('unleash',boss);mix.buzz(60);shake=boss?6:4;foe=null}
+   if(foe.i>=foe.intro){aura={id:foe.id,c:foe.c,len:foe.len,t:0,start:time,key:time};mix.play('unleash',boss);mix.buzz(60);shake=boss?6:4;foe=null}
    return 0
   }
   if(aura){aura.t+=real;if(time-aura.start>aura.len||bh<=0||state!=='play'&&state!=='paused')aura=null}
@@ -307,136 +307,8 @@ const cena=(()=>{
   if(m>0){g.save();g.translate(-190*(1-m),0);g.globalAlpha=o*m;avatar(foe.id,boss,167,-82,86+6*Math.sin(k*14));rect(20,-78,96,25,c,5);label(foe.rank,68,-65,15,'#180408');fitName(foe.who.toUpperCase(),116,-28,196,31,'#ffffff');rect(20,-6,190,3,c);fitName(foe.name,116,20,196,23,c);const w=foe.tip.split(' ');let l=['',''];for(const x of w)(l[0]+x).length<24&&!l[1]?l[0]+=x+' ':l[1]+=x+' ';l.forEach((x,i)=>x&&fitName(x.trim(),116,49+i*19,194,14,'#ffe3dc'));g.restore()}
   g.restore()
  }
- function foeCover(){
-  if(!foe||state!=='play')return
-  if(foe.i<foe.card)return portraitIntro()
-  const {id:i,c}=foe,b=boss,p=clamp((foe.i-foe.card)/(foe.intro-foe.card)),t=p,show=ease(p*8)*smooth((1-p)*7)
-  const wind=ease(t*2.7),hit=smooth((t-.43)*3),exit=smooth((t-.55)/.45),j=Math.floor(t*30)
-  const U=225,Y=353,cs=Math.cos,sn=Math.sin,spin=TAU*t
-  const art=(n,x,y,z,r=0)=>tile(enemyArt,n,x,y,z,z,r)
-  const spark=(x,y,z,col=c)=>{glow(x,y,z,col,.92);glow(x,y,z*.32,'#ffffff')}
-  const wave=(x,y,r,s=1)=>{if(r<=0||r>=1)return;g.save();g.globalAlpha*=1-r;tile(pulseArt,(b?12:0)+Math.floor(r*4),x,y,s*(70+390*r),s*(70+390*r),spin);g.restore()}
-  const arc=(x,y,X,V,w=4)=>bolt(x,y,X,V,c,j+X,w,16)
-  // One-way launch from the rival muzzle. Keep both tanks visible and
-  // leave the final stretch to the playable attack, including any rebound.
-  const from=bx,to=x,charge=smooth(t/.55)
-  const u=from+(U-from)*charge+(to-U)*exit,v=198+157*charge+224*exit
-  const scale=.16+.72*wind-.45*exit
-  const body=(a=U,h=Y,z=1,r=0)=>avatar(i,b,U+(a-U)*(1-exit),Y+(h-Y)*(.47-.47*exit),(b?301:249)*z,r)
-  g.save();g.globalAlpha=.46*show;rect(0,84,450,630,'#030713')
-  g.globalAlpha=show
-  g.beginPath();g.rect(0,192,450,416);g.clip()
-  const angle=-Math.atan2(to-u,660-v)
-  g.save();g.translate(u,v);g.rotate(angle)
-  for(let m=0;m<23;m++){
-   const lane=(noise(m)*2-1)*112*scale,d=(noise(m*7)+t*2)%1
-   g.strokeStyle=c+'99';g.lineWidth=1+m%3;g.beginPath();g.moveTo(lane,-d*205);g.lineTo(lane,-d*205+42);g.stroke()
-  }
-  g.restore()
-  glow(u,v,213*scale,c,.55)
-  g.translate(u,v);g.scale(scale,scale);g.translate(-U,-Y)
-  const sides=[-1,1]
-  if(b)switch(i){
-   case 0: // Volcano. Lava erupts behind the bull, rocks rain out of its mouth.
-    for(let m=0;m<12;m++){const q=(t*1.6+m*.31)%1;art(0,U+(m%2?1:-1)*(40+155*q),240+356*q,36+48*q,q*6)}
-    body(U,223+74*wind+40*hit);for(let m=0;m<7;m++){let q=clamp((t-.37-m*.047)*2.9);art(0,U+(m-3)*60*q,392+277*q*q,96*sn(q*3.14),-(m-3)*.18)}break
-   case 1:
-    body(225+65*sn(spin),300+24*sn(spin*3),.94,.12*cs(spin))
-    for(let m=0;m<10;m++){let q=clamp((t-m*.047)*1.96),s=m%2?1:-1;art(1,U+s*(60+133*sn(4*q)),261+467*q*q,72*ease(q*5),-s*.95*cs(4*q))}break
-   case 2:
-    for(let s of sides)for(let m=0;m<5;m++)art(2,U+s*(295-155*wind+34*hit),160+107*m,112,s*1.57)
-    body(U,40+345*wind);wave(U,475,(t-.32)*2);break
-   case 3:
-    body(U,286+10*sn(36*t));for(let m=-1;m<=1;m++){let q=clamp((t-.18-(m+1)*.14)*3),x=225+m*102;beam(x,326,326+372*q,37*sn(q*3.14)+2,c);spark(x,326+305*q,61*sn(3.14*q))}break
-   case 4:
-    for(let s of sides)for(let m=0;m<3;m++){let q=clamp((t-.1*m-(s+1)*.11)*1.9);art(4,U+s*(60+m*53),100+628*q*q,93*ease(6*q),s*q)}
-    body(U,338-41*hit,1.16);wave(U,315,t);break
-   case 5:{
-    const x=225+93*sn(spin),a=1.65*sn(spin-.5)
-    g.save();g.translate(x,274);g.rotate(a*.36);beam(0,0,650,28*wind,c);g.restore();body(x,263,.92,a*.08);spark(x,287,76*wind);break}
-   case 6:
-    for(let s of sides){let x=U+s*(165-108*hit);for(let m=1;m<5;m++)art(6,x,505-m*70,55,spin*2);arc(U,310,x,496)}
-    body(U,310);for(let s of sides)art(6,U+s*187*cs(spin),443+s*113*sn(spin),121,spin*3*s);break
-   case 7:
-    for(let s of sides)for(let m=0;m<7;m++)art(2,U+104*s,120+(m*80+760*t)%560,84,Math.PI)
-    body(U+6*sn(55*t),120+330*smooth(t*1.4),.68+.58*t);wave(U,523,(t-.54)*2.6);break
-   case 8:
-    body(225+38*sn(spin),235+105*wind+65*hit,1.2,.18*sn(spin))
-    for(let m=0;m<8;m++){let q=(m*.15+t)%1;art(8,m*72-56+66*t,487+62*sn(q*TAU)+70*hit,167,-.22*cs(q*TAU))}break
-   case 9:
-    for(let s of sides){arc(U,Y,U+s*200,200);arc(U,Y,U+s*200,540)}
-    for(let m=0;m<8;m++){let r=270-209*((t+m/8)%1),a=spin+m*2.4;art(4,U+cs(a)*r,Y+sn(a)*r,55,a)}body(U,Y,1,.4*sn(spin));break
-   case 10:
-    body(U,280+45*hit,1.12);for(let s of sides){const x=U+125*s*hit,v=350+261*hit;for(let m=0;m<10;m++)tile(perils,15,U+(x-U)*m/10,350+(v-350)*m/10,39);art(10,x,v,132,-s*.43)}break
-   case 11:
-    body(U,310,1.15);for(let s of sides){for(let m=0;m<6;m++){let a=spin-m*.11;art(11,U+s*185*cs(a),409+141*sn(a),115-16*m,spin*4*s)}}break
-   case 12:
-    tile(perils,7,U,Y,585*wind,585*wind,.25*spin);body(U,135+196*wind);for(let m=0;m<9;m++){let a=m*TAU/9,r=75+154*hit;art(12,U+cs(a)*r,Y+sn(a)*r,71*wind,a)}break
-   case 13:
-    for(let m=0;m<10;m++){let a=m*2.4+spin,r=184+38*sn(a*3);art(13,U+r*cs(a),328+r*sn(a),82,.36*cs(a))}body(U,333+16*sn(t*32));break
-   case 14:
-    body(U,277);for(let s of sides){let x=U+s*(250-185*hit);for(let m=0;m<3;m++)art(14,x,345+m*114,153,s<0?0:Math.PI)}wave(U,453,(t-.7)*4);break
-   case 15:
-    glow(U,Y,264,'#ff5012');art(15,48+177*wind,Y,379,spin);body(U,Y,1.24);for(let m=0;m<5;m++)if(t>.52)arc(U,Y,25+100*m,620,2);break
-   case 16:
-    for(let s of sides){let x=U+s*142*wind;tile(strikeArt,14,x,455,214);avatar(i,true,x,370+84*hit,182*hit,s*.24)}body(U,303);break
-   case 17:
-    for(let m=0;m<8;m++){let a=m*TAU/8+spin*.55,x=U+202*cs(a),v=Y+213*sn(a);arc(U,Y,x,v,2);art(m+8,x,v,73*wind,a)}
-    body(U,Y,1.08);wave(U,Y,(t-.48)*2);break
-  }
-  else switch(i){
-   case 0:{
-    const x=148+154*t,y=244+183*t
-    for(let m=1;m<=9;m++)tile(specialVfx,5,x-m*12,y-m*32,99-m*9,99-m*9,.52)
-    body(x,y,1.1,Math.PI-.37);wave(x,y,t);break}
-   case 1:
-    body(U,255+67*sn(spin));for(let m=0;m<6;m++){let q=clamp((t-m*.074)*1.7);art(1,U+(m-2.5)*72*q,310+355*q*q,75*ease(q*6),-(m-2.5)*.25)}break
-   case 2:
-    body(U,237+194*hit,1+hit*.46);for(let m=0;m<5;m++){let x=U+(m-2)*(79+66*hit);if(m!==2)art(2,x,486-120*hit,104,(m-2)*hit)}wave(U,509,(t-.52)*2.6);break
-   case 3:
-    for(let s of [-1,0,1]){const x=U+s*(189-160*wind+152*hit);beam(x,255,645,18*wind,c);spark(x,586,55)}
-    body(U,244,1.09);break
-   case 4:
-    for(let m=0;m<6;m++){let a=m*TAU/6+spin,r=70+152*wind-125*hit;art(4,U+cs(a)*r,Y+sn(a)*r,76,a)}body(U,Y,1.05,-.14*sn(spin));break
-   case 5:
-    for(let m=0;m<8;m++){let x=225+131*sn(spin+m*.42);art(5,x,351+m*35,84-m*5,.35*cs(spin+m*.42))}
-    body(U+125*sn(spin),290,1,.3*sn(spin));break
-   case 6:
-    for(let s of sides){let x=U+s*(220-166*hit);tile(perils,12,x,316,180,212,s*.42);art(6,x,449,99,spin*4)}body(U,354,1.16,spin*1.5);break
-   case 7:{
-    const a=.63*sn(spin);for(let m=0;m<11;m++)tile(perils,15,U+24*m*sn(a),100+24*m*cs(a),55,55,-a)
-    body(U+244*sn(a),100+244*cs(a),1.06,-a);break}
-   case 8:
-    for(let m=0;m<7;m++){let x=45+m*60,q=clamp(2*t-.17*Math.abs(m-3));tile(strikeArt,7,x,310+280*q,98,142,0)}
-    body(U,245+70*wind+70*hit);break
-   case 9:
-    for(let s of sides){tile(strikeArt,13,U+s*157,462,131);arc(U,330,U+s*155,425);arc(U+s*155,425,U,593)}
-    body(U,267);spark(U,591,82*wind);break
-   case 10:
-    body(U,274-58*hit,1.13);for(let m=0;m<3;m++){let q=clamp((t-.27-m*.13)*3);art(10,U+120*(m-1)*q,319+320*q,119,-.4*(m-1))}break
-   case 11:
-    for(let s of sides){let x=U+157*s*cs(spin);art(11,x,352+192*hit,158,spin*5*s);spark(x,381+192*hit,36)}body(U,270);break
-   case 12:
-    for(let m=0;m<5;m++){const x=45+m*90,y=170+410*clamp(t*1.6-m*.16);beam(x,80,y,2,'#e2e6ff');art(12,x,y,83)}
-    body(U,220+85*wind);break
-   case 13:
-    for(let s of sides){const x=U+164*s*cs(spin);art(13,x,267+202*t,111,.45*s);beam(x,282+202*t,622,9,c)}
-    body(U,150+298*wind-124*hit);break
-   case 14:
-    for(let m=0;m<4;m++){const a=m*1.571+spin*.25;art(14,U+(221-138*hit)*cs(a),Y+(221-138*hit)*sn(a),118,a+Math.PI)}
-    body(U,Y,.9+.26*hit);break
-   case 15:
-    for(let m=0;m<8;m++){let q=(t+m*.16)%1;avatar(i,false,470-488*q,130+397*noise(m)+52*sn(q*TAU),87,-.36)}
-    body(U,222+204*wind,1.27);break
-   case 16:
-    for(let s of sides){let x=U+s*147*cs(spin);tile(specialVfx,8+j%4,x,389,181);avatar(i,false,x,370,141,.3*s)}
-    body(U,259+114*hit);break
-   case 17:
-    for(let m=0;m<6;m++){let a=spin+m*TAU/6,r=244-154*hit,x=U+r*cs(a),v=Y+r*sn(a);arc(U,Y,x,v,2);tile(specialVfx2,15,x,v,84)}
-    body(U,Y,1.15,spin*.5);break
-  }
-  g.restore()
- }
+ function foeCover(){if(foe&&state==='play')portraitIntro()}
+
  function reset(){now=null;tally=null;debt=0;foe=aura=strip=null}
- return {avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,loom,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
+ return {kit:{glow,beam,bolt},avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,loom,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
 })()
