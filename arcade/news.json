@@ -14,17 +14,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.23.0",
+    "border": "v0.24.0",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.23.0",
+      "version": "v0.24.0",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "REBOTE ganha uma entrada com impacto e brilho. Novos sprites nos especiais de tanques, rivais, elites e chefes."
+      "summary": "Chefes e elites ganham 36 animações próprias nos dois atos, com invocações, efeitos de ataque e dicas de esquiva."
     },
     {
       "game": "ascensao",
