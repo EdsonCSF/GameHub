@@ -73,7 +73,7 @@ const furia=(()=>{
   const T=.5+n*1.05*s+.2,dir=x<225?1:-1;let p=0
   at(T,()=>{mix.play('super',3);for(const o of [-150,0,150])lane(()=>225+o+p,48,{warn:.8,dur:1.75,look:'laser',k:1,quiet:o!==0,gun:5})})
   A.tick=t=>{const q=C((t-T-.9)/1.6);p=dir*84*sn(q*TAU*.5)}
-  A.pose=t=>[225+(t>T?p:10*sn(t*2)),262+4*sn(t*3),1.05,0]
+  A.pose=t=>[225+(t>T?p:10*sn(t*2)),238+4*sn(t*3),1.02,0]
   return T+2.75}],
  ['Decreto','Bordas primeiro. Centro depois',(L,s)=>{ // Imperador: the eagle lays royal bombs by decree.
   const n=2+L*1
@@ -84,12 +84,12 @@ const furia=(()=>{
   A.top=t=>t>T;return T+1.45*s}],
  ['Olho vermelho','A seta mostra para onde o feixe vai',(L,s)=>{ // Ciclope: locks on and drags the beam sideways.
   const n=2+L;let f=225,d=1,st=0
-  every(n,.5,1.25*s,i=>{f=x;d=i%2?-1:1;if(f<150)d=1;if(f>300)d=-1;const f0=f;st=A.t;mix.play('warn');A.arrow={u:()=>f,d,t:A.t,w:.7*s};lane(()=>f,58,{warn:.75*s,dur:.5*s,look:'laser',k:1.05,reach:d>0?[f-30,f+175]:[f-175,f+30],from:()=>A.v+58});A.sweep=t=>{const q=C((t-st-.75*s)/(.5*s));f=f0+d*145*q}})
+  every(n,.5,1.25*s,i=>{f=x;d=i%2?-1:1;if(f<150)d=1;if(f>300)d=-1;const f0=f;st=A.t;mix.play('warn');A.arrow={u:()=>f,d,t:A.t,w:.7*s};lane(()=>f,58,{warn:.75*s,dur:.5*s,look:'laser',k:1.05,reach:d>0?[f-30,f+175]:[f-175,f+30],from:()=>A.v+80});A.sweep=t=>{const q=C((t-st-.75*s)/(.5*s));f=f0+d*145*q}})
   const T=.5+n*1.25*s+.1;let c=225
   at(T,()=>{A.sweep=null;c=C(x+pick([-90,90]),110,340);let o=0;const t0=A.t;A.sweep=t=>{o=smooth((t-t0-.75)/.9)};const m=()=>mix2(190,58,o);lane(()=>c-m(),54,{warn:.75,dur:1.2,look:'laser',k:1.1,gun:10});lane(()=>c+m(),54,{warn:.75,dur:1.2,look:'laser',k:1.1,quiet:true,gun:10});A.safe.push({c:()=>c,w:80,t:0,d:1.9})})
   A.tick=t=>A.sweep?.(t)
   A.pose=t=>t<T?[mix2(225,f,smooth(t*2)),272,1.02,0]:[c,264,1.2+.03*sn(t*30),0]
-  A.over=t=>{if(t<T-.05){part(10,A.u,A.v+52,56+5*sn(t*20),t*3)}}
+  A.over=t=>{if(t<T-.05){glow(A.u,A.v+76,34+8*sn(t*20),'#ff5a2a',.9)}}
   return T+2.15}],
  ['Julgamento','Fuja para o lado azul',(L,s)=>{ // Anúbis: the khopesh cuts half of the temple.
   const n=2+L;let side=1,k=0,t0=0
@@ -193,7 +193,8 @@ const furia=(()=>{
  ['Rasante de fogo','Ache a falha na linha de fogo',(L,s)=>{ // A strafing run lights the floor with one break.
   const n=1+L,D=1.35*s;let dir=x<225?-1:1,t0=0
   every(n,.5,D+.2,()=>{dir=-dir;t0=A.t;const hole=C(x+pick([-1,1])*rnd(80,150),70,380);for(let i=0;i<10;i++){const u=dir>0?22+i*45:428-i*45;if(Math.abs(u-hole)<58)continue;spot(u,46,{warn:.62*s+i*.07,dur:.45,look:'fire',k:.95,quiet:i>0,drop:(q,w)=>{if(q>.0){const v=mix2(330,FLOOR,q*q);foeA(0,w,v,44)}}})}A.safe.push({c:hole,w:84,t:0,d:1.5*s})})
-  A.pose=t=>{if(!t0)return [225,300,.9,0];const q=(t-t0)/(.95*s);return [dir>0?mix2(-140,600,q):mix2(590,-150,q),318,1.05,dir>0?-Math.PI/2:Math.PI/2]}
+  A.pose=t=>{if(!t0)return [225,300,.9,0];const q=(t-t0)/(.95*s);return [dir>0?mix2(-140,600,q):mix2(590,-150,q),318,1.05,dir*Math.PI/2]}
+  A.behind=()=>{if(t0)for(const y of [-50,50])for(let j=0;j<2;j++)gun_(2,A.u-dir*(118+j*34+8*sn(A.t*40+y)),A.v+y,62-j*16,dir*Math.PI/2,112-j*26)}
   return .5+n*(D+.2)+.25}],
  ['Vespas guiadas','Elas seguem você e caem retas',(L,s)=>{ // Hover over the player, lock, drop.
   const n=4+L*2
@@ -211,7 +212,7 @@ const furia=(()=>{
   every(n,.5,W,i=>{t0=A.t;at(A.t+.6*s,()=>{f.forEach((u,j)=>lane(u,68,{warn:.42*s,dur:.34,look:'orbital',k:1.05,quiet:j>0,boom:130}))})})
   A.tick=t=>{const q=t-t0;if(q<.6*s||q>1.1*s)f=[0,1,2].map(j=>j===2&&t0?mix2(f[2],x,.12):225+172*sn(t*(2.1+j*.5)+j*2.4))}
   A.over=t=>{if(t<.4||t>A.len-.4)return;f.forEach((u,j)=>{g.save();g.globalAlpha*=.95;gun_(10,u,FLOOR,82,t*(j%2?3:-3));const h=ease(t*2.4-.8);g.globalAlpha*=.35*h;nrg(0,u,(GUN+FLOOR)/2,150,0,(FLOOR-GUN)*1.05);g.restore();emitter({gun:4},mix2(A.u,u,h),h,.3)})}
-  A.pose=t=>[225+20*sn(t*1.8),254,1.05,.04*sn(t*3)]
+  A.pose=t=>[225+20*sn(t*1.8),246,1.05,.04*sn(t*3)]
   return .5+n*W+.35}],
  ['Coroa explosiva','Fuja para longe da coroa',(L,s)=>{ // Tracks overhead, slams, sends shockwaves along the floor.
   const n=1+L,W=1.75*s;let f=225,t0=9e9
@@ -331,7 +332,7 @@ const furia=(()=>{
   at(.05,()=>{c=C(x,130,320);for(const d of [-1,1])lane(()=>c+d*m,48,{warn:.62*s,dur:1.25*s,look:'laser',k:1,gun:5,quiet:d>0});A.safe.push({c:()=>c,w:78,t:0,d:1.8*s})})
   at(1.75*s,()=>{lane(()=>c,96,{warn:.62*s,dur:.5,look:'laser',k:1.2,gun:5,boom:200,big:true})})
   at(2.95*s,()=>{for(const u of [60,170,280,390])lane(u,44,{warn:.66*s,dur:.35,look:'laser',k:1,gun:5,quiet:u>60})})
-  return {len:3.95*s+.45,tick:t=>{m=mix2(178,62,smooth((t-.62*s)/(1.1*s)))},pose:t=>[mix2(225,c,.5),258,1.1,0]}}],
+  return {len:3.95*s+.45,tick:t=>{m=mix2(178,62,smooth((t-.62*s)/(1.1*s)))},pose:t=>[mix2(225,c,.5),238,1.05,0]}}],
  ['Chuva imperial','Corra com a abertura',s=>{let c=x;
   every(4,.05,.86*s,()=>{c=C(c+pick([-1,1])*rnd(85,140),72,378);const h=c;A.safe.push({c:h,w:104,t:0,d:.86*s});drops([28,80,132,184,236,288,340,392,430].filter(u=>Math.abs(u-h)>78),{w:58,warn:.8*s,dur:.22,k:1,boom:104,drop:(q,u)=>foeA(4,u,mix2(TOP+10,FLOOR-8,q*q),64,sn(q*8+u)*.3)})})
   return {len:.05+3.44*s+.4,pose:t=>[225+90*sn(t*3),262,1.02,.12*cs(t*3)]}}],

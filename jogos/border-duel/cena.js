@@ -307,8 +307,6 @@ const cena=(()=>{
  function avatar(id,b,u,v,z,angle=0){
   const im=invocations[(b?0:2)+(id>=9?1:0)],k=id%9
   if(!im.naturalWidth||z<=0)return
-  const own=id===3?b?8:9:id===5&&b?10:-1
-  if(own>=0){if(variantArt.naturalWidth)tile(variantArt,own,u,v,z*.95,z*.95,angle);return}
   const w=im.naturalWidth/3
   g.save();g.translate(u,v);g.rotate(angle)
   g.drawImage(im,k%3*w,Math.floor(k/3)*w,w,w,-z/2,-z/2,z,z);g.restore()

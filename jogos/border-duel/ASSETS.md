@@ -25,3 +25,4 @@ Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mes
 | variantes.webp | 4x4, 1200x1200 | Estrelas em 5 cores, Raios roxo e dourado, Feixe neutro (brilho e núcleo), Espectro, Tríade e Olho sem os lasers pintados |
 | trilha.webp | 4x4, 1280x1280 | Trilhos ciano, dourado e apagado, Cruz, Anéis e Hexágonos em 4 estados, Curvas |
 | portao.webp | 900x1600, sem transparência | Portão do hangar, dividido ao meio |
+| chefes-furia1/2.webp e elites-furia1/2.webp | 3x3, 1320x1320 | Criaturas dos especiais, sem poder pintado: o jogo desenha fogo, feixes, armas e ondas |
