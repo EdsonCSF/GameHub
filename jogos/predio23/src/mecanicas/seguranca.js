@@ -48,7 +48,7 @@ function scan(dt){
  if(exposure>=1){beep(74,.45);captured(watched?'A câmera detecta toda a silhueta. Use o Pulso, fumaça ou corte a energia.':'Agache sob drones e lasers. Evite as zonas de perigo.');return true}
 }
 function devices(id,X,Y){
- if(id===terminal){plate33(X+93,Y+64,54,59,'#081725',power?gold:cyan);glyph('bolt',X+120,Y+83,25,power?gold:cyan);tag33(X+120,Y+110,'power',power?'Energia':'Reserva',power?gold:cyan)}
+ if(id===terminal){energia40(X,Y);tag33(X+120,Y+16,'power',power?'Energia':'Reserva',power?gold:cyan)}
  if(lockers.includes(id))lockerArt(id,X,Y)
  if(!cameras.includes(id))return
  const active=power&&time>=smoke&&time>=frozen&&!(time<kit30.blind[id])

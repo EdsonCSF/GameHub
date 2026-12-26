@@ -75,10 +75,7 @@ function elevator(X,Y){
 }
 function modules(id,X,Y){
  hatchSign(id,X,Y)
- if(id===relay){
-  rect(X+83,Y+43,74,81,'#07172e',gold);txt('LEITOR',X+120,Y+57,15,gold);icon(0,X+120,Y+85);rect(X+97,Y+111,46,4,gold)
-  if(!quiet)rect(X+99,Y+86+12*Math.sin(time*4),42,2,cyan)
- }
+ if(id===relay){leitor40(X,Y);tag33(X+120,Y+16,'card','Leitor',gold)}
  if(id===drone){
   let pos=120+85*Math.sin(time*1.7)
   drone31(X+pos,Y,time,false,power&&time>=frozen&&time>=smoke)

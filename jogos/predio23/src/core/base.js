@@ -81,7 +81,7 @@ function builder(code='A',n=4){
 }
 function bindings(){
  modal('TECLADO','Escolha uma ação e pressione a nova tecla. Controle conectado · direcional, A, B, X, Y e Start.',Object.entries({l:'Esquerda',r:'Direita',q:'M-23',duck:'Agachar',jump:'Pular',bait:'Isca',bag:'Mochila'}).map(([k,v])=>[v+' · '+Object.keys(map).filter(s=>map[s]===k).join('/'),()=>{
- panel.querySelector('p').textContent='Pressione a tecla ou Esc para cancelar'
+ panel.querySelector('.corpo').textContent='Pressione a tecla ou Esc para cancelar'
  window.addEventListener('keydown',e=>{e.stopImmediatePropagation();e.preventDefault();if(e.code!=='Escape'){map[e.code]=k;localStorage.p23keys=JSON.stringify(map)}bindings()},{once:true,capture:true})
  }]).concat([['Padrão',()=>{localStorage.removeItem('p23keys');location.reload()}],['Voltar',()=>options(menu)]]))
 }

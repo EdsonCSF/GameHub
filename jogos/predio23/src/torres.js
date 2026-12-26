@@ -177,7 +177,7 @@ function panel30(){
  if(!noticeOn&&mode==='play'&&p===k.station&&power&&cameras.length)msg='Toque em Desligar para cortar as câmeras'
  if(!noticeOn&&mode==='play'&&p===terminal&&power)msg='Vá ao painel central para cortar a energia'
  if(!noticeOn&&mode==='play'&&op()==='D'&&time>=k.ready)msg='Avançar faz Nico disparar para a frente. Cruze o centro assim.'
- const text=k.tray?(items33().includes(3)?'Pulso paralisa guardas e sensores por 5 s. ':'')+(items33().includes(0)?'Arraste o spray até a câmera.':'Avançar faz Nico disparar para a frente.'):slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
+ const text=k.tray?(items33().includes(3)?'Pulso paralisa guardas e sensores por 5 s. ':'')+(items33().includes(0)?'Arraste o spray até a câmera.':'Toque em um item para usar.'):slide?'M-23   /   '+(slide.t<.15?'Destravando':slide.t<.78?'Deslocando módulo':'Travando módulo'):(guide?'':arrow+' ')+(msg||tower()[0]+'  ·  '+(goal()||hint()))
  rect(0,427,960,28,'#020923ee')
  txt(text,10,441,Math.min(16,1080/text.length),noticeOn?gold:cyan,'left')
  txt(k.tray?'':focus,949,441,15,k.alarm>time?'#ff7c70':gold,'right')
@@ -190,13 +190,13 @@ function panel30(){
 function labels30(id,X,Y){
  const k=kit30
  if(op()==='K'&&id===target()&&k.wire)txt('FIO + PILHA',X+120,Y+42,14,gold)
- if(id===k.supply){tag33(X+51,Y+108,'cell',cameras.length?'Kit':'Pilha',gold)}
- if(id===k.station&&power&&cameras.length){tag33(X+52,Y+44,'cam','Câmeras')}
+ if(id===k.supply)item40('pilha',X+52,Y+88,gold)
+ if(id===k.station&&power&&cameras.length){central40(X,Y);tag33(X+52,Y+58,'cam','Câmeras')}
  if(k.crack?.id===id&&time<k.crack.end)rect(X,Y+119,240,6,'#f88536')
  if(time<k.sweep)rect(X,Y+60,240,4,'#ff3969')
  if(id===k.heavy&&mode==='edit')txt('×2',X+209,Y+49,19,gold)
  if(time<k.blind[id])txt(Math.ceil(k.blind[id]-time)+'s',X+145,Y+42,16,cyan)
- if(op()==='P'&&id===outlet())txt('TANQUE',X+120,Y+46,17,gold)
+ if(op()==='P'&&id===outlet())tag33(X+120,Y+16,'spray','Tanque',gold)
  if(op()==='S'&&id===target())rect(X+90,Y+117,60,6,warm()?cyan:'#ff384b')
  if(id===target()&&op()==='W')rect(X+42,Y+33,156*Math.min(1,job.dwell/3),6,cyan)
  if(k.guide&&(op()?id===target():!runId&&!moves?id===8:id===targetRoom())){

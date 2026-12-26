@@ -83,11 +83,11 @@ function districtArt(id,X,Y){ threatArt(id,X,Y)
  if(job.dark&&id!==p&&mode==='play')rect(X,Y,240,125,'#09042c88')
  if(id===lockId)rect(X+3,Y+2,234,122,'#0000',gold)
  if(id===reverseId)txt('↻',X+215,Y+30,25,cyan)
+ for(let i=0;i<job.index;i++)if(id===job.ids[(i*2+level+sector)%job.ids.length]&&id!==a)aparelho40(job.code[i],X,Y,true)
+ if(k&&id===a)aparelho40(k,X,Y);else if(k&&id===outlet()&&'LVP'.includes(k))aparelho40(k,X,Y,false,true)
  if(k&&(id===a||id===outlet()&&'LV'.includes(k))){
   let color=k==='H'&&!warm()?'#ff5348':k==='G'?(warm()?gold:'#7ebaff'):'#7bffbb'
   tag33(X+120,Y+16,k==='S'?'radar':k==='E'?'bolt':'room',id!==a?k==='L'?'Tomada':'Saída duto':ops[k][0],color)
-  rect(X+88,Y+119,64,5,color)
-  if(id===a&&'HG'.includes(k))for(let i=0;i<12;i++)rect(X+92+i*5,Y+116-(time*37+i*23)%72,4,7,color+'95')
  }
  if((duel===19||level===18)&&id===job.ids[0])for(let i=0;i<10;i++){let h=16+13*Math.sin(i+time*13);rect(X+34+i*4,Y+125-h,5,h,i%2?gold:'#ff4625')}
  if(id===p&&time<smoke)for(let i=0;i<16;i++){g.fillStyle='#cbe8ff48';g.beginPath();g.arc(X+x+35*Math.sin(i*7+time),Y+92-(time*30+i*5)%63,19,0,7);g.fill()}

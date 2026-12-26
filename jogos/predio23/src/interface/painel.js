@@ -53,7 +53,7 @@ function danger33(){
 }
 function items33(){
  const danger=danger33()
- return [power&&cameras.length&&kit30.spray?0:null,kit30.energy<kit30.max?1:null,danger&&job.stock?2:null,danger&&emp?3:null,4].filter(i=>i!==null)
+ return [power&&cameras.length&&kit30.spray?0:null,1,danger&&job.stock?2:null,danger&&emp?3:null].filter(i=>i!==null)
 }
 function slot33(X,Y){
  const ids=items33(),w=765/ids.length
@@ -86,13 +86,15 @@ function controls33(k,label){
   })
   pad33(780,172,'undo','Voltar',()=>k.tray=false)
  }else{
-  pad33(7,90,'l','','l');pad33(105,90,'r','','r')
-  if(level>1||op()==='V'||op()==='C'||crouch)pad33(204,106,crouch?'jump':'duck',crouch?'Levantar':'Agachar','duck',crouch?gold:cyan)
-  if((guards.length||op()==='B')&&bait)pad33(326,100,'bait','Isca','bait',gold,bait)
-  if(!hidden())pad33(436,120,'bag','Mochila',toggle33,gold)
-  const lock=hidden()||atLocker(),dash=label==='Avançar'||label.endsWith(' s')
-  if(!dash||op()==='D')pad33(572,119,dash?'run':label==='Desligar'?'power':'tools',label,special30,gold)
-  pad33(700,108,lock?'hide':'jump',lock?hidden()?'Sair':'Esconder':'Pular',lock?'locker':'jump',cyan)
+  // Ações ficam sempre na tela. A mochila guarda só itens.
+  const lock=hidden()||atLocker(),dash=label==='Avançar'||label.endsWith(' s'),espera=time<k.ready
+  pad33(7,84,'l','','l');pad33(97,84,'r','','r')
+  if(level>1||op()==='V'||op()==='C'||crouch)pad33(187,98,crouch?'jump':'duck',crouch?'Levantar':'Agachar','duck',crouch?gold:cyan)
+  if(!hidden())pad33(291,98,'run',espera?Math.ceil(k.ready-time)+' s':'Avançar',()=>{if(mode==='play'&&!slide&&!hidden()&&arrival<=0)dash33()},espera?'#5f7594':gold)
+  if((guards.length||op()==='B')&&bait)pad33(395,82,'bait','Isca','bait',gold,bait)
+  if(!hidden())pad33(483,98,'bag','Mochila',toggle33,gold)
+  if(!dash)pad33(587,108,label==='Desligar'?'power':'tools',label,special30,'#7dffb0')
+  pad33(701,108,lock?'hide':'jump',lock?hidden()?'Sair':'Esconder':'Pular',lock?'locker':'jump',cyan)
   pad33(817,135,'room','M-23','q',cyan)
  }
 }

@@ -1,4 +1,4 @@
-function modal(title,body,options){if(slide)stopMotor31();mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><p>'+body+'</p></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<150)return;beep();fn()};panel.firstChild.append(b)}
+function modal(title,body,options){if(slide)stopMotor31();mode='modal';keys={};panel.style.display='flex';let opened=performance.now();panel.innerHTML='<article><h2>'+title+'</h2><div class="corpo">'+body+'</div></article>';for(let [label,fn] of options){let b=document.createElement('button');b.textContent=label;b.disabled=!fn;b.onclick=e=>{if(e.detail&&performance.now()-opened<150)return;beep();fn()};panel.firstChild.append(b)}
  const box=panel.firstChild
  requestAnimationFrame(()=>{
   if(!box.isConnected||box.scrollHeight<=box.clientHeight)return
@@ -23,7 +23,7 @@ function options(ret,tab=0){
  const pages=[
   [['Tela cheia',()=>document.fullscreenElement?document.exitFullscreen():full()],['Zoom · '+Math.round(zoom*100)+'%',change(()=>zoom=zoom===1?1.25:zoom===1.25?1.5:1)],['Botões · '+(large?'Grandes':'Padrão'),change(()=>large=!large)],['Luzes · '+(quiet?'Suaves':'Normais'),change(()=>{quiet=!quiet;saveFX()})]],
   [['Música · '+(music?'Ligada':'Desligada'),change(()=>music=!music)],['Efeitos · '+(sound?'Ligados':'Desligados'),change(()=>sound=!sound)],['Vibração · '+(haptic?'Ligada':'Desligada'),change(()=>{haptic=!haptic;saveFX()})]],
-  [['Perfis e backup',()=>slots()],['Teclado',bindings],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Edson CSF · v0.33.0',[['Voltar',()=>options(ret,2)]])]]
+  [['Perfis e backup',()=>slots()],['Teclado',bindings],['Créditos',()=>modal('PRÉDIO 23','Meleka Games · Edson CSF · v0.37.0',[['Voltar',()=>options(ret,2)]])]]
  ]
  const tabs=['Tela','Som e vibração','Outros'].slice(0,ret===menu?3:2)
  modal('CONFIGURAÇÕES','',[...tabs.map((name,i)=>[name,i===tab?null:()=>options(ret,i)]),...pages[tab],['Voltar',ret]])

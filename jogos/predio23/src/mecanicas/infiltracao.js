@@ -10,21 +10,22 @@ function targetRoom(){
 }
 function noise(id,pos,range){
  const i=board.indexOf(id)
- pulse={id,pos,end:time+.5}
+ pulse={id,pos,end:time+.5,range,ouviu:false}
  for(const guard of guards){
   const k=board.indexOf(guard),a=patrol[guard]
   if(Math.abs((i>>2)-(k>>2))+Math.abs(i%4-k%4)>range)continue
+  pulse.ouviu=true
   a.target=i%4===k%4?pos:i%4<k%4?28:212
   a.listen=time+1+range*.65
  }
 }
 function lure(){
  if(!bait||mode!=='play'||slide)return
- bait--;if(op()==="B"&&p===target())completeOp();noise(p,face>0?222:18,2);beep(1220,.24)
+ bait--;if(op()==="B"&&p===target())completeOp();noise(p,face>0?222:18,2);pulse.isca=true;beep(1220,.24)
 }
 function missionTick(){
  if(Math.abs(x-120)<26){
-  if(p===documentRoom&&!found){found=true;beep(700)}
+  if(p===documentRoom&&!found){found=true;beep(850)}
   if(p===workerRoom&&!rescued){rescued=true;emp=Math.max(emp,1);beep(960)}
  }
  if(j>0)landing=-1
@@ -33,17 +34,15 @@ function missionTick(){
 function props(id,X,Y){
  if(id===documentRoom&&!found||id===workerRoom&&!rescued){
   const doc=id===documentRoom
-  tag33(X+120,Y+43,doc?'doc':'cross',doc?'Arquivo':'Resgate')
+  tag33(X+120,Y+16,doc?'doc':'cross',doc?'Arquivo':'Resgate')
   if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+112,Y+125,time*6,-1,1.38)
-  icon(doc?1:2,X+(doc?120:150),Y+78,43)
+  if(doc)item40('arquivo',X+120,Y+80,'#7cc8ff');else item40('kit',X+154,Y+84,'#ff8a94')
  }
  if(id===laser&&power&&time>=frozen){
   rect(X+66,Y+78,108,3,'#ff405b')
   rect(X+61,Y+73,7,13,'#ff405b')
  }
- if(pulse?.id===id&&pulse.end>time){
-  g.strokeStyle=gold;g.beginPath();g.arc(X+pulse.pos,Y+89,8+(pulse.end-time)*52,0,7);g.stroke()
- }
+
  if(log.tools.pip&&mode==='edit'&&id===targetRoom()){
   sprite31('pip',X+28,Y+30,performance.now()*.01,1,1.23);txt('▼',X+28,Y+39,13,gold)
  }

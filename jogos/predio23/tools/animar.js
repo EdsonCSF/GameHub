@@ -125,7 +125,10 @@ function buildAtlas(){
    else{box(ax-2,ankle,7,3,ink);box(ax-1,ankle,5,2,boot);box(ax+1,ankle+(tip<0?-1:0),3,1,n?'f7a456':ice);box(ax-1,ankle+1,5,1,n?'b7653e':'465380');if(tip<0)dot(ax+4,ankle,ink)}
   }
   function arm(near){
-   const a=near?-1:1,sw=moving?a*cos(u-.1):0,base=lean+a*3
+   let a=near?-1:1,sw=moving?a*cos(u-.1):0
+   // Braço próximo não cobre a mochila ao recuar: sem isso ela pisca a cada passo.
+   if(n&&near&&moving&&sw<0)sw*=.12
+   const base=lean+a*3
    let ex=base+round(sw*(run?7:5)),ey=shoulder+5-round(Math.abs(sw)*2)
    let hx=ex+round(sw*3)+1,hy=ey+4
    if(run||low){ex-=2;hx=ex+5;hy=ey+round(2-4*sw)}
@@ -144,7 +147,7 @@ function buildAtlas(){
   }
   leg(false);leg(true);arm(false)
   if(n||id==='otavio'){
-   const bx=lean-12-round(5*bend),by=shoulder-round(4*bend)-(run?1:0)
+   const bx=lean-(n?11:12)-round(5*bend),by=shoulder-round(4*bend)-(run?1:0)
    tile(bx,by,6,9,n?'dd8122':dark);box(bx,by,5,7,sun);box(bx,by,5,1,lemon);box(bx,by+3,5,1,ink);box(bx+1,by+4,2,1,white)
   }
   line(0,hip-2,lean,shoulder+1,ink,10);line(0,hip-2,lean,shoulder+1,coat,8)
