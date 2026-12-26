@@ -14,17 +14,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.24.0",
+    "border": "v0.24.1",
     "enduro": "v3.5",
     "ascensao": "v2.7.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.24.0",
+      "version": "v0.24.1",
       "kind": "update",
       "title": "Border Shooter Rebote",
-      "summary": "Chefes e elites ganham 36 animações próprias nos dois atos, com invocações, efeitos de ataque e dicas de esquiva."
+      "summary": "Voltou a entrada com retrato grande. Os especiais das 18 elites e dos 18 chefes avançam do tanque rival em direção ao jogador."
     },
     {
       "game": "ascensao",
