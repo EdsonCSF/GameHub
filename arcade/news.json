@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.40.0",
+    "predio23": "v0.41.0",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,6 +20,13 @@
   },
   "entries": [
     {
+      "game": "predio23",
+      "version": "v0.41.0",
+      "kind": "update",
+      "title": "Prédio 23",
+      "summary": "As fases agora ocupam a tela inteira. As maiores viraram duas partes: conclua a primeira, entre no elevador e siga para a segunda. Se for pego lá, você volta ao começo da parte 2. Seu progresso continua salvo."
+    },
+    {
       "game": "parque",
       "version": "v0.3.0",
       "kind": "new",
@@ -32,13 +39,6 @@
       "kind": "update",
       "title": "Border Shooter Duel",
       "summary": "Os 12 canhões novos ganharam tiro, clarão, impacto, som e especial próprios. Conheça o Martelo do trovão, a Queda do titã e o Eclipse total. Veja as animações na aba Especiais da Oficina. Seu progresso continua salvo."
-    },
-    {
-      "game": "predio23",
-      "version": "v0.40.0",
-      "kind": "update",
-      "title": "Prédio 23",
-      "summary": "Agora você entra pelo saguão e sobe o prédio. São 48 salas novas, fachadas por tipo de prédio, 22 andares a mais e aviso quando um andar secreto fica para trás. Seu progresso continua salvo."
     },
     {
       "game": "ascensao",
