@@ -21,7 +21,7 @@ enterRoom=function(X,Y){
 const RUA50=4100
 // Para a rua, a cabine desce o prédio inteiro. Para o próximo andar, sobe. Para o 2S secreto, desce.
 const altura52=()=>2+novos53(level)+Number(fighting())
-const viagem52=()=>toStreet()?2+.45*altura52():2
+const viagem52=()=>route==='parte'?1.1:toStreet()?2+.45*altura52():2
 const TREM50=()=>2300+viagem52()*1000
 const naRua52=()=>mode==='trip'&&toStreet()&&performance.now()-tripStart>TREM50()
 trajetoElevador40=(b=>function(ms,s){
@@ -30,7 +30,7 @@ trajetoElevador40=(b=>function(ms,s){
  // 156 + múltiplo de 180: o andar vizinho para sempre na altura do piso da cabine
  const desl=156+(desce?ida:1-ida)*180*voltas,chao=2+(desce?voltas:0),treme=quiet?0:Math.sin(s*70)*1.6*vel+(s>F&&s<F+.25?Math.sin(s*90)*4*(1-(s-F)/.25):0)
  rect(0,0,960,530,'#050917')
- for(let i=-1;i<5;i++){const y=60+i*180-desl%180,k=i+Math.floor(desl/180);for(const [X,o] of [[-10,0],[640,3]]){const l=wings[level-1],fim=o===3&&k===chao&&s>1.5;corte37(fim?rua?predios52[level].L:salaDe37(level,route==='boss'?3:route.startsWith('andar')?'a'+route.slice(5):route==='secret'||!sector?1:2):l[Math.abs(k*2+o)%l.length],X,y,330,162,level);rect(X,y,330,162,s<.8||s>F+.15?'#04081a58':'#04081a80');rect(X-4,y+162,338,18,'#2c2a55');rect(X-4,y+162,338,3,'#7f80b4')}}
+ for(let i=-1;i<5;i++){const y=60+i*180-desl%180,k=i+Math.floor(desl/180);for(const [X,o] of [[-10,0],[640,3]]){const l=wings[level-1],fim=o===3&&k===chao&&s>1.5;corte37(fim?route==='parte'?chegaB55():rua?predios52[level].L:salaDe37(level,route==='boss'?3:route.startsWith('andar')?'a'+route.slice(5):route==='secret'||!sector?1:2):l[Math.abs(k*2+o)%l.length],X,y,330,162,level);rect(X,y,330,162,s<.8||s>F+.15?'#04081a58':'#04081a80');rect(X-4,y+162,338,18,'#2c2a55');rect(X-4,y+162,338,3,'#7f80b4')}}
  for(let y=-((desl*1.6)%530);y<530;y+=530)g.drawImage(kit40.poco,312,y,336,530.500)
  const parado=s<.95||s>F;if(parado)for(const u of [312,cx+W/2])rect(u,piso+4,cx-W/2-312,8,'#5a5c96','#23244a')
  const entra=clamp31(s/.62),passo=clamp31((s-F-.15)/.32),sai=clamp31((s-F-.45)/.8),px=s<1?cx-260*(1-vai50(entra)):cx+300*vai50(sai),andando=s<1?entra<1:sai>0&&sai<1,dentro=!andando&&s>.62&&passo<=0

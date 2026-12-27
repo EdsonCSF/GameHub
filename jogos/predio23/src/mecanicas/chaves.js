@@ -16,18 +16,18 @@ Object.assign(nome46,{chave47:'chave3',escada47:'escada0',bau47:'bau3',dica47:'a
 function prepara47(){
  fase47=null;uso47=alvo47=null;abre47=0;giro47=null
  if(special&&!andar53()||runId<1)return
- const cod=codigo53(),alto=linhas53>3
+ const cod=codigo53(),alto=!partida55&&level>3
  log.sorteio??={};log.chaves??={}
  const livres=board.filter(id=>id>=0&&![lift,8,workerRoom,documentRoom,kit30.station,terminal].includes(id)&&!guards.includes(id))
  let s=log.sorteio[cod]
  const vale=q=>!q||livres.includes(q.sala)
  // Sorteios antigos ainda intactos são refeitos com a regra nova.
- const intacto=s&&s.v!==3&&!s.chave?.pega&&!s.porta?.aberta&&!s.bau?.aberto
+ const intacto=s&&s.v!==4&&!s.chave?.pega&&!s.porta?.aberta&&!s.bau?.aberto
  if(!s||intacto||!vale(s.chave)||!vale(s.porta)||!vale(s.bau)){
   // Tudo independente: presença, sala, cor e direção. Nenhum item olha para o outro.
   const f=livres.slice();for(let i=f.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[f[i],f[k]]=[f[k],f[i]]}
   const cor=()=>Math.floor(Math.random()*4)
-  s={v:3}
+  s={v:4}
   if(f.length&&Math.random()<(alto?.7:.55))s.chave={sala:f.pop(),cor:cor()}
   if(f.length&&Math.random()<(alto?.85:.6))s.porta={sala:f.pop(),cor:cor(),dir:Math.random()<.5?1:-1}
   if(f.length&&Math.random()<(alto?.4:.3))s.bau={sala:f.pop(),cor:cor()}
@@ -96,7 +96,7 @@ step=function(dt){
  }
 }
 const fimBase47=finish
-finish=function(){if((!special||andar53())&&log.sorteio)delete log.sorteio[codigo53()];fimBase47()}
+finish=function(){if((!special||andar53())&&log.sorteio){delete log.sorteio[codigoBase53()];delete log.sorteio[codigoBase53()+'b']};fimBase47()}
 // ---------- Desenho ----------
 function chave47(c,X,Y,s){
  if(cel40('chaves',c,4,1,X-s/2,Y-s/2,s,s))return

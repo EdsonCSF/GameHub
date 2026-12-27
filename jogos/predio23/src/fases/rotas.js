@@ -7,7 +7,7 @@ const hasAnnex=n=>!!annexId(n)&&(log.hidden[n]||log.extra['S'+annexId(n)]!=null)
 const secretsWon=()=>annexes.filter(n=>log.extra['S'+annexId(n)]!=null).length
 const fighting=()=>special?.type==='boss'||special?.type==='lab'
 const annex=()=>special?.type==='secret'
-const toStreet=()=>fighting()||sector===2&&!encounters[level]
+const toStreet=()=>!meia55()&&(fighting()||sector===2&&!encounters[level])
 // O prédio começa no saguão e sobe. O chefe, quando existe, fica no último andar.
 const floorAt=(n,k)=>k?(k<2?k:k+novos53(n))+'º':'Térreo'
 const floorCode=()=>fighting()?floorAt(level,3):annex()?'2S':andar53()?1+special.x+'º':floorAt(level,sector)
@@ -34,6 +34,7 @@ function hatchSign(id,X,Y){
 }
 function leaveFloor(){
  if(mode!=="trip")return
+ if(route==='parte')return parteDois55()
  if(route==='secret')return startHidden(level)
  if(route==='boss')return startBoss(level)
  if(route.startsWith('andar'))return iniciaAndar53(level,+route.slice(5))

@@ -8,12 +8,12 @@ lesson30=function(){
  const conta={};for(const s of job.code)conta[s]=(conta[s]||0)+1
  const passos=Object.entries(conta).map(([s,n])=>passo41('op'+s,ops[s][0]+(n>1?' ×'+n:''),ops[s][1]))
  if(!passos.length)passos.push(passo41('room','M-23','Suba a sala do Nico até a vaga.'))
- if(sector===1)passos.push(passo41('arquivo','Arquivo','Pegue e decifre a prova.','#7cc8ff'))
- if(sector===2)passos.push(passo41('kit','Resgate','Encontre o técnico.','#ff8a94'))
+ if(sector===1&&!meia55())passos.push(passo41('arquivo','Arquivo','Pegue e decifre a prova.','#7cc8ff'))
+ if(sector===2&&!meia55())passos.push(passo41('kit','Resgate','Encontre o técnico.','#ff8a94'))
  if(chips.length)passos.push(passo41('cartao'+sector,'Cartão'+(chips.length>1?' ×'+chips.length:''),relay>=0?'Pegue e passe no leitor.':'Pegue antes de sair.',gold))
  if(terminal>=0&&!toStreet())passos.push(passo41('energia','Energia','Desligue o painel e recarregue no gerador.',gold))
  if(fase47?.porta)passos.push(passo41('escada'+fase47.porta.cor,'Escada '+cores47[fase47.porta.cor][0],(fase47.porta.dir>0?'Sobe':'Desce')+' uma sala. Abre com a chave da cor.',cores47[fase47.porta.cor][1]))
- passos.push(passo41('elevador','Saída',toStreet()?'Elevador até a rua.':'Elevador com luz verde.','#5dffa4'))
+ passos.push(passo41('elevador','Saída',meia55()?'Leva à parte 2: '+['o leitor de cartão','o arquivo','o resgate'][sector]+'.':toStreet()?'Elevador até a rua.':'Elevador com luz verde.','#5dffa4'))
  const quem=level===13?'Helena':level===22?'Dante':level%2?'Lia':'PIP'
  modal('','<div class="inicio41" style="--p:'+palettes[level-1]+'"><div class="capa41"><div class="vista" style="background:'+artStyle(level-1)+'"></div><div class="nome41"><em>'+floorCode()+' · '+nome53()+'</em><strong>'+site(level)+'</strong><span>'+tower()[0]+'</span></div></div><div class="dados41">'+(andar53()?fala41('PIP',special.x>1?'Andar alto. Use escadas, dutos e o gancho para subir mais rápido.':'Tem mais um andar antes do resgate. O elevador está lá em cima.'):sector===0?fala41(quem,tower()[4]):sector===1?fala41('Lia','Aqui o M-23 só move salas vizinhas à vaga.'):fala41('Otávio','Tem gente presa neste andar. Tire todos daí.'))+'<div class="passos41">'+(passos.length>6?[...passos.slice(0,5),passos.at(-1)]:passos).join('')+'</div><div class="metas41"><span>★ Concluir</span><span>★ Sem alerta</span><span>★ Até '+meta53()+' movimentos</span></div></div></div>',[['▶ Jogar',resume],['Central',central]])
  panel.firstChild.classList.add('cheia41');preview32(level-1)

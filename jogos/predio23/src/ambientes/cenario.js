@@ -1,7 +1,7 @@
 // Aparelhos, itens, elevador e trajetos.
 // Cada peça procura primeiro a arte do kit (assets/kit.json). Sem arquivo, usa o desenho em código.
 const kit40={}
-fetch('assets/kit.json?v=0.40.0').then(r=>r.ok?r.json():{}).then(lista=>{for(const [nome,url] of Object.entries(lista)){const im=new Image();im.onload=()=>kit40[nome]=im;im.src=url}}).catch(()=>{})
+fetch('assets/kit.json?v=0.41.0').then(r=>r.ok?r.json():{}).then(lista=>{for(const [nome,url] of Object.entries(lista)){const im=new Image();im.onload=()=>kit40[nome]=im;im.src=url}}).catch(()=>{})
 function cel40(nome,i,cols,lins,x,y,w,h,vira=1){
  const im=kit40[nome];if(!im)return false
  const a=im.naturalWidth/cols,b=im.naturalHeight/lins

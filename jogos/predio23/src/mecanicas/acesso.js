@@ -39,8 +39,9 @@ function accessTick(dt){
   if(opening>=1)finish()
  }else opening=0
 }
-function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||(sector===1?decoded:rescued))&&(terminal<0||!power&&(toStreet()||kit30.backup))}
+function canLeave(){return !op()&&!marks.length&&!chips.length&&used===required&&(!sector||meia55()||(sector===1?decoded:rescued))&&(terminal<0||!power&&(toStreet()||kit30.backup))}
 function hint(){
+ if(meia55())return chips.length?'Pegue os cartões':terminal>=0&&power?'Desligue o painel':terminal>=0&&!kit30.backup?'Reserva no gerador':'Suba para a parte 2'
  if(sector===1&&!found)return 'Pegue o arquivo'
  if(sector===1&&!decoded)return 'Toque em Decifrar'
  if(sector===2&&!rescued)return 'Socorra o técnico'
@@ -84,7 +85,7 @@ function modules(id,X,Y){
 function decode33(){
  if(!found||decoded||slide)return
  kit30.tray=false;decoded=true;frozen=Math.max(frozen,time+8);exposure=0;undo=null;resume()
- say(hatch>=0?'Volte à sala inicial para descobrir o andar secreto':'Arquivo aberto • sensores parados por 8 s')
+ say(hatch>=0?'Volte à sala por onde você entrou para achar o andar secreto':'Arquivo aberto • sensores parados por 8 s')
 }
 function bag(){
  const ret=mode==='edit'?'edit':'play'
@@ -93,7 +94,7 @@ function bag(){
  if(required)rows.push(['card','Cartões',remaining()+' na mão · '+used+'/'+required+' usados'])
  if(documentRoom>=0)rows.push(['doc','Arquivo',decoded?'Decifrado':found?'Pronto para decifrar':'Procure a sala Arquivo'])
  if(workerRoom>=0)rows.push(['cross','Resgate',rescued?'A salvo':'Encontre a pessoa na sala Resgate'])
- if(hatch>=0&&decoded)rows.push(['room','Secreto',discovered?'Encontrado':'Volte à sala inicial'])
+ if(hatch>=0&&decoded)rows.push(['room','Secreto',discovered?'Encontrado':'Volte à sala da entrada'])
  modal(here(),rows.length?list33(rows):goal()||hint(),[
  ['Retomar',()=>show(ret)],...(found&&!decoded?[['Decifrar',decode33]]:[])])
 }
@@ -105,7 +106,7 @@ function transit(dest=''){
  route=dest||(sector===2&&!fighting()&&encounters[level]?'boss':proximoAndar53())
  show('trip');tripStart=performance.now()
 }
-function destination(){return route==='secret'?'2S':route.startsWith('andar')?1+ +route.slice(5)+'º':annex()||andar53()?floorAt(level,2):route==='boss'?floorAt(level,3):floorAt(level,sector+1)}
+function destination(){return route==='parte'?floorCode()+' 2/2':route==='secret'?'2S':route.startsWith('andar')?1+ +route.slice(5)+'º':annex()||andar53()?floorAt(level,2):route==='boss'?floorAt(level,3):floorAt(level,sector+1)}
 function journey(t){
  const street=toStreet(),elapsed=t-tripStart,u=Math.max(0,Math.min(1,elapsed/2400)),f=u*u*(3-2*u)
  rect(0,0,960,530,'#040f24')

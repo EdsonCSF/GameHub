@@ -21,6 +21,7 @@ function setupDistrict(){
  lockId=reverseId=-1;memory=null;smoke=helper=zoneTime=0;autoAt=12;trail=[]
  let code=annex()?hiddenPlans[special.n-1]:duel?({7:'C',11:'',15:'F',19:'H',22:'',23:'L'}[duel]):tower()[1].split('/')[sector]
  if(special?.code)code=special.code
+ if(partida55)code=codigos55(code)[parte55-1]
  const ids=board.filter(i=>i>=0&&i!==lift&&i!==8&&!guards.includes(i)&&i!==terminal)
  job={dogDir:1,dogStep:0,dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:linhas53-2+rank('hook'),battery:1+rank('pip2')}
  if(annex())marks=[]
@@ -157,7 +158,7 @@ function validateLayout(){
  const ids=board.filter(v=>v>=0)
  if(!ids.includes(lift)||!ids.includes(8)||!board.includes(-1)||!job.ids.length)return false
  if(job.code.includes('E')&&terminal<0||job.code.includes('L')&&job.ids.length<2)return false
- if(sector===2&&!rescued&&!ids.includes(workerRoom)||sector===1&&!found&&!ids.includes(documentRoom))return false
+ if(!meia55()&&(sector===2&&!rescued&&!ids.includes(workerRoom)||sector===1&&!found&&!ids.includes(documentRoom)))return false
  const reachable=new Set([8])
  // Horizontal corridors and bidirectional vertical grappling routes.
  for(let i=0;i<board.length;i++)for(const id of ids){

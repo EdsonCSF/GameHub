@@ -6,7 +6,7 @@ const startBase48=start
 start=function(...a){
  const r=startBase48(...a),chave=runId+'|'+(special?JSON.stringify(special):'')
  // Repetir a mesma fase mostra só a porta, sem a apresentação inteira.
- curta48=chave===ultima48;ultima48=chave
+ curta48=chave===ultima48||parte55===2;ultima48=chave
  total48=curta48?PORTA48:PORTA48+ABRE48+NOME48;arrival=total48
  return r
 }

@@ -91,16 +91,17 @@ function launchTower(){
   for(let i=0;i<job.ids.length&&needsMove();i++)job.ids.push(job.ids.shift())
  }
  const stock=annexId(level)&&log.extra['S'+annexId(level)]!=null
- const max=meta53()+3
+ const max=metaParte55()+3
  kit30={stride:0,bend:0,max,energy:max,cells:1,spray:1+Number(stock),alarm:0,grace:0,blind:{},dash:0,ready:0,echo:null,load:false,backup:false,wire:true,done:false,nextScan:8,signal:10,relayAt:18,guide:!log.wins[runId]&&!special,art:{},undos:3}
  const k=kit30
  const ids=board.filter(id=>id>=0)
  const d52=predios52[level],pool=wings[level-1].slice(0,4).concat(wings[level-1].slice(4).sort((a,b)=>Math.cos(a*23+runId)-Math.cos(b*23+runId)))
  // fases altas têm até 19 salas: completa com prédios do mesmo tipo e depois com o resto
  for(const l of [...predios52.slice(1).filter(d=>d.tipo===d52.tipo).map(d=>d.s),[...Array(23).keys(),23]])for(const a of l)if(!pool.includes(a)&&a!==22)pool.push(a)
+ if(parte55===2)for(const a of carga55.arte){const i=pool.indexOf(a);if(i>=0)pool.splice(i,1)}
  const give=(id,num)=>{if(id>=0&&k.art[id]==null){k.art[id]=num;let t=pool.indexOf(num);if(t>=0)pool.splice(t,1)}}
- const livre=(...l)=>l.find(a=>!Object.values(k.art).includes(a))??pool[0]
- give(8,sector||special?chegada52(level):d52.L);give(lift,47)
+ const livre=(...l)=>l.find(a=>!Object.values(k.art).includes(a)&&!(parte55===2&&carga55.arte.includes(a)))??pool[0]
+ give(8,parte55===2?chegaB55():sector||special?chegada52(level):d52.L);give(lift,47)
  if(terminal>=0)give(terminal,livre(d52.T,3,4));if(documentRoom>=0)give(documentRoom,livre(d52.D,1,5));if(workerRoom>=0)give(workerRoom,livre(d52.W,...pool))
  if(cameras.length)give(cameras[0],livre(2,...pool))
  for(const id of ids)if(k.art[id]==null)give(id,pool[0])

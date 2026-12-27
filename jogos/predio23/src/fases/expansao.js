@@ -10,7 +10,8 @@ let special=null, duel=0, marks=[], phase=0, deadline=0, held=0, interference=0,
 log.extra??={}
 log.difficulty??=1
 const dayKey=()=>new Date(Date.now()-10800000).toISOString().slice(0,10)
-const again=()=>start(level,sector,special)
+// Na parte 2, repetir volta ao elevador: a parte 1 já vencida fica guardada.
+const again=()=>parte55===2?parteDois55():start(level,sector,special)
 function story(title,art,who,line,fn){
  if(duel)return cut(title,who,line,4+Object.keys(encounters).indexOf(String(duel)),fn)
  if(level===13&&sector===0)return cut(title,who,line,2,fn)
@@ -114,7 +115,7 @@ function extras(){
 }
 function captured(message){
  if(admin32.active())return modal('ADM • ALERTA',message,[['Repetir',again],['Mapas',()=>admin32.mapList()],['Sair do ADM',menu]])
- modal('ALERTA',badge31('nico_caught')+message,special?.type==='infinite'?[['Nova sequência',()=>endless()],['Extras',extras]]:[['Tentar de novo',again],['Menu',menu]])
+ modal('ALERTA',badge31('nico_caught')+message,special?.type==='infinite'?[['Nova sequência',()=>endless()],['Extras',extras]]:[['Tentar de novo',again],...(parte55===2?[['Fase do início',inicio55]]:[]),['Menu',menu]])
 }
 let emp=true,frozen=0
 function pulseEMP(){
