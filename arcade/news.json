@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.2.0"
+    "parque": "v0.3.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.2.0",
+      "version": "v0.3.0",
       "kind": "new",
       "title": "O Parque dos Esquecidos",
-      "summary": "Jogo novo em 3D. Escolha entre 10 heróis, chegue de trem, conserte os geradores e escape dos 8 vilões em cinco estações. Jogue com o celular deitado."
+      "summary": "Nova tela inicial com os 10 heróis e os 8 vilões, tela cheia deitada e ajustes de música, efeitos e câmera. Escolha seu herói, conserte os geradores e volte ao trem."
     },
     {
       "game": "border",
