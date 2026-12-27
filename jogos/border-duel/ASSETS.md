@@ -26,3 +26,10 @@ Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mes
 | trilha.webp | 4x4, 1280x1280 | Trilhos ciano, dourado e apagado, Cruz, Anéis e Hexágonos em 4 estados, Curvas |
 | portao.webp | 900x1600, sem transparência | Portão do hangar, dividido ao meio |
 | chefes-furia1/2.webp e elites-furia1/2.webp | 3x3, 1320x1320 | Criaturas dos especiais, sem poder pintado: o jogo desenha fogo, feixes, armas e ondas |
+| cascos3.webp (aguardando arte) | 4x3, 840x630, encaixes iguais aos de cascos.webp | Tatu, Javali, Gavião, Rinoceronte, Escorpião, Pantera, Cruzado, Dragonete, Behemoth, Relâmpago, Cidadela, Supremo |
+| canhoes3.webp (aguardando arte) | 4x3, 840x630, encaixes iguais aos de canhoes.webp | Rebite, Tesoura, Cobra, Falcão, Coral, Cometa, Trovão, Víbora, Titânio, Boreal, Eclipse, Infinito |
+| equipe3.webp (aguardando arte) | 4x4, 780x780 | Cadu, Mel, Akira, Bruna, Igor, Valentina, Nilo, Estela (8 primeiras; resto vazio) |
+| modulos3.webp (aguardando arte) | 4x4, 700x700 | Motor (1 a 8) e Blindagem (9 a 16) |
+| modulos4.webp (aguardando arte) | 4x4, 700x700 | Núcleo (1 a 8) e Radar (9 a 16) |
+
+Para ligar uma arte nova: pôr o arquivo nesta pasta e trocar `false` por `true` em `sheets`, no começo de lote.js. Até lá o jogo usa arte provisória, e os pilotos novos ficam fora da loja.
