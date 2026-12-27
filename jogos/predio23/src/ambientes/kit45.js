@@ -73,11 +73,11 @@ elevator=function(X,Y){
  const rua=toStreet(),falta=falta40(),ok=!falta,cor=ok?'#5dffa4':'#ff5b5b',t=quiet?1:performance.now()/1000
  const abre=opening<=0?0:opening<.38?smooth31(opening/.38):opening>.72?1-smooth31((opening-.72)/.28):1
  if(ok){g.save();g.translate(X+120,Y+125);g.globalCompositeOperation='screen';const q=g.createLinearGradient(0,-90,0,6);q.addColorStop(0,'#5dffa400');q.addColorStop(1,'#5dffa477');g.fillStyle=q;g.beginPath();g.moveTo(-46,-90);g.lineTo(46,-90);g.lineTo(86,4);g.lineTo(-86,4);g.fill();g.restore()}
- vao45(X+120,Y+125,1,abre,rua,()=>{if(opening>.3){const m=smooth31((opening-.3)/.24);if(!porta51(1,opening<.54?(opening-.3)/.24*4:null,0,-1-4*m,1.5-.12*m))sprite31(opening<.55?'nico_walk':'nico_idle',0,-3,opening<.55?(opening-.3)*28:t*5,face,1.42)}})
+ vao45(X+120,Y+125,1,abre,false,()=>{if(opening>.3){const m=smooth31((opening-.3)/.24);if(!porta51(1,opening<.54?(opening-.3)/.24*4:null,0,-1-4*m,1.5-.12*m))sprite31(opening<.55?'nico_walk':'nico_idle',0,-3,opening<.55?(opening-.3)*28:t*5,face,1.42)}})
  g.save();g.translate(X+120,Y+125)
- rect(-31,-112,62,15,'#02060f',cor);txt(rua?'SAÍDA':floorCode(),rua?0:-8,-104,11.500,'#ffcf6a');if(!rua)linha40([[13,-107],[18,-102],[23,-107]],ok?'#5dffa4':'#4c5f7c',2.500)
+ rect(-31,-112,62,15,'#02060f',cor);txt(rua?'RUA':floorCode(),-8,-104,rua||floorCode().length<4?11.500:9,'#ffcf6a');{const v=rua?1:-1;linha40([[13,-104.500-2.500*v],[18,-104.500+2.500*v],[23,-104.500-2.500*v]],ok?'#5dffa4':'#4c5f7c',2.500)}
  const pul=ok?1:.55+.45*Math.sin(t*5);luz40(0,-119,30*pul,cor,1);rect(-9,-121,18,4,cor)
- rect(66,-83,36,62,aco40.e);rect(68,-81,32,58,'#262a4a');rect(68,-81,32,2,'#7f80b4');disco40(84,-63,12,aco40.e);disco40(84,-63,10,ok?'#18a863':'#a52a3c',cor);glyph(ok?rua?'r':'lift':'hide',84,-63,13,'white');luz40(84,-63,22,cor,ok?.85:.45)
+ rect(66,-83,36,62,aco40.e);rect(68,-81,32,58,'#262a4a');rect(68,-81,32,2,'#7f80b4');disco40(84,-63,12,aco40.e);disco40(84,-63,10,ok?'#18a863':'#a52a3c',cor);glyph(ok?'lift':'hide',84,-63,13,'white');luz40(84,-63,22,cor,ok?.85:.45)
  if(required){glyph('card',78,-38,12,gold);txt(used+'/'+required,84,-28,10,gold)}else led40(82,-37,cor)
  g.restore()
  if(p===lift&&mode==='play'&&opening<=0&&Math.abs(x-120)<74){
@@ -126,7 +126,7 @@ trajetoElevador40=function(ms,s){
 }
 let viagemSom45=null
 const showBase45=show
-show=function(m){if(viagemSom45){viagemSom45.ganho.gain.setTargetAtTime(0,audio.currentTime,.05);viagemSom45.stop(audio.currentTime+.3);viagemSom45=null}showBase45(m);if(m==='trip'&&!toStreet())setTimeout(()=>{if(mode==='trip')viagemSom45=som45('elevador-viagem',.6)},650)}
+show=function(m){if(viagemSom45){viagemSom45.ganho.gain.setTargetAtTime(0,audio.currentTime,.05);viagemSom45.stop(audio.currentTime+.3);viagemSom45=null}showBase45(m);if(m==='trip')setTimeout(()=>{if(mode==='trip')viagemSom45=som45('elevador-viagem',.6)},650)}
 // ---------- Rua e mapa ----------
 letreiro40=function(a,b,c){const w=Math.max(300,b.length*13+50);plate33(18,460,w,56,'#050c20ee',c);txt(a,18+w/2,476,12,'#a9c6ea');txt(b,18+w/2,498,18,'white')}
 const carroBase45=carro40
@@ -143,23 +143,23 @@ poste40=(b=>function(X,Y,h=112){
 const fachadaBase45=fachada40
 fachada40=function(n,X,base,w,h,t,mapa){
  if(!tem45('portarias')||!tem45('telhados'))return fachadaBase45(n,X,base,w,h,t,mapa)
- const ab=!mapa||unlocked(n),fs=andares37(n),cor=palettes[n-1],ter=Math.round((w+16)*.442),H=fs.length*h+ter,Y=base-H,fim=fs.every(f=>f.v),k=mapa?72:96
+ const ab=!mapa||unlocked(n),fs=andares37(n).reverse();h=Math.min(h,(mapa?222:206)/fs.length);const cor=palettes[n-1],m52=muro52[predios52[n].tipo],ter=Math.round((w+16)*.442),H=fs.length*h+ter,Y=base-H,fim=fs.every(f=>f.v),k=mapa?72:96
  g.save();if(!ab)g.globalAlpha=.4;cel40('telhados',n-1,8,3,X+w/2-k/2,Y-33-k*.97,k,k);g.globalAlpha=1
  if(ab&&!quiet)luz40(X+w/2,Y-33-k*.45,k*.62,cor,.13+.07*Math.sin(t*2+n))
- if(fim&&mapa){g.shadowBlur=22;g.shadowColor=cor}rect(X-7,Y-4,w+14,H-ter+8,ab?'#262750':'#14142c');g.shadowBlur=0
- for(let y=Y+4;y<base-ter;y+=9){rect(X-7,y,6,2,ab?'#3c3e74':'#1d1d3c');rect(X+w+1,y+4,6,2,ab?'#3c3e74':'#1d1d3c')}
- rect(X-12,Y-11,w+24,9,ab?'#5a5c96':'#24244a');rect(X-12,Y-11,w+24,2,ab?cor:'#34335c')
+ if(fim&&mapa){g.shadowBlur=22;g.shadowColor=cor}rect(X-7,Y-4,w+14,H-ter+8,ab?m52[0]:'#14142c');g.shadowBlur=0
+ for(let y=Y+4;y<base-ter;y+=9){rect(X-7,y,6,2,ab?m52[1]:'#1d1d3c');rect(X+w+1,y+4,6,2,ab?m52[1]:'#1d1d3c')}
+ rect(X-12,Y-11,w+24,9,ab?m52[2]:'#24244a');rect(X-12,Y-11,w+24,2,ab?cor:'#34335c')
  fs.forEach((f,q)=>{
   const y=Y+q*h,on=f.ab||f.v||!mapa
-  if(on)corte37(salaDe37(n,f.k),X,y+2,w,h-8);else{rect(X,y+2,w,h-8,'#0b0b20');for(let u=0;u<3;u++){const W=(w-24)/3;rect(X+6+u*(W+6),y+8,W,h-21,'#16163a');rect(X+6+u*(W+6),y+8,W,2,'#26265a');rect(X+6+u*(W+6)+W/2-1,y+8,2,h-21,'#0b0b20')}}
-  rect(X-4,y+h-7,w+8,6,ab?'#4b4d85':'#1f1f42');rect(X-4,y+h-7,w+8,1.500,ab?'#8183bd':'#2c2c58')
+  if(on)corte37(salaDe37(n,f.k),X,y+2,w,h-8,n);else{rect(X,y+2,w,h-8,'#0b0b20');for(let u=0;u<3;u++){const W=(w-24)/3;rect(X+6+u*(W+6),y+8,W,h-21,'#16163a');rect(X+6+u*(W+6),y+8,W,2,'#26265a');rect(X+6+u*(W+6)+W/2-1,y+8,2,h-21,'#0b0b20')}}
+  rect(X-4,y+h-7,w+8,6,ab?m52[2]:'#1f1f42');rect(X-4,y+h-7,w+8,1.500,ab?m52[3]:'#2c2c58')
   if(!mapa)return
   if(f.ab&&!f.v){rect(X,y+2,w,h-8,'#050a1c80');g.globalAlpha=.55+.45*Math.sin(t*5);rect(X+1.500,y+3.500,w-3,h-11,'#0000',f.boss?'#ff5b6f':cyan);g.globalAlpha=1;txt(f.boss?'CHEFE':'JOGAR',X+w/2,y+h/2-2,14,'white')}
   if(f.v){rect(X,y+h-20,w,13,'#040a1cb8');txt(f.boss?'CHEFE ✓':'★'.repeat(f.v.stars)+'☆'.repeat(3-f.v.stars),X+w/2,y+h-13,12,gold)}
  })
- cel40('portarias',Math.min(2,Math.floor((n-1)/8)),3,1,X-8,base-ter,w+16,ter);if(!ab)rect(X-8,base-ter,w+16,ter,'#0a0a1ec8')
+ cel40('portarias',m52[4],9,1,X-8,base-ter,w+16,ter);if(!ab)rect(X-8,base-ter,w+16,ter,'#0a0a1ec8')
  const s='P'+String(n).padStart(2,'0')+' '+sites[n-1];rect(X-2,Y-33,w+4,20,ab?'#060b1f':'#0c0c22',ab?cor:'#34335c');txt((ab?'':'🔒')+s,X+w/2,Y-22.500,Math.min(13,(w-6)/((s.length+(ab?0:2))*.6)),ab?'white':'#8482b4')
- g.restore();return {Y:Y-33-(mapa?30:0),H:H+33+(mapa?30:0)}
+ selo53(n,X,Y,w,t,mapa&&ab);g.restore();return {Y:Y-33-(mapa?30:0),H:H+33+(mapa?30:0)}
 }
 // ---------- Armário, perigos e saída secreta ----------
 const armarioBase45=lockerArt
@@ -172,7 +172,7 @@ lockerArt=function(id,X,Y){
 hatchSign=function(id,X,Y){
  if(hatch!==id||!decoded)return
  g.save();g.translate(X+120,Y+125);if(!cel40('aparelhos-par',1,6,1,-48,-80,96,80))aparelhos40.V(time,'#e297ff',0);luz40(0,-34,60,'#c865ff',.4+.15*Math.sin(time*4));g.restore()
- tag33(X+120,Y+16,'room',discovered?'2S aberto':'2S secreto','#e297ff')
+ tag33(X+120,Y+16,'room',discovered?'2S descoberto':'Passagem?','#e297ff')
 }
 // Sobreposições animadas nos aparelhos do kit.
 const vivo45={

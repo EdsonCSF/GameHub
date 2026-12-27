@@ -13,10 +13,10 @@ start=function(...a){
 // Aproximação da câmera durante a entrada. null = câmera normal.
 function zoom48(){
  if(!(arrival>0)||mode!=='play')return null
- if(quiet)return 1
+ if(quiet)return todo53()
  const t=passou48(),perto=2.15
- if(curta48)return perto+(zoom-perto)*smooth31((t-1)/.7)
- return perto+(1-perto)*smooth31((t-PORTA48+.15)/ABRE48)
+ if(curta48)return perto+(zoom53()-perto)*smooth31((t-1)/.7)
+ return perto+(todo53()-perto)*smooth31((t-PORTA48+.15)/ABRE48)
 }
 faixa40=function(){
  if(!(arrival>0)||mode!=='play'||curta48)return
@@ -26,7 +26,7 @@ faixa40=function(){
  const q=g.createLinearGradient(0,0,960,0);q.addColorStop(0,'#040a1c00');q.addColorStop(.22,'#040a1cf5');q.addColorStop(.78,'#040a1cf5');q.addColorStop(1,'#040a1c00');g.fillStyle=q;g.fillRect(0,y,960,104)
  rect(480-l,y,l*2,3,cor);rect(480-l,y+101,l*2,3,cor)
  txt(site(level),480-50*(1-e),y+38,34,'white')
- txt(fighting()?encounters[level]?.[0]||'Chefe':floorCode()+' · '+(annex()?'Secreto':floorName(sector)+' · '+tower()[0]),480+50*(1-e),y+74,18,cor)
+ txt(fighting()?encounters[level]?.[0]||'Chefe':floorCode()+' · '+(annex()?'Secreto':nome53()+' · '+tower()[0]),480+50*(1-e),y+74,18,cor)
  g.restore()
 }
 const passoBase48=step

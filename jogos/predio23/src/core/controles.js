@@ -12,16 +12,13 @@ c.onpointerup=e=>{
   if(slot33(X,Y)===i)return i===4?dash33():item30(i)
   if(i===4)return
   if(Y<46||Y>=427)return
-  const idx=board.indexOf(p),z=zoom,pan=(n,w)=>Math.min(0,Math.max(w*(1-z),w/2-n*z))
-  const col=Math.floor((X-pan(idx%4*240+x,960))/z/240)
-  const row=2-Math.floor(((Y-46)*408/381-pan((2-(idx>>2))*136+80,408))/z/136)
-  const dest=board[row*4+col]
+  const [wx,wy]=mundo53(X,Y),dest=board[Math.floor((wy-48)/136)*4+Math.floor(wx/240)]
   if(!i||dest===p)item30(i,dest);else say('Arraste até Nico')
   return
  }
 if(drag?.id==e.pointerId&&mode=='edit'){c.onpointermove(e);let i=drag.i,from=swap===-1?progress30(drag)*.82:0,accept=Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<10||progress30(drag)>=.5;drag=null;if(!accept)return;if(swap!==-1)specialMove(i);else shift(i,from)}}
 c.onpointercancel=()=>{drag=null;itemDrag=null}
-c.onpointermove=e=>{if(itemDrag?.id===e.pointerId)Object.assign(itemDrag,point30(e));if(drag?.id==e.pointerId&&swap===-1){const q=point30(e);drag.x=q.X;drag.y=q.Y;drag.y=46+(drag.y-46)*408/381}}
+c.onpointermove=e=>{if(itemDrag?.id===e.pointerId)Object.assign(itemDrag,point30(e));if(drag?.id==e.pointerId&&swap===-1){const q=point30(e);[drag.x,drag.y]=mundo53(q.X,q.Y)}}
 
 function hold(e,k){pointers[e.pointerId]=k;action(k)}
 c.onpointerdown=e=>{e.preventDefault();let {X,Y}=point30(e)
@@ -29,7 +26,7 @@ if(mode==='play'&&kit30.tray&&slot33(X,Y)>=0){
  itemDrag={id:e.pointerId,i:slot33(X,Y),X,Y};c.setPointerCapture(e.pointerId);return
 }
 for(let [a,b,w,h,f] of zones)if(X>=a&&X<=a+w&&Y>=b&&Y<=b+h){if(typeof f=='function'){beep();f()}else hold(e,f);return}
-Y=46+(Y-46)*408/381;if(mode=='edit'&&Y>=48&&Y<456){drag={id:e.pointerId,i:Math.floor(X/240)+4*(2-Math.floor((Y-48)/136)),x:X,y:Y,x0:X,y0:Y};c.setPointerCapture(e.pointerId)}}
+[X,Y]=mundo53(X,Y);if(mode=='edit'&&X>=0&&X<960&&Y>=48&&Y<48+136*linhas53){drag={id:e.pointerId,i:Math.floor(X/240)+4*Math.floor((Y-48)/136),x:X,y:Y,x0:X,y0:Y};c.setPointerCapture(e.pointerId)}}
 window.onpointerup=window.onpointercancel=e=>{delete keys[pointers[e.pointerId]];delete pointers[e.pointerId]}
 for(let [k,l] of Object.entries({l:'◀',r:'▶',jump:'Pular',q:'M-23',z:'↶'})){let b=document.createElement('button');b.innerText=l;b.onpointerdown=e=>hold(e,k);pad.append(b)}
 let map={KeyE:'locker',KeyI:'bag',KeyF:'bait',KeyS:'duck',ArrowDown:'duck',ArrowLeft:'l',ArrowRight:'r',KeyA:'l',KeyD:'r',Space:'jump',KeyQ:'q',KeyZ:'z',Escape:'pause'}

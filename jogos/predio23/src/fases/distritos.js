@@ -8,7 +8,7 @@ const ops={
  E:['FUSÍVEL','Corte a energia no painel e alcance o fusível'],
  T:['FEIXE','Pule sobre o emissor no centro'],
  L:['CABO','Junte CABO e TOMADA lado a lado na mesma linha'],
- M:['CARGA','Leve a sala CARGA para a linha de baixo'],
+ M:['CARGA','Leve a sala CARGA para a linha de cima'],
  R:['GIRO','Vá ao centro da sala GIRO e toque em Girar'],
  F:['TRAVA','Vá ao centro da sala TRAVA e toque em Fixar'],
  H:['VAPOR','Cruze o centro na luz verde ou use o Pulso'],
@@ -20,9 +20,9 @@ const trained=i=>Object.keys(log.people).some(n=>(+n-1)%5===i)
 function setupDistrict(){
  lockId=reverseId=-1;memory=null;smoke=helper=zoneTime=0;autoAt=12;trail=[]
  let code=annex()?hiddenPlans[special.n-1]:duel?({7:'C',11:'',15:'F',19:'H',22:'',23:'L'}[duel]):tower()[1].split('/')[sector]
- if(special?.type==='custom')code=special.code
+ if(special?.code)code=special.code
  const ids=board.filter(i=>i>=0&&i!==lift&&i!==8&&!guards.includes(i)&&i!==terminal)
- job={dogDir:1,dogStep:0,dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:1+rank('hook'),battery:1+rank('pip2')}
+ job={dogDir:1,dogStep:0,dog:40,scent:120,collapse:9,code,ids,index:0,dwell:0,stock:1+rank('fog'),rope:linhas53-2+rank('hook'),battery:1+rank('pip2')}
  if(annex())marks=[]
  if(level>=3)bait+=rank('sound')
  charge+=rank("buffer");emp+=rank('cell')
@@ -38,7 +38,7 @@ const warm=()=>time%5>2.5
 function objective(){
  if(op()&&'DSWYKP'.includes(op()))return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length
  if(job.program)return 'Automático · '+Math.ceil(job.program.when-time)+' s';if(!op())return ''
- return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length+' · '+['Chegue e pare','Use o duto','Agache','Isca ou espere','Corte a força','Pule','Una à tomada','Desça a carga','Toque em Girar','Toque em Fixar',warm()?'Passe agora':'Espere',warm()?'Passe agora':'Espere'][Object.keys(ops).indexOf(op())]
+ return ops[op()][0]+' · '+(job.index+1)+'/'+job.code.length+' · '+['Chegue e pare','Use o duto','Agache','Isca ou espere','Corte a força','Pule','Una à tomada','Suba a carga','Toque em Girar','Toque em Fixar',warm()?'Passe agora':'Espere',warm()?'Passe agora':'Espere'][Object.keys(ops).indexOf(op())]
 }
 function completeOp(){
  if(!op())return
@@ -160,7 +160,7 @@ function validateLayout(){
  if(sector===2&&!rescued&&!ids.includes(workerRoom)||sector===1&&!found&&!ids.includes(documentRoom))return false
  const reachable=new Set([8])
  // Horizontal corridors and bidirectional vertical grappling routes.
- for(let i=0;i<12;i++)for(const id of ids){
+ for(let i=0;i<board.length;i++)for(const id of ids){
   const a=board.indexOf(id)
   if(ids.some(v=>reachable.has(v)&&(adjacent(id,v)||Math.abs(board.indexOf(v)-a)===4)))reachable.add(id)
  }

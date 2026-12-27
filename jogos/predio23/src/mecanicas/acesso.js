@@ -48,7 +48,7 @@ function hint(){
  if(chips.length)return 'Pegue os cartões'
  if(terminal>=0&&power)return 'Desligue o painel'
  if(terminal>=0&&!power&&!toStreet()&&!kit30.backup)return 'Reserva no gerador'
- return toStreet()?'Saia para a rua':'Entre no elevador'
+ return toStreet()?'Desça para a rua':'Entre no elevador'
 }
 function elevator(X,Y){
  const ready=canLeave()||(!op()&&!chips.length&&relay<0&&!marks.length&&(terminal<0||!power&&(toStreet()||kit30.backup))&&(!sector||(sector===1?decoded:rescued)))
@@ -102,10 +102,10 @@ const place=id=>site(1+Math.floor(id/3))+' · '+floorAt(1+Math.floor(id/3),id%3)
 let tripStart=0
 function transit(dest=''){
  if(level===23&&fighting())return ending()
- route=dest||(sector===2&&!fighting()&&encounters[level]?'boss':'next')
+ route=dest||(sector===2&&!fighting()&&encounters[level]?'boss':proximoAndar53())
  show('trip');tripStart=performance.now()
 }
-function destination(){return route==='secret'?'2S':route==='boss'?'Térreo':floorAt(level,sector+1)}
+function destination(){return route==='secret'?'2S':route.startsWith('andar')?1+ +route.slice(5)+'º':annex()||andar53()?floorAt(level,2):route==='boss'?floorAt(level,3):floorAt(level,sector+1)}
 function journey(t){
  const street=toStreet(),elapsed=t-tripStart,u=Math.max(0,Math.min(1,elapsed/2400)),f=u*u*(3-2*u)
  rect(0,0,960,530,'#040f24')

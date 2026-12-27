@@ -60,10 +60,11 @@ const recuo46=()=>slide?1-.13*smooth31(slide.t/.15)*(1-smooth31((slide.t-.86)/.1
 camera35=function(){const [u,w,k]=cameraBase46();return [u,w,k*recuo46()]}
 function estrutura46(){
  if(!slide)return
- rect(-90,-30,1140,580,'#070b1c')
- for(let x=-78;x<1050;x+=48){rect(x,-30,4,78,'#141d38');rect(x,456,4,90,'#141d38')}
- for(let y=-20;y<550;y+=34){rect(-90,y,90,4,'#141d38');rect(960,y,90,4,'#141d38')}
- for(const [x,y,w,h] of [[-14,34,988,14],[-14,456,988,14],[-14,34,14,436],[960,34,14,436]]){rect(x,y,w,h,'#2f4468');if(w>h){rect(x,y,w,3,'#8fabc8');for(let u=x+8;u<x+w;u+=30)rect(u,y+6,4,4,'#0b1429')}else{rect(x,y,3,h,'#8fabc8');for(let v=y+8;v<y+h;v+=30)rect(x+6,v,4,4,'#0b1429')}}
+ const B=48+136*linhas53
+ rect(-90,-30,1140,B+124,'#070b1c')
+ for(let x=-78;x<1050;x+=48){rect(x,-30,4,78,'#141d38');rect(x,B,4,90,'#141d38')}
+ for(let y=-20;y<B+94;y+=34){rect(-90,y,90,4,'#141d38');rect(960,y,90,4,'#141d38')}
+ for(const [x,y,w,h] of [[-14,34,988,14],[-14,B,988,14],[-14,34,14,B-20],[960,34,14,B-20]]){rect(x,y,w,h,'#2f4468');if(w>h){rect(x,y,w,3,'#8fabc8');for(let u=x+8;u<x+w;u+=30)rect(u,y+6,4,4,'#0b1429')}else{rect(x,y,3,h,'#8fabc8');for(let v=y+8;v<y+h;v+=30)rect(x+6,v,4,4,'#0b1429')}}
 }
 // ---------- Cenas do resultado, com o uniforme em uso ----------
 function cena46(venceu){

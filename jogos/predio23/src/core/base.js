@@ -100,7 +100,7 @@ function gamepad(){
  }else if(mode==='cast'){
  if(tap(14))gallery31(castPage-1);if(tap(15))gallery31(castPage+1);if(tap(0))toggle31();if(tap(1))extras()
  }else if(mode==='edit'){
- cursor=(cursor+12+(tap(14)?-1:tap(15)?1:tap(12)?4:tap(13)?-4:0))%12
+ cursor=(cursor+board.length+(tap(14)?-1:tap(15)?1:tap(12)?-4:tap(13)?4:0))%board.length
  if(tap(0))shift(cursor);if(tap(3))m23();if(tap(2))dica47()
  }else if(mode==='modal'){
  const buttons=[...panel.querySelectorAll('button:enabled')]

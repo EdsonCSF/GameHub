@@ -161,8 +161,8 @@ function inicio34(ms){
  glyph('play',X+31,232,27,'white')
  txt(novo?'JOGAR':'CONTINUAR',X+58,226,23,'white','left')
  txt(novo?'Lia está esperando':site(predio)+' · '+(chefe?'Chefe':floorAt(predio,n%3)),X+58,246,13,'#a9fbff','left')
- const feito=completed32(),estrelas=Object.values(log.wins).reduce((s,v)=>s+v.stars,0)
- rect(X+12,258,W-24,5,'#02253a');rect(X+12,258,Math.max(3,(W-24)*count(log.wins)/69),5,gold)
+ const feito=completed32(),estrelas=total37()
+ rect(X+12,258,W-24,5,'#02253a');rect(X+12,258,Math.max(3,(W-24)*(count(log.wins)+count(log.andares||{}))/91),5,gold)
  zones.push([X,208,W,62,novo?intro:()=>chefe?startBoss((n+1)/3):play(n)])
  const m=(W-8)/2
  placa34(X,278,m,46,'lift','Prédios',select)
@@ -171,5 +171,5 @@ function inicio34(ms){
  placa34(X+m+8,331,m,46,'power','Ajustes',()=>options(menu),'#a9c6ea')
  placa34(X,384,m,34,'','Do início',intro)
  placa34(X+m+8,384,m,34,'','Sair',hub)
- if(!novo){plate33(752,452,196,32,'#050d22d8','#4a78a4');txt('★ '+estrelas+'/207',803,469,14,gold);txt(feito+'/23 prédios',894,469,12.5,'#d7ecff')}
+ if(!novo){plate33(752,452,196,32,'#050d22d8','#4a78a4');txt('★ '+estrelas+'/273',803,469,14,gold);txt(feito+'/23 prédios',894,469,12.5,'#d7ecff')}
 }

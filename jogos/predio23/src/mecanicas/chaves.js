@@ -15,28 +15,29 @@ Object.assign(nome46,{chave47:'chave3',escada47:'escada0',bau47:'bau3',dica47:'a
 // O sorteio fica guardado até a fase ser vencida: repetir a fase não cria chaves novas.
 function prepara47(){
  fase47=null;uso47=alvo47=null;abre47=0;giro47=null
- if(special||runId<1)return
+ if(special&&!andar53()||runId<1)return
+ const cod=codigo53(),alto=linhas53>3
  log.sorteio??={};log.chaves??={}
  const livres=board.filter(id=>id>=0&&![lift,8,workerRoom,documentRoom,kit30.station,terminal].includes(id)&&!guards.includes(id))
- let s=log.sorteio[runId]
+ let s=log.sorteio[cod]
  const vale=q=>!q||livres.includes(q.sala)
  // Sorteios antigos ainda intactos são refeitos com a regra nova.
- const intacto=s&&s.v!==2&&!s.chave?.pega&&!s.porta?.aberta&&!s.bau?.aberto
+ const intacto=s&&s.v!==3&&!s.chave?.pega&&!s.porta?.aberta&&!s.bau?.aberto
  if(!s||intacto||!vale(s.chave)||!vale(s.porta)||!vale(s.bau)){
   // Tudo independente: presença, sala, cor e direção. Nenhum item olha para o outro.
   const f=livres.slice();for(let i=f.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[f[i],f[k]]=[f[k],f[i]]}
   const cor=()=>Math.floor(Math.random()*4)
-  s={v:2}
-  if(f.length&&Math.random()<.55)s.chave={sala:f.pop(),cor:cor()}
-  if(f.length&&Math.random()<.6)s.porta={sala:f.pop(),cor:cor(),dir:Math.random()<.5?1:-1}
-  if(f.length&&Math.random()<.3)s.bau={sala:f.pop(),cor:cor()}
-  log.sorteio[runId]=s;save()
+  s={v:3}
+  if(f.length&&Math.random()<(alto?.7:.55))s.chave={sala:f.pop(),cor:cor()}
+  if(f.length&&Math.random()<(alto?.85:.6))s.porta={sala:f.pop(),cor:cor(),dir:Math.random()<.5?1:-1}
+  if(f.length&&Math.random()<(alto?.4:.3))s.bau={sala:f.pop(),cor:cor()}
+  log.sorteio[cod]=s;save()
  }
  fase47=s;abre47=s.porta?.aberta?1:0
 }
 const lancaBase47=launchTower
 launchTower=function(){lancaBase47();prepara47()}
-const destino47=()=>{const i=board.indexOf(fase47.porta.sala),d=i+4*fase47.porta.dir;return d>=0&&d<12&&board[d]>=0?board[d]:-1}
+const destino47=()=>{const i=board.indexOf(fase47.porta.sala),d=i-4*fase47.porta.dir;return d>=0&&d<board.length&&board[d]>=0?board[d]:-1}
 const junto47=q=>q&&p===q.sala&&Math.abs(x-PX47)<34&&!j&&!hidden()
 function brilha47(c,s){const [X,Y]=nicoXY34();solta34(X,Y-40,26,[c,'#ffffff'],{v:170,d:.7});if(!quiet)anel34.push({x:X,y:Y-40,c,t:0});aviso34(X,Y-72,s,c)}
 function gasta47(c){log.chaves[c]=qtd47(c)-1;undo=null}
@@ -95,7 +96,7 @@ step=function(dt){
  }
 }
 const fimBase47=finish
-finish=function(){if(!special&&log.sorteio)delete log.sorteio[runId];fimBase47()}
+finish=function(){if((!special||andar53())&&log.sorteio)delete log.sorteio[codigo53()];fimBase47()}
 // ---------- Desenho ----------
 function chave47(c,X,Y,s){
  if(cel40('chaves',c,4,1,X-s/2,Y-s/2,s,s))return
@@ -156,9 +157,9 @@ item30=function(i,alvo=null){
  if(i<5)return usaBase47(i,alvo)
  if(slide||arrival>0||hidden())return
  if(i===5){
-  const h=board.indexOf(p),desce=h>=4,d=board[h+(desce?-4:4)]
+  const h=board.indexOf(p),sobe=h>=4,d=board[h+(sobe?-4:4)]
   if(!job.rope)return say('Gancho já usado neste andar')
-  if(d==null||d<0)return say('Sem sala '+(desce?'abaixo':'acima')+' • mova os blocos antes')
+  if(d==null||d<0)return say('Sem sala '+(sobe?'acima':'abaixo')+' • mova os blocos antes')
   job.rope--;undo=null;p=d;inv=1;moves++;antes34=null;som45('m23-agarrar',.8);const [X,Y]=nicoXY34();clipe45('poeira',8,X,Y+8,110,.6,true)
  }else{power=false;job.battery--;undo=null;som45('aparelho',.7);say('PIP cortou a energia')}
 }

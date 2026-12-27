@@ -10,7 +10,7 @@ const towers=[
  ['Barreiras','T/TD/TC',9,[6,11,9],'Há emissores no piso. Salte sobre a faixa de inspeção.'],
  ['Circuitos','L/LE/LV',3,[8,13,10],'A usina parou. Alinhe cabo e tomada para fechar o circuito.'],
  ['Transmissão','W/WA/WL',5,[8,14,11],'PIP precisa de uma janela limpa para enviar as provas.'],
- ['Transporte','M/MT/ML',7,[8,13,11],'Os carregadores pesam o dobro. Desça um até a base.'],
+ ['Transporte','M/MT/ML',7,[8,13,11],'Os carregadores pesam o dobro. Leve um até a linha de cima.'],
  ['Polaridade','R/RV/RS',10,[7,12,10],'O inversor espelha a posição de Nico dentro do módulo.'],
  ['Ecos','Y/YR/YV',23,[9,14,11],'Este anexo foi apagado. Memorize uma sala e volte pelo eco.'],
  ['Síntese','K/KE/KW',6,[8,13,11],'Recupere o condutor. Combine com uma pilha na bancada.'],
@@ -27,12 +27,57 @@ const towers=[
 Object.assign(ops,{
  D:['AVANÇAR','Toque em Avançar para cruzar o centro em uma arrancada.'],
  S:['RADAR','Pare no centro por uma varredura vermelha. Mover-se ali gera suspeita.'],
- W:['ENVIO','Fique no centro por 3 s sem ser detectado. Use o pulso para parar os guardas.'],
+ W:['ENVIO','Fique 3 s no centro sem ser visto.'],
  Y:['ECO','No centro, toque ECO. Vá a outra sala e toque VOLTAR ECO.'],
  K:['BANCADA','No centro, combine fio e pilha com FABRICAR.'],
  P:['AMOSTRA','Pegue no centro e leve ao tanque sem saltar.']
 })
-const scenes30=['alas','torres'].map(name=>{let img=new Image();img.src='assets/'+name+'.webp';imgs.push(img);return img})
+const scenes30=['alas','torres','novas1','novas2'].map(name=>{let img=new Image();img.src='assets/'+name+'.webp';imgs.push(img);return img})
+// Cada prédio usa salas do seu tipo. O número é a posição da arte (0–23 em alas, 24–47 em torres).
+// L saguão · T energia · D arquivo · W resgate. A lista começa pelo que mais identifica o prédio.
+const predios52=[null,
+ {tipo:'estacao',L:84,T:3,D:83,W:85,s:[16,86,85,89,59,23,9,56,83,1,81]},
+ {tipo:'medico',L:48,T:11,D:58,W:50,s:[50,53,51,52,35,17,6,10,56,69,20]},
+ {tipo:'industria',L:62,T:61,D:60,W:63,s:[15,61,60,65,11,7,9,19,4,62,87]},
+ {tipo:'publico',L:83,T:4,D:79,W:78,s:[78,79,1,12,81,82,58,9,20,0,56]},
+ {tipo:'publico',L:59,T:57,D:12,W:55,s:[54,12,55,83,20,43,56,82,0,2,58]},
+ {tipo:'medico',L:48,T:11,D:51,W:8,s:[8,49,52,23,6,51,53,17,56,14,58]},
+ {tipo:'militar',L:72,T:3,D:76,W:75,s:[76,2,18,75,74,21,73,88,45,60,12]},
+ {tipo:'estacao',L:31,T:4,D:88,W:87,s:[87,88,89,59,9,16,86,2,75,58,12]},
+ {tipo:'industria',L:60,T:19,D:57,W:62,s:[3,61,19,11,62,63,4,41,26,65,56]},
+ {tipo:'corporativo',L:54,T:4,D:5,W:56,s:[57,5,2,56,58,55,18,13,20,59,71]},
+ {tipo:'militar',L:73,T:3,D:72,W:74,s:[77,72,87,74,9,12,63,75,7,13,88]},
+ {tipo:'medico',L:48,T:57,D:52,W:50,s:[53,68,52,10,71,51,17,49,66,6,43]},
+ {tipo:'abandonado',L:90,T:3,D:94,W:93,s:[95,93,94,91,42,92,1,14,16,10,20]},
+ {tipo:'lab',L:66,T:11,D:68,W:71,s:[70,68,10,17,71,6,69,11,67,14,13]},
+ {tipo:'lab',L:38,T:19,D:68,W:67,s:[66,67,14,71,50,75,69,70,13,25,17]},
+ {tipo:'industria',L:9,T:61,D:60,W:62,s:[64,63,65,7,62,60,15,4,87,31,56]},
+ {tipo:'lab',L:40,T:19,D:5,W:71,s:[69,67,14,11,66,68,10,71,4,70,33]},
+ {tipo:'industria',L:41,T:3,D:60,W:62,s:[61,11,17,60,62,19,26,9,63,65,87]},
+ {tipo:'abandonado',L:42,T:3,D:94,W:93,s:[92,91,90,36,95,94,93,21,9,16,78]},
+ {tipo:'corporativo',L:43,T:4,D:58,W:55,s:[55,54,20,0,56,23,28,59,82,58,57]},
+ {tipo:'publico',L:0,T:4,D:83,W:82,s:[80,82,81,83,20,78,12,43,55,59,79]},
+ {tipo:'militar',L:73,T:32,D:76,W:74,s:[76,18,21,30,72,77,2,57,74,75,33]},
+ {tipo:'corporativo',L:71,T:19,D:33,W:14,s:[22,33,57,14,66,13,5,45,54,70,2]}]
+// parede, tijolo, laje, brilho da laje, portaria
+const muro52={
+ estacao:['#33263c','#5c4356','#8a6a4c','#d9b06a',4],medico:['#7f97b8','#a9c0da','#c6d8ea','#f2fbff',3],industria:['#33242a','#5a3a32','#74493a','#c07a4a',1],
+ publico:['#37343f','#625866','#8f8069','#dcc89a',5],militar:['#232c26','#3f4d3a','#5b6a48','#9fb377',6],corporativo:['#142a44','#1f4a70','#2f7ba6','#8fe3ff',2],
+ lab:['#1a3036','#2c5557','#3f8783','#8ff0e0',7],abandonado:['#1f2024','#34382f','#454c3b','#6f7a5c',8]}
+// Sala onde o elevador chega. Se a arte principal já é o saguão, usa a segunda do prédio.
+const chegada52=n=>predios52[n].L===23+n?predios52[n].s[0]:23+n
+const wings=predios52.slice(1).map((d,i)=>[24+i,...d.s.filter(a=>a!==24+i)])
+// Luz e cor do ambiente: hospital claro, prédio abandonado apagado.
+const clima52={medico:'saturate(.5) brightness(1.5) contrast(.92)',abandonado:'saturate(.55) brightness(.72)'}
+const salas52={}
+function sala52(num,n){
+ const f=clima52[predios52[n]?.tipo];if(!f||num>47||num===47||num===29||num===36||num===42)return null
+ const id=f+num;if(salas52[id]!==undefined)return salas52[id]
+ const im=scenes30[Math.floor(num/24)];if(!im.naturalWidth)return null
+ const k=document.createElement('canvas');k.width=480;k.height=252;const q=k.getContext('2d')
+ if(q.filter===undefined)return salas52[id]=null
+ const w=im.width/4,h=im.height/6,a=num%24;q.filter=f;q.drawImage(im,a%4*w+3,Math.floor(a/4)*h+5,w-6,h-10,0,0,480,252);return salas52[id]=k
+}
 const artStyle=i=>'url(assets/torres.webp) '+(i%4*100/3)+'% '+(Math.floor(i/4)*20)+'% / 400% 600%'
 const tower=()=>towers[level-1]
 const say=(s,d=2500)=>{notice=s;until=performance.now()+d}
@@ -46,19 +91,18 @@ function launchTower(){
   for(let i=0;i<job.ids.length&&needsMove();i++)job.ids.push(job.ids.shift())
  }
  const stock=annexId(level)&&log.extra['S'+annexId(level)]!=null
- const max=limit(level,sector)+3
+ const max=meta53()+3
  kit30={stride:0,bend:0,max,energy:max,cells:1,spray:1+Number(stock),alarm:0,grace:0,blind:{},dash:0,ready:0,echo:null,load:false,backup:false,wire:true,done:false,nextScan:8,signal:10,relayAt:18,guide:!log.wins[runId]&&!special,art:{},undos:3}
  const k=kit30
  const ids=board.filter(id=>id>=0)
- const pool=[tower()[2],...wings[level-1].filter(i=>i!==tower()[2]).sort((a,b)=>Math.cos(a*23+runId)-Math.cos(b*23+runId))]
+ const d52=predios52[level],pool=wings[level-1].slice(0,4).concat(wings[level-1].slice(4).sort((a,b)=>Math.cos(a*23+runId)-Math.cos(b*23+runId)))
+ // fases altas têm até 19 salas: completa com prédios do mesmo tipo e depois com o resto
+ for(const l of [...predios52.slice(1).filter(d=>d.tipo===d52.tipo).map(d=>d.s),[...Array(23).keys(),23]])for(const a of l)if(!pool.includes(a)&&a!==22)pool.push(a)
  const give=(id,num)=>{if(id>=0&&k.art[id]==null){k.art[id]=num;let t=pool.indexOf(num);if(t>=0)pool.splice(t,1)}}
- give(8,level+23);give(lift,47);give(terminal,3);give(documentRoom,1);give(workerRoom,8)
- cameras.forEach((id,i)=>give(id,i?13:2))
- const types={A:18,V:4,D:15,C:12,B:20,E:19,S:21,T:9,L:5,W:5,M:7,R:10,Y:23,K:17,F:13,H:11,G:14,P:17}
- for(let i=0;i<job.code.length;i++){
-  const id=job.ids[(i*2+level+sector)%job.ids.length],a=types[job.code[i]]
-  if(a!=null&&!Object.values(k.art).includes(a))give(id,a)
- }
+ const livre=(...l)=>l.find(a=>!Object.values(k.art).includes(a))??pool[0]
+ give(8,sector||special?chegada52(level):d52.L);give(lift,47)
+ if(terminal>=0)give(terminal,livre(d52.T,3,4));if(documentRoom>=0)give(documentRoom,livre(d52.D,1,5));if(workerRoom>=0)give(workerRoom,livre(d52.W,...pool))
+ if(cameras.length)give(cameras[0],livre(2,...pool))
  for(const id of ids)if(k.art[id]==null)give(id,pool[0])
  if(duel)k.art[marks[0]??8]=({7:2,11:7,15:13,19:15,22:18,23:22})[duel]
  k.heavy=level>=11?job.ids.at(-1):-1
@@ -69,8 +113,8 @@ function launchTower(){
 function background30(id,X,Y){
  const n=kit30.art[id],a=n%24,img=scenes30[Math.floor(n/24)]
  const w=img.width/4,h=img.height/6
- g.drawImage(img,a%4*w+3,Math.floor(a/4)*h+5,w-6,h-10,X,Y,240,126)
- rect(X,Y,240,126,'#02071a38')
+ const claro=sala52(n,level);if(claro)g.drawImage(claro,X,Y,240,126);else g.drawImage(img,a%4*w+3,Math.floor(a/4)*h+5,w-6,h-10,X,Y,240,126)
+ rect(X,Y,240,126,claro&&predios52[level].tipo==='medico'?'#02071a14':'#02071a38')
  if(!power&&mode==='play'){
   if(id===p){
    const shade=g.createRadialGradient(X+x,Y+95,15,X+x,Y+95,180)
@@ -163,7 +207,7 @@ function panel30(){
  const focus=mode==='edit'?'Energia '+k.energy+'/'+k.max:k.alarm>time?'Alerta '+Math.ceil(k.alarm-time)+' s':''
  controls33(k,actionLabel)
  const noticeOn=performance.now()<until
- let msg=noticeOn?notice:guide?(mode==='edit'?'Arraste a sala de Nico até o espaço livre abaixo':'Lia • abra o M-23 para descer'):!runId&&!chips.length?'Entre no elevador à direita':!runId?'Ande para a direita até o cartão':op()&&k.guide?ops[op()][1]:''
+ let msg=noticeOn?notice:guide?(mode==='edit'?'Arraste a sala de Nico até o espaço livre acima':'Lia • abra o M-23 para subir'):!runId&&!chips.length?'Entre no elevador à direita':!runId?'Ande para a direita até o cartão':op()&&k.guide?ops[op()][1]:''
  if(!noticeOn&&op()==='D'&&time<k.ready)msg='Aguarde para avançar de novo'
  if(!noticeOn&&op()==='S')msg=warm()?'Aproxime-se e pare no centro':'Radar vermelho • pare no centro'
  if(!noticeOn&&op()==='W'&&near30())msg='PIP • envio '+Math.min(100,Math.floor(job.dwell*100/3))+'%'
@@ -172,7 +216,7 @@ function panel30(){
  if(mode==='edit'&&!noticeOn&&!guide)msg='Toque ou arraste uma sala até o espaço livre'
  if(!noticeOn&&!power&&!k.backup&&!toStreet()&&!op()&&terminal>=0)msg='Volte ao gerador e use RECARREGAR para alimentar o elevador'
  const pos=board.indexOf(aim),at=board.indexOf(p)
- const arrow=pos===at?'•':(pos>>2)> (at>>2)?'↑':(pos>>2)<(at>>2)?'↓':pos>at?'→':'←'
+ const arrow=pos===at?'•':(pos>>2)<(at>>2)?'↑':(pos>>2)>(at>>2)?'↓':pos>at?'→':'←'
  if(!noticeOn&&mode==='edit'&&swap===-1&&!guide&&danger33()&&emp)msg='Mova salas para o espaço livre. Pulso paralisa guardas e sensores.'
  if(!noticeOn&&mode==='play'&&p===k.station&&power&&cameras.length)msg='Toque em Desligar para cortar as câmeras'
  if(!noticeOn&&mode==='play'&&p===terminal&&power)msg='Vá ao painel central para cortar a energia'
@@ -213,11 +257,11 @@ function lesson30(){
  const speaker=level===13?'Helena':level===22?'Dante':level%2?'Lia':'PIP'
  const base='<div class="vista" style="background:'+artStyle(level-1)+'"></div>'
  const detail=job.code.split('').map(s=>'<b>'+ops[s][0]+'</b> · '+ops[s][1]).join('<br>')
- modal(title,base+(sector===0?portrait(speaker)+speaker+' • '+tower()[3]+'<br>':'')+(detail||'Abra o M-23 e desça a sala iluminada até a vaga.')+'<br>'+hint()+(level>=6&&!toStreet()?'<br>Sem luz, use RECARREGAR no gerador para ligar o elevador.':'')+(sector===1?'<br>Deslize só salas vizinhas à vaga. Decifre a prova na mochila.':''),[['Jogar',resume],['Sem dicas',()=>{kit30.guide=false;resume()}],['Menu',menu]])
+ modal(title,base+(sector===0?portrait(speaker)+speaker+' • '+tower()[3]+'<br>':'')+(detail||'Abra o M-23 e leve a sala iluminada até a vaga.')+'<br>'+hint()+(level>=6&&!toStreet()?'<br>Sem luz, use RECARREGAR no gerador para ligar o elevador.':'')+(sector===1?'<br>Deslize só salas vizinhas à vaga. Decifre a prova na mochila.':''),[['Jogar',resume],['Sem dicas',()=>{kit30.guide=false;resume()}],['Menu',menu]])
  preview32(level-1)
 }
 function progress30(d){
- const b=board.indexOf(-1),dx=(b%4-d.i%4)*240,dy=((d.i>>2)-(b>>2))*136
+ const b=board.indexOf(-1),dx=(b%4-d.i%4)*240,dy=((b>>2)-(d.i>>2))*136
  return Math.max(0,Math.min(1,((d.x-d.x0)*dx+(d.y-d.y0)*dy)/(dx*dx+dy*dy||1)))
 }
 function saveFX(){try{localStorage.p23fx=JSON.stringify([quiet,haptic])}catch{}}
@@ -231,20 +275,6 @@ function manual30(ret,page=0){
  ]
  modal('Como jogar',list33(rows[page]),tabs.map((s,i)=>[s,i===page?null:()=>manual30(ret,i)]).concat([['Voltar',ret]]))
 }
-// Conjuntos de interiores compatíveis com cada atividade.
-const wings=[
- [0,1,16,20,5,9,12,18,23,27,28,43],[8,10,4,11,6,17,35,29,38,14,37],
- [15,7,9,3,16,19,4,11,31,39,41],[1,12,16,5,0,9,20,27,28,43,44],
- [12,20,0,1,5,16,18,23,27,43,44],[11,8,10,17,4,6,25,35,14,37,38],
- [2,18,5,13,21,23,33,45,12,16,9],[9,16,4,7,12,13,31,34,15,3,39],
- [3,19,7,4,11,15,32,26,39,41,9],[5,18,2,13,21,30,45,12,7,10,1],
- [7,9,13,15,3,12,31,26,39,19,16],[10,8,17,11,4,6,25,29,37,38,14],
- [23,1,12,4,21,42,13,17,38,10,6],[6,10,17,11,8,14,25,35,29,38,4],
- [13,14,8,10,17,4,35,37,25,11,6],[16,15,9,7,4,3,26,31,34,41,19],
- [14,4,10,8,11,17,38,25,35,37,6],[17,11,3,19,4,15,32,26,39,9,7],
- [21,23,15,4,36,19,41,26,9,16,3],[19,0,20,12,5,18,44,28,23,21,1],
- [20,0,12,1,18,5,43,28,23,16,21],[18,21,23,5,2,13,30,33,16,12,7],
- [22,19,18,5,13,20,21,23,10,33,45]]
 const holes30=['059','459','164','561','904','165','256','941','610','592','459','174','562','951','460','265','627','154','652','256','156','465','169']
 function extraSwap(){
  if(charge)return specialMove(-1)

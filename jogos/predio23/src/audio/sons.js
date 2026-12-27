@@ -65,7 +65,7 @@ setInterval(()=>{
   a.volume=Math.max(0,Math.min(1,a.volume+Math.max(-.1,Math.min(.08,alvo-a.volume))))
   if(!alvo&&a.volume<.02&&!a.paused)a.pause()
  }
- const molhado=!document.hidden&&sound&&(mode==='menu'||mode==='mapa'||mode==='trip'&&toStreet())
+ const molhado=!document.hidden&&sound&&(mode==='menu'||mode==='mapa'||mode==='trip'&&naRua52())
  if(molhado&&!chuvaSom45)chuvaSom45=som45('chuva',.16,1,true)
  else if(!molhado&&chuvaSom45){chuvaSom45.stop();chuvaSom45=null}
 },120)

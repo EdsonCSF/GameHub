@@ -61,6 +61,7 @@ const admin32=(()=>{
   if(!active())return
   modal('ADM • '+site(n),'Escolha o teste',[
    ...[0,1,2].map(k=>[floorAt(n,k)+' · '+floorName(k),()=>start(n,k)]),
+   ...lista53(n).map(a=>[1+a.x+'º · Andar novo',()=>iniciaAndar53(n,a.x)]),
    ...(annexId(n)?[['Secreto 2S',()=>startHidden(n)]]:[]),
    ...(encounters[n]?[['Chefe · '+encounters[n][0],()=>startBoss(n)]]:[]),
    ['Voltar',()=>mapList()],['Sair do ADM',menu]

@@ -1,6 +1,6 @@
 const encounters={
  7:['O Vigia','observatorio','Lia','As telas estão ligadas em série. Desarme os três relés amarelos na ordem indicada.'],
- 11:['Sentinela MK-2','sentinela','Otávio','Mova a sala MK até a base do prédio, no canto inferior direito. Saia da frente do robô.'],
+ 11:['Sentinela MK-2','sentinela','Otávio','Mova a sala MK até o topo do prédio, no canto superior direito. Saia da frente do robô.'],
  15:['Contenção','contencao','Lia','Aperte os dois interruptores antes de o primeiro voltar ao vermelho. Use o M-23 para aproximar as salas.'],
  19:['Colapso','colapso','PIP','A estrutura vai ceder. Chegue à saída antes do prazo. Cada cartão recupera quinze segundos.'],
  22:['Dante','cristal','Dante','Eu controlo os trilhos. Encontre meu comando e fique parado no centro por dois segundos para bloquear a minha interferência.'],
@@ -29,7 +29,7 @@ function expanded(){
   const [name,art,who,line]=encounters[duel]
   story(here()+' • '+name,art,who,line+({7:' Corte a energia das câmeras antes de usar a escuta.',11:' Salte ou use o Pulso.',15:' No centro da sala TRAVA, toque em Fixar.',19:' Cuidado com o vapor e os escombros.',23:' Conecte o cabo. ÍRIS reativa a energia após o primeiro núcleo.'}[duel]||'')+(emp===2?'<br>O técnico resgatado deixou uma carga extra de Pulso.':''),resume);return true
  }
- if(special){
+ if(special&&!andar53()){
   modal(extraTitle(), 'Recolha os cartões, cumpra a missão e escape.'+(special.type==='infinite'?' Uma captura encerra a sequência.':'')+'<br>O M-23 pausa os perigos.',[['Jogar',resume],['Voltar',extras]])
   return true
  }
@@ -38,7 +38,7 @@ function expanded(){
 function goal(){
  if(duel===19)return hint()+' · '+Math.ceil(deadline-time)+'s'
  if(!marks.length)return ''
- if(duel===11)return 'MK no canto inferior ↘'
+ if(duel===11)return 'MK no canto superior ↗'
  if(duel===15)return phase?'Segundo · '+Math.ceil(deadline-time)+' s':'Ative os dois relés'
  if(duel===22)return 'Trava '+Math.floor(held*50)+'% · '+Math.ceil(interference-time)+'s'
  return (duel===23?'Núcleo ':'Relé ')+(phase+1)+'/'+marks.length
@@ -92,7 +92,7 @@ function extraFinish(){
  if(special.type==='infinite')rec.streak=Math.max(rec.streak||0,special.n)
  else if(special.type!=='lab')rec[key]=Math.min(rec[key]??Infinity,moves)
  save()
- const next=special.type==='infinite'?['Descer',()=>endless(special.n+1,special.seed+991)]:['Repetir',again]
+ const next=special.type==='infinite'?['Subir',()=>endless(special.n+1,special.seed+991)]:['Repetir',again]
  modal(extraTitle(),'Concluído em '+moves+' movimentos · '+Math.floor(time)+' s',[next,['Extras',extras],['Menu',menu]])
 }
 function endless(n=1,seed=Math.floor(Math.random()*900000)){start(Math.min(23,3+n),n%3,{type:'infinite',n,seed})}
@@ -100,7 +100,7 @@ function secrets(){
  modal('ARQUIVOS OCULTOS','Após decifrar, volte à sala inicial marcada 2S. Conclua a investigação para salvar. '+secretsWon()+'/10',Array.from({length:10},(_,i)=>['P'+annexes[i]+' • 2S'+(log.extra['S'+(i+1)]!=null?' ✓':''),hasAnnex(annexes[i])?()=>startHidden(annexes[i]):null]).concat([['Voltar',extras]]))
 }
 function lab(){
- modal('TREINO • CONFRONTOS','Vença o chefe no térreo de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
+ modal('TREINO • CONFRONTOS','Vença o chefe no último andar de cada prédio para liberar a revanche.',Object.entries(encounters).map(([n,a])=>['P'+n+' '+a[0],log.bosses[n]?()=>start(+n,2,{type:'lab',seed:800+(+n)}):null]).concat([['Voltar',extras]]))
 }
 function completed32(){
  return sites.filter((_,i)=>[0,1,2].every(k=>log.wins[i*3+k])&&(!encounters[i+1]||log.bosses[i+1])).length
@@ -108,7 +108,7 @@ function completed32(){
 function extras(){
  if(admin32.active())return admin32.mapList()
  let d=dayKey(),seed=Number(d.replaceAll('-',''))
- modal('EXTRAS','Prédios '+completed32()+'/23 · Andares principais '+count(log.wins)+'/69<br>Secretos '+secretsWon()+'/10 · Chefes '+count(log.bosses)+'/6<br>Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. ',[
+ modal('EXTRAS','Prédios '+completed32()+'/23 · Andares principais '+(count(log.wins)+count(log.andares||{}))+'/91<br>Secretos '+secretsWon()+'/10 · Chefes '+count(log.bosses)+'/6<br>Infinito '+(log.extra.streak||0)+' · Diário '+(log.extra[d]??'—')+' mov.<br>Revanche após vitória. Diário após P01 e Infinito após P03. ',[
  ['Recordes',records],['Uniforme',styleNico],['Confrontos',lab],['Conquistas',achievements],['Secretas',secrets],['Infinito',log.wins[8]?()=>endless():null],['Diário',log.wins[2]?()=>start(4+seed%20,seed%3,{type:'daily',day:d,seed}):null],
  ['Dificuldade · '+['Casual','Normal','Especialista'][log.difficulty],()=>{log.difficulty=(log.difficulty+1)%3;save();extras()}],['Voltar',menu]])
 }
@@ -122,7 +122,7 @@ function pulseEMP(){
  undo=null;emp--;frozen=time+6+rank("pulse")*2;swap=-1;exposure=0;beep(155,.5);resume()
 }
 function achievements(){
- const total=Object.values(log.wins).reduce((s,v)=>s+v.stars,0)
- const rows=[['Primeiro acesso',count(log.wins),1],['Investigador',count(log.docs),23],['Todos a salvo',count(log.people),23],['Engenheiro',total,207],['Mecânico',count(log.tools),4],['Arquivista',Object.keys(log.extra).filter(k=>k.startsWith('S')).length,10],['Sem fim',log.extra.streak||0,10],['Quatro destinos',count(log.ends),4]]
+ const total=total37()
+ const rows=[['Primeiro acesso',count(log.wins),1],['Investigador',count(log.docs),23],['Todos a salvo',count(log.people),23],['Engenheiro',total,273],['Mecânico',count(log.tools),4],['Arquivista',Object.keys(log.extra).filter(k=>k.startsWith('S')).length,10],['Sem fim',log.extra.streak||0,10],['Quatro destinos',count(log.ends),4]]
  modal('CONQUISTAS',rows.map(([s,a,b])=>(a>=b?'★ ':'◇ ')+s+' · '+Math.min(a,b)+'/'+b).join('<br>'),[['Voltar',extras]])
 }

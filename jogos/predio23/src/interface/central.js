@@ -1,8 +1,8 @@
 // Tela inicial administra o jogo. A Central reúne tudo o que é da campanha.
 let emFase37=false
-const total37=()=>Object.values(log.wins).reduce((s,v)=>s+v.stars,0)
+const total37=()=>[...Object.values(log.wins),...Object.values(log.andares||{})].reduce((s,v)=>s+v.stars,0)
 const saldo37=()=>total37()+(log.bonus||0)-(log.gasto||0)
-const arte37=(n)=>'url(assets/'+(n>=24?'torres':'alas')+'.webp) '+(n%4*100/3)+'% '+(Math.floor(n%24/4)*20)+'% / 400% 600%'
+const arte37=(n)=>'url(assets/'+['alas','torres','novas1','novas2'][Math.floor(n/24)]+'.webp) '+(n%4*100/3)+'% '+(Math.floor(n%24/4)*20)+'% / 400% 600%'
 const cel37=n=>arte37(24+n)
 const svg37=(k,c=cyan)=>'<svg viewBox="0 0 24 24" style="stroke:'+c+'"><path d="'+(glyph33[k]||k)+'"/></svg>'
 glyph33.menu37='M3 6H21M3 12H21M3 18H21'
@@ -46,13 +46,13 @@ for(const nome of ['captured','finish']){
 }
 const menuBase37=menu
 menu=function(){emFase37=false;menuBase37()}
-function proxima37(){const n=nextId();return pendingBoss(n)?startBoss((n+1)/3):play(n)}
+function proxima37(){const n=nextId(),x=falta53(n);if(x)return iniciaAndar53((n+1)/3,x);return pendingBoss(n)?startBoss((n+1)/3):play(n)}
 function central(){
  if(admin32.active())return admin32.mapList()
  kit30&&(kit30.tray=false);itemDrag=null;drag=null
  const n=nextId(),pr=1+Math.floor(n/3),volta=emFase37,premio=premios37(),compra=itens37.some(i=>!tem37(i)&&i.custo<=saldo37()),peca=log.parts>=2&&(count(log.tools)<4||branches.flat().some(([k],i)=>rank(k)<2&&cost(i,k)<=log.parts))
  tela37('CENTRAL',moeda37(),[
-  {t:'Mapa da cidade',d:completed32()+'/23 prédios',arte:cel37(3)&&'url(assets/interface/titulo.webp) 100% 30% / 210% auto',ic:'map37',fn:()=>mapa37()},
+  {t:'Mapa da cidade',d:completed32()+'/23 prédios'+(perdidos53().length?' · '+perdidos53().length+' segredo'+(perdidos53().length>1?'s':'')+' para trás':''),arte:cel37(3)&&'url(assets/interface/titulo.webp) 100% 30% / 210% auto',ic:'map37',fn:()=>mapa37()},
   {t:'Oficina',d:'Equipamentos e melhorias',arte:'url(assets/interface/oficina.webp) 50% 30% / cover',ic:'tools',cor:gold,dot:peca,fn:()=>workshop(central)},
   {t:'Loja',d:'Uniformes, rastros e PIP',arte:cel37(4),ic:'shop37',cor:'#ff9de0',dot:compra,fn:()=>loja37()},
   {t:'Conquistas',d:premio?premio+(premio>1?' prêmios':' prêmio'):'Ganhe estrelas',arte:cel37(20),ic:'cup37',cor:'#ffe07a',dot:!!premio,fn:()=>achievements()},
@@ -69,9 +69,9 @@ const bairros37=['CENTRO','ZONA INDUSTRIAL','DISTRITO VÉRTICE']
 function mapa37(pag=Math.floor(Math.floor(nextId()/3)/8)){bairro37=Math.max(0,Math.min(2,pag));show('mapa')}
 city=function(pag){mapa37(typeof pag==='number'?pag:bairro37)}
 select=()=>mapa37()
-const andares37=n=>[0,1,2].map(k=>({k,v:log.wins[(n-1)*3+k],ab:unlocked(n)&&(!k||!!log.wins[(n-1)*3+k-1])})).concat(encounters[n]?[{k:3,boss:1,v:log.bosses[n]&&{stars:3},ab:!!log.wins[(n-1)*3+2]}]:[])
-const salaDe37=(n,k)=>k===0?23+n:wings[n-1][k===3?4:k]
-function corte37(num,X,Y,w,h){const im=scenes30[num>=24?1:0],a=im.width/4,b=im.height/6,q=num%24;g.drawImage(im,q%4*a+4,Math.floor(q/4)*b+6,a-8,b-12,X,Y,w,h)}
+const andares37=n=>[0,1].map(k=>({k,v:log.wins[(n-1)*3+k],ab:unlocked(n)&&(!k||!!log.wins[(n-1)*3])})).concat(lista53(n),[{k:2,v:log.wins[(n-1)*3+2],ab:livre53(n)}]).concat(encounters[n]?[{k:3,boss:1,v:log.bosses[n]&&{stars:3},ab:!!log.wins[(n-1)*3+2]}]:[])
+const salaDe37=(n,k)=>typeof k==='string'?wings[n-1][1+ +k[1]]:k===0?predios52[n].L:k===1?chegada52(n):k===3?{7:2,11:7,15:13,19:15,22:18,23:22}[n]:wings[n-1].find(a=>a!==chegada52(n)&&a!==predios52[n].L)
+function corte37(num,X,Y,w,h,n=0){const lim=n&&sala52(num,n);if(lim)return void g.drawImage(lim,0,0,lim.width,lim.height,X,Y,w,h);const im=scenes30[Math.floor(num/24)],a=im.width/4,b=im.height/6,q=num%24;g.drawImage(im,q%4*a+4,Math.floor(q/4)*b+6,a-8,b-12,X,Y,w,h)}
 function mapaDraw37(ms){
  const t=quiet?1:ms/1000,atual=1+Math.floor(nextId()/3)
  const ceu=g.createLinearGradient(0,0,0,460);ceu.addColorStop(0,'#070822');ceu.addColorStop(.6,'#2a1a57');ceu.addColorStop(1,'#6a2f7d');g.fillStyle=ceu;g.fillRect(0,0,960,530)
@@ -111,7 +111,7 @@ function mapaDraw37(ms){
   rain(ms)
  }
  if(nicoX!=null){sprite31('nico_idle',nicoX,484,t*6,1,1.05);const y=topo37-24-6*Math.abs(Math.sin(t*3));g.beginPath();g.moveTo(nicoX-9,y-4);g.lineTo(nicoX+9,y-4);g.lineTo(nicoX,y+8);g.closePath();g.fillStyle=gold;g.shadowBlur=12;g.shadowColor=gold;g.fill();g.shadowBlur=0}
- rect(0,0,960,44,'#050a1ed8');txt('NOVA AURORA · '+bairros37[bairro37],480,23,20,cyan);txt('★ '+total37()+'/207',885,23,16,gold)
+ rect(0,0,960,44,'#050a1ed8');txt('NOVA AURORA · '+bairros37[bairro37],480,23,20,cyan);txt('★ '+total37()+'/273',885,23,16,gold)
  placa34(10,487,150,38,'undo','Central',central)
  placa34(330,487,96,38,'l','',()=>mapa37(bairro37-1));placa34(534,487,96,38,'r','',()=>mapa37(bairro37+1))
  txt((bairro37+1)+' / 3',480,507,17,'white')
@@ -122,9 +122,9 @@ draw=function(t){if(mode==='mapa'){document.querySelector('footer').hidden=true;
 addEventListener('keydown',e=>{if(mode!=='mapa')return;if(e.code==='Escape')central();if(e.code==='ArrowLeft')mapa37(bairro37-1);if(e.code==='ArrowRight')mapa37(bairro37+1);if(e.code==='Enter')proxima37()})
 sectors=function(n){
  const id=(n-1)*3
- const cs=[0,1,2].map(k=>{const v=log.wins[id+k],ab=unlocked(n)&&(!k||log.wins[id+k-1]);return{t:floorAt(n,k)+' · '+floorName(k),d:ab?'Meta '+limit(n,k)+' movimentos'+(v?'<br>Recorde '+v.moves:''):'Vença o andar anterior',topo:'<strong class="est37">'+('★'.repeat(v?.stars||0)+'☆'.repeat(3-(v?.stars||0)))+'</strong>',arte:arte37(salaDe37(n,k)),on:ab&&!v,fn:ab?()=>play(id+k):null}})
- if(annexId(n)){const ok=hasAnnex(n);cs.push({t:ok?'2S · Secreto':'???',d:ok?'+3 peças na primeira vitória':'Há algo escondido neste prédio',ic:'room',cor:'#e297ff',arte:arte37(salaDe37(n,1)),fn:ok?()=>startHidden(n):null})}
- if(encounters[n])cs.push({t:encounters[n][0],d:log.bosses[n]?'Vencido · revanche':log.wins[id+2]?'Chefe do térreo':'Vença os 3 andares',ic:'radar',cor:'#ff5b6f',arte:'url(assets/salas/'+encounters[n][1]+'.webp) center/cover',on:log.wins[id+2]&&!log.bosses[n],fn:log.wins[id+2]?()=>startBoss(n):null})
+ const cs=[0,1,2].map(k=>{const v=log.wins[id+k],ab=k===2?livre53(n):unlocked(n)&&(!k||log.wins[id+k-1]);return{t:floorAt(n,k)+' · '+floorName(k),d:ab?'Meta '+limit(n,k)+' movimentos'+(v?'<br>Recorde '+v.moves:''):'Vença o andar anterior',topo:'<strong class="est37">'+('★'.repeat(v?.stars||0)+'☆'.repeat(3-(v?.stars||0)))+'</strong>',arte:arte37(salaDe37(n,k)),on:ab&&!v,fn:ab?()=>play(id+k):null}})
+ cs.splice(2,0,...cartoes53(n));if(annexId(n))cs.push(cartaoSecreto53(n))
+ if(encounters[n])cs.push({t:encounters[n][0],d:log.bosses[n]?'Vencido · revanche':log.wins[id+2]?'Chefe do último andar':'Vença os andares',ic:'radar',cor:'#ff5b6f',arte:'url(assets/salas/'+encounters[n][1]+'.webp) center/cover',on:log.wins[id+2]&&!log.bosses[n],fn:log.wins[id+2]?()=>startBoss(n):null})
  tela37(site(n)+' · '+towers[n-1][0],'★ Concluir &nbsp; ★ Sem alerta &nbsp; ★ Dentro da meta',cs,[['Voltar ao mapa',()=>mapa37(Math.floor((n-1)/8))]],cs.length,'alto37')
 }
 // ---------- Oficina ----------
@@ -173,12 +173,12 @@ function loja37(aba=0){
   requestAnimationFrame(pinta)
  })(performance.now())
 }
-function corteEm37(q,num,X,Y,w,h){const im=scenes30[num>=24?1:0],a=im.width/4,b=im.height/6,k=num%24;q.drawImage(im,k%4*a+4,Math.floor(k/4)*b+6,a-8,b-12,X,Y,w,h)}
+function corteEm37(q,num,X,Y,w,h){const im=scenes30[Math.floor(num/24)],a=im.width/4,b=im.height/6,k=num%24;q.drawImage(im,k%4*a+4,Math.floor(k/4)*b+6,a-8,b-12,X,Y,w,h)}
 styleNico=()=>loja37(0)
 // ---------- Conquistas ----------
 const metas37=[
  ['andares','Escalador','Andares vencidos','lift',()=>count(log.wins),[5,30,69]],
- ['estrelas','Perfeccionista','Estrelas nas fases','star37',total37,[20,90,207]],
+ ['estrelas','Perfeccionista','Estrelas nas fases','star37',total37,[20,90,273]],
  ['provas','Investigador','Provas encontradas','doc',()=>count(log.docs),[3,12,23]],
  ['gente','Todos a salvo','Pessoas resgatadas','cross',()=>count(log.people),[3,12,23]],
  ['chefes','Caça-chefes','Chefes vencidos','radar',()=>count(log.bosses),[1,3,6]],
@@ -217,7 +217,7 @@ secrets=function(){tela37('ANDARES SECRETOS',secretsWon()+'/10 · Decifre o arqu
 const chave37=i=>i===1?'predio23.campaign':'predio23.slot'+i
 function dados37(i){if(i===slot)return log;try{return JSON.parse(localStorage.getItem(chave37(i))||'null')}catch{return null}}
 const usado37=i=>{const q=dados37(i);return !!q&&count(q.wins||{})>0}
-const resumo37=i=>{const q=dados37(i);return usado37(i)?count(q.wins)+'/69 andares<br>★ '+Object.values(q.wins).reduce((s,v)=>s+v.stars,0):'Vazio'}
+const resumo37=i=>{const q=dados37(i);return usado37(i)?(count(q.wins)+count(q.andares||{}))+'/91 andares<br>★ '+[...Object.values(q.wins),...Object.values(q.andares||{})].reduce((s,v)=>s+v.stars,0):'Vazio'}
 function abre37(i,nova){
  try{
   if(nova){
@@ -248,13 +248,13 @@ slots=function(msg=''){
 records=function(){
  const vs=Object.entries(log.wins),seg=vs.reduce((s,[,v])=>s+(v.seconds||0),0),rap=vs.filter(([,v])=>v.seconds>0).sort((a,b)=>a[1].seconds-b[1].seconds),per=vs.filter(([,v])=>v.stars===3).length
  tela37('RECORDES','Perfil '+slot+' · neste aparelho',[
-  {t:total37()+'/207',d:'Estrelas',ic:'star37',cor:gold},{t:vs.length+'/69',d:'Andares',ic:'lift'},{t:String(per),d:'Andares com 3 estrelas',ic:'cup37',cor:'#ffe07a'},{t:String(log.extra.streak||0),d:'Sequência no Infinito',ic:'room',cor:'#ffb35a'}
+  {t:total37()+'/273',d:'Estrelas',ic:'star37',cor:gold},{t:vs.length+count(log.andares||{})+'/91',d:'Andares',ic:'lift'},{t:String(per),d:'Andares com 3 estrelas',ic:'cup37',cor:'#ffe07a'},{t:String(log.extra.streak||0),d:'Sequência no Infinito',ic:'room',cor:'#ffb35a'}
  ],[['Voltar',menu]],4,'rec37')
  const l=document.createElement('div');l.className='tab37'
  l.innerHTML='<h3>Andares mais rápidos</h3>'+(rap.length?rap.slice(0,8).map(([id,v],i)=>'<div><b>'+(i+1)+'</b><span>'+place(+id)+'</span><span>'+v.moves+' mov.</span><strong>'+v.seconds+' s</strong><em>'+'★'.repeat(v.stars)+'</em></div>').join(''):'<p>Vença um andar para registrar sua marca.</p>')
  panel.firstChild.insertBefore(l,panel.firstChild.querySelector(':scope > button'))
 }
-function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.39.7 · Meleka Games · Edson CSF · dez/2026',[
+function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.40.0 · Meleka Games · Edson CSF · dez/2026',[
  {t:'Como jogar',d:'Controles, itens e salas',arte:cel37(9),ic:'info37',fn:()=>manual30(info37)},
  {t:'História',d:'Reveja a abertura',arte:'url(assets/cenas/Nico.webp) 0 45% / 200% auto',ic:'play',cor:gold,fn:()=>cut('NOVA AURORA • 02h13','Lia','Nico, ainda estou aqui. Não confie nos elevadores.',0,info37,'Voltar')},
  {t:'Teclado',d:'Atalhos e controle',arte:cel37(8),ic:'tools',cor:'#a9c6ea',fn:bindings},
@@ -264,8 +264,8 @@ inicio34=function(ms){
  const n=nextId(),pr=1+Math.floor(n/3),chefe=pendingBoss(n),novo=!log.wins[0],X=36,W=252,pulso=quiet?.5:.5+.5*Math.sin(ms/420),m=(W-8)/2
  g.save();g.shadowBlur=10+16*pulso;g.shadowColor=cyan;plate33(X,210,W,68,'#07606cf5',cyan);g.restore()
  glyph('play',X+31,238,28,'white');txt(novo?'JOGAR':'CONTINUAR',X+58,230,24,'white','left')
- txt(novo?'Lia está esperando':site(pr)+' · '+(chefe?'Chefe':floorAt(pr,n%3)),X+58,251,13,'#a9fbff','left')
- rect(X+12,266,W-24,5,'#02253a');rect(X+12,266,Math.max(3,(W-24)*count(log.wins)/69),5,gold)
+ txt(novo?'Lia está esperando':site(pr)+' · '+(chefe?'Chefe':falta53(n)?1+falta53(n)+'º':floorAt(pr,n%3)),X+58,251,13,'#a9fbff','left')
+ rect(X+12,266,W-24,5,'#02253a');rect(X+12,266,Math.max(3,(W-24)*(count(log.wins)+count(log.andares||{}))/91),5,gold)
  zones.push([X,210,W,68,novo?intro:proxima37])
  placa34(X,287,W,44,'mais37','Nova campanha',nova37,'#7dffb0')
  placa34(X,338,m,44,'cup37','Recordes',records,gold);placa34(X+m+8,338,m,44,'info37','Info',info37,'#a9d4ff')

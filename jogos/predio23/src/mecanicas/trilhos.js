@@ -7,7 +7,7 @@ function travel31(t){
  if(v>1-a)return 1-(1-v)**2/(2*a*(1-a))
  return (v-a/2)/(1-a)
 }
-const railXY=i=>[i%4*240,48+136*(2-(i>>2))]
+const railXY=i=>[i%4*240,48+136*(i>>2)]
 function railState(i,b,other,from=0){
  const [x,y]=railXY(i),[u,v]=railXY(b),heavy=cost30(board[i])>1
  const length=Math.hypot(x-u,y-v)

@@ -47,7 +47,7 @@ step=function(dt){
  passoOriginal34(dt)
  if(travando?.locked)trava34(travando)
  if(!board||!['play','edit'].includes(mode)){antes34=null;return}
- const pronto=canLeave(),e={n:chips.length,used,decoded,rescued,pronto,j,run:runId,fase:phase}
+ const pronto=canLeave(),e={n:chips.length,used,decoded,rescued,pronto,j,run:codigo53(),fase:phase}
  const a=antes34;antes34=e
  if(!a||a.run!==e.run)return
  const [X,Y]=nicoXY34()

@@ -11,7 +11,7 @@ const disco50={}
 function gira50(ctx,n,x,y,r,asp,q,voltas=4){
  const id=n+'|'+x;let k=disco50[id]
  if(!k){
-  const img=scenes30[n>=24?1:0];if(!img.naturalWidth)return
+  const img=scenes30[Math.floor(n/24)];if(!img.naturalWidth)return
   const w=img.width/4,h=img.height/6,e=4,m=Math.ceil(r*2*e);k=disco50[id]=document.createElement('canvas');k.width=k.height=m
   const c2=k.getContext('2d');c2.translate(m/2,m/2);c2.scale(e,e);c2.beginPath();c2.arc(0,0,r,0,7);c2.clip()
   for(let i=0;i<voltas;i++){c2.save();c2.globalAlpha=1/(i+1);c2.rotate(i*2*Math.PI/voltas);c2.drawImage(img,w*(n%4)+3,h*Math.floor(n%24/4)+5,w-6,h-10,-x,-y/asp,240,126/asp);c2.restore()}

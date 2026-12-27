@@ -1,7 +1,7 @@
 // Aparelhos, itens, elevador e trajetos.
 // Cada peça procura primeiro a arte do kit (assets/kit.json). Sem arquivo, usa o desenho em código.
 const kit40={}
-fetch('assets/kit.json').then(r=>r.ok?r.json():{}).then(lista=>{for(const [nome,url] of Object.entries(lista)){const im=new Image();im.onload=()=>kit40[nome]=im;im.src=url}}).catch(()=>{})
+fetch('assets/kit.json?v=0.40.0').then(r=>r.ok?r.json():{}).then(lista=>{for(const [nome,url] of Object.entries(lista)){const im=new Image();im.onload=()=>kit40[nome]=im;im.src=url}}).catch(()=>{})
 function cel40(nome,i,cols,lins,x,y,w,h,vira=1){
  const im=kit40[nome];if(!im)return false
  const a=im.naturalWidth/cols,b=im.naturalHeight/lins
@@ -198,7 +198,7 @@ function ceu40(b,ms,desl=0){
 }
 // Fachada compartilhada pelo mapa e pela rua. base = calçada.
 function fachada40(n,X,base,w,h,t,mapa){
- const ab=!mapa||unlocked(n),fs=andares37(n),cor=palettes[n-1],ter=30,H=fs.length*h+ter,Y=base-H,fim=fs.every(f=>f.v)
+ const ab=!mapa||unlocked(n),fs=andares37(n).reverse(),cor=palettes[n-1],ter=30,H=fs.length*h+ter,Y=base-H,fim=fs.every(f=>f.v)
  g.save();if(fim&&mapa){g.shadowBlur=22;g.shadowColor=cor}
  rect(X-7,Y-4,w+14,H+4,ab?'#262750':'#14142c');g.shadowBlur=0
  // colunas laterais e tijolos
@@ -230,7 +230,7 @@ mapaDraw37=function(ms){
  for(let j=0;j<=lista.length;j+=2)poste40(8+j*passo,base+16,74)
  if(nx!=null){g.beginPath();g.ellipse(nx,base+17,17,4,0,0,7);g.fillStyle='#01030aaa';g.fill();g.beginPath();g.ellipse(nx,base+17,21+3*Math.sin(t*4),6,0,0,7);g.strokeStyle=gold;g.lineWidth=2;g.stroke();sprite31('nico_idle',nx,base+17,t*6,1,1.12);const y=(kit40.portarias?base-44:topo-20)-5*Math.abs(Math.sin(t*3));g.beginPath();g.moveTo(nx-10,y);g.lineTo(nx+10,y);g.lineTo(nx,y+13);g.closePath();g.fillStyle=gold;g.fill();luz40(nx,y+5,22,gold,.8)}
  if(!quiet)rain(ms)
- rect(0,0,960,44,'#050a1ee0');rect(0,43,960,2,palettes[ini]);txt('NOVA AURORA · '+bairros37[bairro37],480,23,20,cyan);txt('★ '+total37()+'/207',885,23,16,gold)
+ rect(0,0,960,44,'#050a1ee0');rect(0,43,960,2,palettes[ini]);txt('NOVA AURORA · '+bairros37[bairro37],480,23,20,cyan);txt('★ '+total37()+'/273',885,23,16,gold)
  placa34(10,487,150,38,'undo','Central',central);placa34(330,487,96,38,'','◀',()=>mapa37(bairro37-1));placa34(534,487,96,38,'','▶',()=>mapa37(bairro37+1));txt((bairro37+1)+' / 3',480,507,17,'white');placa34(770,487,180,38,'play','Jogar P'+String(atual).padStart(2,'0'),proxima37,gold,true)
 }
 // ---------- Trajetos ----------
