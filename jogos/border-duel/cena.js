@@ -181,6 +181,10 @@ const cena=(()=>{
  }
  function pillar(t,c){if(t<=0)return;const k=clamp(t*3)*clamp((1.5-t)*2.4);beam(px,82,700,78*k,c,.75*k);tile(pulseArt,8+Math.floor(t*8)%4,px,541,146*k);for(let i=0;i<16;i++){const q=(noise(i)+t*1.1)%1,u=px+(noise(i*4)-.5)*130,v=700-q*480,z=9+noise(i)*12;g.save();g.globalAlpha=k*Math.sin(q*Math.PI);tile(pulseArt,9,u,v,z*3.4);g.restore()}}
 
+ // Shows kept in other files draw with this kit.
+ const kit_={cue,deal,hitAt,spray,ring,flash,glow,beam,bolt,sky,quake:n=>{quake=Math.max(quake,n)},mark:i=>now.hits.push([now.t,i]),get marks(){return now.hits},get demo(){return !!now.demo},get ex(){return ex},get px(){return px}}
+ const add=(key,meta,show)=>{book[key]=meta;make[key]=d=>show(d,kit_)}
+
  // --- Flow -------------------------------------------------------------------------
  // done runs when the show ends, for specials that go on during the duel.
  function play(key,name,iconId,damageTotal,done=null,demo=false){
@@ -319,5 +323,5 @@ const cena=(()=>{
  function foeCover(){if(foe&&state==='play')portraitIntro()}
 
  function reset(){now=null;tally=null;debt=0;foe=aura=strip=null}
- return {kit:{glow,beam,bolt},avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
+ return {kit:{glow,beam,bolt},add,avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
 })()

@@ -1,4 +1,4 @@
-// Border Shooter Duel 0.31.1 • mixer, recorded and synthesized effects, looping music and vibration.
+// Border Shooter Duel 0.32.0 • mixer, recorded and synthesized effects, looping music and vibration.
 const mix=(()=>{
  const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
@@ -18,13 +18,14 @@ const mix=(()=>{
  }
  // Recorded effects. A missing file falls back to the voice made by code.
  // Raise ver when a file changes. gain evens the recordings out, so none sticks out.
- const ver='?v=0.31.1',clips={},heard={},gain={'tiro-corrosivo':.7,elite:.6,ameaca:.6,caixa:.26,canhao:.33,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.6}
+ const ver='?v=0.32.0',clips={},heard={},gain={'tiro-corrosivo':.7,elite:.6,ameaca:.6,caixa:.26,canhao:.33,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.6,
+  'tiro-rebite':0.28,'tiro-tesoura':0.17,'tiro-cobra':0.15,'tiro-falcao':0.30,'tiro-coral':0.16,'tiro-cometa':0.17,'tiro-trovao':0.25,'tiro-vibora':0.26,'tiro-titanio':0.29,'tiro-boreal':0.22,'tiro-eclipse':0.22,'tiro-infinito':0.23,'super-rebite':0.55,'super-tesoura':0.41,'super-cobra':0.29,'super-falcao':0.40,'super-coral':0.49,'super-cometa':0.51,'super-trovao':0.44,'super-vibora':0.30,'super-titanio':0.42,'super-boreal':0.44,'super-eclipse':0.52,'super-infinito':0.40}
  // One recording per cannon, in the order of the catalogue. The third value is the shortest gap: those two are bursts.
  const guns=[['canhao'],['tiro-gemeos'],['metralhadora',1,.26],['tiro-ferrovia'],['tiro-vespa'],['tiro-pulso'],['tiro-serra'],['tiro-geada'],['tiro-corrosivo'],['tiro-dispersor'],['tiro-longo-alcance'],['tiro-tridente'],
   ['tiro-arpao'],['tiro-lamina'],['tiro-enxame'],['tiro-prisma'],['tiro-morteiro'],['tiro-ion'],['tiro-dragao',1,.3],['tiro-criogenio'],['tiro-peste'],['tiro-gauss'],['tiro-singularidade'],['tiro-convergente']]
  for(const [n] of guns)gain[n]??=.5
  function prime(){
-  for(const n of [...'elite ameaca trilho caixa chefe clique derrota escudo especial furia hangar moeda nivel perfeito quebra-escudo reparo vitoria fx blast'.split(' '),...guns.map(g=>g[0])])
+  for(const n of [...'elite ameaca trilho caixa chefe clique derrota escudo especial furia hangar moeda nivel perfeito quebra-escudo reparo vitoria fx blast'.split(' '),...guns.map(g=>g[0]),...more])
    fetch((n==='fx'||n==='blast'?'':'sons/')+n+'.mp3'+ver).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>clips[n]=b).catch(()=>{})
  }
  // True when the recording answers for the event, even if muted or held back by its own gap.
@@ -214,5 +215,7 @@ const mix=(()=>{
   if(state==='play'&&warning<=0&&hp>0&&hp<max*.25&&clock-beat>.95){beat=clock;play('heart')}
  }
  document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()})
- return {add:list=>guns.push(...list),shot,foeShot,boom,dip,take,clip:n=>clips[n],ver,prefs,out,play,buzz,update,level}
+ // Each name brings the shot and the special of one cannon.
+ const more=[];function add(list){guns.push(...list.map(n=>['tiro-'+n]));more.push(...list.map(n=>'super-'+n))}
+ return {add,shot,foeShot,boom,dip,take,clip:n=>clips[n],ver,prefs,out,play,buzz,update,level}
 })()

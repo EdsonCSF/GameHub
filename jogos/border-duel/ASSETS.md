@@ -31,3 +31,9 @@ Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mes
 | equipe3.webp | 4x4, 780x780 | Cadu, Mel, Akira, Bruna, Igor, Valentina, Nilo, Estela (8 primeiras; resto vazio) |
 | modulos3.webp | 4x4, 700x700 | Motor (1 a 8) e Blindagem (9 a 16) |
 | modulos4.webp | 4x4, 700x700 | Núcleo (1 a 8) e Radar (9 a 16) |
+| tiros3.webp | 4x3, 640x480 | Projétil dos canhões de canhoes3.webp, na mesma ordem, apontando para cima |
+| claroes3.webp | 4x3, 640x480 | Clarão na ponta do cano, base embaixo |
+| impactos3.webp | 4x3, 640x480 | Explosão ao acertar, vista de cima |
+| golpes3.webp | 4x3, 896x672 | Peça principal do especial de cada canhão |
+
+Sons desses canhões: `sons/tiro-<nome>.mp3` e `sons/super-<nome>.mp3`. O golpe final de cada especial, em salvas.js, segue o ataque mais forte da gravação.

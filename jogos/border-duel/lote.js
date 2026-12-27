@@ -7,10 +7,10 @@ const lote=(()=>{
  const H=[['Tatu','Casco arredondado e confiável',220,122,104,12,0],['Javali','Avança sem medo',400,134,102,14,6],['Gavião','Leve e agressivo',630,138,118,14,11],['Rinoceronte','Placa frontal reforçada',860,194,96,25,10],
   ['Escorpião','Pequeno no alvo, grande no dano',1380,205,132,25,31],['Pantera','O casco dos fugitivos',1680,208,203,24,30],['Cruzado','Blindagem de cerimônia',2000,240,118,36,30],['Dragonete','Escamas forjadas em combate',2550,262,138,35,54],
   ['Behemoth','Uma fortaleza sobre esteiras',3200,330,110,41,48],['Relâmpago','Some antes do disparo chegar',3800,300,235,36,58],['Cidadela','Quase impossível de derrubar',4500,385,120,44,60],['Supremo','O auge da fronteira',5500,405,215,46,80]]
- // name, text, price, attack %, critical %, style, [damage, gap, shots, speed], [sound, pitch]
- const G=[['Rebite','Pregos rápidos • Chance de crítico',200,122,10,0,[4,.16,1,980],['tiro-arpao',1.35]],['Tesoura','Dois cortes de plasma • Chance de crítico',420,160,14,1,[2.6,.2,2,1000],['tiro-lamina',1.2]],['Cobra','Míssil sinuoso • Chance de crítico',570,196,18,4,[9,.42,1,700],['tiro-vespa',1.2]],['Falcão','Precisão mortal • Chance de crítico',840,232,22,10,[12,.4,1,1500],['tiro-longo-alcance',1.15]],
-  ['Coral','Lanças geladas • Chance de crítico',1200,275,29,7,[5.6,.2,1,960],['tiro-geada',.85]],['Cometa','Leque de estilhaços • Chance de crítico',1600,325,35,9,[3.6,.28,3,880],['tiro-dispersor',1.2]],['Trovão','Carga que salta entre tiros • Chance de crítico',1950,355,41,5,[8,.25,1,860],['tiro-ion',.8]],['Víbora','Veneno concentrado • Chance de crítico',2400,395,47,8,[6.4,.25,1,880],['tiro-peste',1.25]],
-  ['Titânio','Projétil maciço',3500,740,10,0,[14,.42,1,900],['tiro-morteiro',.9]],['Boreal','Feixe que rasga o céu',4200,810,20,3,[8.5,.46,1,0],['tiro-gauss',1.15]],['Eclipse','Discos de sombra pelas paredes',5000,880,30,6,[5,.46,2,780],['tiro-serra',.75]],['Infinito','Três disparos perfeitos',6200,960,52,11,[5.5,.22,3,920],['tiro-convergente',1.15]]]
+ // name, text, price, attack %, critical %, style, [damage, gap, shots, speed]
+ const G=[['Rebite','Pregos rápidos • Chance de crítico',200,122,10,0,[4,.16,1,980]],['Tesoura','Dois cortes de plasma • Chance de crítico',420,160,14,1,[2.6,.2,2,1000]],['Cobra','Míssil sinuoso • Chance de crítico',570,196,18,4,[9,.42,1,700]],['Falcão','Precisão mortal • Chance de crítico',840,232,22,10,[12,.4,1,1500]],
+  ['Coral','Lanças geladas • Chance de crítico',1200,275,29,7,[5.6,.2,1,960]],['Cometa','Leque de estilhaços • Chance de crítico',1600,325,35,9,[3.6,.28,3,880]],['Trovão','Carga que salta entre tiros • Chance de crítico',1950,355,41,5,[8,.25,1,860]],['Víbora','Veneno concentrado • Chance de crítico',2400,395,47,8,[6.4,.25,1,880]],
+  ['Titânio','Projétil maciço',3500,740,10,0,[14,.42,1,900]],['Boreal','Feixe que rasga o céu',4200,810,20,3,[8.5,.46,1,0]],['Eclipse','Discos de sombra pelas paredes',5000,880,30,6,[5,.46,2,780]],['Infinito','Três disparos perfeitos',6200,960,52,11,[5.5,.22,3,920]]]
  // name, text, price, life, attack, reflected, charge
  const P=[['Cadu','Aprendiz de mecânico',320,9,6,0,8],['Mel','Ataca primeiro, pergunta depois',700,16,16,20,12],['Akira','Estrategista do especial',1170,24,20,30,33],['Bruna','Ninguém passa por ela',1500,40,20,35,24],['Igor','Artilheiro veterano',1950,34,30,55,36],['Valentina','Devolve tudo em dobro',2600,42,40,130,42],['Nilo','Gênio dos especiais',3400,52,46,80,62],['Estela','Lenda viva da fronteira',4500,64,60,110,75]]
  const skins=[['Tigre',1000,16],['Digital',1150,17],['Ouro',1300,18],['Circuito',1500,19],['Escamas',1700,20],['Galáxia',1900,21],['Xadrez',2150,22],['Arco-íris',2400,23],['Aurora',2700,24],['Relâmpago',3000,26],['Diamante',3500,28],['Lava',4000,30]]
@@ -33,10 +33,10 @@ const lote=(()=>{
  // The duel tables grow at the end, so rivals keep their own indexes.
  H.forEach(([,,,life,mov,res])=>{atos.bodies.push([life,mov]);atos.res.push(Math.min(20,Math.round(res/2)))})
  G.forEach(([,,,,,style,b])=>{atos.barrels.push(b);atos.styles.push(style)})
- const sounds=G.map(v=>v[7])
+ 
  const late=id=>id>=115&&(items[id]?.[2]||0)>=1000
  function register(){
-  mix.add(sounds)
+  mix.add(salvas.files)
   parts=[art('modulos3'),art('modulos4')];crew3=art('equipe3')
   items.forEach((v,id)=>storeItems[id]=v);ids[0].push(...hullIds);ids[1].push(...gunIds);ids[2].push(...pilotIds);ids[3].push(...paintIds)
   for(const id in tables.paint){storeItems[id][2]=tables.paint[id][0];storeItems[id][1]=+id===30?'A cor de fábrica do casco':'Camuflagem do casco • Patrocínio em créditos'}
@@ -107,5 +107,5 @@ const lote=(()=>{
  let parts=[],crew3=null
  function badge(id,u,v,z){const k=kindOf(id),j=kinds.indexOf(k);tile(parts[j>>1],j%2*8+id-k.ids[0],u,v,z)}
  const pilotArt=(id,u,v,z)=>tile(crew3,id-139,u,v,z)
- return {tables,kinds,kindOf,module,register,slots,late,sounds,texture,wrap,badge,pilotArt,hullIds,gunIds,pilotIds,paintIds}
+ return {tables,kinds,kindOf,module,register,slots,late,texture,wrap,badge,pilotArt,hullIds,gunIds,pilotIds,paintIds}
 })()

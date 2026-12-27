@@ -33,8 +33,8 @@ const atos=(()=>{
  // --- Cannon special --------------------------------------------------------
  const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente','Caçada','Moinho de lâminas','Colmeia','Espectro','Terremoto','Gaiola iônica','Sopro do dragão','Zero absoluto','Praga','Trilho de Gauss','Colapso estelar']
  // Act 2 cannons own a special. The others share one per ammunition family.
- const showOf=w=>w>11&&w<23?w:styles[w]
- const badge=(k,u,v,z)=>k<11?tile(cannonArt,k,u,v,z):tile(cannonArt2,k===11?12:k-12,u,v,z)
+ const showOf=w=>w>11&&w<23||w>23?w:styles[w]
+ const badge=(k,u,v,z)=>k>23?salvas.badge(k,u,v,z):k<11?tile(cannonArt,k,u,v,z):tile(cannonArt2,k===11?12:k-12,u,v,z)
  let queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0
  let pulseAt=-1,pulseKind=0,pulseX=0
  function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=heal(20)}
@@ -45,7 +45,7 @@ const atos=(()=>{
   if(state!=='play'||warning>0||hp<=0)return
   const w=gun(),s=showOf(w),m=1.15*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
   // Totals per ammunition family. The show in cena.js spends them blow by blow.
-  const total=[62,60,58,62,62,66,66,56,58,64,68,64,64,66,64,64,68,64,62,58,60,68,66][s]*m
+  const total=(s>23?salvas.total(s):[62,60,58,62,62,66,66,56,58,64,68,64,64,66,64,64,68,64,62,58,60,68,66][s])*m
   cena.play('c'+s,supers[s].toUpperCase(),s>=11?200+s:100+s,total)
  }
  function beam(d){events.push({beam:true,u:bx,t:time});damage(d,3,3,true);impact(3,bx,146,120);shake=7;mix.play('rail')}
