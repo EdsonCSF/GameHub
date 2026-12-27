@@ -102,7 +102,7 @@ const defense=(()=>{
  }
  function paint(){
   guard(mine,x,660);guard(supply.layer(),x,660,false,mine.left?1.38:1);guard(foeShield,bx,146,true,boss?1.14:1)
-  if(uses&&next-time<1.15)label('DEFESA',bx,213,14,gold,4)
+  if(uses&&next-time<1.15)avisos.put('defesa','DEFESA',bx,213,14,gold)
  }
  function mode(n){return skill<0||enemy>=16&&n===1?-1:n%2?skill:zone>=8||n%4===0?extra:-1}
  function pause(){

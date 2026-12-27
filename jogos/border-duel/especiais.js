@@ -192,7 +192,6 @@ const especiais=(()=>{
    fitName(storeItems[e][0],244,724,90,14,white)
    label(left?Math.ceil(left)+' s':'AUTO',244,743,12,left?gold:ice)
   }
-  if(bonus>time)label('TURBO '+Math.ceil(bonus-time)+' s',225,576-lowShift,15,gold,4)
  }
  function ring(u,v,r,c,width=3){
   g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.arc(u,v,r,0,Math.PI*2);g.stroke()

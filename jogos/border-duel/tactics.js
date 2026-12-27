@@ -168,7 +168,7 @@ const tactics=(()=>{
    if(a.box)label('DISPUTA',limit(u),339,13,red,4)
    g.restore()
   }
-  if(a.hold>time)label('AGUARDA',bx,203,11,gold,4)
+  if(a.hold>time)avisos.put('aguarda','AGUARDA',bx,206,11,gold)
   if(a.hide>time)label(a.toast,225,326,15,red,4)
  }
  return {reset,move,aimPoint,spread,shoot,modify,paint,reflected,state:()=>brain,

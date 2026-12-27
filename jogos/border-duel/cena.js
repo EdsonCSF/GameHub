@@ -227,7 +227,7 @@ const cena=(()=>{
    if(now.sum>=1){label('-'+Math.round(now.sum),Math.max(95,Math.min(355,ex)),238,34+5*Math.sin(now.t*30)*clamp(quake/9),gold,7)}
    g.restore()
   }
-  if(tally){const k=tally.t/1.5;g.save();g.globalAlpha=k>.7?(1-k)/.3:1;label('-'+tally.v,Math.max(95,Math.min(355,tally.u)),238-26*k,46*(k<.12?1.5-k*4:1),gold,8);label('DANO TOTAL',Math.max(95,Math.min(355,tally.u)),272-26*k,14,white,5);g.restore()}
+  if(tally){const k=tally.t/1.5;g.save();g.globalAlpha=k>.7?(1-k)/.3:1;label('-'+tally.v,Math.max(95,Math.min(355,tally.u)),334-26*k,46*(k<.12?1.5-k*4:1),gold,8);label('DANO TOTAL',Math.max(95,Math.min(355,tally.u)),366-26*k,14,white,5);g.restore()}
  }
  // Cut-in over everything: speed lines, pilot, icon and name.
  function cover(){

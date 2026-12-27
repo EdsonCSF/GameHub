@@ -61,7 +61,7 @@ const atos=(()=>{
  function strike(e,s){
   streak++
   if(e===96)hp=Math.min(max,hp+Math.min(max*.0035,s.d*.05*playerHP()/150))
-  if(e===97&&streak%8===0){s.d*=2;juice.pop('CRÍTICO',bx,122,gold,15)}
+  if(e===97&&streak%8===0){s.d*=2;juice.pop('CRÍTICO',bx,206,gold,15)}
   if(e===99&&streak%10===0)mark=time+3
   if(e===100&&streak%5===0)frozen=time+.5
  }
@@ -108,10 +108,10 @@ const atos=(()=>{
    g.restore()
   }
   if(ally>time)tile(perils,3,allyX(),606+Math.sin(time*6)*4,46,46,.1*Math.sin(time*5))
-  if(bait>time){g.save();g.globalAlpha=.45+.15*Math.sin(clock*18);tank(baitX,660,92,eq[0]);g.restore();label('ISCA',baitX,606,13,ice,4)}
+  if(bait>time){g.save();g.globalAlpha=.45+.15*Math.sin(clock*18);tank(baitX,660,92,eq[0]);g.restore();avisos.put('isca','ISCA',baitX,606,13,ice)}
   if(over>time){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.strokeStyle=red;g.lineWidth=5;g.beginPath();g.arc(x,660,46+3*Math.sin(clock*20),0,7);g.stroke();g.restore()}
   if(barrier>0&&hp>0){g.save();g.globalAlpha=.55;g.strokeStyle='#ffd98f';g.lineWidth=3;g.setLineDash([9,6]);g.beginPath();g.arc(x,660,49,clock,clock+6.28);g.stroke();g.restore()}
-  if(mark>time)label('MARCADO',bx,214,12,red,4)
+  if(mark>time)avisos.put('marcado','MARCADO',bx,214,12,red)
  }
  return {ids,shieldIds,items,recharge,bodies,res,barrels,styles,hullNames,gunNames,body,gunOf,skillOf,skillId,shieldOf,shieldId,newer,open,fx,skillArt,pilotArt,
   bind:(a,b)=>{globalIds=a;allBarrels=b},reset,gain,fire,tick,power,strike,extra,skill,volley,taken,coins,extend,supers,showOf,badge,countUse:()=>used++,paint,bait:()=>bait>time?baitX:null,used:()=>used,charge:()=>100*especiais.pct(0)}

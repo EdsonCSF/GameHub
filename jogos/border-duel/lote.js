@@ -1,17 +1,16 @@
 // Border Shooter Duel 0.30 • third batch of parts. Ids 115–190 are permanent:
 // hulls 115–126, cannons 127–138, pilots 139–146, paint 147–158, engines 159–166, armor 167–174, cores 175–182, radars 183–190.
-// The painted art arrives later. When a sheet lands, put its file in this folder and turn its flag to true: nothing else changes.
+// Painted sheets: cascos3, canhoes3, equipe3, modulos3 (engines, armor) and modulos4 (cores, radars).
 const lote=(()=>{
- const sheets={cascos3:false,canhoes3:false,equipe3:false,modulos3:false,modulos4:false}
  const span=(a,n)=>Array.from({length:n},(_,i)=>a+i),hullIds=span(115,12),gunIds=span(127,12),pilotIds=span(139,8),paintIds=span(147,12),motorIds=span(159,8),armorIds=span(167,8),coreIds=span(175,8),radarIds=span(183,8)
- // name, text, price, life %, speed %, resistance %, attack %, look until the art lands: [cell, paint]
- const H=[['Tatu','Casco arredondado e confiável',220,122,104,12,0,[2,154]],['Javali','Avança sem medo',400,134,102,14,6,[4,150]],['Gavião','Leve e agressivo',630,138,118,14,11,[1,157]],['Rinoceronte','Placa frontal reforçada',860,194,96,25,10,[14,149]],
-  ['Escorpião','Pequeno no alvo, grande no dano',1380,205,132,25,31,[20,147]],['Pantera','O casco dos fugitivos',1680,208,203,24,30,[13,95]],['Cruzado','Blindagem de cerimônia',2000,240,118,36,30,[19,152]],['Dragonete','Escamas forjadas em combate',2550,262,138,35,54,[21,153]],
-  ['Behemoth','Uma fortaleza sobre esteiras',3200,330,110,41,48,[12,148]],['Relâmpago','Some antes do disparo chegar',3800,300,235,36,58,[9,156]],['Cidadela','Quase impossível de derrubar',4500,385,120,44,60,[16,158]],['Supremo','O auge da fronteira',5500,405,215,46,80,[22,151]]]
- // name, text, price, attack %, critical %, style, [damage, gap, shots, speed], [cell, paint], [sound, pitch]
- const G=[['Rebite','Pregos rápidos • Chance de crítico',200,122,10,0,[4,.16,1,980],[0,149],['tiro-arpao',1.35]],['Tesoura','Dois cortes de plasma • Chance de crítico',420,160,14,1,[2.6,.2,2,1000],[1,157],['tiro-lamina',1.2]],['Cobra','Míssil sinuoso • Chance de crítico',570,196,18,4,[9,.42,1,700],[4,150],['tiro-vespa',1.2]],['Falcão','Precisão mortal • Chance de crítico',840,232,22,10,[12,.4,1,1500],[10,153],['tiro-longo-alcance',1.15]],
-  ['Coral','Lanças geladas • Chance de crítico',1200,275,29,7,[5.6,.2,1,960],[19,155],['tiro-geada',.85]],['Cometa','Leque de estilhaços • Chance de crítico',1600,325,35,9,[3.6,.28,3,880],[9,152],['tiro-dispersor',1.2]],['Trovão','Carga que salta entre tiros • Chance de crítico',1950,355,41,5,[8,.25,1,860],[17,156],['tiro-ion',.8]],['Víbora','Veneno concentrado • Chance de crítico',2400,395,47,8,[6.4,.25,1,880],[20,151],['tiro-peste',1.25]],
-  ['Titânio','Projétil maciço',3500,740,10,0,[14,.42,1,900],[16,148],['tiro-morteiro',.9]],['Boreal','Feixe que rasga o céu',4200,810,20,3,[8.5,.46,1,0],[21,155],['tiro-gauss',1.15]],['Eclipse','Discos de sombra pelas paredes',5000,880,30,6,[5,.46,2,780],[13,158],['tiro-serra',.75]],['Infinito','Três disparos perfeitos',6200,960,52,11,[5.5,.22,3,920],[11,151],['tiro-convergente',1.15]]]
+ // name, text, price, life %, speed %, resistance %, attack %
+ const H=[['Tatu','Casco arredondado e confiável',220,122,104,12,0],['Javali','Avança sem medo',400,134,102,14,6],['Gavião','Leve e agressivo',630,138,118,14,11],['Rinoceronte','Placa frontal reforçada',860,194,96,25,10],
+  ['Escorpião','Pequeno no alvo, grande no dano',1380,205,132,25,31],['Pantera','O casco dos fugitivos',1680,208,203,24,30],['Cruzado','Blindagem de cerimônia',2000,240,118,36,30],['Dragonete','Escamas forjadas em combate',2550,262,138,35,54],
+  ['Behemoth','Uma fortaleza sobre esteiras',3200,330,110,41,48],['Relâmpago','Some antes do disparo chegar',3800,300,235,36,58],['Cidadela','Quase impossível de derrubar',4500,385,120,44,60],['Supremo','O auge da fronteira',5500,405,215,46,80]]
+ // name, text, price, attack %, critical %, style, [damage, gap, shots, speed], [sound, pitch]
+ const G=[['Rebite','Pregos rápidos • Chance de crítico',200,122,10,0,[4,.16,1,980],['tiro-arpao',1.35]],['Tesoura','Dois cortes de plasma • Chance de crítico',420,160,14,1,[2.6,.2,2,1000],['tiro-lamina',1.2]],['Cobra','Míssil sinuoso • Chance de crítico',570,196,18,4,[9,.42,1,700],['tiro-vespa',1.2]],['Falcão','Precisão mortal • Chance de crítico',840,232,22,10,[12,.4,1,1500],['tiro-longo-alcance',1.15]],
+  ['Coral','Lanças geladas • Chance de crítico',1200,275,29,7,[5.6,.2,1,960],['tiro-geada',.85]],['Cometa','Leque de estilhaços • Chance de crítico',1600,325,35,9,[3.6,.28,3,880],['tiro-dispersor',1.2]],['Trovão','Carga que salta entre tiros • Chance de crítico',1950,355,41,5,[8,.25,1,860],['tiro-ion',.8]],['Víbora','Veneno concentrado • Chance de crítico',2400,395,47,8,[6.4,.25,1,880],['tiro-peste',1.25]],
+  ['Titânio','Projétil maciço',3500,740,10,0,[14,.42,1,900],['tiro-morteiro',.9]],['Boreal','Feixe que rasga o céu',4200,810,20,3,[8.5,.46,1,0],['tiro-gauss',1.15]],['Eclipse','Discos de sombra pelas paredes',5000,880,30,6,[5,.46,2,780],['tiro-serra',.75]],['Infinito','Três disparos perfeitos',6200,960,52,11,[5.5,.22,3,920],['tiro-convergente',1.15]]]
  // name, text, price, life, attack, reflected, charge
  const P=[['Cadu','Aprendiz de mecânico',320,9,6,0,8],['Mel','Ataca primeiro, pergunta depois',700,16,16,20,12],['Akira','Estrategista do especial',1170,24,20,30,33],['Bruna','Ninguém passa por ela',1500,40,20,35,24],['Igor','Artilheiro veterano',1950,34,30,55,36],['Valentina','Devolve tudo em dobro',2600,42,40,130,42],['Nilo','Gênio dos especiais',3400,52,46,80,62],['Estela','Lenda viva da fronteira',4500,64,60,110,75]]
  const skins=[['Tigre',1000,16],['Digital',1150,17],['Ouro',1300,18],['Circuito',1500,19],['Escamas',1700,20],['Galáxia',1900,21],['Xadrez',2150,22],['Arco-íris',2400,23],['Aurora',2700,24],['Relâmpago',3000,26],['Diamante',3500,28],['Lava',4000,30]]
@@ -34,12 +33,12 @@ const lote=(()=>{
  // The duel tables grow at the end, so rivals keep their own indexes.
  H.forEach(([,,,life,mov,res])=>{atos.bodies.push([life,mov]);atos.res.push(Math.min(20,Math.round(res/2)))})
  G.forEach(([,,,,,style,b])=>{atos.barrels.push(b);atos.styles.push(style)})
- const hull=i=>H[i-24]?.[7],gun=i=>G[i-24]?.[7],sounds=G.map(v=>v[8])
+ const sounds=G.map(v=>v[7])
  const late=id=>id>=115&&(items[id]?.[2]||0)>=1000
  function register(){
   mix.add(sounds)
-  if(sheets.modulos3)art3=art('modulos3');if(sheets.modulos4)art4=art('modulos4');if(sheets.equipe3)crew3=art('equipe3')
-  items.forEach((v,id)=>storeItems[id]=v);ids[0].push(...hullIds);ids[1].push(...gunIds);if(sheets.equipe3)ids[2].push(...pilotIds);ids[3].push(...paintIds)
+  parts=[art('modulos3'),art('modulos4')];crew3=art('equipe3')
+  items.forEach((v,id)=>storeItems[id]=v);ids[0].push(...hullIds);ids[1].push(...gunIds);ids[2].push(...pilotIds);ids[3].push(...paintIds)
   for(const id in tables.paint){storeItems[id][2]=tables.paint[id][0];storeItems[id][1]=+id===30?'A cor de fábrica do casco':'Camuflagem do casco • Patrocínio em créditos'}
  }
  // Runs after shields join the catalogue. Tab 7 belongs to the specials screen.
@@ -105,24 +104,8 @@ const lote=(()=>{
   b.putImageData(px,0,0);a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='copy';a.globalAlpha=1;a.drawImage(s,0,0)
  }
 
- // --- Badges until the painted ones land -------------------------------------------
- const tones=['#9fb4c8','#5fd0ff','#5ff08a','#ffca44','#ff8a3c','#c58bff','#ff5fae','#ffe9a0']
- let art3=null,art4=null,crew3=null
- function badge(id,u,v,z){
-  const k=kindOf(id),i=id-k.ids[0],j=kinds.indexOf(k),im=j<2?art3:art4
-  if(im){tile(im,(j%2)*8+i,u,v,z);return}
-  const c=tones[i],T=Math.PI*2,line=(...p)=>{g.beginPath();for(let q=0;q<p.length;q+=2)g.lineTo(p[q],p[q+1]);g.stroke()}
-  g.save();g.translate(u,v);g.scale(z/100,z/100);g.lineJoin=g.lineCap='round'
-  let f=g.createLinearGradient(0,-46,0,46);f.addColorStop(0,'#c3cbd6');f.addColorStop(.5,'#6d7886');f.addColorStop(1,'#39424e');g.beginPath();g.arc(0,0,46,0,T);g.fillStyle='#0a0f18';g.fill();g.beginPath();g.arc(0,0,43,0,T);g.fillStyle=f;g.fill()
-  f=g.createRadialGradient(0,-6,4,0,0,34);f.addColorStop(0,c+'70');f.addColorStop(1,'#0a1220');g.beginPath();g.arc(0,0,33,0,T);g.fillStyle='#0a1220';g.fill();g.fillStyle=f;g.fill();g.lineWidth=3;g.strokeStyle='#0a0f18';g.stroke()
-  for(let q=0;q<4;q++){g.save();g.rotate(q*T/4);g.fillStyle='#0a0f18';g.fillRect(-10,-47,20,11);g.fillStyle=c;g.fillRect(-7,-45,14,7);g.restore()}
-  g.strokeStyle=c;g.fillStyle=c;g.lineWidth=5;g.shadowColor=c;g.shadowBlur=7
-  if(j===0){g.strokeRect(-17,-13,34,21);line(-11,-13,-11,-20,11,-20,11,-13);line(-17,-3,-24,-3);line(17,-3,24,-3);line(-10,8,-10,18);line(0,8,0,18);line(10,8,10,18)}
-  else if(j===1){line(0,-23,20,-15,17,8,0,23,-17,8,-20,-15,0,-23);line(-9,-6,0,2,9,-6);line(-7,5,0,11,7,5)}
-  else if(j===2){for(let q=0;q<3;q++){g.save();g.rotate(q*T/6);g.beginPath();g.ellipse(0,0,24,9,0,0,T);g.lineWidth=3.5;g.stroke();g.restore()}g.beginPath();g.arc(0,0,6.5,0,T);g.fill()}
-  else{g.beginPath();g.arc(-4,6,21,-Math.PI*.98,-.02);g.stroke();g.beginPath();g.arc(-4,6,11,-Math.PI*.95,-.05);g.stroke();line(-4,6,14,-14);g.beginPath();g.arc(-4,6,5,0,T);g.fill();line(-4,10,-4,20);line(-13,20,5,20)}
-  g.restore()
- }
+ let parts=[],crew3=null
+ function badge(id,u,v,z){const k=kindOf(id),j=kinds.indexOf(k);tile(parts[j>>1],j%2*8+id-k.ids[0],u,v,z)}
  const pilotArt=(id,u,v,z)=>tile(crew3,id-139,u,v,z)
- return {sheets,tables,kinds,kindOf,module,register,slots,late,hull,gun,sounds,texture,wrap,badge,pilotArt,hullIds,gunIds,pilotIds,paintIds}
+ return {tables,kinds,kindOf,module,register,slots,late,sounds,texture,wrap,badge,pilotArt,hullIds,gunIds,pilotIds,paintIds}
 })()

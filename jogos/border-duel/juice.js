@@ -3,7 +3,7 @@ const juice=(()=>{
  const windowTime=.17
  let combo=0,peak=0,last=-9,slow=0,rate=1,pops=[],sum=0,sumAt=0,edge=0,lagP=0,lagE=0,ring=0,at=-9,text=null,lesson=0,perfects=0,punch=0
  function reset(){combo=peak=sum=slow=edge=ring=perfects=punch=0;rate=1;last=at=-9;sumAt=0;pops=[];text=null;lagP=max;lagE=bmax;lesson=0}
- function pop(s,u,v,c,z=17){pops.push({s,u,v,c,z,t:0});if(pops.length>16)pops.shift()}
+ function pop(s,u,v,c,z=17){if(s==='CRÍTICO'&&pops.some(p=>p.s===s&&p.t<.6))return;pops.push({s,u,v,c,z,t:0});if(pops.length>16)pops.shift()}
  function slowmo(t,r){slow=t;rate=r}
  function banner(a,b='',c=gold,d=1.5){text={a,b,c,t:0,d}}
  const bonus=()=>1+Math.min(.4,.02*combo)
@@ -25,7 +25,7 @@ const juice=(()=>{
  }
  function hit(d,big){
   if(d<=0)return
-  if(big){pop(Math.round(d),bx+(Math.random()-.5)*50,150,gold,27);shake=Math.max(shake,5);return}
+  if(big){pop(Math.round(d),bx+(Math.random()-.5)*50,206,gold,27);shake=Math.max(shake,5);return}
   sum+=d
  }
  function hurt(d){
@@ -34,7 +34,7 @@ const juice=(()=>{
   combo=eq[2]===82?Math.floor(combo/2):0;edge=1;mix.play('hurt');mix.buzz(55)
  }
  function tick(dt){
-  if(time-sumAt>.36){if(sum>=1)pop(Math.round(sum),bx+(Math.random()-.5)*66,164,white,15);sum=0;sumAt=time}
+  if(time-sumAt>.36){if(sum>=1)pop(Math.round(sum),bx+(Math.random()-.5)*66,206,white,15);sum=0;sumAt=time}
   if(combo&&time-last>10)combo=0
  }
  // Real-time step. Returns the factor applied to game time.
@@ -82,7 +82,7 @@ const juice=(()=>{
   if(ring){g.save();g.globalAlpha=1-ring;g.strokeStyle=ice;g.lineWidth=7*(1-ring);g.beginPath();g.arc(x,660,50+85*ring,0,7);g.stroke();g.restore()}
   for(const p of pops){
    const k=p.t/.85,z=p.z*(p.t<.12?.6+p.t/.12*.65:1.25-.25*Math.min(1,(p.t-.12)/.1))
-   g.save();g.globalAlpha=k>.6?(1-k)/.4:1;label(p.s,Math.max(52,Math.min(398,p.u)),p.v-46*(1-(1-k)**2),z,p.c,5);g.restore()
+   g.save();g.globalAlpha=k>.6?(1-k)/.4:1;avisos.put(p,p.s,p.u,p.v+(p.v<390?30:-46)*(1-(1-k)**2),z,p.c,5);g.restore()
   }
   if(combo>1){
    const left=Math.max(0,1-(time-last)/10),z=1+.35*punch

@@ -496,7 +496,7 @@ const furia=(()=>{
   for(const r of rings){const k=ease(r.t/r.d);g.save();g.globalAlpha=1-k;g.strokeStyle=r.c;g.lineWidth=10*(1-k)+1;g.beginPath();g.arc(r.u,r.v,r.z*k,0,TAU);g.stroke();g.restore()}
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(const p of parts){const k=1-p.t/p.d;g.globalAlpha=k;g.strokeStyle=p.c;g.lineWidth=p.z*k;g.beginPath();g.moveTo(p.u,p.v);g.lineTo(p.u-p.a*.04,p.v-p.b*.04);g.stroke()}g.restore()
   g.restore()
-  if(A&&A.say>time){const k=C((A.say-time)*3)*C((time-A.say+2.6)*5);g.save();g.globalAlpha=k;if(A.tip)fitName('FÚRIA: '+A.tip[0].toUpperCase(),225,512,330,24,A.c);fitTip((A.tip||book(A.b)[A.id])[1]);g.restore()}
+  if(A&&A.say>time){const k=C((A.say-time)*3)*C((time-A.say+2.6)*5);g.save();g.globalAlpha=k;if(A.tip)fitName('FÚRIA: '+A.tip[0].toUpperCase(),225,512,282,24,A.c);fitTip((A.tip||book(A.b)[A.id])[1]);g.restore()}
  }
  function fitTip(t){g.save();g.globalAlpha*=.8;rect(66,537,318,32,'#060a16',9);g.restore();fitName(t,225,559,300,17,white)}
  // For the test bots: how bad is standing at u during the next h seconds?

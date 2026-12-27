@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Border Shooter Duel v0.30.2</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Border Shooter Duel v0.31.0</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -22,26 +22,27 @@ Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <p>O jogo fica maior e a tela não gira quando você vira o celular.</p>
 <form onsubmit="return false"><button type="button">AGORA NÃO</button><button type="button" autofocus>SIM</button></form>
 </dialog>
-<script src="tela.js?v=0.30.2"></script>
-<script src="mix.js?v=0.30.2"></script>
-<script src="juice.js?v=0.30.2"></script>
-<script src="chief.js?v=0.30.2"></script>
-<script src="meta.js?v=0.30.2"></script>
-<script src="loot.js?v=0.30.2"></script>
-<script src="cena.js?v=0.30.2"></script>
-<script src="furia.js?v=0.30.2"></script>
-<script src="especiais.js?v=0.30.2"></script>
-<script src="atos.js?v=0.30.2"></script>
-<script src="lote.js?v=0.30.2"></script>
-<script src="hazard.js?v=0.30.2"></script>
-<script src="route.js?v=0.30.2"></script>
-<script src="tactics.js?v=0.30.2"></script>
-<script src="front.js?v=0.30.2"></script>
-<script src="supply.js?v=0.30.2"></script>
-<script src="defense.js?v=0.30.2"></script>
-<script src="destruction.js?v=0.30.2"></script>
-<script src="equip.js?v=0.30.2"></script>
-<script src="cartaz.js?v=0.30.2"></script>
+<script src="tela.js?v=0.31.0"></script>
+<script src="mix.js?v=0.31.0"></script>
+<script src="juice.js?v=0.31.0"></script>
+<script src="chief.js?v=0.31.0"></script>
+<script src="meta.js?v=0.31.0"></script>
+<script src="loot.js?v=0.31.0"></script>
+<script src="cena.js?v=0.31.0"></script>
+<script src="furia.js?v=0.31.0"></script>
+<script src="especiais.js?v=0.31.0"></script>
+<script src="atos.js?v=0.31.0"></script>
+<script src="avisos.js?v=0.31.0"></script>
+<script src="lote.js?v=0.31.0"></script>
+<script src="hazard.js?v=0.31.0"></script>
+<script src="route.js?v=0.31.0"></script>
+<script src="tactics.js?v=0.31.0"></script>
+<script src="front.js?v=0.31.0"></script>
+<script src="supply.js?v=0.31.0"></script>
+<script src="defense.js?v=0.31.0"></script>
+<script src="destruction.js?v=0.31.0"></script>
+<script src="equip.js?v=0.31.0"></script>
+<script src="cartaz.js?v=0.31.0"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -70,7 +71,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.30.2'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.31.0'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -220,7 +221,7 @@ function reflectDamage(u,v){
  return juice.returned(u,v)*(has(14)?1.3:1)*(event===8?2:1)*(eq[1]===4?33:boss?17:22)*(1+equip.of().reflect/100)
 }
 function hitTank(s){
- if(!s.reflected&&!s.rolled){s.rolled=true;if(Math.random()*100<equip.of().crit){s.d*=2;juice.pop('CRÍTICO',bx+(Math.random()-.5)*50,198,'#ffd23d',15)}}
+ if(!s.reflected&&!s.rolled){s.rolled=true;if(Math.random()*100<equip.of().crit){s.d*=2;juice.pop('CRÍTICO',bx+(Math.random()-.5)*50,206,'#ffd23d',15)}}
  if(s.normalVolley&&!s.reflected)especiais.contact()
  s.onHit?.()
  wreck.impact(s)
@@ -302,7 +303,7 @@ function launchVolley(){
   Object.assign(shots.at(-1),{kind:w,pair:serialPair})}
  heat=t*(has(13)?.92:1)*(bonus>time?.55:1);sound(720);return firstNew}
 // IDs 0–23 are permanent. Each tab maps existing purchases to a part.
-const hulls=art('cascos'),guns=art('canhoes'),hulls2=art('cascos2'),guns2=art('canhoes2'),hulls3=lote.sheets.cascos3?art('cascos3'):null,guns3=lote.sheets.canhoes3?art('canhoes3'):null,badges=art('modulos'),soldiers=art('mercenarios')
+const hulls=art('cascos'),guns=art('canhoes'),hulls2=art('cascos2'),guns2=art('canhoes2'),hulls3=art('cascos3'),guns3=art('canhoes3'),badges=art('modulos'),soldiers=art('mercenarios')
 const categories=['Corpos','Canhões','Pilotos','Pintura','Efeitos','Skills']
 const ids=[[0,1,2,3,12,13,14,15,24,25,26],[4,5,6,7,20,21,22,23,27,28,29,114],[8,9,10,11,16,17,18,19],[30,31,32,33,34,35,36,37],[38,39,40,41,42,43,44],[45,46,47,48,49,50]]
 ids.forEach((a,i)=>a.push(...atos.ids[i]));atos.bind(()=>ids,()=>equip.arms())
@@ -411,16 +412,20 @@ const sockets=[[113.5,104],[319,104],[525,104],[734,104],
 const turrets=[[105,137],[315,138],[525,138],[735.5,138],
  [105,345],[315,347],[525,347],[735.5,347],
  [105,556],[315,556],[525,567],[735,550]]
+const sockets3=[[104.5,104],[314.5,103.5],[523.5,103.5],[735.5,104],
+ [104.5,314.5],[315.5,314],[525,313.5],[735,314.5],
+ [106,522],[315.5,522.5],[524.5,522.5],[735,522]]
+const turrets3=[[105,137],[314,139],[525,137],[735,139],
+ [105,349],[316,350],[526,348],[735,350],
+ [105,556],[315,556],[525,560],[735,552]]
 function part(im,id,x,y,w,h,tint=0,mounted=false,recoil=0){
  if(!im.complete||!im.naturalWidth)return
  const body=im===hulls
- // Third batch: its own sheet, or a painted older part until that sheet lands.
- const late=id>=24?body?hulls3:guns3:null
- if(id>=24&&!late){const [cell,skin]=(body?lote.hull:lote.gun)(id);id=cell;tint||='s'+skin}
- const cell=id%12,[cx,cy]=(body?sockets:turrets)[cell]
- if(id>=12)im=late||(body?hulls2:guns2)
+ // The third sheets sit on an even grid, with sockets and axes of their own.
+ const late=id>=24,cell=id%12,[cx,cy]=(late?body?sockets3:turrets3:body?sockets:turrets)[cell]
+ if(id>=12)im=body?late?hulls3:hulls2:late?guns3:guns2
  if(!im.naturalWidth)return
- const row=Math.floor(cell/4),bounds=body?[16,208,399,603]:[0,210,420,630]
+ const row=Math.floor(cell/4),bounds=body&&!late?[16,208,399,603]:[0,210,420,630]
  const top=bounds[row],height=bounds[row+1]-top
  const key=(body?'H':'G')+id+'-'+tint
  if(tint&&!paints.has(key)){
@@ -638,7 +643,7 @@ const rivalFace=()=>foe
 function title(){return (boss?'CHEFE ':elite?'ELITE ':'FASE ')+stage+'   •   '+(skill<0?['Patrulha','Cerco','Duelo'][phase]:tricks[skill]+(zone>=8?' + '+tricks[extra]:''))}
 function rect(x,y,w,h,c,r=0,l=0){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();if(l){g.strokeStyle=ink;g.lineWidth=l;g.stroke()}}
 function poly(c,...a){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}
-function label(s,x,y,z,c=white,outline=0){g.font='900 '+z+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';if(outline){g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=ink;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)}
+function label(s,x,y,z,c=white,outline=0){g.font='900 '+z+'px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';if(outline){g.lineJoin='round';g.lineWidth=outline;g.strokeStyle=ink;g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y);avisos.note(s,x,y,z)}
 const mascot=art('../../arcade/slime')
 let exitPointer=null,leaving=false
 function creditPlate(x,y,w,h,active){
@@ -812,7 +817,7 @@ if(hp<=0||bh<=0){wonStage=stage;state=hp<=0?'lost':'won';if(state==='won'){if(eq
 function bar(y,name,h,m,c){rect(0,y,450,80,ink);label(name,114,y+24,17,c);label(Math.max(0,Math.ceil(h))+' / '+m,298,y+24,15);rect(27,y+43,326,14,'#344256',6);rect(27,y+43,326*Math.max(0,h/m),14,c,6)}
 function draw(){if(state!=='home')brandStart=-1;scene();cena.cover();route.doors()}
 function scene(){
-buttons=[];tela.fresh()
+buttons=[];tela.fresh();avisos.begin()
 if(!leaving&&!ready()){loadingScreen();return}
 if(leaving){
  rect(0,0,450,800,ink)
@@ -857,7 +862,7 @@ tela.at(lowShift*.28);button('OFICINA',42,574,126,48,()=>arsenal('home'),ice,17)
 buttons.push({x:36,y:285,w:128,h:160,fn:()=>equip.open('home')})
 tela.at(lowShift*.46);route.strip(657);tela.at(lowShift*.64)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-tela.at(lowShift*.95);label('Edson CSF  •  12/2025  •  v0.30.2  •  edsony1@gmail.com',225,773,13,white,4);tela.at()
+tela.at(lowShift*.95);label('Edson CSF  •  12/2025  •  v0.31.0  •  edsony1@gmail.com',225,773,13,white,4);tela.at()
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);tela.at(topShift*.6);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +4% de vida e +3% de ataque',225,99,15)
@@ -880,7 +885,7 @@ for(let s of shots){let u=s.x,y=s.y
 if(s.signal>0){
  rect(u-22,194,44,tela.spot(692+lowShift)-194,'#ff414134')
  rect(u-2,194,4,tela.spot(692+lowShift)-194,'#ff7e5370')
- label('!',u,620,24,gold,3);continue
+ label('!',u,560,24,gold,3);continue
 }
 if(s.cast!=null){
  const a=s.cast,foe=a>=16,i=foe?a-16:a,z=s.heavy?51:s.bomb?43:36
@@ -907,9 +912,9 @@ if(a.returnBeam){
 }else if(a.arc){g.save();g.globalAlpha=1-t;g.strokeStyle=ice;g.lineWidth=3;g.beginPath();g.moveTo(a.u,a.y);g.lineTo((a.u+a.x2)/2+7,(a.y+a.y2)/2-7);g.lineTo(a.x2,a.y2);g.stroke();g.restore()}
 else if(a.beam){g.save();g.globalAlpha=(1-t)**3;rect(a.u-8,135,16,485,'#9744ff99');rect(a.u-3,135,6,485,'#faf0ff');for(let i=0;i<3;i++)sprite(3,0,a.u,214+i*161,64,195);g.restore()}
 else sprite(a.r,t<.45?2:3,a.u,a.y,a.size*(.68+t*.66),a.size*(.68+t*.66),1-t*t)}
-if(time<iceTime)label('ESTASE',225,269,17,ice,4);front.effects();if(time<frozen)tile(pack,14,bx,191,24);
-for(let p of sparks){g.save();g.globalAlpha=1-(time-p.t)/.19;tile(kit,8+p.ammo,p.u,p.y+7,51);g.restore()}if(armor>time)label('BLINDADO',bx,216,14,gold,4)
-if(slow>time)label('GELO',x,604,15,ice,3)
+if(time<iceTime)avisos.put('estase','ESTASE',bx,216,17,ice);front.effects();if(time<frozen)tile(pack,14,bx,191,24);
+for(let p of sparks){g.save();g.globalAlpha=1-(time-p.t)/.19;tile(kit,8+p.ammo,p.u,p.y+7,51);g.restore()}if(armor>time)avisos.put('blindado','BLINDADO',bx,216,14,gold)
+if(slow>time)avisos.put('gelo','GELO',x,604,15,ice)
 juice.sparks()
 defense.paint();chief.paint();hazard.draw();atos.paint();especiais.paint();wreck.front();tactics.paint();const beast=furia.on();if(beast){juice.paint();loot.paint()}furia.high();cena.paint();cena.menacePaint();hazard.veil();if(!beast)juice.paint();tela.flat(juice.overlay);if(time<2&&!beast)label(scenes[arenaIndex()].toUpperCase(),225,308,19,white,5);if(skill>=0&&time<2.5&&!beast)label(tricks[skill].toUpperCase(),225,232,14,gold,4);if(mt>0||time<2)label(mt>0?msg:skill<0?'Arraste para mirar • Rebata os tiros':hints[skill],225,487,17,gold,6)
 if(!furia.on())loot.paint();tela.field();versus();if(warning>0&&state==='play')cartaz.entrance()
