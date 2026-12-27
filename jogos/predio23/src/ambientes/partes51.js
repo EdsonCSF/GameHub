@@ -43,6 +43,7 @@ const vidaBase51=life32
 life32=function(ctx,n,X,Y,t,on=true){
  if(!quiet&&on&&kit40.discos){
   ctx.save();ctx.translate(X,Y);ctx.beginPath();ctx.rect(0,0,240,125);ctx.clip()
+  if(n===4&&kit40.helice)for(const [x,q] of [[74.8,1],[139.1,-.82],[203,1.12]]){ctx.save();ctx.translate(x,84.1);ctx.scale(1,1.24);ctx.rotate(t*3.4*q);ctx.drawImage(kit40.helice,-23.4,-23.4,46.8,46.8);ctx.restore()}
   if(n===12)peca51(ctx,2,129.8,65.3,14.5,18.5,Math.sin(t*.6)*2.2)
   if(n===47){for(const [x,s] of [[37,1],[207.6,-1]]){ctx.fillStyle='#0c0a10';ctx.beginPath();ctx.ellipse(x,54.6,19.5,24.4,0,0,7);ctx.fill();peca51(ctx,1,x,54.6,20.5,25.6,t*.7*s);ctx.fillStyle='#120a1c55';ctx.beginPath();ctx.ellipse(x,54.6,19.5,24.4,0,0,7);ctx.fill()}}
   ctx.restore()

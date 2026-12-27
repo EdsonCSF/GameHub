@@ -33,5 +33,6 @@
  "drones": "assets/personagens/drones.webp",
  "discos": "assets/cenario/discos.webp",
  "laser": "assets/cenario/laser.webp",
- "aquario": "assets/cenario/aquario.webp"
+ "aquario": "assets/cenario/aquario.webp",
+ "helice": "assets/cenario/helice.webp"
 }

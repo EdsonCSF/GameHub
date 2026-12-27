@@ -47,7 +47,7 @@ life32=function(ctx,n,X,Y,t,on=true){
  if(n===21||n===45){const c=(t+n*1.7)%6.4,a=c<.09||c>.17&&c<.3?1:0;if(a){ctx.globalCompositeOperation='screen';halo(ctx,n===21?72:50,n===21?35:42,90,'#a9c6ff',.75,60);ctx.globalCompositeOperation='source-over'}}
  if(!on){ctx.restore();return}
  // ---- com energia ----
- if(n===4)for(const [x,q] of [[74.8,1],[139.1,-.82],[203,1.12]])gira50(ctx,4,x,84.1,22.8,1.24,t*3.1*q,2)
+ if(n===4&&!kit40.helice)for(const [x,q] of [[74.8,1],[139.1,-.82],[203,1.12]])gira50(ctx,4,x,84.1,22.8,1.24,t*3.1*q,2)
  if(n===12&&!kit40.discos)gira50(ctx,12,129.8,65.3,9.1,1.3,Math.sin(t*.7)*1.1,1)
  if(n===22)gira50(ctx,22,121,33,16.5,.96,Math.sin(t*.5)*.4,1)
  if(n===37)ondula50(ctx,n,t)
