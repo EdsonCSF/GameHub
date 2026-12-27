@@ -15,9 +15,17 @@
     "dungeon": "v3.1.0",
     "border": "v0.32.0",
     "enduro": "v3.5",
-    "ascensao": "v2.9.0"
+    "ascensao": "v2.9.0",
+    "parque": "v0.2.0"
   },
   "entries": [
+    {
+      "game": "parque",
+      "version": "v0.2.0",
+      "kind": "new",
+      "title": "O Parque dos Esquecidos",
+      "summary": "Jogo novo em 3D. Escolha entre 10 heróis, chegue de trem, conserte os geradores e escape dos 8 vilões em cinco estações. Jogue com o celular deitado."
+    },
     {
       "game": "border",
       "version": "v0.32.0",
@@ -45,13 +53,6 @@
       "kind": "update",
       "title": "The Kings Dungeon RPG",
       "summary": "Técnicas, mana, domínio e projéteis por personagem."
-    },
-    {
-      "game": "refugio",
-      "version": "v0.41.0",
-      "kind": "update",
-      "title": "O Último Refúgio TD",
-      "summary": "Porto da Ressaca: seis novos infectados, sete chefes e apoio aéreo."
     }
   ]
 }

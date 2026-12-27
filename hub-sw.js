@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'gummy-hub:' + scope.pathname + ':';
-const cacheName = prefix + 'arcade-0.5.8-cleanup';
+const cacheName = prefix + 'arcade-0.5.9-parque';
 const url = path => new URL(path, scope).href;
 const home = url('./');
 const html = url('./index.html');
@@ -32,6 +32,7 @@ const files = new Set([
   "arcade/miner.webp",
   "arcade/mundo.webp",
   "arcade/nunito.woff",
+  "arcade/parque.webp",
   "arcade/refugio.webp",
   "arcade/slime.webp",
   "arcade/spider.webp",
