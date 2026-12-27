@@ -8,7 +8,7 @@ Fundo transparente, exceto arenas e história. Luz de cima, contorno escuro, mes
 | elites.webp | 3x3, 480x480 ou mais | Bronco, Vigia, Quadrante, Garra, Víbora, Sonar, Lince Negro, Colmo, Tália. Olhando para a direita |
 | elites2.webp | 3x3, 480x480 ou mais | Glaciar, Safira, Tempesta, Ruiva, Raposa, Areal, Limão, Barão, Menta. Olhando para a direita |
 | equipe2.webp | 4x4, 780x780 | Kaya, Ivo, Suri, Tito, Naomi, Dante, Luna, Zeca (8 primeiras; resto vazio) |
-| cascos2.webp | 4x3, 840x630, encaixes iguais aos de cascos.webp | Mamute, Mangusto, Couraça, Vetor, Relicário, Fantasma, Aríete, Guardião, Órbita, Vulcânico, Apogeu, Monólito (chefe final) |
+| cascos2.webp | 4x3, 840x630, encaixes em `sockets2` (Mamute e Aríete foram virados para a frente) | Mamute, Mangusto, Couraça, Vetor, Relicário, Fantasma, Aríete, Guardião, Órbita, Vulcânico, Apogeu, Monólito (chefe final) |
 | canhoes2.webp | 4x3, 840x630, encaixes iguais aos de canhoes.webp | Arpão, Lâmina, Enxame, Prisma, Morteiro, Íon, Dragão, Criogênio, Peste, Gauss, Singularidade, Convergente (chefe final) |
 | escudos2.webp | posições iguais às de escudos.webp, 627x627 | Aurora, Colmeia, Bastilha: emblemas em cima, arcos embaixo |
 | guarda2.webp | posições iguais às de guarda.webp, 627x418 | Magma, Tufão, Eterno: emblemas em cima, arcos embaixo |
