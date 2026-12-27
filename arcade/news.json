@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.3",
+    "predio23": "v0.39.4",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,10 +20,10 @@
   "entries": [
     {
       "game": "predio23",
-      "version": "v0.39.3",
+      "version": "v0.39.4",
       "kind": "update",
       "title": "Prédio 23",
-      "summary": "A tela fica travada em uma só posição, a câmera acompanha a entrada do Nico e as chaves coloridas são sorteadas a cada fase. Seu progresso continua salvo."
+      "summary": "Músicas e efeitos sonoros novos em todo o jogo, com sons próprios para pulo, armário, isca, pulso e chefes. Seu progresso continua salvo."
     },
     {
       "game": "border",
