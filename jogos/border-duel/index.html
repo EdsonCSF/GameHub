@@ -1,8 +1,9 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter Duel v0.27.0</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Border Shooter Duel v0.27.1</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
 dialog{width:min(82vw,340px);box-sizing:border-box;padding:20px 15px;background:#14253b;color:#fff8df;border:2px solid #52708f;border-radius:18px;text-align:center;font:700 14px Arial}
+dialog{rotate:var(--giro,0deg)}dialog [hidden]{display:none}#cheia b{color:#ffca44;font-size:20px}#cheia p{margin:12px 0 0;font-weight:400;font-size:16px;line-height:1.4}
 dialog::backdrop{background:#030b19ce}
 dialog label{color:#ffca44;font-size:20px}
 dialog input{touch-action:auto;user-select:text;-webkit-user-select:text;background:#091425;border:2px solid #54efe0;border-radius:8px;width:92%;padding:10px 0;font:bold 19px Arial;text-align:center;color:white;margin:14px 0 8px}
@@ -16,27 +17,33 @@ dialog button:first-child{background-position:center bottom}
 Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <form id="playerForm"><button type="button" id="dismiss">CANCELAR</button><button>SALVAR</button></form>
 </dialog>
-<script src="mix.js?v=0.27.0"></script>
-<script src="juice.js?v=0.27.0"></script>
-<script src="chief.js?v=0.27.0"></script>
-<script src="meta.js?v=0.27.0"></script>
-<script src="loot.js?v=0.27.0"></script>
-<script src="cena.js?v=0.27.0"></script>
-<script src="furia.js?v=0.27.0"></script>
-<script src="especiais.js?v=0.27.0"></script>
-<script src="atos.js?v=0.27.0"></script>
-<script src="hazard.js?v=0.27.0"></script>
-<script src="route.js?v=0.27.0"></script>
-<script src="tactics.js?v=0.27.0"></script>
-<script src="front.js?v=0.27.0"></script>
-<script src="supply.js?v=0.27.0"></script>
-<script src="defense.js?v=0.27.0"></script>
-<script src="destruction.js?v=0.27.0"></script>
+<dialog id="cheia" aria-labelledby="cheiaT">
+<b id="cheiaT">Jogar em tela cheia?</b>
+<p>O jogo fica maior e a tela não gira quando você vira o celular.</p>
+<form onsubmit="return false"><button type="button">AGORA NÃO</button><button type="button" autofocus>SIM</button></form>
+</dialog>
+<script src="tela.js?v=0.27.1"></script>
+<script src="mix.js?v=0.27.1"></script>
+<script src="juice.js?v=0.27.1"></script>
+<script src="chief.js?v=0.27.1"></script>
+<script src="meta.js?v=0.27.1"></script>
+<script src="loot.js?v=0.27.1"></script>
+<script src="cena.js?v=0.27.1"></script>
+<script src="furia.js?v=0.27.1"></script>
+<script src="especiais.js?v=0.27.1"></script>
+<script src="atos.js?v=0.27.1"></script>
+<script src="hazard.js?v=0.27.1"></script>
+<script src="route.js?v=0.27.1"></script>
+<script src="tactics.js?v=0.27.1"></script>
+<script src="front.js?v=0.27.1"></script>
+<script src="supply.js?v=0.27.1"></script>
+<script src="defense.js?v=0.27.1"></script>
+<script src="destruction.js?v=0.27.1"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
 let state='home',lv=0,clock=0,time=0,x=225,target=225,bx=225,hp,max,bh,bmax,shots=[],boxes=[],fx=[],cd,shield,heat,attack,spawn,flash,hit,serial,aim,laser,bonus,bank=0,best=0,build=[],buttons=[],audio,mute=false,keys={},shake=0,msg='',mt=0,drag=null
-let stage=1,cash=0,owned=[0,4,8],eq=[0,4,8],tab=0,rank=0,seed,boss,zone,skill,extra,phase,slow=0,armor=0,wonStage,charge=0,buffer,loading,earned=0
+let stage=1,cash=0,owned=[0,4,8],eq=[0,4,8],tab=0,rank=0,seed,boss,zone,skill,extra,phase,slow=0,armor=0,wonStage,charge=0,earned=0
 
 const tricks=['Laser','Ricochete','Caçadores','Muralha','Gelo','Blindagem','Drones','Órbita']
 const hints=['Saia da faixa vermelha','Os tiros voltam pelas paredes','Desvie após a curva','Procure a abertura','Tiros azuis reduzem a velocidade','Rebata para quebrar a proteção','Canhões laterais cruzam a arena','Tiros violetas fazem curvas']
@@ -60,7 +67,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.27.0'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.27.1'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -604,12 +611,12 @@ function save(){try{localStorage.rebote2=JSON.stringify({stage:frontier,cash,own
 try{let o=meta.repair(JSON.parse(localStorage.rebote2));if(o){runPerks=o.runPerks;upgrades=o.upgrades;stars=o.stars;lossRun=o.lossRun;result=o.result;if(result)result.rang=true;for(const k in mix.prefs)if(typeof o.prefs?.[k]===typeof mix.prefs[k])mix.prefs[k]=o.prefs[k];playerName=typeof o.playerName==="string"?o.playerName.slice(0,12):"";({stage,cash,owned,eq,rank,mute,build}=o);Object.assign(record,o.record||{wins:stage-1,bosses:Math.floor((stage-1)/6)});restoreXP(o);frontier=stage;pending=!!o.pending;if(pending){earned=o.earned||0;wonStage=stage-1;plan()}}}catch{try{if(localStorage.rebote2)localStorage.rebote2_copia=localStorage.rebote2}catch{}}
 initialize();defense.install();front.install()
 function sound(f){if(!audio||mute)return
-if(f===720)mix.shot(gun());if(f===250)mix.foeShot(enemyStyle)
-if(!buffer){loading??=fetch('fx.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>buffer=b).catch(()=>{});return}
+if(f===720&&mix.shot(gun())||f===250&&mix.foeShot(enemyStyle))return
+const buffer=mix.clip('fx');if(!buffer)return
 let o=audio.createBufferSource(),a=audio.createGain();o.buffer=buffer;o.connect(a).connect(mix.out())
 let big=[120,170,350].includes(f),zap=[190,900,520,300].includes(f)
 o.playbackRate.value=(.95+Math.random()*.1)*(f===720?[1.6,1.9,2.4,.94,1.12,2.1,1.5,2.6,1.25,.9,1.7,1.1][atos.styles[gun()]]:f===460?3:f===250?.78:f===180?2:1)
-a.gain.value=big?.8:zap?.62:f===720?.5:f===250?.3:.2;o.start(0,big?1:zap?1.92:0,big?.91:zap?.85:f===460?.12:.34)}
+a.gain.value=big?.55:zap?.35:f===720?.5:f===250?.3:.2;o.start(0,big?1:zap?1.92:0,big?.91:zap?.85:f===460?.12:.34)}
 let fireAt=-2,enemyAt=-2,travel=0,enemyTravel=0
 const counter=[6,4,4,5,6,7,5,7]
 function advantage(gun){return skill>=0&&counter[skill]===gun}
@@ -681,7 +688,7 @@ function backdrop(idx){
  }else if(hangar.naturalWidth)g.drawImage(hangar,-4,1,458,804)
 }
 function crate(u,t,n=1){supply.crate(u,t,n)}
-function start(){front.reset();wreck.reset();supply.reset();plan();chief.reset();route.reset();loot.reset();hazard.reset();meta.calm();lastXP=lastLevelUps=0;warning=boss?3:elite||event>=0?2:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=Math.round(playerHP(eq[0])*(1+meta.support()/100));bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(has(1)?8:0)+(eq[0]===26?6:0);first=true;bonus=(has(0)?1.5:0)+(eq[2]===18?2:0);defense.reset();tactics.reset();juice.reset();atos.reset();especiais.reset();cena.reset();if(boss||elite)mix.play('alarm')}
+function start(){front.reset();wreck.reset();supply.reset();plan();chief.reset();route.reset();loot.reset();hazard.reset();meta.calm();lastXP=lastLevelUps=0;warning=boss?3:elite||event>=0?2:0;iceTime=dropEnd=acid=strikes=0;gotHit=false;cooldowns.fill(0);arcTime=0;frozen=pathTime=0;beltX=0;sparks=[];fireAt=enemyAt=-2;slow=armor=charge=0;state='play';time=0;hp=max=Math.round(playerHP(eq[0])*(1+meta.support()/100));bh=bmax=rivalStats().hp;shots=[];boxes=[];fx=[];x=target=bx=225;cd=heat=flash=hit=serial=serialPair=bank=laser=bonus=shield=mt=shake=0;aim=225;attack=1.4;spawn=.4;drag=null;events=[];embers=dual=0;barrier=(has(1)?8:0)+(eq[0]===26?6:0);first=true;bonus=(has(0)?1.5:0)+(eq[2]===18?2:0);defense.reset();tactics.reset();juice.reset();atos.reset();especiais.reset();cena.reset();if(boss||elite)mix.play('alarm',boss)}
 function count(n){return build.filter(i=>i===n).length}
 function burst(u,y,c,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,v=40+Math.random()*200;fx.push({x:u,y,v:Math.cos(a)*v,w:Math.sin(a)*v,c,t:.18+Math.random()*.28})}}
 function pulse(){if(cd>0)return;juice.raised();shield=(eq[0]===3?1:.65)+(has(11)?.25:0);cycle=cd=Math.max(2,5-count(1)*.45-(eq[2]===10))}
@@ -690,7 +697,7 @@ function hurt(d,k=3){if(cena.on()||hit>0||shield>0||especiais.intercept())return
 function openBox(b){
  const t=b.t
  if([11,12,14,15,16,17,19].includes(t))record.rare++
- record.boxes++;b.n=0;burst(b.x,390,gold);loot.shatter(b.x,t);mix.play('crate');sound(520)
+ record.boxes++;b.n=0;burst(b.x,390,gold);loot.shatter(b.x,t);if(!mix.play('crate'))sound(520)
  if(eq[0]===13)hp=Math.min(max,hp+heal(3))
  // Rockets leave from the crate and coins spill. Everything else is carried to the tank.
  if(t>=18)loot.spill(b.x,supply.coins(t))
@@ -840,7 +847,7 @@ button(stage>1?'CONTINUAR':'JOGAR',42,501,366,67,()=>{if(pending)state="won";els
 button('OFICINA',42,574,176,48,()=>arsenal('home'),ice);button('GUIA',232,574,176,48,()=>state='guide',white)
 route.strip(657)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-label('Edson CSF  •  12/2025  •  v0.27.0  •  edsony1@gmail.com',225,773,13,white,4)
+label('Edson CSF  •  12/2025  •  v0.27.1  •  edsony1@gmail.com',225,773,13,white,4)
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +3% de vida e +2% de dano',225,99,15)
@@ -909,7 +916,7 @@ if(state!=='paused')button('OFICINA   •   '+cash+' CR',58,462,334,56,()=>arsen
 button('MAPA',58,545,334,54,()=>route.open(),white)}
 }}
 g.restore()}
-function pos(e){let r=cv.getBoundingClientRect();return [(e.clientX-r.left)*450/r.width,(e.clientY-r.top)*800/r.height]}
+function pos(e){let [a,b]=tela.point(e);return [a*450,b*800]}
 cv.onpointerdown=e=>{audio??=new AudioContext();audio.resume();wreck.prime();front.prime();if(route.busy())return;let [u,v]=pos(e),b=buttons.find(b=>u>=b.x&&u<=b.x+b.w&&v>=b.y&&v<=b.y+b.h);if(warning>0&&state==='play'&&ready())return;if(b){if(b.fn===leaveGame){e.preventDefault();cv.setPointerCapture(e.pointerId);exitPointer=e.pointerId;return}buttons=[];b.fn();if(state!=='play')mix.play('click');draw()}else if(state==='play'&&ready()&&!(u>=116&&u<=334&&v>=708&&v<=775)){drag=e.pointerId;cv.setPointerCapture(drag);target=u}}
 cv.onpointermove=e=>{if(state==="play"&&warning<=0&&(drag===e.pointerId||e.pointerType==='mouse'&&pos(e)[1]<684&&!buttons.some(b=>pos(e)[0]>=b.x&&pos(e)[0]<=b.x+b.w&&pos(e)[1]>=b.y&&pos(e)[1]<=b.y+b.h)))target=pos(e)[0]}
 cv.onpointercancel=cv.onpointerup=e=>{
@@ -919,7 +926,7 @@ cv.onpointercancel=cv.onpointerup=e=>{
  let [u,v]=pos(e)
  if(e.type==='pointerup'&&buttons.some(b=>b.fn===leaveGame&&u>=b.x&&u<=b.x+b.w&&v>=b.y&&v<=b.y+b.h))leaveGame()
 }
-onkeydown=e=>{if(editor.open)return;keys[e.key]=true;if(e.code==='Space'||e.code==='Digit1')cast(0);if(e.code==='KeyQ'||e.code==='Digit3')especiais.use(0);if(e.code==='KeyR'||e.code==='Digit4')especiais.use(1);if(e.code==='KeyE'||e.code==='Digit2')cast(1);if(e.key==='Escape'&&ready()&&(meta.calm(),1))state=state==='play'?'paused':state==='paused'?'play':state}
+onkeydown=e=>{if(editor.open||document.getElementById('cheia').open)return;keys[e.key]=true;if(e.code==='Space'||e.code==='Digit1')cast(0);if(e.code==='KeyQ'||e.code==='Digit3')especiais.use(0);if(e.code==='KeyR'||e.code==='Digit4')especiais.use(1);if(e.code==='KeyE'||e.code==='Digit2')cast(1);if(e.key==='Escape'&&ready()&&(meta.calm(),1))state=state==='play'?'paused':state==='paused'?'play':state}
 onkeyup=e=>keys[e.key]=false
 onblur=()=>{keys={};if(state==='play')state='paused'}
 let last=0

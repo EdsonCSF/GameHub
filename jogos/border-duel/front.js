@@ -7,7 +7,7 @@ const front=(()=>{
   ;['ignition','etch'].forEach((name,i)=>{
    if(clips[i])return
    clips[i]=true
-   fetch(name+'.mp3').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(b=>clips[i]=b).catch(()=>clips[i]=null)
+   fetch(name+'.mp3'+mix.ver).then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(b=>clips[i]=b).catch(()=>clips[i]=null)
   })
  }
  function status(i){
@@ -15,7 +15,7 @@ const front=(()=>{
   if(!audio||mute||!clips[i]?.duration||time-last[i]<.72)return
   last[i]=time
   const src=audio.createBufferSource(),vol=audio.createGain()
-  src.buffer=clips[i];vol.gain.value=.36;src.connect(vol).connect(mix.out());src.start()
+  src.buffer=clips[i];vol.gain.value=i?.24:.32;src.connect(vol).connect(mix.out());src.start()
  }
  function reset(){fireUntil=acidUntil=0;last.fill(-2)}
  function plume(i,u,v,t){

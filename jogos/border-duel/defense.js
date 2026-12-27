@@ -61,7 +61,7 @@ const defense=(()=>{
  function absorb(s,d){
   if(!s.left||d<=0)return d
   let n=Math.min(s.left,d);s.left-=n;s.flash=time+.14
-  if(!s.left){sound(520);if(s===foeShield){record.broken++;juice.pop('ESCUDO QUEBRADO',bx,206,ice,15)}s.broken=time;s.wait=s.delay}
+  if(!s.left){if(!mix.take('quebra-escudo'))sound(520);if(s===foeShield){record.broken++;juice.pop('ESCUDO QUEBRADO',bx,206,ice,15)}s.broken=time;s.wait=s.delay}
   return d-n
  }
  function tick(dt){

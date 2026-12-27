@@ -7,7 +7,7 @@ const juice=(()=>{
  function slowmo(t,r){slow=t;rate=r}
  function banner(a,b='',c=gold,d=1.5){text={a,b,c,t:0,d}}
  const bonus=()=>1+Math.min(.4,.02*combo)
- function raised(){at=time;ring=.001;mix.play('shield');sound(190)}
+ function raised(){at=time;ring=.001;if(!mix.play('shield'))sound(190)}
  // Called for each projectile or beam returned. Pressing right before impact is a perfect.
  function returned(u,v){
   const perfect=time-at<=windowTime+(eq[2]===84?.05:0)

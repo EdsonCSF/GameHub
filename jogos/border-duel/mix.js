@@ -1,4 +1,4 @@
-// Border Shooter Duel 0.17 • mixer, synthesized effects, looping music and vibration.
+// Border Shooter Duel 0.27.1 • mixer, recorded and synthesized effects, looping music and vibration.
 const mix=(()=>{
  const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
@@ -12,9 +12,36 @@ const mix=(()=>{
    musicBus=audio.createGain();musicBus.gain.value=0;duckBus=audio.createGain();musicBus.connect(duckBus).connect(audio.destination)
    noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate)
    const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
-   level()
+   level();prime()
   }
   return true
+ }
+ // Recorded effects. A missing file falls back to the voice made by code.
+ // Raise ver when a file changes. gain evens the recordings out, so none sticks out.
+ const ver='?v=0.27.1',clips={},heard={},gain={alarme:.55,caixa:.26,canhao:.29,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,laser:.42,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,plasma:.35,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.4}
+ function prime(){
+  for(const n of 'alarme caixa canhao chefe clique derrota escudo especial furia hangar laser metralhadora moeda nivel perfeito plasma quebra-escudo reparo vitoria fx blast'.split(' '))
+   fetch((n==='fx'||n==='blast'?'':'sons/')+n+'.mp3'+ver).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>clips[n]=b).catch(()=>{})
+ }
+ // True when the recording answers for the event, even if muted or held back by its own gap.
+ function take(n,vol=1,rate=1,gap=.03,key=n){
+  if(!ready()||!clips[n])return false
+  const t=audio.currentTime;if(mute||!prefs.sfx||t-(heard[key]??-9)<gap)return true
+  heard[key]=t;level()
+  const s=audio.createBufferSource(),e=audio.createGain();s.buffer=clips[n];s.playbackRate.value=rate;e.gain.value=vol*(gain[key]??gain[n]??1)
+  s.connect(e).connect(sfxBus);s.start();return true
+ }
+ const swap={
+  click:()=>take('clique'),coin:()=>take('moeda'),tick:()=>take('moeda',.6,1.25,.05),
+  crate:()=>take('caixa'),pickup:t=>t===0?take('reparo'):take('nivel',.8,1.25),upgrade:()=>take('reparo',1,1.1),
+  shield:()=>take('escudo'),perfect:n=>take('perfeito',1,2**(Math.min(7,n)/12)),
+  // fx.mp3 already carries the return and the impact.
+  reflect:()=>!!clips.fx,hurt:()=>!!clips.fx,
+  gather:()=>{if(!clips.especial)return false;duck(.3,3);return take('especial',1,.85)},
+  menace:big=>{if(!clips.alarme)return false;duck(.25,big?1.6:1);return take('alarme',1.45,big?.85:1)},
+  alarm:big=>big?take('chefe'):take('alarme'),phase:()=>take('furia'),
+  win:()=>take('vitoria'),lose:()=>take('derrota'),level:()=>take('nivel'),unlock:()=>take('nivel'),
+  star:i=>take('perfeito',.8,[.84,1,1.19][i]),door:()=>take('hangar'),rail:()=>take('laser',1,.6,.05,'trilho')
  }
  function level(){if(sfxBus)sfxBus.gain.value=mute?0:prefs.sfx}
  const out=()=>ready()?sfxBus:audio.destination
@@ -122,28 +149,37 @@ const mix=(()=>{
  const muzzles=[['square',420,110,.085,.2,2600,.24],['chip',880,440,.07,.15,5200,.08],['square',210,120,.045,.15,1500,.24],['thin',1900,240,.2,.26,6800,.18],['triangle',300,620,.16,.4,1200,.26],['chip',1240,520,.1,.15,7600,.08],['sawtooth',520,760,.11,.12,4200,.16],['thin',1560,2100,.09,.19,8200,.14],
   ['triangle',260,120,.13,.5,900,.2],['square',360,130,.075,.17,3400,.26],['thin',1420,300,.12,.24,6000,.26],['square',300,90,.1,.22,2200,.28],
   ['sawtooth',340,150,.14,.2,3000,.3],['sawtooth',700,980,.12,.13,5000,.2],['triangle',420,820,.12,.38,2000,.2],['thin',1046,1568,.1,.2,8000,.08],['square',150,48,.24,.3,900,.42],['chip',990,1480,.09,.15,7000,.08],['square',160,95,.055,.14,1100,.3],['thin',1760,2350,.07,.17,9000,.12],['triangle',210,95,.12,.5,700,.24],['thin',2300,160,.26,.3,7400,.22],['chip',180,540,.16,.2,1800,.18],['square',260,70,.12,.24,2000,.3]]
+ // Recorded family, speed and shortest gap of each cannon, in the same order. The machine gun is a burst of three.
+ const guns=[['canhao',1],['plasma',1],['metralhadora',1,.26],['laser',.85],['canhao',1.4],['plasma',1.35],['plasma',.75],['laser',1.3],['plasma',.85],['canhao',1.2],['laser',.7],['laser',1.1],
+  ['canhao',.8],['laser',1.5],['canhao',1.5],['laser',1.2],['canhao',.65],['plasma',1.5],['metralhadora',.75,.34],['laser',1.45],['plasma',.7],['laser',.6],['plasma',.55],['canhao',.9]]
+ const fire=(w,vol,k,who)=>{const [n,r,gap=.045]=guns[w]||guns[0];return clips[n]?take(n,vol,r*k*(.97+Math.random()*.06),gap,n+who):false}
  let lastShot=-1
  function shot(w){
+  if(fire(w,1,1,'-eu'))return true
   if(!ready()||audio.currentTime-lastShot<.045)return
   lastShot=audio.currentTime;level();const [type,a,b,d,v,cut,air]=muzzles[w]||muzzles[0],k=.96+Math.random()*.08
   tone(a*k,b*k,d,type,v);hiss(d*.55,cut,air,0,cut>2500?'highpass':'lowpass')
  }
- function foeShot(w){if(!ready())return;const [type,a,b,d,v]=muzzles[w]||muzzles[0];tone(a*.6,b*.6,d*1.1,type,v*.5)}
+ function foeShot(w){if(fire(w,.45,.72,'-rival'))return true;if(!ready())return;const [type,a,b,d,v]=muzzles[w]||muzzles[0];tone(a*.6,b*.6,d*1.1,type,v*.5)}
  // Low thump, crackle and a short dip in the music.
  function boom(n){
   if(!ready())return
+  if(clips.blast){dip(n);take('blast',[.6,.85,1][n],[1.65,.95,.69][n],.05,'blast'+n);return}
   level();const d=[.24,.75,1.25][n],v=[.34,.75,.95][n]
   tone([150,120,95][n],28,d*.7,'triangle',v);hiss(d,[2400,1900,1500][n],v*.75,0,'lowpass',90);if(n)for(let i=0;i<3+n*2;i++)hiss(.09,3200-i*280,.3,.1+i*.085,'bandpass')
-  duck(n?.35:.72,n?.5:.12)
+  dip(n)
  }
+ const dip=n=>duck(n?.35:.72,n?.5:.12)
  function duck(to,t){if(!duckBus)return;const q=duckBus.gain,n=audio.currentTime;q.cancelScheduledValues(n);q.setTargetAtTime(to,n,.012);q.setTargetAtTime(1,n+t,.18)}
- function play(name,arg){if(mute||!prefs.sfx||!ready())return;level();bank[name]?.(arg)}
+ function play(name,arg){if(mute||!prefs.sfx||!ready())return;if(swap[name]?.(arg))return true;level();bank[name]?.(arg)}
  function buzz(p){if(prefs.vibe)try{navigator.vibrate?.(p)}catch{}}
 
  // Two synchronized loops per theme: a calm bed and a battle layer that fades with intensity.
  // Length of one pass in seconds. Files repeat a little past it, so the loop has no gap.
  const tempo={menu:138,a0:150,a1:156,a2:142,a3:148,a4:162,boss:168,a5:146,a6:152,a7:158,boss2:174,historia:96},pass=n=>256*15/tempo[n]
- const file=n=>fetch('musica/'+n+'.mp3?v=0.17.0').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>({b,len:pass(n.split('-')[0])}))
+ const file=n=>fetch('musica/'+n+'.mp3'+ver).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>({b,len:pass(n.split('-')[0])}))
+ // Evens the themes out. Bed and battle layer share the value, so their balance stays as composed.
+ const tune={menu:1.16,historia:.75,a0:.97,a1:1.17,a2:.98,a3:1.11,a4:1.15,a5:1.02,a6:1.02,a7:1.06,boss:1.05,boss2:1.1}
  async function load(name){
   if(cache.has(name)||rendering||clock<failed)return
   rendering=name
@@ -154,7 +190,7 @@ const mix=(()=>{
   const c=cache.get(name),t=audio.currentTime+.05
   if(playing){const old=playing;old.g.gain.setTargetAtTime(0,t,.25);old.s.forEach(s=>s.stop(t+1.4))}
   playing=null;if(!c)return
-  const g=audio.createGain(),f=audio.createGain();g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(1,t,.3);f.gain.value=0;f.connect(g);g.connect(musicBus)
+  const g=audio.createGain(),f=audio.createGain();g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(tune[name]??1,t,.3);f.gain.value=0;f.connect(g);g.connect(musicBus)
   // The signal is periodic, so any window of one pass loops cleanly past encoder padding.
   const s=[[c.bed,g],[c.fight,f]].filter(([c])=>c).map(([{b,len},to])=>{const a=audio.createBufferSource();a.buffer=b;a.loop=true;a.loopStart=.12;a.loopEnd=.12+len;a.connect(to);a.start(t);return a})
   playing={name,g,f,s}
@@ -177,5 +213,5 @@ const mix=(()=>{
   if(state==='play'&&warning<=0&&hp>0&&hp<max*.25&&clock-beat>.95){beat=clock;play('heart')}
  }
  document.addEventListener('visibilitychange',()=>{if(audio)document.hidden?audio.suspend():audio.resume()})
- return {shot,foeShot,boom,prefs,out,play,buzz,update,level}
+ return {shot,foeShot,boom,dip,take,clip:n=>clips[n],ver,prefs,out,play,buzz,update,level}
 })()

@@ -59,8 +59,11 @@ const meta=(()=>{
    button('+',348,y+42,68,50,()=>{p[key]=Math.min(1,Math.round(p[key]*10+1)/10);mix.level();save()},white,24)
    for(let i=0;i<10;i++)rect(116+i*22,y+56,17,24,i<Math.round(p[key]*10)?ice:'#31465f',4)}
   slider('Música','music',110);slider('Efeitos','sfx',228)
-  const flip=(name,on,y,fn)=>{rect(20,y,410,72,'#1a3049',14);label(name,130,y+37,17);button(on?'LIGADO':'DESLIGADO',250,y+11,166,50,()=>{fn();save()},on?gold:white,15)}
-  flip('Som geral',!mute,346,()=>{mute=!mute;mix.level()});flip('Vibração',p.vibe,430,()=>{p.vibe=!p.vibe;mix.buzz(40)});flip('Tremor de tela',p.shake,514,()=>p.shake=!p.shake);flip('Cena do especial',p.scene,598,()=>p.scene=!p.scene)
+  // Phones get a fifth row, for full screen.
+  const five=tela.can(),row=i=>five?340+i*68:346+i*84,tall=five?62:72
+  const flip=(name,on,i,fn)=>{const y=row(i);rect(20,y,410,tall,'#1a3049',14);label(name,130,y+tall/2+1,17);button(on?'LIGADO':'DESLIGADO',250,y+(tall-50)/2,166,50,()=>{fn();save()},on?gold:white,15)}
+  flip('Som geral',!mute,0,()=>{mute=!mute;mix.level()});flip('Vibração',p.vibe,1,()=>{p.vibe=!p.vibe;mix.buzz(40)});flip('Tremor de tela',p.shake,2,()=>p.shake=!p.shake);flip('Cena do especial',p.scene,3,()=>p.scene=!p.scene)
+  if(five)flip('Tela cheia',tela.on(),4,()=>tela.set(!tela.on()))
   label('Vibração funciona no Android, não no iPhone.',225,690,14,ice)
   button('MENU',66,714,318,58,()=>state='home',gold)
  }

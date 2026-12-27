@@ -4,7 +4,7 @@ const wreck=(()=>{
  const tau=Math.PI*2,clamp=n=>Math.min(1,Math.max(0,n)),seed=i=>(Math.sin(i*348.72)*15831%1+1)%1
  let blasts=[],marks=[],end=null,kill=0,loss=0,now=0,last=-1,clip,loading
  function prime(){
-  if(audio&&!loading)loading=fetch('blast.mp3').then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>clip=b).catch(()=>loading=null)
+  if(audio&&!loading)loading=fetch('blast.mp3'+mix.ver).then(r=>r.arrayBuffer()).then(a=>audio.decodeAudioData(a)).then(b=>clip=b).catch(()=>loading=null)
  }
  function boom(k,big,chief=false){
   if(!audio||mute||!clip||!big&&now-last<.14)return
@@ -12,7 +12,7 @@ const wreck=(()=>{
   const src=audio.createBufferSource(),vol=audio.createGain()
   src.buffer=clip;src.playbackRate.value=[1,1.25,.93,1.16,.91,1.38,1.13,1.41,.84,1.19,.87,1.07][k]*(chief?.69:big?.86:1.65)
   src.connect(vol).connect(mix.out())
-  vol.gain.value=chief?1.25:big?1.1:.8;mix.boom(big?chief?2:1:0)
+  vol.gain.value=chief?1.25:big?1.1:.8;mix.dip(big?chief?2:1:0)
   if(!big)vol.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.37)
   src.start(0,.005)
  }

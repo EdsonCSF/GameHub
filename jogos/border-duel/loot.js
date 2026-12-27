@@ -24,7 +24,7 @@ const loot=(()=>{
   shards=shards.filter(s=>s.t>0);bump=Math.max(0,bump-dt*5)
   for(const p of prizes){
    p.at+=dt
-   if(!p.done&&p.at>=.66){p.done=true;p.apply?.();if(!p.foe){mix.play('pickup');juice.ring();mix.buzz(10)}}
+   if(!p.done&&p.at>=.66){p.done=true;p.apply?.();if(!p.foe){mix.play('pickup',p.t);juice.ring();mix.buzz(10)}}
   }
   prizes=prizes.filter(p=>p.at<.66)
   for(const c of coins){
