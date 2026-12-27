@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.4",
+    "predio23": "v0.39.5",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,10 +20,10 @@
   "entries": [
     {
       "game": "predio23",
-      "version": "v0.39.4",
+      "version": "v0.39.5",
       "kind": "update",
       "title": "Prédio 23",
-      "summary": "Músicas e efeitos sonoros novos em todo o jogo, com sons próprios para pulo, armário, isca, pulso e chefes. Seu progresso continua salvo."
+      "summary": "O jogo agora pergunta se você quer tela cheia ao abrir, para a tela não girar. As músicas e os efeitos sonoros também são novos. Seu progresso continua salvo."
     },
     {
       "game": "border",
