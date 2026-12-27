@@ -107,7 +107,7 @@ const supply=(()=>{
    rect(12,84,132,23,ink,5)
    label(rows[10+layer.type][0]+' +'+Math.ceil(layer.left)+' PV',78,96,13,palette[layer.type])
   }
-  if(time<powerEnd)label('+25% DANO • '+Math.ceil(powerEnd-time)+' s',225,552,15,gold,4)
+  if(time<powerEnd)label('+25% DANO • '+Math.ceil(powerEnd-time)+' s',225,552-topShift,15,gold,4)
  }
  return {coins,symbol,tint:t=>colors[rows[t][2]],weights,roll,reset,open,arc,shellIcon,crate,info,hud,palette,layer:()=>layer,
   guide:()=>{page=0;state='supply'},power:()=>time<powerEnd?1.25:1}

@@ -134,14 +134,14 @@ const story=(()=>{
  function draw(){
   buttons=[];const [title,art,pages]=scenes[on],text=pages[page],age=clock-since,last=page===pages.length-1,shown=text.slice(0,Math.floor(age*38))
   rect(0,0,450,800,'#060c16')
-  if(tales.naturalWidth){const w=tales.naturalWidth/2,h=tales.naturalHeight/2,z=1.04+.03*Math.sin(clock*.4);g.save();g.beginPath();g.rect(0,0,450,430);g.clip();g.drawImage(tales,art%2*w,Math.floor(art/2)*h,w,h,225-225*z,215-215*z,450*z,430*z);g.restore()}
+  if(tales.naturalWidth){const w=tales.naturalWidth/2,h=tales.naturalHeight/2,z=1.04+.03*Math.sin(clock*.4);g.save();g.beginPath();g.rect(0,-up,450,430+up);g.clip();const H=(430+up)*z,W=H*w/h;g.drawImage(tales,art%2*w,Math.floor(art/2)*h,w,h,225-W/2,215-up/2-H/2,W,H);g.restore()}
   const f=g.createLinearGradient(0,320,0,432);f.addColorStop(0,'#060c1600');f.addColorStop(1,'#060c16');g.fillStyle=f;g.fillRect(0,320,450,112)
   label(title,225,452,24,gold);rect(175,472,100,3,gold,1)
   const big=last&&on>0;g.font='900 '+(big?25:19)+'px Arial,sans-serif';const lines=[];let line=''
   for(const word of text.split(' ')){if(g.measureText(line+word).width>380){lines.push(line.trim());line=''}line+=word+' '}lines.push(line.trim())
   let left=shown.length;lines.forEach((l,i)=>{const s=l.slice(0,Math.max(0,left));left-=l.length+1;if(s)label(s,225,520+i*30,big?25:19,big?ice:white)})
   for(let i=0;i<pages.length;i++){g.beginPath();g.arc(225+(i-(pages.length-1)/2)*18,672,i===page?5:3,0,7);g.fillStyle=i===page?gold:'#4a5f7c';g.fill()}
-  buttons.push({x:0,y:0,w:450,h:690,fn:next});button('PULAR',24,712,120,50,end,white,15);button(last?'CONTINUAR':'PRÓXIMO',156,712,270,50,next,gold,19)
+  buttons.push({x:0,y:0,w:450,h:690,fn:next});tela.at(lowShift);button('PULAR',24,712,120,50,end,white,15);button(last?'CONTINUAR':'PRÓXIMO',156,712,270,50,next,gold,19);tela.at()
  }
  function next(){const text=scenes[on][2][page];if((clock-since)*38<text.length){since=clock-99;return}if(++page>=scenes[on][2].length)end();else since=clock}
  function end(){page=0;const fn=then;then=null;fn?fn():state='home'}

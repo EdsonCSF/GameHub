@@ -1,4 +1,4 @@
-// Border Shooter Duel 0.27.1 • mixer, recorded and synthesized effects, looping music and vibration.
+// Border Shooter Duel 0.28.0 • mixer, recorded and synthesized effects, looping music and vibration.
 const mix=(()=>{
  const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
@@ -18,9 +18,13 @@ const mix=(()=>{
  }
  // Recorded effects. A missing file falls back to the voice made by code.
  // Raise ver when a file changes. gain evens the recordings out, so none sticks out.
- const ver='?v=0.27.1',clips={},heard={},gain={alarme:.55,caixa:.26,canhao:.29,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,laser:.42,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,plasma:.35,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.4}
+ const ver='?v=0.28.0',clips={},heard={},gain={'tiro-corrosivo':.7,elite:.6,ameaca:.6,caixa:.26,canhao:.33,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.6}
+ // One recording per cannon, in the order of the catalogue. The third value is the shortest gap: those two are bursts.
+ const guns=[['canhao'],['tiro-gemeos'],['metralhadora',1,.26],['tiro-ferrovia'],['tiro-vespa'],['tiro-pulso'],['tiro-serra'],['tiro-geada'],['tiro-corrosivo'],['tiro-dispersor'],['tiro-longo-alcance'],['tiro-tridente'],
+  ['tiro-arpao'],['tiro-lamina'],['tiro-enxame'],['tiro-prisma'],['tiro-morteiro'],['tiro-ion'],['tiro-dragao',1,.3],['tiro-criogenio'],['tiro-peste'],['tiro-gauss'],['tiro-singularidade'],['tiro-convergente']]
+ for(const [n] of guns)gain[n]??=.5
  function prime(){
-  for(const n of 'alarme caixa canhao chefe clique derrota escudo especial furia hangar laser metralhadora moeda nivel perfeito plasma quebra-escudo reparo vitoria fx blast'.split(' '))
+  for(const n of [...'elite ameaca trilho caixa chefe clique derrota escudo especial furia hangar moeda nivel perfeito quebra-escudo reparo vitoria fx blast'.split(' '),...guns.map(g=>g[0])])
    fetch((n==='fx'||n==='blast'?'':'sons/')+n+'.mp3'+ver).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).then(b=>clips[n]=b).catch(()=>{})
  }
  // True when the recording answers for the event, even if muted or held back by its own gap.
@@ -38,10 +42,10 @@ const mix=(()=>{
   // fx.mp3 already carries the return and the impact.
   reflect:()=>!!clips.fx,hurt:()=>!!clips.fx,
   gather:()=>{if(!clips.especial)return false;duck(.3,3);return take('especial',1,.85)},
-  menace:big=>{if(!clips.alarme)return false;duck(.25,big?1.6:1);return take('alarme',1.45,big?.85:1)},
-  alarm:big=>big?take('chefe'):take('alarme'),phase:()=>take('furia'),
+  menace:big=>{if(!clips.ameaca)return false;duck(.25,big?1.6:1);return take('ameaca',1,big?.9:1)},
+  alarm:big=>big?take('chefe'):take('elite'),phase:()=>take('furia'),
   win:()=>take('vitoria'),lose:()=>take('derrota'),level:()=>take('nivel'),unlock:()=>take('nivel'),
-  star:i=>take('perfeito',.8,[.84,1,1.19][i]),door:()=>take('hangar'),rail:()=>take('laser',1,.6,.05,'trilho')
+  star:i=>take('perfeito',.8,[.84,1,1.19][i]),door:()=>take('hangar'),rail:()=>take('trilho',1,1,.05)
  }
  function level(){if(sfxBus)sfxBus.gain.value=mute?0:prefs.sfx}
  const out=()=>ready()?sfxBus:audio.destination
@@ -149,10 +153,7 @@ const mix=(()=>{
  const muzzles=[['square',420,110,.085,.2,2600,.24],['chip',880,440,.07,.15,5200,.08],['square',210,120,.045,.15,1500,.24],['thin',1900,240,.2,.26,6800,.18],['triangle',300,620,.16,.4,1200,.26],['chip',1240,520,.1,.15,7600,.08],['sawtooth',520,760,.11,.12,4200,.16],['thin',1560,2100,.09,.19,8200,.14],
   ['triangle',260,120,.13,.5,900,.2],['square',360,130,.075,.17,3400,.26],['thin',1420,300,.12,.24,6000,.26],['square',300,90,.1,.22,2200,.28],
   ['sawtooth',340,150,.14,.2,3000,.3],['sawtooth',700,980,.12,.13,5000,.2],['triangle',420,820,.12,.38,2000,.2],['thin',1046,1568,.1,.2,8000,.08],['square',150,48,.24,.3,900,.42],['chip',990,1480,.09,.15,7000,.08],['square',160,95,.055,.14,1100,.3],['thin',1760,2350,.07,.17,9000,.12],['triangle',210,95,.12,.5,700,.24],['thin',2300,160,.26,.3,7400,.22],['chip',180,540,.16,.2,1800,.18],['square',260,70,.12,.24,2000,.3]]
- // Recorded family, speed and shortest gap of each cannon, in the same order. The machine gun is a burst of three.
- const guns=[['canhao',1],['plasma',1],['metralhadora',1,.26],['laser',.85],['canhao',1.4],['plasma',1.35],['plasma',.75],['laser',1.3],['plasma',.85],['canhao',1.2],['laser',.7],['laser',1.1],
-  ['canhao',.8],['laser',1.5],['canhao',1.5],['laser',1.2],['canhao',.65],['plasma',1.5],['metralhadora',.75,.34],['laser',1.45],['plasma',.7],['laser',.6],['plasma',.55],['canhao',.9]]
- const fire=(w,vol,k,who)=>{const [n,r,gap=.045]=guns[w]||guns[0];return clips[n]?take(n,vol,r*k*(.97+Math.random()*.06),gap,n+who):false}
+ const fire=(w,vol,k,who)=>{const [n,r=1,gap=.045]=guns[w]||guns[0];return clips[n]?take(n,vol,r*k*(.97+Math.random()*.06),gap,n+who):false}
  let lastShot=-1
  function shot(w){
   if(fire(w,1,1,'-eu'))return true

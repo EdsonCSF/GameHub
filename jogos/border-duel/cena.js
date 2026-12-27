@@ -245,7 +245,7 @@ const cena=(()=>{
  }
  // Shop preview: the real show on an empty arena, without touching the duel.
  function preview(key,name,iconId,total){plan();play(key,name,iconId,total,null,true)}
- function theater(){if(!now?.demo)return false;buttons=[];backdrop(arenaIndex());tank(225,660,95,eq[0]);tank(225,146,96,enemy,Math.PI);paint();label('TOQUE PARA FECHAR',225,776,14,white,5);cover();buttons.push({x:0,y:0,w:450,h:800,fn:()=>now=null});return true}
+ function theater(){if(!now?.demo)return false;buttons=[];backdrop(arenaIndex());tank(225,660,95,eq[0]);tank(225,146,96,enemy,Math.PI);paint();label('TOQUE PARA FECHAR',225,776,14,white,5);cover();buttons.push({x:0,y:-up,w:450,h:800+up+low,fn:()=>now=null});return true}
  // --- Rivals ------------------------------------------------------------------------
  // Chiefs and elites stop the duel for a cut-in. Their attack then runs at full speed, because the player must dodge it.
 
@@ -316,7 +316,7 @@ const cena=(()=>{
   const k=foe.i/foe.card,a=ease(k/.24),o=clamp((1-k)/.14),c=foe.c
   g.save();g.globalAlpha=.86*a*o;g.fillStyle='#0a0206';g.fillRect(0,0,450,800)
   // Warning stripes slide in from both ends.
-  for(const y of [0,1]){g.save();g.globalAlpha=o;g.translate(0,y?800-58*a:58*a-58);g.fillStyle='#14060a';g.fillRect(0,0,450,58);g.beginPath();g.rect(0,y?0:40,450,18);g.clip();for(let i=-2;i<16;i++)poly(c,i*36+(clock*60)%36,y?18:58,i*36+18+(clock*60)%36,y?18:58,i*36+34+(clock*60)%36,y?0:40,i*36+16+(clock*60)%36,y?0:40);g.restore()}
+  for(const y of [0,1]){g.save();g.globalAlpha=o;g.translate(0,y?800+low-58*a:58*a-58-up);g.fillStyle='#14060a';g.fillRect(0,0,450,58);g.beginPath();g.rect(0,y?0:40,450,18);g.clip();for(let i=-2;i<16;i++)poly(c,i*36+(clock*60)%36,y?18:58,i*36+18+(clock*60)%36,y?18:58,i*36+34+(clock*60)%36,y?0:40,i*36+16+(clock*60)%36,y?0:40);g.restore()}
   g.globalAlpha=o;g.translate(0,392);g.rotate(.13);const h=140*a*o
   g.save();g.beginPath();g.moveTo(-60,-h);for(let i=0;i<=14;i++)g.lineTo(-60+i*42,-h+(i%2?-9:7)*a);for(let i=14;i>=0;i--)g.lineTo(-60+i*42,h+(i%2?9:-7)*a);g.closePath();g.fillStyle='#ffffff';g.fill();g.clip()
   const q=g.createLinearGradient(-60,0,500,0);q.addColorStop(0,'#1a0509');q.addColorStop(.45,'#3a0b14');q.addColorStop(1,c);g.fillStyle=q;g.fillRect(-60,-h+5,590,h*2-10)

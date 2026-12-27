@@ -51,7 +51,7 @@ const hazard=(()=>{
     h.y+=dt*760
     if(near){back(h);record.cuts=(record.cuts||0)+1;juice.pop('CORRENTE CORTADA',x,584,ice,15);continue}
     if(Math.abs(h.y-650)<34&&Math.abs(h.x-x)<27){hitPlayer(.7);hook=time+.9;if(h.ice&&eq[2]!==17&&eq[0]!==24)slow=time+1.6;h.dead=true;h.type='gone'}
-    if(h.y>720)h.dead=true
+    if(h.y>720+lowShift)h.dead=true
    }else if(h.type==='mine'){
     if(h.y<h.floor){h.y=Math.min(h.floor,h.y+dt*560);continue}
     h.life-=dt;if(near){back(h);continue}

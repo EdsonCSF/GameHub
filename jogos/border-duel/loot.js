@@ -32,7 +32,7 @@ const loot=(()=>{
    if(c.at<c.wait){c.x+=c.v*dt;c.y+=c.w*dt;c.w+=820*dt;if(c.y>c.floor&&c.w>0){c.y=c.floor;c.w*=-.52;c.v*=.7}}
    else{
     c.sx??=c.x;c.sy??=c.y;const k=Math.min(1,(c.at-c.wait)/.42),e=k*k
-    c.x=c.sx+(spot[0]-c.sx)*e;c.y=c.sy+(spot[1]-c.sy)*e
+    c.x=c.sx+(spot[0]-c.sx)*e;c.y=c.sy+(spot[1]+topShift-c.sy)*e
     if(k>=1){c.dead=true;pay(c.worth);mix.play('tick')}
    }
   }

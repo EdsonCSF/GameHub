@@ -45,6 +45,7 @@ const especiais=(()=>{
   record.leftPower=slots[0];record.rightPower=slots[1];save();note='';mix.play(cost?'unlock':'pickup')
  }
  function shop(){
+  tela.at(topShift*.55)
   const slots=pair(),locked=side===1&&!record.rightSlot,blocked=pick>10&&!atos.open()
   for(let j=0;j<2;j++){
    const u=14+214*j,off=j&&!record.rightSlot
@@ -55,10 +56,11 @@ const especiais=(()=>{
    fitName(off?'Abrir • '+price+' CR':titleOf(slots[j]),u+130,229,138,16,white)
    buttons.push({x:u,y:183,w:208,h:68,fn:()=>select(j)})
   }
-  rect(14,260,422,104,'#203650',12);icon(pick,62,299,70)
+  tela.at(topShift*.3);rect(14,260,422,104,'#203650',12);icon(pick,62,299,70)
   fitName(titleOf(pick),264,283,298,21,gold)
   fitName((pick>10?'ATO 2':pick?'ATO 1':'DO CANHÃO')+'   •   '+items[pick][2]+' DE CARGA',265,308,295,13,ice)
   fitName(pick?items[pick][3]:cena.text('c'+atos.showOf(gun())),225,346,399,15,white)
+  tela.at()
   for(let j=0;j<6&&first+j<items.length;j++){
    const id=first+j,u=14+142*(j%3),v=374+106*Math.floor(j/3),on=slots.indexOf(id)
    rect(u,v,137,100,id===pick?gold:'#314861',10);rect(u+2,v+2,133,96,'#16283e',9)
@@ -66,12 +68,14 @@ const especiais=(()=>{
    label(on>=0?on?'Direita':'Esquerda':ownedId(id)?'Seu':id>10&&!atos.open()?'ATO 2':items[id][1]+' CR',u+68,v+85,13,on>=0?ice:gold)
    buttons.push({x:u,y:v,w:137,h:100,fn:()=>{pick=id;note=''}})
   }
+  tela.at(lowShift*.25)
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?18:346,588,86,42,()=>{first=(first+j*6+18)%18;pick=first;note=''},white,22)
   button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>=11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
+  tela.at(lowShift*.55)
   fitName(note&&clock<until?note:locked?'O espaço extra é permanente. Especiais vendidos à parte.':'Acertos e rebotes aceleram a carga dos dois lados.',225,646,420,14,ice)
   const action=locked?'ABRIR DIREITA • '+price+' CR':blocked?'LIBERA NO ATO 2':slots[side]===pick?'EQUIPADO':slots[1-side]===pick?slots[side]<0?'EM USO NO OUTRO LADO':'TROCAR LADOS':ownedId(pick)?'EQUIPAR':'COMPRAR E EQUIPAR • '+items[pick][1]+' CR'
   button(action,26,663,398,54,buy,gold,17)
-  button(backTo==='won'?'VOLTAR AOS BÔNUS':'MENU',65,730,320,48,()=>state=backTo,white,16)
+  tela.at(lowShift*.95);button(backTo==='won'?'VOLTAR AOS BÔNUS':'MENU',65,730,320,48,()=>state=backTo,white,16)
  }
  let slots=[],energy=[],lock=0,budget=0,active=[],marks=[],lastHit=-1
  function reset(){
@@ -170,7 +174,7 @@ const especiais=(()=>{
  const wing=()=>x+(x>225?-61:61)
  function hud(){
   slots.forEach((id,j)=>{
-   const u=j?413:37,v=577,p=pct(j),full=p>=1&&time>=lock
+   const u=j?413:37,v=577-lowShift,p=pct(j),full=p>=1&&time>=lock
    if(id<0){buttons.push({x:u-33,y:v-33,w:66,h:66,fn:()=>juice.pop(record.rightSlot?'EQUIPE NA OFICINA':'ABRA NA OFICINA',315,525,gold,13)});g.save();g.globalAlpha=.56;tile(cannonArt,record.rightSlot?14:12,u,v,45);g.restore();return}
    g.save()
    if(full){g.shadowBlur=14;g.shadowColor=gold}

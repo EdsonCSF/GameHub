@@ -15,7 +15,7 @@ const front=(()=>{
   if(!audio||mute||!clips[i]?.duration||time-last[i]<.72)return
   last[i]=time
   const src=audio.createBufferSource(),vol=audio.createGain()
-  src.buffer=clips[i];vol.gain.value=i?.24:.32;src.connect(vol).connect(mix.out());src.start()
+  src.buffer=clips[i];vol.gain.value=i?.36:.32;src.connect(vol).connect(mix.out());src.start()
  }
  function reset(){fireUntil=acidUntil=0;last.fill(-2)}
  function plume(i,u,v,t){
@@ -85,26 +85,28 @@ const front=(()=>{
   }
  }
  function trophies(){
-  rect(0,0,450,800,ink);tile(badges,12,42,45,58);label('CONQUISTAS',167,45,22);creditPlate(282,23,155,45,false)
+  rect(0,0,450,800,ink);tela.at(topShift);tile(badges,12,42,45,58);label('CONQUISTAS',167,45,22);creditPlate(282,23,155,45,false)
   let unlocked=available()
   label(record.claims.length+' / '+medals.length+' recebidas   •   '+unlocked+' para resgatar',225,88,15,ice)
   let groups=['Todas','Resgatar','Em curso','Recebidas']
   groups.forEach((s,i)=>button(s,10+i*108,108,105,42,()=>{filter=i;page=0},filter===i?gold:ice,13))
+  tela.at()
   let status=i=>record.claims.includes(i)?3:progress(medals[i])>=medals[i][3]?1:2
   let list=medals.map((_,i)=>i).filter(i=>!filter||filter===status(i)).sort((a,b)=>status(a)-status(b)||a-b)
   let pages=Math.max(1,Math.ceil(list.length/7));page=Math.min(page,pages-1)
   if(!list.length)label('Nenhuma conquista nesta aba.',225,385,17)
   list.slice(7*page,7*page+7).forEach((i,j)=>{
-   let m=medals[i],[name,desc,key,total,prize]=m,p=Math.min(progress(m),total),y=163+j*68,done=status(i)===3
+   let m=medals[i],[name,desc,key,total,prize]=m,p=Math.min(progress(m),total),y=163+topShift*.75+j*(68+(lowShift-topShift)*.09),done=status(i)===3
    rect(12,y,426,62,'#1e3753',9);rect(12,y+7,4,48,status(i)===1?gold:ice,2)
    fitName(name,147,y+16,248,16,white);fitName(desc+' • '+p+'/'+total,147,y+37,247,13,white)
    rect(26,y+52,240,4,ink,2);rect(26,y+52,240*p/total,4,ice,2)
    button(done?'Recebido':prize+' CR',278,y+8,145,46,()=>claim(i),done?ice:p===total?gold:'#8293a6',15)
   })
+  tela.at(lowShift*.7)
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?24:334,648,92,47,()=>page=(page+j+pages)%pages,white,21)
   label((page+1)+' / '+pages,225,672,17)
-  button('MENU',24,713,145,54,()=>state='home',white)
-  button('RESGATAR TUDO',179,713,247,54,()=>{medals.forEach((m,i)=>claim(i));page=0},unlocked?gold:'#8293a6',16)
+  tela.at(lowShift);button('MENU',24,713,145,54,()=>state='home',white)
+  button('RESGATAR TUDO',179,713,247,54,()=>{medals.forEach((m,i)=>claim(i));page=0},unlocked?gold:'#8293a6',16);tela.at()
  }
  return {reset,prime,status,effects,plume,emblem,install,trophies}
 })()

@@ -70,6 +70,8 @@ const route=(()=>{
  const node=(i,u,v,r,k=1.6)=>tile(trailArt,i,u,v,r*2*k)
  const limit=()=>Math.max(17,Math.floor((frontier-1)/6)+1)
  function map(){
+  // The path opens up with the room between header and card.
+  nodes.forEach((n,i)=>n[1]=[583,566,512,436,384,236][i]+([583,566,512,436,384,236][i]-410)/175*lowShift*.72)
   buttons=[];const base=sector*6,reach=frontier-base-1
   backdrop(sceneOf(sector));rect(-4,0,458,800,'#07101dA0')
   g.save();g.globalAlpha=.55;g.translate(0,7);g.filter='none';g.strokeStyle='#04080f';g.lineCap=g.lineJoin='round';g.lineWidth=34;g.beginPath();for(let k=0;k<=5;k+=.05)g.lineTo(...point(k));g.stroke();g.restore()
@@ -98,7 +100,7 @@ const route=(()=>{
    if(!lock&&!moving||q.boss)buttons.push({x:u-r-8,y:v-r-8,w:r*2+16,h:r*2+22,fn:()=>{if(s===frontier&&sel===s&&!lock)launch(s);else sel=s}})
   }
   if(pos>=0){
-   let [u,v]=fresh&&moving?[nodes[0][0],690-(690-nodes[0][1])*ease]:point(pos),[n,m]=point(Math.min(5,pos+.06)),turn=moving?fresh?0:Math.atan2(n-u,-(m-v)):0
+   let [u,v]=fresh&&moving?[nodes[0][0],690+lowShift-(690+lowShift-nodes[0][1])*ease]:point(pos),[n,m]=point(Math.min(5,pos+.06)),turn=moving?fresh?0:Math.atan2(n-u,-(m-v)):0
    const side=moving?0:goal===5?84:goal===2?-50:48;if(!moving)u+=side
    tank(u,v+(moving?0:-4+Math.sin(clock*3)*2),58,0,turn,0,eq)
    if(moving&&Math.random()<.5)burstDust(u,v+20)
@@ -106,11 +108,11 @@ const route=(()=>{
   dustPaint()
   if(moving&&travel>=1){moving=false;mix.play('unlock');mix.buzz(20);at=clock}
   // Header
-  rect(0,0,450,86,ink);button('‹',12,20,54,48,()=>sector=Math.max(0,sector-1),sector?ice:'#8293aa',24);button('›',384,20,54,48,()=>sector=Math.min(limit(),sector+1),sector<limit()?ice:'#8293aa',24)
+  tela.at(topShift);rect(0,-up-topShift,450,86+up+topShift,ink);button('‹',12,20,54,48,()=>sector=Math.max(0,sector-1),sector?ice:'#8293aa',24);button('›',384,20,54,48,()=>sector=Math.min(limit(),sector+1),sector<limit()?ice:'#8293aa',24)
   fitName('SETOR '+(sector+1)+(sector<18?' DE 18':'')+'  •  '+scenes[sceneOf(sector)].toUpperCase(),225,28,300,20,gold)
   let sum=0;for(let i=1;i<=6;i++)sum+=stars[base+i]||0;label(sector<9?'ATO 1':sector<18?'ATO 2':'INFINITO',135,58,14,ice);meta.star(192,58,9,true);label(sum+' / 18',234,59,16)
   button(sector<9?'VER ATO 2':'VER ATO 1',276,46,98,30,()=>sector=sector<9?9:0,white,11)
-  card()
+  tela.at(lowShift*.9);card();tela.at()
  }
  const eventIcon=(i,u,v,z)=>{if(!eventArt.naturalWidth)return;const w=eventArt.naturalWidth/3,h=eventArt.naturalHeight/3;g.drawImage(eventArt,i%3*w,Math.floor(i/3)*h,w,h,u-z/2,v-z/2,z,z)}
  function padlock(u,v){g.strokeStyle='#a9bbd0';g.lineWidth=3;g.beginPath();g.arc(u,v-4,5,Math.PI,0);g.stroke();rect(u-8,v-4,16,12,'#a9bbd0',3);rect(u-1.5,v,3,5,ink)}
@@ -154,11 +156,11 @@ const route=(()=>{
  function slam(){
   jolt=1;mix.play('clang');mix.boom(1);mix.buzz([70,30,40])
   const add=(i,u,v,a,b,z,d,o={})=>bits.push({i,u,v,a,b,z,d,t:0,r:0,s:0,...o})
-  for(let y=20;y<800;y+=62)for(const s of [-1,1])add(4,225+s*20,y+Math.random()*30,s*(70+Math.random()*110),-14-Math.random()*26,96+Math.random()*60,.8+Math.random()*.55,{puff:true})
+  for(let y=20-up;y<800+low;y+=62)for(const s of [-1,1])add(4,225+s*20,y+Math.random()*30,s*(70+Math.random()*110),-14-Math.random()*26,96+Math.random()*60,.8+Math.random()*.55,{puff:true})
   for(let i=0;i<9;i++)add(0,225,50+i*90,0,0,150+Math.random()*70,.36+Math.random()*.16,{spark:true})
-  for(let i=0;i<26;i++){const s=i%2?1:-1;add(14,225,Math.random()*800,s*(160+Math.random()*420),-220+Math.random()*320,26+Math.random()*26,.45+Math.random()*.4,{g:620,aim:true})}
+  for(let i=0;i<26;i++){const s=i%2?1:-1;add(14,225,Math.random()*(800+up+low)-up,s*(160+Math.random()*420),-220+Math.random()*320,26+Math.random()*26,.45+Math.random()*.4,{g:620,aim:true})}
   for(let i=0;i<16;i++){const s=i%2?1:-1;add(12+i%2,225,Math.random()*760,s*(60+Math.random()*250),-260+Math.random()*200,12+Math.random()*16,.9+Math.random()*.5,{g:980,s:(Math.random()-.5)*20})}
-  for(const y of [12,790])for(let i=0;i<7;i++)add(15,20+i*68,y,(Math.random()-.5)*60,(y<400?1:-1)*(16+Math.random()*30),110+Math.random()*50,1+Math.random()*.4,{puff2:true})
+  for(const y of [12-up,790+low])for(let i=0;i<7;i++)add(15,20+i*68,y,(Math.random()-.5)*60,(y<400?1:-1)*(16+Math.random()*30),110+Math.random()*50,1+Math.random()*.4,{puff2:true})
  }
  function flow(real){
   if(!door)return 1
@@ -181,7 +183,7 @@ const route=(()=>{
   for(const s of [-1,1]){
    const off=(s<0?-1:1)*238*(1-k),rebound=s*-3*jolt*Math.sin(t*60)
    g.save();g.translate(off+rebound,0)
-   if(gateArt.naturalWidth){const w=gateArt.naturalWidth,h=gateArt.naturalHeight;g.drawImage(gateArt,s<0?0:w/2,0,w/2,h,s<0?-6:225,-6,231,812)}else rect(s<0?-6:225,-6,231,812,'#1b2b44')
+   if(gateArt.naturalWidth){const w=gateArt.naturalWidth,h=gateArt.naturalHeight;const H=812+up+low,cut=w/2*812/H;g.drawImage(gateArt,s<0?w/2-cut:w/2,0,cut,h,s<0?-6:225,-6-up,231,H)}else rect(s<0?-6:225,-6,231,812,'#1b2b44')
    // Moving edge throws a shadow on the arena.
    if(k<1){const m=s<0?225:225,f=g.createLinearGradient(m,0,m+s*-34,0);f.addColorStop(0,'#000000aa');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(s<0?225:191,-6,34,812)}
    // Warning lamps pulse while it moves.

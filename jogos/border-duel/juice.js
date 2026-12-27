@@ -104,7 +104,7 @@ const juice=(()=>{
   }
   if(teaching()){
    const u=eq[5]===45?388:62,z=46+7*Math.sin(clock*9)
-   g.save();g.strokeStyle=gold;g.lineWidth=6;g.beginPath();g.arc(u,737,z,0,7);g.stroke();g.restore()
+   g.save();g.strokeStyle=gold;g.lineWidth=6;g.beginPath();g.arc(u,737+lowShift,z,0,7);g.stroke();g.restore()
    label('TOQUE NO REBOTE AGORA!',225,560,22,gold,6);label('Quanto mais em cima da hora, mais forte',225,586,15,white,5)
   }
  }
