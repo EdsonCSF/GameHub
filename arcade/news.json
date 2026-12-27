@@ -19,18 +19,18 @@
   },
   "entries": [
     {
-      "game": "predio23",
-      "version": "v0.39.5",
-      "kind": "update",
-      "title": "Prédio 23",
-      "summary": "O jogo agora pergunta se você quer tela cheia ao abrir, para a tela não girar. As músicas e os efeitos sonoros também são novos. Seu progresso continua salvo."
-    },
-    {
       "game": "border",
       "version": "v0.28.0",
       "kind": "update",
       "title": "Border Shooter Duel",
       "summary": "O jogo agora ocupa a tela inteira dos celulares compridos. Cada canhão ganhou um som próprio, e a entrada dos elites e o aviso de especial foram refeitos. Seu progresso continua salvo."
+    },
+    {
+      "game": "predio23",
+      "version": "v0.39.5",
+      "kind": "update",
+      "title": "Prédio 23",
+      "summary": "O jogo agora pergunta se você quer tela cheia ao abrir, para a tela não girar. As músicas e os efeitos sonoros também são novos. Seu progresso continua salvo."
     },
     {
       "game": "ascensao",
