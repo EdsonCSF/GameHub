@@ -62,7 +62,7 @@ function events(dt){
  }
  if(duel===15&&phase&&time>deadline){phase=0;beep(110);return}
  if(at&&(duel!==23||time%3<1.6)){
-  phase++;beep(650+phase*100)
+  phase++;beep(650+phase*100,.11)
   if(duel===15)deadline=time+[22,14,9][log.difficulty]
   if(phase===marks.length)marks=[]
  }

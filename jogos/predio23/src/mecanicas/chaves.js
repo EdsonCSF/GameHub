@@ -198,7 +198,7 @@ item30=function(i,alvo=null){
 const empBase49=pulseEMP
 pulseEMP=function(){const antes=emp;empBase49();if(emp<antes)pulso49(frozen-time)}
 function pulso49(s){
- const [X,Y]=nicoXY34();onda49={x:X,y:Y-34,t:0};som45('aparelho',.8,.8);feedback(35)
+ const [X,Y]=nicoXY34();onda49={x:X,y:Y-34,t:0};som45('emp',1.9)||beepBase45(155,.5);feedback(35)
  say('PULSO • guardas, câmeras, drones e lasers parados por '+Math.round(s)+' s',3200)
 }
 const desenhaBase49=desenha34

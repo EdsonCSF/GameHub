@@ -126,7 +126,7 @@ trajetoElevador40=function(ms,s){
 }
 let viagemSom45=null
 const showBase45=show
-show=function(m){if(viagemSom45){viagemSom45.stop();viagemSom45=null}showBase45(m);if(m==='trip'&&!toStreet())setTimeout(()=>{if(mode==='trip')viagemSom45=som45('elevador-viagem',.6)},650)}
+show=function(m){if(viagemSom45){viagemSom45.ganho.gain.setTargetAtTime(0,audio.currentTime,.05);viagemSom45.stop(audio.currentTime+.3);viagemSom45=null}showBase45(m);if(m==='trip'&&!toStreet())setTimeout(()=>{if(mode==='trip')viagemSom45=som45('elevador-viagem',.6)},650)}
 // ---------- Rua e mapa ----------
 letreiro40=function(a,b,c){const w=Math.max(300,b.length*13+50);plate33(18,460,w,56,'#050c20ee',c);txt(a,18+w/2,476,12,'#a9c6ea');txt(b,18+w/2,498,18,'white')}
 const carroBase45=carro40
