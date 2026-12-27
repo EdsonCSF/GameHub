@@ -7,7 +7,7 @@ const Som = {
     try {
       const A = window.AudioContext || window.webkitAudioContext, c = this.ctx = ctxTeste || new A(), G_ = (v, d) => { const g = c.createGain(); g.gain.value = v; d && g.connect(d); return g; };
       this.out = c.createGain(); this.out.gain.value = this.mudo ? 0 : .8; const k = c.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 5; this.out.connect(k); k.connect(c.destination);
-      this.mus = G_(.5, this.out); this.sfx = G_(1.6, this.out); this.amb = G_(.55, this.out);
+      this.mus = G_(.5, this.out); this.sfx = G_(1.6, this.out); this.amb = G_(.55, this.out); this.volumes();
       const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.ru = n;
       const L = c.sampleRate * 1.7 | 0, ir = c.createBuffer(2, L, c.sampleRate); for (let q = 0; q < 2; q++) { const e = ir.getChannelData(q); let y = 0; for (let i = 0; i < L; i++) { y += (Math.random() * 2 - 1 - y) * .45; e[i] = y * Math.pow(1 - i / L, 3.2); } } this.rev = c.createConvolver(); this.rev.buffer = ir; this.eco = G_(.28, this.out); this.rev.connect(this.eco); this.env = G_(.5, this.rev); this.sfx.connect(this.env); this.musE = G_(.35, this.rev); this.mus.connect(this.musE);
       this.prox = c.currentTime + .1; this.proxA = c.currentTime + 1;
@@ -15,6 +15,8 @@ const Som = {
       const v = c.createBufferSource(), f = c.createBiquadFilter(), g = this.vento = G_(.07, this.amb), l = c.createOscillator(), lg = G_(130, f.frequency); v.buffer = n; v.loop = true; f.type = 'bandpass'; f.Q.value = .7; f.frequency.value = 300; l.frequency.value = .13; l.connect(lg); v.connect(f); f.connect(g); v.start(); l.start(); this.ventoF = f;
     } catch (e) { this.ctx = null; }
   },
+  // volumes escolhidos nos ajustes, de 0 a 1
+  volumes() { if (!this.ctx) return; const v = k => dados[k] ?? 1; this.mus.gain.value = .5 * v('vMus'); this.sfx.gain.value = 1.6 * v('vEfe'); this.amb.gain.value = .55 * v('vAmb'); },
   alterna() { this.mudo = !this.mudo; if (this.out) this.out.gain.value = this.mudo ? 0 : .8; return this.mudo; },
   nota(f, t, d, v, tipo = 'triangle', dest, f2, at = .008) { const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(dest || this.D || this.sfx); o.start(t); o.stop(t + d + .05); return o; },
   chiado(t, d, v, f, q = 1, tipo = 'bandpass', f2, at = .001) { const c = this.ctx, s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.ru; s.loop = true; b.type = tipo; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d); b.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b); b.connect(g); g.connect(this.D || this.sfx); s.start(t, Math.random()); s.stop(t + d + .05); },

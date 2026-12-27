@@ -165,10 +165,6 @@ function iniciarUX(){
  $('#guia').onclick=()=>cartao(`<div class="cx"><h2>Diário do parque</h2><p>Memórias encontradas • ${dados.frag.length}/6</p><div class="livro">${MEMORIAS.map((x,i)=>'<p><b>0'+(i+1)+'</b> '+(dados.frag.includes(i)?x:'Fragmento perdido')+'</p>').join('')}</div><div class="linha"><button class="cta">Voltar</button></div></div>`,c=>c.querySelector('button').onclick=()=>c.hidden=true)
  addEventListener('resize',()=>{if(innerHeight>innerWidth&&J.fase==='jogo')pausa(true)});
  tela.addEventListener('wheel',e=>{if(J.fase==='jogo'&&!J.pausa&&!Mini.ativo)dados.dist=clamp((dados.dist||4.15)+Math.sign(e.deltaY)*.32,3.2,6)});
- $('#b-jogar').addEventListener('click',telaCheia);
 
 }
-async function telaCheia(){
- if(!document.body.classList.contains('toque'))return;
- try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}
-}
+

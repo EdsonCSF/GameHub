@@ -6,14 +6,14 @@ function inicio(){
  const r=dados.run;
  $('#retomar').hidden=!r;
  $('#retomar').textContent=r?'Continuar • Estação '+r.n:'';
- $('#entrar').textContent=r?'Nova aventura':dados.nome?'Escolher herói':'Entrar no parque';
+ $('#entrar').classList.toggle('cta',!r);$('#entrar').classList.toggle('sec',!!r);$('#entrar').textContent=r?'Nova aventura':dados.nome?'Escolher herói':'Entrar no parque';
  $('#passaporte').textContent=dados.nome?'Melhor estação '+(dados.recorde||r?.n||1)+'   ✦   Memórias '+dados.frag.length+'/6   ✦   '+dados.ing+' ingressos':'Seu progresso fica neste navegador';
  $('#apelido').placeholder='Seu apelido';
 }
 function registrar(){
  const nome=$('#apelido').value.trim();
  if(!nome){$('#apelido').focus();$('#passaporte').textContent='Digite seu apelido para começar';return false}
- dados.nome=nome;salva();$('#apelido').blur();Som.liga();Som.fx('clique');telaCheia();$('#inicio').hidden=true;return true
+ dados.nome=nome;salva();$('#apelido').blur();Som.liga();Som.fx('clique');$('#inicio').hidden=true;return true
 }
 function bilheteria(){
  const R=Math.random,solta=(n,cl,f)=>{for(let i=0;i<n;i++){const a=document.createElement('i');a.className=cl;a.style.cssText=f(i);$('#vaga').append(a)}};
@@ -38,7 +38,6 @@ function bilheteria(){
    if(dados.ing<p){Som.fx('erro');const b=$('#b-jogar');b.classList.remove('nega');void b.offsetWidth;b.classList.add('nega');return}
    dados.ing-=p;dados.livres.push(J.heroi);salva();Som.fx('compra');escolhe(J.heroi);demonstra();return
   }
-  telaCheia();
   if(J.retomar&&dados.run){
    J.run=JSON.parse(JSON.stringify(dados.run));J.run.h=J.heroi;
    Som.liga();Som.fx('clique');return estacao()

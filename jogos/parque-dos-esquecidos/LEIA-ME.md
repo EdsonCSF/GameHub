@@ -12,6 +12,7 @@ Three.js r160 em scripts comuns, sem etapa de build. Som sintetizado no navegado
 | `js/poderes.js`, `js/viloes.js` | Especiais dos heróis e truques dos vilões |
 | `js/particulas.js`, `js/som.js`, `js/viagem.js` | Partículas e clima, sons e música, cenas do trem |
 | `js/bilheteria.js`, `js/expedicao.js`, `js/minigames.js`, `js/retratos.js` | Início e seleção, melhorias entre estações, consertos, retratos |
+| `js/ajustes.js` | Ajustes, som, pedido de tela cheia e trava na horizontal |
 | `js/arte.js`, `js/arte2.js`, `img/` | Artes |
 | `ASSETS.md` | Artes, sons e animações que faltam, com prompts prontos |
 
