@@ -4,14 +4,14 @@ const atos=(()=>{
  const span=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i)
  const ids=[span(58,68),span(69,79),span(80,87),span(88,95),span(96,101),span(102,107)],shieldIds=span(108,113)
  const items=[
- ['Mamute','Começa com 20 PV de proteção',760],['Mangusto','O casco mais veloz da fronteira',820],['Couraça','Sofre 40% menos com minas, serras e arpões',880],['Vetor','Especial do canhão carrega 20% mais rápido',940],['Relicário','Moedas das caixas valem 50% a mais',980],['Fantasma','15% de chance de ignorar um golpe',1060],
+ ['Mamute','Começa com proteção extra',760],['Mangusto','O casco mais veloz da fronteira',820],['Couraça','Sofre 40% menos com minas, serras e arpões',880],['Vetor','Especial do canhão carrega 20% mais rápido',940],['Relicário','Moedas das caixas valem 50% a mais',980],['Fantasma','15% de chance de ignorar um golpe',1060],
  ['Aríete','Rebote perfeito causa mais 25%',1120],['Guardião','Abaixo de 30% de vida, recupera 2 PV por segundo',1180],['Órbita','Efeitos das caixas duram mais 2 s',1240],['Vulcânico','Ao ser atingido, incendeia o rival',1320],['Apogeu','Forte em tudo',1600],
  ['Arpão','Lança pesada • A cada 5, dano dobrado',780],['Lâmina','Serras gêmeas pelas paredes',820],['Enxame','Três mísseis curtos por salva',860],['Prisma','Leque de luz concentrada',920],['Morteiro','Explosivo lento e brutal',960],['Íon','Esferas que saltam entre projéteis',1020],
  ['Dragão','Rajada de fogo contínua',1080],['Criogênio','Gelo em alta cadência',1140],['Peste','Ácido duplo corrói tudo',1200],['Gauss','Feixe instantâneo reforçado',1300],['Singularidade','Cinco núcleos por salva',1600],
  ['Kaya','Especial do canhão causa mais 25%',700],['Ivo','+20 PV base',760],['Suri','Ao ser atingida, perde só metade do combo',820],['Tito','Moedas das caixas valem 30% a mais',860],['Naomi','Janela maior para o rebote perfeito',940],['Dante','Sofre 20% menos de chefes e elites',1000],['Luna','Começa com o especial pela metade',1060],['Zeca','Efeitos das caixas duram mais 2 s',1120],
  ...['Magenta','Turquesa','Lima','Cobre','Índigo','Coral','Areia','Obsidiana'].map((n,i)=>[n,'Pintura da carenagem • Apenas visual',200+i*25]),
  ['Vampiro','Cada acerto recupera um pouco de vida',700],['Crítico','A cada 8 acertos, dano dobrado',780],['Eco','A cada 6 tiros, um disparo extra',860],['Marca','10 acertos seguidos: +15% de dano por 3 s',920],['Gravidade','A cada 5 acertos, freia o rival',980],['Sobretensão','Especial carrega 30% mais rápido',1080],
- ['Barreira','Proteção de 30 PV contra o próximo golpe',720],['Isca','O rival mira num holograma por 3 s',800],['Sobrecarga','+40% de dano por 4 s',900],['Reflexo','Devolve todos os tiros da arena',1100],['Drone','Um drone atira com você por 5 s',980],['Fase','Intangível por 1,5 s',1040]]
+ ['Barreira','Protege do próximo golpe',720],['Isca','O rival mira num holograma por 3 s',800],['Sobrecarga','+40% de dano por 4 s',900],['Reflexo','Devolve todos os tiros da arena',1100],['Drone','Um drone atira com você por 5 s',980],['Fase','Intangível por 1,5 s',1040]]
  const recharge=[17,18,20,24,19,17]
  const bodies=[[140,84],[100,142],[136,94],[114,119],[120,106],[106,126],[132,99],[142,92],[112,117],[126,104],[146,110],[150,96]],res=[18,4,17,7,11,6,13,19,8,12,16,20]
  // Damage, seconds between volleys, projectiles, speed. The last row belongs to the Architect.
@@ -37,13 +37,13 @@ const atos=(()=>{
  const badge=(k,u,v,z)=>k<11?tile(cannonArt,k,u,v,z):tile(cannonArt2,k===11?12:k-12,u,v,z)
  let queue=[],mark=0,over=0,streak=0,bait=0,baitX=0,ally=0,allyShot=0,grind=0,used=0
  let pulseAt=-1,pulseKind=0,pulseX=0
- function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=20}
+ function reset(){pulseAt=-1;queue=[];mark=over=streak=bait=ally=grind=used=0;if(eq[0]===58)barrier+=heal(20)}
  const later=(d,fn)=>queue.push({at:time+d,fn})
  function gain(n){especiais.gain(n*.4)}
  function big(d,art,size,speed=-620,dx=0,extra={}){shot(x+dx,600,0,speed,d,gold,true);Object.assign(shots.at(-1),{art,size,giant:true},extra)}
  function fire(){
   if(state!=='play'||warning>0||hp<=0)return
-  const w=gun(),s=showOf(w),m=1.15*(w>11?1.25:1)*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
+  const w=gun(),s=showOf(w),m=1.15*(eq[2]===80?1.25:1);used++;record.supers=(record.supers||0)+1
   // Totals per ammunition family. The show in cena.js spends them blow by blow.
   const total=[62,60,58,62,62,66,66,56,58,64,68,64,64,66,64,64,68,64,62,58,60,68,66][s]*m
   cena.play('c'+s,supers[s].toUpperCase(),s>=11?200+s:100+s,total)
@@ -52,7 +52,7 @@ const atos=(()=>{
  function tick(dt){
 
   if(queue.length){const due=queue.filter(q=>q.at<=time);if(due.length){queue=queue.filter(q=>q.at>time);due.forEach(q=>q.fn())}}
-  if(grind>0){grind-=dt;damage(dt*29.7*(gun()>11?1.25:1),6);if(Math.random()<.4)burst(bx+(Math.random()-.5)*50,146,gold,2)}
+  if(grind>0){grind-=dt;damage(dt*29.7,6);if(Math.random()<.4)burst(bx+(Math.random()-.5)*50,146,gold,2)}
   if(ally>time&&time>=allyShot){allyShot=time+.32;shot(allyX(),590,0,-720,5,ice,true);mix.shot(17)}
   if(eq[0]===65&&hp<max*.3&&hp>0)hp=Math.min(max*.3,hp+heal(2)*dt)
  }
@@ -60,12 +60,12 @@ const atos=(()=>{
  const power=()=>(mark>time?1.15:1)*(over>time?1.4:1)
  function strike(e,s){
   streak++
-  if(e===96)hp=Math.min(max,hp+Math.min(.5,s.d*.05))
+  if(e===96)hp=Math.min(max,hp+Math.min(max*.0035,s.d*.05*playerHP()/150))
   if(e===97&&streak%8===0){s.d*=2;juice.pop('CRÍTICO',bx,122,gold,15)}
   if(e===99&&streak%10===0)mark=time+3
   if(e===100&&streak%5===0)frozen=time+.5
  }
- function extra(e){if(e===98&&serialPair%6===0){const [d,,n]=barrels[0]&&allBarrels()[gun()];shot(x,612,0,-900,d*Math.min(2,n),ice);shots.at(-1).kind=0}}
+ function extra(e){if(e===98&&serialPair%6===0){const [d,,n]=allBarrels()[gun()];shot(x,612,0,-900,d*Math.min(2,n),ice);shots.at(-1).kind=0}}
  let allBarrels=()=>barrels
  function skill(k){
   mix.play('ability',k)

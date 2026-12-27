@@ -1,13 +1,13 @@
 // Border Shooter Duel 0.10.0 • defense, rewards and combat readouts
 const defense=(()=>{
  const res=[10,0,20,5,8,12,18,3,9,4,15,19,...atos.res]
- const cap=i=>Math.round(modules[i][1]*meta.scale(6,atos.shieldId(i)))
+ const cap=i=>Math.round(modules[i][1]*(1+meta.rise(atos.shieldId(i))*tier(atos.shieldId(i)))*vitality())
  const modules=[['Sem escudo',0,0,0],['Véu',15,12,240],['Baluarte',26,18,560],['Fortaleza',40,25,940],['Voltagem',18,9,720],['Fenrir',32,16,1250],['Glacial',52,30,1580],['Aurora',22,8,900],['Colmeia',40,14,1050],['Bastilha',60,26,1200],['Magma',48,15,1350],['Tufão',70,24,1550],['Eterno',90,34,1900]]
  const extraPerks=[
  ['Chassi reforçado','+12% de PV em cada duelo'],
  ['Motor de corrida','+15% de velocidade de movimento'],
- ['Placas extras','+5 pontos de resistência • Máx. 25%'],
- ['Carga inicial','Escudo de 22 PV no início do duelo'],
+ ['Placas extras','+5 pontos de resistência • Máx. 45%'],
+ ['Carga inicial','Comece o duelo com um escudo extra'],
  ['Mira precisa','+8% de dano nos ataques'],
  ['Reação rápida','Rebote dura mais 0,25 s'],
  ['Reserva térmica','Efeitos das caixas duram mais 3 s'],
@@ -20,7 +20,7 @@ const defense=(()=>{
  let mine,foeShield,role,uses,next,period,until,net
  const tier=i=>res[i]<8?0:res[i]<15?1:2
  const cls=i=>['Leve','Equilibrada','Pesada'][tier(i)]
- const resistance=()=>Math.min(25,res[atos.body(eq[0])]+(has(8)?5:0))
+ const resistance=()=>equip.of().res
  function install(){
   categories.push('Escudos');ids.push([51,52,53,54,55,56,57,...atos.shieldIds])
   modules.forEach(([name,h,d,c],i)=>storeItems[atos.shieldId(i)]=([name,h?'Absorve '+h+' PV • Recarga após quebrar em '+d+' s':'Sem proteção frontal adicional',c]))
@@ -53,7 +53,7 @@ const defense=(()=>{
  function unit(cap,delay){return {cap,left:cap,delay,wait:0,broken:-1,flash:-1}}
  function reset(){
   let d=modules[atos.shieldOf(eq[7])][2]
-  mine=unit(cap(atos.shieldOf(eq[7])),d);if(has(9))mine.left+=22
+  mine=unit(cap(atos.shieldOf(eq[7])),d);if(has(9))mine.left+=heal(22)
   role=tier(enemyBody);uses=boss?3:2;period=[11,15,20][role];next=[4,6,8][role];until=0;net=12
   foeShield=unit(Math.round(bmax*[.035,.05,.075][role]),0);foeShield.left=0;foeShield.type=role+((boss||zone%2)?3:0)
   if(has(16))for(let i=-1;i<=1;i++)shot(x+i*20,610,0,-750,8,gold,true)

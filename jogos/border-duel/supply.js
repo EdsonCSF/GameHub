@@ -5,7 +5,7 @@ const supply=(()=>{
  ['Reparo',13,0,'Recupera PV do casco'],['Turbo',11,0,'Acelera o canhão por 4 s'],['Mísseis',10,0,'Lança 3 mísseis guiados'],['Recarga',9,0,'Libera skills, exceto Reparo'],
  ['Ricochete',6,1,'Disco a cada 4 salvas'],['Incêndio',6,1,'Queima o alvo após o acerto'],['Corrosão',6,1,'Ácido enfraquece a blindagem'],['Descarga',5,1,'Dissipa um tiro a cada 5 acertos'],
  ['Perfuração',5,1,'Atravessa caixas e blindagem'],['Fragmentos',5,1,'Dois tiros extras a cada 5 salvas'],
- ['Véu',5,2,'Escudo extra de 15 PV'],['Baluarte',3,3,'Escudo extra de 26 PV'],['Fortaleza',1,4,'Escudo extra de 40 PV'],
+ ['Véu',5,2,'Escudo extra leve'],['Baluarte',3,3,'Escudo extra forte'],['Fortaleza',1,4,'Escudo extra máximo'],
  ['Onda',3,2,'Dissipa tiros e cancela o laser'],['Estase',2,3,'Congela tiros e freia o rival por 3 s'],['Potência',2,3,'+25% de dano por 8 s'],
  ['Bombardeio',1,4,'Lança 7 mísseis guiados'],['Supremacia',1,4,'Turbo e +25% de dano por 10 s'],
  ['Moedas',5,1,'Solta créditos na esteira'],['Cofre',1,4,'Uma chuva de créditos']]
@@ -26,7 +26,7 @@ const supply=(()=>{
  function reset(){layer=null;powerEnd=0}
  function open(t,u){
   if(t>=10&&t<=12){
-   let k=t-10,h=defense.modules[k+1][1]
+   let k=t-10,h=Math.round(defense.modules[k+1][1]*vitality())
    if(!layer||layer.left<=h){layer=defense.unit(h,0);layer.type=k}
    else layer.left=Math.min(layer.cap,layer.left+h)
    msg='ESCUDO '+rows[layer.type+10][0].toUpperCase()+' • '+Math.ceil(layer.left)+' PV'

@@ -127,7 +127,7 @@ const route=(()=>{
   const text=q.special?'Especial: '+q.special[0]:q.event>=0?kinds[q.event][1]:q.skill<0?'Duelo comum':'Poder: '+tricks[q.skill]
   fitName(kind(q)+' LV '+q.lv+'  •  '+text,264,684,320,14,c)
   if(done){for(let j=0;j<3;j++)meta.star(246+(j-1)*24,708,9,j<(stars[sel]||0));label('Prêmio 35%',337,709,12,'#9fb4cc')}
-  else label(lock?'Vença as fases anteriores':'Vida, tempo e combo valem estrelas',264,708,13,'#9fb4cc')
+  else{const need=equip.wanted(sel),mine=equip.of(eq,level(),false).power;label(lock?'Pede poder '+need:'Pede poder '+need+'  •  Seu poder '+mine,264,708,13,lock?'#9fb4cc':mine>=need?'#6dff9a':mine>need*.85?gold:'#ff8a7a')}
   button('MENU',24,730,130,50,()=>{state='home'},white,16)
   if(lock)button('BLOQUEADA',164,730,262,50,()=>mix.play('deny'),'#8293aa',17)
   else button(done?'JOGAR DE NOVO':'JOGAR',164,730,262,50,()=>{if(!moving)launch(sel)},done?ice:gold,20)
@@ -150,7 +150,7 @@ const route=(()=>{
 
  // --- Doors ---------------------------------------------------------------
  // The two leaves of a hangar gate slide in, stop for a breath and slam. Dust, sparks and plates fly from the seam.
- const SLAM=.62,OPEN=1.72,END=2.3
+ const SLAM=.62,OPEN=2.35,END=2.93
  let bits=[],jolt=0
  function launch(s){if(door)return;door={s,t:0,ready:false};bits=[];jolt=0;mix.play('door')}
  function slam(){
@@ -192,25 +192,8 @@ const route=(()=>{
   }
   if(jolt>.25){g.save();g.globalAlpha=(jolt-.25)*1.1;g.globalCompositeOperation='lighter';const f=g.createLinearGradient(165,0,285,0);f.addColorStop(0,'#ffb04a00');f.addColorStop(.5,'#fff0c8');f.addColorStop(1,'#ffb04a00');g.fillStyle=f;g.fillRect(165,-6,120,812);g.restore()}
   for(const p of bits){const n=p.t/p.d;g.save();g.globalAlpha=p.puff||p.puff2?.8*(1-n):Math.min(1,(1-n)*2.5);const i=p.puff?4+Math.min(3,Math.floor(n*4)):p.spark?Math.min(3,Math.floor(n*4)):p.i,z=p.z*(p.puff||p.puff2?.7+n*.9:1);tile(dustArt,i,p.u,p.v,z,z,p.aim?Math.atan2(p.b,p.a)+Math.PI/4:p.puff?(p.a>0?1.57:-1.57):p.r);g.restore()}
-  const pop=Math.min(1,Math.max(0,(t-SLAM-.12)/.2))*Math.min(1,Math.max(0,(OPEN-t)/.1))
-  if(pop>0){
-   g.save();g.globalAlpha=pop;g.translate(225,388);g.scale(1.25-.25*pop,1.25-.25*pop);g.translate(-225,-388)
-   rect(30,274,390,228,'#05090fcc',22);rect(38,282,374,212,'#13243af2',20);rect(38,282,374,5,c,3);rect(38,489,374,5,c,3)
-   atos.pilotArt(eq[2],124,370,108);portrait(q.boss,q.foe,326,370,108,q.tint)
-   label('VS',225,370,40,white,6);label((q.boss?'CHEFE ':'FASE ')+door.s,225,312,22,gold)
-   fitName(playerName||storeItems[eq[2]][0],124,446,140,17,ice);fitName(q.name,326,446,150,17,c)
-   label(q.special?q.special[0]:q.event>=0?kinds[q.event][1]:scenes[sceneOf(Math.floor((door.s-1)/6))],225,474,14,white)
-   g.restore()
-  }
+  if(t>SLAM+.06&&t<OPEN+.08)cartaz.versus({...q,stage:door.s,tank:door.ready},t-SLAM-.06,OPEN+.02-SLAM,c,kind(q),q.special?q.special[0]:q.event>=0?kinds[q.event][1]:scenes[sceneOf(Math.floor((door.s-1)/6))])
   g.restore()
  }
- // Announcement for elites and events, after the doors open.
- function alert(){
-  buttons=[];const c=elite?violet:kinds[event][2]
-  rect(0,82,450,718,'#050d1caa');rect(23,236,404,252,ink,22,3);rect(23,236,404,6,c,3)
-  label(elite?'ELITE  •  LV '+enemyLevel():'FASE ESPECIAL',225,270,24,c)
-  if(elite){portrait(false,foe,122,358,116,tint());tank(320,358,122,enemy,Math.PI);fitName(name().toUpperCase(),225,436,360,20,white);label('Duas fases  •  '+chief.name()[0],225,463,15,ice)}
-  else{eventIcon(event,225,350,112);label(kinds[event][0].toUpperCase(),225,426,25,white);label(kinds[event][1],225,458,16,ice)}
- }
- return {plan,dress,name,tint,portrait,peek,reset,tick,pace,coinCrate,fury,open,map,strip,launch,flow,doors,alert,busy:()=>!!door,special:()=>zone<9?(zone+4)%9:zone<18?9+(zone-5)%9:(zone*5+4)%18}
+ return {plan,dress,name,tint,portrait,peek,reset,tick,pace,coinCrate,fury,open,map,strip,launch,flow,doors,eventIcon,eventInfo:()=>kinds[event],busy:()=>!!door,special:()=>zone<9?(zone+4)%9:zone<18?9+(zone-5)%9:(zone*5+4)%18}
 })()

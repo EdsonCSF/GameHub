@@ -5,19 +5,19 @@ const especiais=(()=>{
  ['Raio orbital',1200,114,'Um satélite dispara 3 raios de 30 de dano.'],
  ['Regeneração',1350,120,'Recupera 5% dos PV máximos por segundo durante 7 s.'],
  ['Muralha',1500,130,'Bloqueia tiros e lasers em toda a largura por 5 s.'],
- ['Ataque aéreo',1600,120,'Três caças lançam 8 bombas de 13 de dano.'],
- ['Artilharia',1300,108,'Três obuses caem do céu: 32 de dano cada.'],
+ ['Ataque aéreo',1600,120,'Três caças lançam 8 bombas de 15 de dano.'],
+ ['Artilharia',1300,108,'Três obuses caem do céu: 34 de dano cada.'],
  ['Resgate',1650,125,'Drone cura 24% em 6 s e dispara 6 vezes por 9.'],
- ['Pulso nuclear',1850,138,'Limpa tiros e minas e causa 110 de dano.'],
+ ['Pulso nuclear',1850,138,'Limpa tiros e minas e causa 138 de dano.'],
  ['Estase',1550,118,'Congela tiros por 5 s e reduz o movimento rival.'],
- ['Granizo',1700,124,'Seis impactos de 16 e lentidão durante 5 s.'],
- ['Sentinelas',1950,132,'Duas torres disparam 14 vezes por 9 de dano.'],
- ['Singularidade',2350,143,'Buraco negro engole os tiros e causa 100 a 180.'],
+ ['Granizo',1700,124,'Seis impactos de 21 e lentidão durante 5 s.'],
+ ['Sentinelas',1950,132,'Duas torres disparam 14 vezes por 12 de dano.'],
+ ['Singularidade',2350,143,'Buraco negro engole os tiros e causa 150 a 230.'],
  ['Fênix',2550,152,'Restaura 40% dos PV em 5 s e protege por 2 s.'],
- ['Cataclismo',2750,150,'Chuva de 9 meteoros de 20 de dano.'],
- ['Alta tensão',2450,136,'Quatro descargas de 35 dissipam tiros inimigos.'],
- ['Supernova',3200,162,'Rompe a blindagem e causa 210 de dano em 3 ondas.'],
- ['Égide',2900,155,'Anula 3 impactos em até 10 s e revida 38 por golpe.']
+ ['Cataclismo',2750,150,'Chuva de 9 meteoros de 27 de dano.'],
+ ['Alta tensão',2450,136,'Quatro descargas de 50 dissipam tiros inimigos.'],
+ ['Supernova',3200,162,'Rompe a blindagem e causa 300 de dano em 3 ondas.'],
+ ['Égide',2900,155,'Anula 3 impactos em até 10 s e revida 55 por golpe.']
  ]
  const price=1100
  const ownedId=id=>id===0||Number.isInteger(id)&&id>=1&&id<items.length&&!!(record.specialMask&(1<<id))
@@ -70,7 +70,7 @@ const especiais=(()=>{
   }
   tela.at(lowShift*.25)
   for(let j of [-1,1])button(j<0?'‹':'›',j<0?18:346,588,86,42,()=>{first=(first+j*6+18)%18;pick=first;note=''},white,22)
-  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>=11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62*(gun()>11?1.25:1)),ice,13);label(1+first/6+' / 3',314,608,16)
+  button('VER ANIMAÇÃO',112,588,170,42,()=>cena.preview(pick?'p'+pick:'c'+atos.showOf(gun()),titleOf(pick).toUpperCase(),pick?pick-1:(atos.showOf(gun())>=11?200:100)+atos.showOf(gun()),pick?blow[pick]||0:62),ice,13);label(1+first/6+' / 3',314,608,16)
   tela.at(lowShift*.55)
   fitName(note&&clock<until?note:locked?'O espaço extra é permanente. Especiais vendidos à parte.':'Acertos e rebotes aceleram a carga dos dois lados.',225,646,420,14,ice)
   const action=locked?'ABRIR DIREITA • '+price+' CR':blocked?'LIBERA NO ATO 2':slots[side]===pick?'EQUIPADO':slots[1-side]===pick?slots[side]<0?'EM USO NO OUTRO LADO':'TROCAR LADOS':ownedId(pick)?'EQUIPAR':'COMPRAR E EQUIPAR • '+items[pick][1]+' CR'
@@ -83,7 +83,7 @@ const especiais=(()=>{
   lock=0;budget=5;active=[];marks=[];lastHit=-1
  }
  function gain(n){
-  const delta=Math.min(budget,n*(eq[0]===61?1.2:1)*(currentEffect()===101?1.3:1))
+  const delta=Math.min(budget,n*(1+equip.of().charge/100)*(eq[0]===61?1.2:1)*(currentEffect()===101?1.3:1))
   budget-=delta
   let ding=false
   slots.forEach((id,j)=>{
@@ -95,7 +95,7 @@ const especiais=(()=>{
  }
  function contact(){
   if(chief.immune()||bh<=0)return
-  const gap=barrels[gun()][1]
+  const gap=equip.arms()[gun()][1]
   // Multi-shot volleys share one main credit. Slow artillery gets more per hit.
   gain(time-lastHit<.045?.12:Math.min(2.2,.34+gap*3.6));lastHit=time
  }
@@ -105,7 +105,7 @@ const especiais=(()=>{
   if(live(12)&&time-live(12).start<2)return true
   const a=live(16)
   if(!a||a.cool>time)return false
-  a.cool=time+.35;hit=.35;strike(38,5);if(!--a.count)a.end=time
+  a.cool=time+.35;hit=.35;strike(55,5);if(!--a.count)a.end=time
   return true
  }
  function clear(){
@@ -118,7 +118,7 @@ const especiais=(()=>{
   damage(d,k,k,true);impact(k%4,bx,146,125);shake=Math.max(shake,4)
   marks.push({k,u:bx,t:time});mix.play(k===5?'rail':'clang')
  }
- const blow={1:90,4:104,5:96,7:110,9:96,11:100,13:180,14:140,15:210}
+ const blow={1:90,4:120,5:102,7:138,9:126,11:150,13:243,14:200,15:300}
  const duration=[0,1.5,7,5,2.6,1.6,6,1,5,5,7,4,5,3.5,2,2.2,10]
  function use(j){
   const id=slots[j]
@@ -156,7 +156,7 @@ const especiais=(()=>{
     case 4:if(n<8)strike(13,2);a.next+=.28;break
     case 5:case 6:case 10:{
      if(n<(id===5?3:id===6?6:14)){
-      shot(id===10?n%2?346:104:id===6?wing():x,id===10?536:598,0,-820,id===5?32:9,gold,true)
+      shot(id===10?n%2?346:104:id===6?wing():x,id===10?536:598,0,-820,id===5?34:id===10?12:9,gold,true)
       Object.assign(shots.at(-1),{shell:id===5,art:id===5?12:5,size:id===5?52:29,giant:true,kind:4});mix.play('foe')
      }
      a.next+=id===6?1:id===10?.48:.39;break

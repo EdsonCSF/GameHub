@@ -1,4 +1,4 @@
-// Border Shooter Duel 0.28.0 • mixer, recorded and synthesized effects, looping music and vibration.
+// Border Shooter Duel 0.29.0 • mixer, recorded and synthesized effects, looping music and vibration.
 const mix=(()=>{
  const prefs={music:.4,sfx:.9,vibe:true,shake:true,scene:true}
  let duckBus,bus,sfxBus,musicBus,noise,playing=null,want='',rendering='',beat=0,failed=-1
@@ -18,7 +18,7 @@ const mix=(()=>{
  }
  // Recorded effects. A missing file falls back to the voice made by code.
  // Raise ver when a file changes. gain evens the recordings out, so none sticks out.
- const ver='?v=0.28.0',clips={},heard={},gain={'tiro-corrosivo':.7,elite:.6,ameaca:.6,caixa:.26,canhao:.33,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.6}
+ const ver='?v=0.29.0',clips={},heard={},gain={'tiro-corrosivo':.7,elite:.6,ameaca:.6,caixa:.26,canhao:.33,chefe:.6,clique:.17,derrota:.85,escudo:.26,especial:.42,furia:.7,hangar:.44,metralhadora:.26,moeda:.26,nivel:.31,perfeito:.38,'quebra-escudo':.32,reparo:.27,vitoria:.85,trilho:.6}
  // One recording per cannon, in the order of the catalogue. The third value is the shortest gap: those two are bursts.
  const guns=[['canhao'],['tiro-gemeos'],['metralhadora',1,.26],['tiro-ferrovia'],['tiro-vespa'],['tiro-pulso'],['tiro-serra'],['tiro-geada'],['tiro-corrosivo'],['tiro-dispersor'],['tiro-longo-alcance'],['tiro-tridente'],
   ['tiro-arpao'],['tiro-lamina'],['tiro-enxame'],['tiro-prisma'],['tiro-morteiro'],['tiro-ion'],['tiro-dragao',1,.3],['tiro-criogenio'],['tiro-peste'],['tiro-gauss'],['tiro-singularidade'],['tiro-convergente']]

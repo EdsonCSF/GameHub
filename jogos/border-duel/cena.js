@@ -52,7 +52,8 @@ const cena=(()=>{
   const n=Math.max(1,Math.round(l/165)),r=Math.atan2(b-v,a-u),p=l/n,[im,i]=hueOf(c),thick=clamp(.42+w*.085,.45,1.15)*Math.min(1,150/p+.25)
   for(let j=0;j<n;j++){g.save();g.translate(u+(a-u)*(j+.5)/n,v+(b-v)*(j+.5)/n);g.rotate(r);g.scale(1,(noise(seed*3.7+j*5)>.5?1:-1)*thick);g.rotate(-.8);tile(im,i,0,0,p*.86);g.restore()}
  }
- const sky=(c,k)=>{g.save();g.globalAlpha=k;const q=g.createLinearGradient(0,82,0,800);q.addColorStop(0,c);q.addColorStop(1,c+'22');g.fillStyle=q;g.fillRect(-10,82,470,728);g.restore()}
+ // Tints the arena with light only. It never darkens the field.
+ const sky=(c,k)=>{g.save();g.globalCompositeOperation='lighter';g.globalAlpha=clamp(k)*.6;const q=g.createLinearGradient(0,82,0,800);q.addColorStop(0,c);q.addColorStop(1,c+'22');g.fillStyle=q;g.fillRect(-10,82,470,728);g.restore()}
  const cue=(at,fn)=>now.cues.push({at,fn})
  const fx2=(i,u,v,w,h=w,r=0)=>tile(specialVfx2,i,u,v,w,h,r)
  const vfx=(i,u,v,w,h=w,r=0)=>tile(specialVfx,i,u,v,w,h,r)
@@ -215,7 +216,6 @@ const cena=(()=>{
  function paint(){
   if(now&&now.i>=now.intro){
    g.save();g.beginPath();g.rect(-10,82,470,728);g.clip();const [a,b]=shakeBy();g.translate(a,b)
-   g.save();g.globalAlpha=.34*clamp(now.t*5)*clamp((now.len-now.t)*4);g.fillStyle='#040914';g.fillRect(-20,82,490,728);g.restore()
    if(now.key[0]==='c'||['p1','p5','p9','p14','p15'].includes(now.key)){if(now.demo||bh>0)tank(ex,146,boss?112:96,enemy,Math.PI,quake>9?1:0)}
    // Beams and bolts read better on top of their own blasts.
    for(const o of booms){const k=o.t/o.d;g.save();g.globalAlpha=1-k*k;glow(o.u,o.v,o.z*.8*(1-k*.4),'#ffd9a0',.7);tile(dustArt,8+Math.min(3,Math.floor(k*4)),o.u,o.v,o.z*(.9+.9*k),o.z*(.9+.9*k),o.r);vfx(12+Math.min(3,Math.floor(k*4)),o.u,o.v,o.z*(.7+.6*k),o.z*(.7+.6*k),o.r);if(o.z>130)tile(dustArt,Math.min(3,Math.floor(k*4)),o.u,o.v,o.z*(1+k),o.z*(1+k),-o.r);g.restore()}
@@ -234,7 +234,7 @@ const cena=(()=>{
   foeCover()
   if(!now||now.i>=now.intro)return
   const k=now.i/now.intro,a=ease(k/.28),o=clamp((1-k)/.16),c=now.c
-  g.save();g.globalAlpha=.8*a*o;g.fillStyle='#030812';g.fillRect(0,0,450,800);g.globalAlpha=o
+  g.save();g.globalAlpha=o
   g.translate(0,400);g.rotate(-.13);const h=122*a*o;g.save();g.beginPath();g.rect(-60,-h,580,h*2);g.clip()
   const q=g.createLinearGradient(-60,0,520,0);q.addColorStop(0,c);q.addColorStop(.5,'#0d1d33');q.addColorStop(1,c);g.fillStyle=q;g.fillRect(-60,-h,580,h*2)
   for(let i=0;i<26;i++){const u=560-((noise(i)*760+now.i*1500*(.6+noise(i*3)))%760);g.globalAlpha=.16+.3*noise(i*5);g.fillStyle='#ffffff';g.fillRect(u,-h+noise(i*7)*h*2,60+130*noise(i*9),2+3*noise(i*2))}
@@ -272,16 +272,6 @@ const cena=(()=>{
   if(aura){aura.t+=real;if(time-aura.start>aura.len||bh<=0||state!=='play'&&state!=='paused')aura=null}
   return strip&&strip.t<.42?.3:1
  }
- // A huge portrait looms behind the arena while the special lasts.
- function loom(){
-  if(!aura||state!=='play')return
-  const t=time-aura.start,k=clamp(t*2.5)*clamp((aura.len-t)*2)
-  if(k<=0)return
-  g.save();g.beginPath();g.rect(0,82,450,718);g.clip()
-  sky(aura.c,.06*k);g.globalAlpha=.14*k
-  route.portrait(boss,foe_(),225,365+8*Math.sin(clock*1.7),405,route.tint())
-  g.restore()
- }
  const foe_=()=>rivalFace()
  function menacePaint(){
   if(aura&&bh>0){
@@ -314,7 +304,7 @@ const cena=(()=>{
  function portraitIntro(){
   if(!foe)return
   const k=foe.i/foe.card,a=ease(k/.24),o=clamp((1-k)/.14),c=foe.c
-  g.save();g.globalAlpha=.86*a*o;g.fillStyle='#0a0206';g.fillRect(0,0,450,800)
+  g.save()
   // Warning stripes slide in from both ends.
   for(const y of [0,1]){g.save();g.globalAlpha=o;g.translate(0,y?800+low-58*a:58*a-58-up);g.fillStyle='#14060a';g.fillRect(0,0,450,58);g.beginPath();g.rect(0,y?0:40,450,18);g.clip();for(let i=-2;i<16;i++)poly(c,i*36+(clock*60)%36,y?18:58,i*36+18+(clock*60)%36,y?18:58,i*36+34+(clock*60)%36,y?0:40,i*36+16+(clock*60)%36,y?0:40);g.restore()}
   g.globalAlpha=o;g.translate(0,392);g.rotate(.13);const h=140*a*o
@@ -329,5 +319,5 @@ const cena=(()=>{
  function foeCover(){if(foe&&state==='play')portraitIntro()}
 
  function reset(){now=null;tally=null;debt=0;foe=aura=strip=null}
- return {kit:{glow,beam,bolt},avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,loom,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
+ return {kit:{glow,beam,bolt},avatar,play,flow,paint,cover,preview,theater,reset,on:()=>!!foe||!!now&&!now.demo,rival,strip:flash2,menacePaint,menaced:()=>!!aura,demo:()=>!!now?.demo,text:k=>book[k][2],tone:k=>book[k][0],finish(){let n=0;while((now||foe)&&n++<600)flow(.05)},last:()=>total}
 })()
