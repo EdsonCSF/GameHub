@@ -1,7 +1,7 @@
 // Sons gravados e músicas. Se um arquivo falhar, o jogo volta ao som gerado por código.
 const listaSons45='alerta antena aparelho capturado cartao chuva compra elevador-livre elevador-negado elevador-porta elevador-viagem estrela item leitor m23-abrir m23-agarrar m23-bater-pesado m23-bater m23-correr passo resgate vitoria botao pulo arrancada armario-entrar armario-sair isca emp equipamento deslocamento colapso interferencia marca-removida marca-confirmada tempo-esgotado fase-chefe'.split(' ')
 // Equilíbrio de volume de cada gravação, para nenhuma sobressair. Suba o número de audio45 ao trocar arquivos.
-const audio45='?a=2',ajuste45={alerta:2.1,antena:.65,aparelho:1.1,capturado:1.2,cartao:1.1,chuva:.5,'elevador-livre':.85,'elevador-negado':1.45,'elevador-porta':.62,'elevador-viagem':.7,estrela:1.1,item:1.7,leitor:1.5,'m23-abrir':.7,'m23-agarrar':.65,'m23-bater-pesado':.6,'m23-bater':.5,'m23-correr':1.4,passo:1.6,resgate:.82,vitoria:.85}
+const audio45='?a=3',ajuste45={alerta:2.1,antena:.65,aparelho:1.1,capturado:1.2,cartao:1.1,chuva:.5,'elevador-livre':.85,'elevador-negado':1.45,'elevador-porta':.62,'elevador-viagem':.7,estrela:1.1,item:1.7,leitor:1.5,'m23-abrir':1.61,'m23-agarrar':.65,'m23-bater-pesado':.6,'m23-bater':.5,'m23-correr':1.4,passo:1.6,resgate:.82,vitoria:.85}
 const sons45={};const ogg46=!!new Audio().canPlayType('audio/ogg; codecs="vorbis"')
 let pediu45=false,fala45=0
 function carrega45(){

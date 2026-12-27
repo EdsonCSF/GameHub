@@ -227,3 +227,5 @@ button:focus-visible{outline:3px solid gold}
 #panel .oficina37 .card37:disabled:not(.on37) em{color:#ff9aa6}
 
 .spr46.alto46{aspect-ratio:256/368;width:auto!important;justify-self:center}
+#panel article.cheia50{width:62%;padding:2.2% 3%}
+#panel article.cheia50 button{display:block;width:78%;margin:.55em auto 0;min-height:3em}

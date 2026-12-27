@@ -1,6 +1,6 @@
 const stage=document.querySelector('section')
 // Quanto o palco gira para ficar sempre na mesma posição do aparelho: 0, 90, 180 ou 270.
-let giroTela=0,rotated=false,zoom=1.25,music=true,large=false,first=true,medals={}
+let giroTela=0,rotated=false,zoom=1.25,music=true,large=false,medals={}
 try{Object.assign(medals,JSON.parse(localStorage.p23medals||'{}'));[zoom,large,music,sound]=JSON.parse(localStorage.p23opt||'[1.25,false,true,true]')}catch{}
 function layout(){
  let w=innerWidth,h=innerHeight
@@ -35,5 +35,5 @@ async function full(){
  await travaTela()
  layout()
 }
-addEventListener('pointerdown',()=>{if(!first)travaTela();if(first){first=false;if(navigator.maxTouchPoints)full()}if(window.AudioContext){audio??=new AudioContext();audio.resume()}},{capture:true})
+addEventListener('pointerdown',()=>{travaTela();if(window.AudioContext){audio??=new AudioContext();audio.resume()}},{capture:true})
 function hub(){if(parent!==window)parent.postMessage({game:'predio23',type:'meleka-home'},location.origin);else location.href='https://edsoncsf.github.io/GameHub/'}
