@@ -19,18 +19,18 @@
   },
   "entries": [
     {
-      "game": "border",
-      "version": "v0.29.0",
-      "kind": "update",
-      "title": "Border Shooter Duel",
-      "summary": "Cartazes novos de VS, elites e chefes, e especiais sem sombra na arena. Todas as peças foram rebalanceadas: as mais caras agora são mais fortes. Veja tudo na nova tela de Status. Seu progresso continua salvo."
-    },
-    {
       "game": "predio23",
       "version": "v0.39.7",
       "kind": "update",
       "title": "Prédio 23",
       "summary": "Os drones agora detectam Nico em pé: agache para passar. Ele sai do elevador de frente e corre melhor pela rua, e as salas ganharam animações novas. Seu progresso continua salvo."
+    },
+    {
+      "game": "border",
+      "version": "v0.29.0",
+      "kind": "update",
+      "title": "Border Shooter Duel",
+      "summary": "Cartazes novos de VS, elites e chefes, e especiais sem sombra na arena. Todas as peças foram rebalanceadas: as mais caras agora são mais fortes. Veja tudo na nova tela de Status. Seu progresso continua salvo."
     },
     {
       "game": "ascensao",
