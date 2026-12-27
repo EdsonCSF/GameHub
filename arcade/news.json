@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.30.0",
+    "border": "v0.30.1",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.30.0",
+      "version": "v0.30.1",
       "kind": "update",
       "title": "Border Shooter Duel",
-      "summary": "68 itens novos na Oficina, com Motor, Blindagem, Núcleo e Radar, e pinturas de camuflagem. Agora a derrota também paga créditos e XP pelo dano causado. Tanques mais perto do fim da arena. Seu progresso continua salvo."
+      "summary": "68 itens novos na Oficina, com Motor, Blindagem, Núcleo e Radar. A derrota também paga créditos e XP pelo dano. Cada tanque agora fica no fundo do seu campo, e os cenários aparecem inteiros abaixo do placar. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
