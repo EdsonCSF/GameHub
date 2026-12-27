@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.5",
+    "predio23": "v0.39.6",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -27,10 +27,10 @@
     },
     {
       "game": "predio23",
-      "version": "v0.39.5",
+      "version": "v0.39.6",
       "kind": "update",
       "title": "Prédio 23",
-      "summary": "O jogo agora pergunta se você quer tela cheia ao abrir, para a tela não girar. As músicas e os efeitos sonoros também são novos. Seu progresso continua salvo."
+      "summary": "Os drones agora detectam Nico em pé: agache para passar. Ele sai do elevador de frente e corre melhor pela rua, e as salas ganharam animações novas. Seu progresso continua salvo."
     },
     {
       "game": "ascensao",
