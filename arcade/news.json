@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.28.0",
+    "border": "v0.29.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.28.0",
+      "version": "v0.29.0",
       "kind": "update",
       "title": "Border Shooter Duel",
-      "summary": "O jogo agora ocupa a tela inteira dos celulares compridos. Cada canhão ganhou um som próprio, e a entrada dos elites e o aviso de especial foram refeitos. Seu progresso continua salvo."
+      "summary": "Cartazes novos de VS, elites e chefes, e especiais sem sombra na arena. Todas as peças foram rebalanceadas: as mais caras agora são mais fortes. Veja tudo na nova tela de Status. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
