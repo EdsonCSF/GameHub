@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.7",
+    "predio23": "v0.40.0",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -20,10 +20,10 @@
   "entries": [
     {
       "game": "predio23",
-      "version": "v0.39.7",
+      "version": "v0.40.0",
       "kind": "update",
       "title": "Prédio 23",
-      "summary": "Os drones agora detectam Nico em pé: agache para passar. Ele sai do elevador de frente e corre melhor pela rua, e as salas ganharam animações novas. Seu progresso continua salvo."
+      "summary": "Agora você entra pelo saguão e sobe o prédio. São 48 salas novas, fachadas por tipo de prédio, 22 andares a mais e aviso quando um andar secreto fica para trás. Seu progresso continua salvo."
     },
     {
       "game": "border",
