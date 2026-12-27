@@ -457,7 +457,7 @@ const furia=(()=>{
    const l=Math.hypot(m.u-ou,m.v-ov)||1;m.sp=l/dt;m.du=(m.u-ou)/l;m.dv=(m.v-ov)/l
    if(m.k&&m.r&&Math.abs(m.v-FLOOR)<m.r+20&&Math.abs(m.u-x)<m.r+16&&(m.live!==undefined||m.t>.1)){const back=shield>0;strike(m.k,m);if(A!==now)return;burst(m.u,m.v,back?gold:now.c,12);m.dead=true}
    else if(shield>0&&m.k&&Math.hypot(m.u-x,m.v-FLOOR)<80){strike(m.k,m);if(A!==now)return;burst(m.u,m.v,gold,10);m.dead=true}
-   if(m.t>m.life||m.v>760+lowShift){if(!m.dead)m.end?.(m);m.dead=true}
+   if(m.t>m.life||m.v>tela.spot(760+lowShift)){if(!m.dead)m.end?.(m);m.dead=true}
   }
   now.flies=now.flies.filter(m=>!m.dead)
   // Where the creature is. It grows out of the rival tank and dissolves at the end.

@@ -51,8 +51,9 @@ const wreck=(()=>{
  }
  function camera(){
   let {u,v,t,d,chief}=end,p=1-(1-clamp(t/.38))**3,z=1+p*(chief?.67:.93),j=(chief?9:5)*clamp(1-t/.52)*p
-  let offset=(n,size)=>Math.max(size*(1-z),Math.min(0,(size/2-n*z)*p))
-  g.translate(offset(u,450)+Math.sin(t*134)*j,offset(v,800)+Math.cos(t*93)*j);g.scale(z,z)
+  v=tela.place(v)
+  let offset=(n,size,a=0,b=0)=>Math.max((size+b)*(1-z),Math.min(a*(z-1),(size/2-n*z)*p))
+  g.translate(offset(u,450)+Math.sin(t*134)*j,offset(v,800,up,low)+Math.cos(t*93)*j);g.scale(z,z)
  }
  function glow(u,v,r,c,f){
   if(r<=0||f<=0)return

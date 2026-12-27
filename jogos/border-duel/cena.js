@@ -245,7 +245,7 @@ const cena=(()=>{
  }
  // Shop preview: the real show on an empty arena, without touching the duel.
  function preview(key,name,iconId,total){plan();play(key,name,iconId,total,null,true)}
- function theater(){if(!now?.demo)return false;buttons=[];backdrop(arenaIndex());tank(225,660,95,eq[0]);tank(225,146,96,enemy,Math.PI);paint();label('TOQUE PARA FECHAR',225,776,14,white,5);cover();buttons.push({x:0,y:-up,w:450,h:800+up+low,fn:()=>now=null});return true}
+ function theater(){if(!now?.demo)return false;buttons=[];rect(0,0,450,800,ink);backdrop(arenaIndex());tela.field(true);tank(225,660,95,eq[0]);tank(225,146,96,enemy,Math.PI);paint();tela.field();label('TOQUE PARA FECHAR',225,776,14,white,5);cover();buttons.push({x:0,y:-up,w:450,h:800+up+low,fn:()=>now=null});return true}
  // --- Rivals ------------------------------------------------------------------------
  // Chiefs and elites stop the duel for a cut-in. Their attack then runs at full speed, because the player must dodge it.
 

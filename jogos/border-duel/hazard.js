@@ -51,7 +51,7 @@ const hazard=(()=>{
     h.y+=dt*760
     if(near){back(h);record.cuts=(record.cuts||0)+1;juice.pop('CORRENTE CORTADA',x,584,ice,15);continue}
     if(Math.abs(h.y-650)<34&&Math.abs(h.x-x)<27){hitPlayer(.7);hook=time+.9;if(h.ice&&eq[2]!==17&&eq[0]!==24)slow=time+1.6;h.dead=true;h.type='gone'}
-    if(h.y>720+lowShift)h.dead=true
+    if(h.y>tela.spot(720+lowShift))h.dead=true
    }else if(h.type==='mine'){
     if(h.y<h.floor){h.y=Math.min(h.floor,h.y+dt*560);continue}
     h.life-=dt;if(near){back(h);continue}
@@ -111,9 +111,12 @@ const hazard=(()=>{
  // Night leaves a lamp on the player and a faint one on the rival. Projectiles keep their glow.
  function veil(){
   if(dark<=time)return
-  const k=Math.min(1,(dark-time)*2.5)*.93,q=g.createRadialGradient(x,640,50,x,640,235);q.addColorStop(0,'#02050a00');q.addColorStop(1,'#02050a')
-  g.save();g.globalAlpha=k;g.fillStyle=q;g.fillRect(-10,82,470,728);g.globalCompositeOperation='lighter';g.globalAlpha=.75
-  for(const s of shots)if(s.w>0&&s.y<560){g.fillStyle=s.c||red;g.beginPath();g.arc(s.x,s.y,3.5,0,7);g.fill()}g.restore()
+  tela.flat(shade)
+ }
+ function shade(){
+  const v=tela.place(640),k=Math.min(1,(dark-time)*2.5)*.93,q=g.createRadialGradient(x,v,50,x,v,235);q.addColorStop(0,'#02050a00');q.addColorStop(1,'#02050a')
+  g.save();g.globalAlpha=k;g.fillStyle=q;g.fillRect(-10,82+topShift,470,728+low-topShift);g.globalCompositeOperation='lighter';g.globalAlpha=.75
+  for(const s of shots)if(s.w>0&&s.y<560){g.fillStyle=s.c||red;g.beginPath();g.arc(s.x,tela.place(s.y),3.5,0,7);g.fill()}g.restore()
  }
  return {reset,tick,draw,drawLow,all:()=>list,squeeze_:()=>press,veil,saw,harpoon,mine,pool,drone,magnet,squeeze,night,portal,rnd,lim,pull:()=>pull,
   clean(){list=list.filter(h=>h.type==='drone');press=null},wave(){for(const h of list)if(['saw','harpoon','mine','pool'].includes(h.type)){h.dead=true;burst(h.x,h.y,ice,8)}},count:t=>list.filter(h=>h.type===t).length}
