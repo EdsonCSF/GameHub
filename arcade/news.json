@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.30.2",
+    "border": "v0.31.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.30.2",
+      "version": "v0.31.0",
       "kind": "update",
       "title": "Border Shooter Duel",
-      "summary": "68 itens novos na Oficina, com Motor, Blindagem, Núcleo e Radar. A derrota também paga créditos e XP pelo dano. Cada tanque agora fica no fundo do seu campo, e os cenários aparecem inteiros abaixo do placar. Seu progresso continua salvo."
+      "summary": "Artes novas para 12 corpos, 12 canhões e todas as peças de Motor, Blindagem, Núcleo e Radar. Chegaram 8 pilotos à Oficina, e os avisos do duelo não cobrem mais tanques nem botões. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
