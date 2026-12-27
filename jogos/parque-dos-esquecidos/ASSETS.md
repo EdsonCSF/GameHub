@@ -43,7 +43,7 @@ Arquivo: `giro-<nome>.png`, na horizontal. Um personagem por imagem.
 ### Heróis
 
 
-**`giro-kika.png`** · referência: prancha 05
+**`giro-kika.png`** · referência: `kika.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -51,7 +51,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Kika, menina com cabeça de fita cassete rosa de cantos arredondados, olhos bravos e divertidos na etiqueta, dois rabos de cavalo enormes feitos de fita magnética roxa, camiseta curta creme com estrela rabiscada, calça cargo verde-azulada com estrela clara no joelho, cinto roxo com corrente dourada, luvas sem dedos, tênis roxos e creme. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-nox.png`** · referência: prancha 05
+**`giro-nox.png`** · referência: `nox.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -59,7 +59,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Nox, gato preto alto e magro, óculos de aviador dourados com lentes verdes na testa, lenço vermelho no pescoço, macacão listrado verde e creme com barra de lã, bolsos com chave inglesa e chave de fenda, engrenagem dourada no peito, ponta do rabo com lâmpada verde acesa. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-luna.png`** · referência: prancha 05
+**`giro-luna.png`** · referência: `luna.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -67,7 +67,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Luna, menina mariposa, cabelo lilás curto e ondulado, duas antenas de pluma roxas, asas de mariposa roxas com luas amarelas, jaqueta amarela com gola de pelo, short roxo, meias listradas, botas roxas, bolsa vermelha com lua, lanterna de metal na mão. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-iris.png`** · referência: prancha 05
+**`giro-iris.png`** · referência: `iris.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -75,7 +75,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Íris, coruja marrom-avermelhada, olhos âmbar enormes, monóculo dourado com corrente, boina escura com pluma vinho, capa verde-petróleo com arabescos dourados, bolsa e botas de couro, lampião dourado com um fantasminha verde. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-nevoa.png`** · referência: prancha 05
+**`giro-nevoa.png`** · referência: `nevoa.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -83,7 +83,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Névoa, menina fantasma azul-água translúcida, cabelo longo ondulado que vira fumaça, vestido vitoriano de renda, sombrinha de renda, broche, sem pés: o vestido termina em fumaça. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-eco.png`** · referência: prancha dos heróis desbloqueáveis
+**`giro-eco.png`** · referência: `eco.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -91,7 +91,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Eco, morcego roxo com orelhas gigantes rosadas, asas roxas, jaqueta laranja com gola de pelo, fones dourados no pescoço, mesa de som pendurada na cintura, calça cargo roxa, tênis laranja com estrela, caixinha de som na mão. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-mel.png`** · referência: prancha dos heróis desbloqueáveis
+**`giro-mel.png`** · referência: `mel.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -99,7 +99,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Mel, capivara caramelo gordinha e sorridente, óculos de aviador na testa, cachecol verde-azulado, colete salva-vidas vermelho com estojo de primeiros socorros, apito dourado, corda com boia vermelha e branca. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-zaza.png`** · referência: prancha dos heróis desbloqueáveis
+**`giro-zaza.png`** · referência: `zaza.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -107,7 +107,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Zazá, bailarina de papel dobrado, cabelo vermelho de origami com estrela dourada, casaca azul de circo com ombreiras douradas, saia de papel vermelho e creme, botas vermelhas de cadarço, fita sanfonada amarela nas mãos. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-teo.png`** · referência: prancha dos heróis desbloqueáveis
+**`giro-teo.png`** · referência: `teo.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -115,7 +115,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Téo, guaxinim cinza com máscara preta, rabo listrado, jaqueta verde de explorador, calça cargo, botas marrons, bolsa de couro com estrela, bracelete dourado, luvas escuras. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão neutra. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-pingo.png`** · referência: prancha dos heróis desbloqueáveis
+**`giro-pingo.png`** · referência: `pingo.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -135,7 +135,7 @@ Folha 3x3 com nove objetos isolados, um por quadro, vistos em três quartos, na 
 ### Vilões
 
 
-**`giro-ziper.png`** · referência: prancha Os Vilões do Parque
+**`giro-ziper.png`** · referência: `ziper.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -143,7 +143,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Zíper, crocodilo verde-petróleo de couro costurado, boca enorme com dentes de zíper dourado e puxador pendurado, boné vermelho, olhos amarelos, braços muito longos, patins laranja. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-bambo.png`** · referência: prancha Os Vilões do Parque
+**`giro-bambo.png`** · referência: `bambo.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -151,7 +151,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Bambo, macaco de meia listrada vinho e creme, fez vermelho com estrela e franja, olhos arregalados, sorriso enorme, pernas e rabo de mola. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-tufo.png`** · referência: prancha Os Vilões do Parque
+**`giro-tufo.png`** · referência: `tufo.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -159,7 +159,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Tufo, leão de pelúcia gasto, juba amarelo-ouro desgrenhada, botões de madeira nas patas, coberto por uma manta vinho com franja e costuras. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-volt.png`** · referência: prancha Os Vilões do Parque
+**`giro-volt.png`** · referência: `volt.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -167,7 +167,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Volt, ouriço elétrico marrom e dourado, espinhos soltando faíscas, fones pretos com raio amarelo, coleira e pulseiras de tachas, garras. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-pix.png`** · referência: prancha Os Vilões do Parque
+**`giro-pix.png`** · referência: `pix.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -175,7 +175,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Pix, corpo magro de moletom roxo com pixels, cabeça de fliperama laranja com rosto rosa na tela, mãos ossudas enormes, tênis grandes, falhas de imagem em volta. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-bolha.png`** · referência: prancha Os Vilões do Parque
+**`giro-bolha.png`** · referência: `bolha.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -183,7 +183,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Bolha, menina com cabeça de máquina de chicletes de vidro cheia de bolas rosa, tampa vermelha, vestido rosa com botão de girar, luvas e botas rosa com estrela. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-brasa.png`** · referência: prancha Os Vilões do Parque
+**`giro-brasa.png`** · referência: `brasa.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -191,7 +191,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Brasa, salamandra preta com manchas laranja acesas, chapéu de mineiro com lanterna, macacão de couro com fornalha acesa na barriga, crina e cauda de fogo. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão ameaçadora e divertida, boca aberta mostrando os dentes, proporções maiores que as de um herói. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão, sem efeitos de poder. Fundo cinza claro liso.
 ```
 
-**`giro-pita.png`** · referência: prancha Os Vilões do Parque
+**`giro-pita.png`** · referência: `pita.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -215,7 +215,7 @@ Folha 3x3 com nove expressões do personagem da imagem anexada. Só a cabeça, d
 ### Versões Depois da Meia-Noite
 
 Arquivo: `giro-<nome>-noite.png`. 
-**`giro-kika-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-kika-noite.png`** · referência: `kika-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -223,7 +223,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Kika em versão sombria: menina com cabeça de fita cassete rosa de cantos arredondados, olhos bravos e divertidos na etiqueta, dois rabos de cavalo enormes feitos de fita magnética roxa, camiseta curta creme com estrela rabiscada, calça cargo verde-azulada com estrela clara no joelho, cinto roxo com corrente dourada, luvas sem dedos, tênis roxos e creme. Mudanças da versão sombria: os rabos de fita se soltam e crescem, tela rosa neon no rosto, sorriso exagerado, brilho magenta. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-nox-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-nox-noite.png`** · referência: `nox-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -231,7 +231,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Nox em versão sombria: gato preto alto e magro, óculos de aviador dourados com lentes verdes na testa, lenço vermelho no pescoço, macacão listrado verde e creme com barra de lã, bolsos com chave inglesa e chave de fenda, engrenagem dourada no peito, ponta do rabo com lâmpada verde acesa. Mudanças da versão sombria: olhos verdes acesos, pelo eriçado, raios verdes saindo da lâmpada do rabo. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-luna-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-luna-noite.png`** · referência: `luna-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -239,7 +239,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Luna em versão sombria: menina mariposa, cabelo lilás curto e ondulado, duas antenas de pluma roxas, asas de mariposa roxas com luas amarelas, jaqueta amarela com gola de pelo, short roxo, meias listradas, botas roxas, bolsa vermelha com lua, lanterna de metal na mão. Mudanças da versão sombria: asas abertas com desenhos de olhos laranja acesos, olhos semicerrados com brilho amarelo, lampião. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-iris-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-iris-noite.png`** · referência: `iris-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -247,7 +247,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Íris em versão sombria: coruja marrom-avermelhada, olhos âmbar enormes, monóculo dourado com corrente, boina escura com pluma vinho, capa verde-petróleo com arabescos dourados, bolsa e botas de couro, lampião dourado com um fantasminha verde. Mudanças da versão sombria: penas arrepiadas, olhar severo, capa rasgada, fantasmas verdes saindo do lampião. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-nevoa-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-nevoa-noite.png`** · referência: `nevoa-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -255,7 +255,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Névoa em versão sombria: menina fantasma azul-água translúcida, cabelo longo ondulado que vira fumaça, vestido vitoriano de renda, sombrinha de renda, broche, sem pés: o vestido termina em fumaça. Mudanças da versão sombria: cabelo e vestido viram névoa densa, olhos brancos brilhando, sorriso frio. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-eco-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-eco-noite.png`** · referência: `eco-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -263,7 +263,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Eco em versão sombria: morcego roxo com orelhas gigantes rosadas, asas roxas, jaqueta laranja com gola de pelo, fones dourados no pescoço, mesa de som pendurada na cintura, calça cargo roxa, tênis laranja com estrela, caixinha de som na mão. Mudanças da versão sombria: boca aberta gritando, ondas roxas nos fones, olhos acesos. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-mel-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-mel-noite.png`** · referência: `mel-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -271,7 +271,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Mel em versão sombria: capivara caramelo gordinha e sorridente, óculos de aviador na testa, cachecol verde-azulado, colete salva-vidas vermelho com estojo de primeiros socorros, apito dourado, corda com boia vermelha e branca. Mudanças da versão sombria: olhar sério, corda e boia com brilho vermelho. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-zaza-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-zaza-noite.png`** · referência: `zaza-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -279,7 +279,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Zazá em versão sombria: bailarina de papel dobrado, cabelo vermelho de origami com estrela dourada, casaca azul de circo com ombreiras douradas, saia de papel vermelho e creme, botas vermelhas de cadarço, fita sanfonada amarela nas mãos. Mudanças da versão sombria: fita vira cristal dourado cortante, papel com bordas queimadas. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-teo-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-teo-noite.png`** · referência: `teo-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -287,7 +287,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha de giro para modelagem 3D de um único personagem: Téo em versão sombria: guaxinim cinza com máscara preta, rabo listrado, jaqueta verde de explorador, calça cargo, botas marrons, bolsa de couro com estrela, bracelete dourado, luvas escuras. Mudanças da versão sombria: olhos verdes acesos, sorriso de ladrão, objetos de metal girando em volta. Quatro vistas do mesmo personagem lado a lado, todas na mesma altura e escala: frente, lateral esquerda, costas e três quartos. Corpo inteiro, em pé, pose em A com os braços afastados do corpo, mãos abertas e vazias, pernas levemente separadas, expressão sombria. Rabo, asas, capa e cabelo separados do corpo e bem visíveis. Luz branca uniforme, sem sombra no chão. Fundo cinza claro liso.
 ```
 
-**`giro-pingo-noite.png`** · referência: prancha Depois da Meia-Noite
+**`giro-pingo-noite.png`** · referência: `pingo-noite.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -353,61 +353,61 @@ Referências: a prancha 03, com os quatro ambientes, e a prancha 04, com a Praç
 Quadradas, 1024x1024 ou mais. São duas por estação e precisam emendar.
 
 
-**`chao-praca.png`**
+**`chao-praca.png`** · referência: `arte-praca.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Chão: paralelepípedo antigo molhado. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`parede-praca.png`**
+**`parede-praca.png`** · referência: `arte-praca.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Parede: ripas de madeira vermelhas e creme descascadas. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`chao-espelhos.png`**
+**`chao-espelhos.png`** · referência: `arte-espelhos.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Chão: piso xadrez de mármore polido roxo-escuro e azul-petróleo com filetes dourados. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`parede-espelhos.png`**
+**`parede-espelhos.png`** · referência: `arte-espelhos.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Parede: papel de parede roxo com arabescos dourados e rodapé de madeira escura. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`chao-oficina.png`**
+**`chao-oficina.png`** · referência: `arte-oficina.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Chão: grade e chapas de metal enferrujadas com poças. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`parede-oficina.png`**
+**`parede-oficina.png`** · referência: `arte-oficina.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Parede: tijolos escuros úmidos com limo e canos de cobre. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`chao-circo.png`**
+**`chao-circo.png`** · referência: `jogo-circo.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Chão: terra batida com serragem, confete velho e palha. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`parede-circo.png`**
+**`parede-circo.png`** · referência: `jogo-circo.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Parede: lona listrada vermelha e creme, gasta, com remendos e costuras. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`chao-fabrica.png`**
+**`chao-fabrica.png`** · referência: `jogo-fabrica.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Chão: ladrilho industrial verde-água gasto com faixas amarelas de segurança. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
 ```
 
-**`parede-fabrica.png`**
+**`parede-fabrica.png`** · referência: `jogo-fabrica.png`
 
 ```text
 Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede de jogo 3D em desenho animado. Parede: painéis de metal pintado verde-água com rebites e janelas. Vista totalmente de frente, sem perspectiva. Luz uniforme, sem sombra forte, sem ponto de destaque no centro, detalhes do mesmo tamanho na imagem inteira. Sem objetos, sem texto.
@@ -431,7 +431,7 @@ Textura quadrada que se repete sem emenda nos quatro lados, para chão ou parede
 Uma imagem larga por estação, na proporção mais larga que a ferramenta fizer.
 
 
-**`ceu-praca.png`** · referência: prancha 03, só pelo estilo
+**`ceu-praca.png`** · referência: `arte-praca.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -439,7 +439,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Panorama horizontal de fundo para jogo 3D: horizonte com roda-gigante, tendas listradas, árvores e lua azul entre nuvens. Horizonte reto na parte de baixo, silhuetas distantes, nada perto da câmera, sem personagens. As bordas esquerda e direita precisam se encontrar sem emenda.
 ```
 
-**`ceu-espelhos.png`** · referência: prancha 03, só pelo estilo
+**`ceu-espelhos.png`** · referência: `arte-espelhos.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -447,7 +447,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Panorama horizontal de fundo para jogo 3D: cúpula de vitral vista de dentro, céu violeta com estrelas atrás do vidro. Horizonte reto na parte de baixo, silhuetas distantes, nada perto da câmera, sem personagens. As bordas esquerda e direita precisam se encontrar sem emenda.
 ```
 
-**`ceu-oficina.png`** · referência: prancha 03, só pelo estilo
+**`ceu-oficina.png`** · referência: `arte-oficina.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -455,7 +455,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Panorama horizontal de fundo para jogo 3D: galpão industrial alto e escuro com vigas, canos e janelas redondas verdes. Horizonte reto na parte de baixo, silhuetas distantes, nada perto da câmera, sem personagens. As bordas esquerda e direita precisam se encontrar sem emenda.
 ```
 
-**`ceu-circo.png`** · referência: prancha 03, só pelo estilo
+**`ceu-circo.png`** · referência: `jogo-circo.png` para as cores e `prancha-03-ambientes.png` para o estilo
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -463,7 +463,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Panorama horizontal de fundo para jogo 3D: noite roxa com topo de tendas, bandeirolas e varal de lâmpadas apagadas. Horizonte reto na parte de baixo, silhuetas distantes, nada perto da câmera, sem personagens. As bordas esquerda e direita precisam se encontrar sem emenda.
 ```
 
-**`ceu-fabrica.png`** · referência: prancha 03, só pelo estilo
+**`ceu-fabrica.png`** · referência: `jogo-fabrica.png` para as cores e `prancha-03-ambientes.png` para o estilo
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -477,7 +477,7 @@ Panorama horizontal de fundo para jogo 3D: telhado de fábrica com chaminés em 
 Arquivo: `objetos-<estação>.png`. No jogo, eles viram detalhes e referência para os modelos.
 
 
-**`objetos-praca.png`** · referência: prancha 03, só pelo estilo
+**`objetos-praca.png`** · referência: `arte-praca.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -485,7 +485,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha 4x4 com dezesseis objetos isolados de cenário, um por quadro, vistos de frente, para um ambiente de praça de parque antigo à noite, tijolo de pedra molhado, madeira pintada de vermelho e creme, latão, luzes âmbar, folhas secas. Objetos: banco, poste, lixeira, carrinho de pipoca, barraca de prêmios, cabine de ingressos, xícara giratória, cavalo de carrossel, vaso, cerca, caixote, barril, balões murchos, relógio de rua, bebedouro, urso de prêmio. Mesma luz e mesma escala visual. Fundo transparente.
 ```
 
-**`objetos-espelhos.png`** · referência: prancha 03, só pelo estilo
+**`objetos-espelhos.png`** · referência: `arte-espelhos.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -493,7 +493,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha 4x4 com dezesseis objetos isolados de cenário, um por quadro, vistos de frente, para um ambiente de palácio de espelhos roxo e azul-petróleo, molduras douradas ornamentadas, vitral, lustres. Objetos: espelho oval, espelho alto, espelho quebrado, espelho torto, lustre, candelabro, cortina, poltrona, coluna, busto, relógio, tapete enrolado, biombo, baú, moldura vazia, vitral. Mesma luz e mesma escala visual. Fundo transparente.
 ```
 
-**`objetos-oficina.png`** · referência: prancha 03, só pelo estilo
+**`objetos-oficina.png`** · referência: `arte-oficina.png`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -501,7 +501,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha 4x4 com dezesseis objetos isolados de cenário, um por quadro, vistos de frente, para um ambiente de oficina industrial alagada, tijolo com limo, canos de cobre, turbinas, luz verde-água e âmbar. Objetos: turbina, alavanca, válvula, cano curvo, painel de medidores, escafandro, bomba, barril, escotilha, corrente, caixa de ferramentas, engrenagem, lâmpada de gaiola, boia, passarela, sirene. Mesma luz e mesma escala visual. Fundo transparente.
 ```
 
-**`objetos-circo.png`** · referência: prancha 03, só pelo estilo
+**`objetos-circo.png`** · referência: `jogo-circo.png` para as cores e `prancha-03-ambientes.png` para o estilo
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -509,7 +509,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Folha 4x4 com dezesseis objetos isolados de cenário, um por quadro, vistos de frente, para um ambiente de circo abandonado, lona vermelha e creme remendada, serragem, estrelas douradas, luzes rosa e laranja. Objetos: canhão de circo, bola com estrela, pedestal, arco, jaula vazia, carroça, trapézio, monociclo, tambor, cartola, refletor, arquibancada, escada, baú de fantasias, malabares, bandeirolas. Mesma luz e mesma escala visual. Fundo transparente.
 ```
 
-**`objetos-fabrica.png`** · referência: prancha 03, só pelo estilo
+**`objetos-fabrica.png`** · referência: `jogo-fabrica.png` para as cores e `prancha-03-ambientes.png` para o estilo
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), contorno escuro fino, cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Mantenha exatamente o mesmo desenho, as mesmas cores e as mesmas roupas da referência. Sem texto, sem letras, sem logotipo e sem marca d'água.
