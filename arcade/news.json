@@ -13,17 +13,17 @@
     "tcg": "v2.0.14-alpha",
     "miner": "v4.0.2",
     "dungeon": "v3.1.0",
-    "border": "v0.31.1",
+    "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0"
   },
   "entries": [
     {
       "game": "border",
-      "version": "v0.31.1",
+      "version": "v0.32.0",
       "kind": "update",
       "title": "Border Shooter Duel",
-      "summary": "Artes novas para corpos, canhões e peças, 8 pilotos na Oficina e Luna de visual novo. Aríete e Mamute agora olham para a frente, e os avisos do duelo não cobrem mais tanques nem botões. Seu progresso continua salvo."
+      "summary": "Os 12 canhões novos ganharam tiro, clarão, impacto, som e especial próprios. Conheça o Martelo do trovão, a Queda do titã e o Eclipse total. Veja as animações na aba Especiais da Oficina. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
