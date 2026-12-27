@@ -21,14 +21,14 @@ const atos=(()=>{
  const gunNames=i=>i===11?'Tridente':i===23?'Convergente':storeItems[i<11?mainIds(1)[i]:57+i][0]
  const mainIds=n=>globalIds()[n]
  let globalIds=()=>[]
- const body=id=>id<58?globalIds()[0].indexOf(id):id-46
- const gunOf=id=>id===114?11:id<58?globalIds()[1].indexOf(id):id-57
+ const body=id=>id<58?globalIds()[0].indexOf(id):id>=115?id-91:id-46
+ const gunOf=id=>id===114?11:id<58?globalIds()[1].indexOf(id):id>=127?id-103:id-57
  const skillOf=id=>id<58?id-45:id-96,skillId=k=>k<6?45+k:96+k
  const shieldOf=id=>id<58?id-51:id-101,shieldId=i=>i<7?51+i:101+i
- const newer=id=>id>=58&&id!==114,open=()=>frontier>54||record.final1>0
+ const newer=id=>id>=58&&id<114||lote.late(id),open=()=>frontier>54||record.final1>0
  const fx=(e,u,v,z)=>e<58?tile(badges,modsFX[e-38],u,v,z):tile(badges2,e-96,u,v,z)
  const skillArt=(k,u,v,z)=>k<6?tile(badges,k,u,v,z):tile(badges2,k,u,v,z)
- const pilotArt=(id,u,v,z)=>id<58?tile(crew,id<12?id-8:id-12,u,v,z):tile(crew2,id-80,u,v,z)
+ const pilotArt=(id,u,v,z)=>id>=139?lote.pilotArt(id,u,v,z):id<58?tile(crew,id<12?id-8:id-12,u,v,z):tile(crew2,id-80,u,v,z)
 
  // --- Cannon special --------------------------------------------------------
  const supers=['Obus titânico','Plasma cruzado','Lança-chamas','Trilho triplo','Enxame','Tempestade','Serra gigante','Nevasca','Dilúvio ácido','Leque de aço','Tiro perfeito','Tridente','Caçada','Moinho de lâminas','Colmeia','Espectro','Terremoto','Gaiola iônica','Sopro do dragão','Zero absoluto','Praga','Trilho de Gauss','Colapso estelar']

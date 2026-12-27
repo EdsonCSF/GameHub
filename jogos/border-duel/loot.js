@@ -14,6 +14,8 @@ const loot=(()=>{
  function steal(t,u){prizes.push({t,u,v:390,at:.1,apply:null,bend:24,foe:true})}
  // The total is exact: it is split among the coins and each one pays on arrival.
  function spill(u,total,y=384){
+  // Cleared stages keep the coins jumping, but they are worth little.
+  total=Math.max(2,Math.round(total*(stage<frontier?.15:1)*(1+equip.of().cred/100)))
   const n=Math.min(12,Math.max(4,Math.round(total/3)),total)
   for(let i=0;i<n;i++)coins.push({x:u,y,v:(i-(n-1)/2)*(150/n)+(Math.random()-.5)*50,w:-190-Math.random()*130,floor:398+Math.random()*22,at:0,wait:.62+i*.055,
    worth:Math.floor(total/n)+(i<total%n?1:0),phase:Math.random()*6})

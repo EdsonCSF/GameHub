@@ -126,7 +126,7 @@ const route=(()=>{
   fitName((q.boss?'CHEFE ':'FASE ')+sel+'  •  '+q.name,264,660,310,18,white)
   const text=q.special?'Especial: '+q.special[0]:q.event>=0?kinds[q.event][1]:q.skill<0?'Duelo comum':'Poder: '+tricks[q.skill]
   fitName(kind(q)+' LV '+q.lv+'  •  '+text,264,684,320,14,c)
-  if(done){for(let j=0;j<3;j++)meta.star(246+(j-1)*24,708,9,j<(stars[sel]||0));label('Prêmio 35%',337,709,12,'#9fb4cc')}
+  if(done){for(let j=0;j<3;j++)meta.star(246+(j-1)*24,708,9,j<(stars[sel]||0));label('Repetir: 10%',337,709,12,'#9fb4cc')}
   else{const need=equip.wanted(sel),mine=equip.of(eq,level(),false).power;label(lock?'Pede poder '+need:'Pede poder '+need+'  •  Seu poder '+mine,264,708,13,lock?'#9fb4cc':mine>=need?'#6dff9a':mine>need*.85?gold:'#ff8a7a')}
   button('MENU',24,730,130,50,()=>{state='home'},white,16)
   if(lock)button('BLOQUEADA',164,730,262,50,()=>mix.play('deny'),'#8293aa',17)

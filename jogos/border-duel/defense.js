@@ -6,7 +6,7 @@ const defense=(()=>{
  const extraPerks=[
  ['Chassi reforçado','+12% de PV em cada duelo'],
  ['Motor de corrida','+15% de velocidade de movimento'],
- ['Placas extras','+5 pontos de resistência • Máx. 45%'],
+ ['Placas extras','+5 pontos de resistência • Máx. 50%'],
  ['Carga inicial','Comece o duelo com um escudo extra'],
  ['Mira precisa','+8% de dano nos ataques'],
  ['Reação rápida','Rebote dura mais 0,25 s'],

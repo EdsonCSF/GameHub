@@ -5,6 +5,7 @@ let up=0,low=0,topShift=0,lowShift=0
 const tela=(()=>{
  const cv=document.querySelector('canvas'),root=document.documentElement,ask=document.getElementById('cheia'),phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=600
  const pen=cv.getContext('2d');let turn=0,want=false
+ const seats=[[0,0,0,0],[0,0,0,0]],tela_=()=>{try{return state}catch{return 'home'}}
  // O navegador só trava a rotação dentro da tela cheia.
  const can=()=>!!(navigator.maxTouchPoints&&matchMedia('(pointer:coarse)').matches&&document.fullscreenEnabled),on=()=>!!document.fullscreenElement
  // Sem a trava, o palco gira ao contrário do aparelho: 0, 90, 180 ou 270.
@@ -14,11 +15,14 @@ const tela=(()=>{
   const side=turn===90||turn===270,w=side?innerHeight:innerWidth,h=side?innerWidth:innerHeight
   const W=Math.min(w,h*.5625),tall=Math.min(1170,Math.max(800,Math.floor(450*h/W))),k=450/W,[a,b]=turn?[0,0]:edges(),extra=tall-800
   const top=Math.min(extra,a*k),bottom=Math.min(extra-top,b*k),half=(extra-top-bottom)/2
-  up=Math.round(top+half);low=extra-up;topShift=-Math.round(half);lowShift=Math.round(half)
+  // In a duel the whole arena sits a little lower, closer to the player's thumbs. Menus stay centered.
+  for(const k of [0,1]){const sink=k?Math.min(34,half*.4):0,u=Math.round(top+half+sink);seats[k]=[u,extra-u,-Math.round(half+sink),Math.round(half-sink)]}
+  sit()
   if(cv.height!==tall*2)cv.height=tall*2
   ready()
   cv.style.cssText='position:fixed;left:50%;top:50%;width:'+W+'px;height:'+W*tall/450+'px;transform:translate(-50%,-50%) rotate('+turn+'deg)'
  }
+ function sit(){[up,low,topShift,lowShift]=seats[/^(play|paused|lost)$/.test(tela_())?1:0]}
  const ready=()=>pen.setTransform(2,0,0,2,0,2*up)
  // Recorte da câmera e barra de gestos, em pixels da página. Dentro do Meleka Games quem sabe a medida é a página de fora.
  function edges(){
@@ -37,7 +41,7 @@ const tela=(()=>{
   if(moved)for(let i=mark;i<buttons.length;i++)buttons[i].y+=moved
   mark=buttons.length;pen.translate(0,dy-moved);moved=dy
  }
- const fresh=()=>{moved=mark=0;ready()}
+ const fresh=()=>{moved=mark=0;sit();ready()}
  async function lock(){
   if(!navigator.maxTouchPoints||document.hidden)return
   try{await screen.orientation.lock('portrait-primary')}catch{}
