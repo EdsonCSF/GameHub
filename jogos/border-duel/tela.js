@@ -16,7 +16,7 @@ const tela=(()=>{
   const top=Math.min(extra,a*k),bottom=Math.min(extra-top,b*k),half=(extra-top-bottom)/2
   up=Math.round(top+half);low=extra-up;topShift=-Math.round(half);lowShift=Math.round(half)
   // Each tank backs into its own end of the field: the rival up, the player down. The field and the belt stay put.
-  back=half*.9;fore=half*1.1
+  back=half*.54;fore=half*1.1
   if(cv.height!==tall*2)cv.height=tall*2
   ready()
   cv.style.cssText='position:fixed;left:50%;top:50%;width:'+W+'px;height:'+W*tall/450+'px;transform:translate(-50%,-50%) rotate('+turn+'deg)'

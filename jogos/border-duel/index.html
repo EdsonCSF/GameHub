@@ -1,4 +1,4 @@
-<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Border Shooter Duel v0.30.1</title>
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Border Shooter Duel v0.30.2</title>
 <style>*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;display:grid;place-items:center;height:100dvh;background:repeating-linear-gradient(135deg,#091521 0 18px,#0c1824 18px 36px)}canvas{width:min(100vw,56.25dvh);height:auto;box-shadow:0 0 60px #000;cursor:pointer}</style>
 <canvas width=900 height=1600></canvas>
 <style>
@@ -22,26 +22,26 @@ Até 12 caracteres. Deixe em branco para usar o nome do piloto.
 <p>O jogo fica maior e a tela não gira quando você vira o celular.</p>
 <form onsubmit="return false"><button type="button">AGORA NÃO</button><button type="button" autofocus>SIM</button></form>
 </dialog>
-<script src="tela.js?v=0.30.1"></script>
-<script src="mix.js?v=0.30.1"></script>
-<script src="juice.js?v=0.30.1"></script>
-<script src="chief.js?v=0.30.1"></script>
-<script src="meta.js?v=0.30.1"></script>
-<script src="loot.js?v=0.30.1"></script>
-<script src="cena.js?v=0.30.1"></script>
-<script src="furia.js?v=0.30.1"></script>
-<script src="especiais.js?v=0.30.1"></script>
-<script src="atos.js?v=0.30.1"></script>
-<script src="lote.js?v=0.30.1"></script>
-<script src="hazard.js?v=0.30.1"></script>
-<script src="route.js?v=0.30.1"></script>
-<script src="tactics.js?v=0.30.1"></script>
-<script src="front.js?v=0.30.1"></script>
-<script src="supply.js?v=0.30.1"></script>
-<script src="defense.js?v=0.30.1"></script>
-<script src="destruction.js?v=0.30.1"></script>
-<script src="equip.js?v=0.30.1"></script>
-<script src="cartaz.js?v=0.30.1"></script>
+<script src="tela.js?v=0.30.2"></script>
+<script src="mix.js?v=0.30.2"></script>
+<script src="juice.js?v=0.30.2"></script>
+<script src="chief.js?v=0.30.2"></script>
+<script src="meta.js?v=0.30.2"></script>
+<script src="loot.js?v=0.30.2"></script>
+<script src="cena.js?v=0.30.2"></script>
+<script src="furia.js?v=0.30.2"></script>
+<script src="especiais.js?v=0.30.2"></script>
+<script src="atos.js?v=0.30.2"></script>
+<script src="lote.js?v=0.30.2"></script>
+<script src="hazard.js?v=0.30.2"></script>
+<script src="route.js?v=0.30.2"></script>
+<script src="tactics.js?v=0.30.2"></script>
+<script src="front.js?v=0.30.2"></script>
+<script src="supply.js?v=0.30.2"></script>
+<script src="defense.js?v=0.30.2"></script>
+<script src="destruction.js?v=0.30.2"></script>
+<script src="equip.js?v=0.30.2"></script>
+<script src="cartaz.js?v=0.30.2"></script>
 <script>
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),ink='#101c2d',ice='#54efe0',red='#ff515b',gold='#ffca44',white='#fff8df',names=['BRASA','VESPA','TORQUE','VOLTS','TITÃ'],tips=['Desvie da rajada em leque','Ela mira onde você estava','Passe entre os tiros da muralha','Saia da faixa do laser','Cuidado com o ataque duplo'],mods=['Canhão extra','Recarga rápida','Casco +40'],colors=[red,gold,'#b78bff','#ff7952','#fa446d']
 g.scale(2,2)
@@ -70,7 +70,7 @@ async function loadArt(item){
  for(let n=0;n<3;n++){
   let timer
   try{
-   im.src=item.url+'?v=0.30.1'+(n?'&retry='+Date.now():'')
+   im.src=item.url+'?v=0.30.2'+(n?'&retry='+Date.now():'')
    await Promise.race([im.decode(),new Promise((_,reject)=>timer=setTimeout(reject,12000+n*5000))])
    if(im.complete&&im.naturalWidth){item.ready=true;return}
   }catch{}finally{clearTimeout(timer)}
@@ -857,7 +857,7 @@ tela.at(lowShift*.28);button('OFICINA',42,574,126,48,()=>arsenal('home'),ice,17)
 buttons.push({x:36,y:285,w:128,h:160,fn:()=>equip.open('home')})
 tela.at(lowShift*.46);route.strip(657);tela.at(lowShift*.64)
 button('CONQUISTAS'+(available()?' • '+available():''),42,696,207,46,()=>state='medals',gold,15);button('AJUSTES',257,696,151,46,()=>state='settings',ice,14)
-tela.at(lowShift*.95);label('Edson CSF  •  12/2025  •  v0.30.1  •  edsony1@gmail.com',225,773,13,white,4);tela.at()
+tela.at(lowShift*.95);label('Edson CSF  •  12/2025  •  v0.30.2  •  edsony1@gmail.com',225,773,13,white,4);tela.at()
 }else if(state==='supply'){supply.info()}else if(state==='guide'){
 rect(16,32,418,739,ink,22);tela.at(topShift*.6);label('LV '+level()+'  •  '+xpText(),225,65,22,gold);xpBar(100,81,250,5)
 label('Ao subir de LV: +4% de vida e +3% de ataque',225,99,15)
