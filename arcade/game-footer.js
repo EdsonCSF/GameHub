@@ -17,7 +17,8 @@
   miner:['#ui-menu','.version-tag','01/2026','.footer-info'],
   dungeon:['#main-menu','.footer-credits','01/2026'],
   border:['#menu-principal','title','12/2025'],
-  enduro:['#startScreen','.footer-info','09/2025']
+  enduro:['#startScreen','.footer-info','09/2025'],
+  parque:['#inicio','title','12/2026']
  };
  const [selector,source,created,extra]=entries[game];
  const extraMenu={runner:'#nameScreen,#playerSelectionScreen',tcg:'#login-screen'}[game];

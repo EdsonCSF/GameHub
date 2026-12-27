@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>O Parque dos Esquecidos v0.2.0</title>
+<meta name="game-version" content="0.2.0">
+<meta name="theme-color" content="#041c2b">
+<link rel="icon" type="image/png" href="../../arcade/meleka-192.png">
+<meta name="description" content="Jogo 3D de aventura e terror leve no navegador, em português. O jogador escolhe um de dez heróis, chega de trem, conserta geradores em um parque de diversões abandonado à noite, foge dos vilões e corre para o trem. Visual de desenho animado com roda-gigante, palácio de espelhos, oficina submersa, circo e fábrica de brinquedos. Lembra jogos de sobrevivência com mascotes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="estilo.css?v=0.2.0"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 11 20 15 12 21z"/></symbol>
+<symbol id="i-curativo" viewBox="0 0 24 24"><path d="M4 8h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm4-5h8v4h-2V5h-4v2H8zM10.5 10v3h-3v3h3v3h3v-3h3v-3h-3v-3z" fill-rule="evenodd"/></symbol>
+<symbol id="i-doce" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M7 9 2 5v14l5-4zM17 9l5-4v14l-5-4z"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><path d="M7 7l10-5 .8 1.800L11.5 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm1 3.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM14 11v2h6v-2zm0 4v2h6v-2z" fill-rule="evenodd"/></symbol>
+<symbol id="i-amuleto" viewBox="0 0 24 24"><path d="M12 2l9 3v7c0 5-4 8.5-9 10-5-1.5-9-5-9-10V5zm0 5-1.5 3.500L7 12l3.5 1.500L12 17l1.5-3.500L17 12l-3.5-1.500z" fill-rule="evenodd"/></symbol>
+<symbol id="i-mapa" viewBox="0 0 24 24"><path d="M2 5l6-2v16l-6 2zM9.5 3l5 2v16l-5-2zM16 5l6-2v16l-6 2z"/></symbol>
+<symbol id="i-gerador" viewBox="0 0 24 24"><path d="M10 1h4l.6 3 2 .9L19.2 3 22 6l-1.8 2.5.8 2 3 .5v4l-3 .5-.8 2L22 20l-2.8 2.8-2.6-1.8-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.800L2 20l1.8-2.5-.8-2-3-.5v-4l3-.5.8-2L2 6l2.8-3L7.4 4.900l2-.9zM12 8.500a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" fill-rule="evenodd" transform="translate(1.2 .6) scale(.9)"/></symbol>
+<symbol id="i-olho" viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 11 7-2 3-6 7-11 7S3 15 1 12c2-3 6-7 11-7zm0 2.500a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z" fill-rule="evenodd"/><circle cx="12" cy="12" r="2.3"/></symbol>
+<symbol id="i-trem" viewBox="0 0 24 24"><path d="M5 2h14v4H5zM6 7h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm1 3v4h4v-4zm6 0v4h4v-4zM5 20h4l-2 3H3zm10 0h4l2 3h-4z" fill-rule="evenodd"/></symbol>
+<symbol id="i-ingresso" viewBox="0 0 24 24"><path d="M1 6h22v4a2 2 0 0 0 0 4v4H1v-4a2 2 0 0 0 0-4zm11 1.500l-1.3 3.200L7.5 12l3.2 1.300L12 16.500l1.3-3.2 3.2-1.3-3.2-1.300z" fill-rule="evenodd"/></symbol>
+<symbol id="i-fragmento" viewBox="0 0 24 24"><path d="M12 1l7 9-7 13-7-13z"/></symbol>
+<symbol id="i-correr" viewBox="0 0 24 24"><path d="M3 4l8 8-8 8zM12 4l9 8-9 8z"/></symbol>
+<symbol id="i-pular" viewBox="0 0 24 24"><path d="M12 2l9 10h-5v6H8v-6H3zM5 20h14v2.500H5z"/></symbol>
+<symbol id="i-agachar" viewBox="0 0 24 24"><path d="M12 17L3 8h5V2h8v6h5zM5 19h14v2.500H5z"/></symbol>
+<symbol id="i-lanterna" viewBox="0 0 24 24"><path d="M2 9h9l4-3v12l-4-3H2zM17 11h6v2h-6zM17 7l5-3 1 1.7-5 3zM17 17l5 3 1-1.7-5-3z"/></symbol>
+<symbol id="i-pausa" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+<symbol id="i-som" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2zM16 7.500a6 6 0 0 1 0 9l-1.2-1.600a4 4 0 0 0 0-5.800zM18.5 4a10 10 0 0 1 0 16l-1.2-1.600a8 8 0 0 0 0-12.800z"/></symbol>
+<symbol id="i-mudo" viewBox="0 0 24 24"><path d="M2 8h5l6-5v18l-6-5H2zM16 9l1.5-1.500L23 13l-1.5 1.500zM21.5 7.500L23 9l-5.5 5.500L16 13z"/></symbol>
+<symbol id="i-mao" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v5V3a1.5 1.5 0 0 1 3 0v7V4a1.5 1.5 0 0 1 3 0v7V7a1.5 1.5 0 0 1 3 0v8a8 8 0 0 1-8 8c-4 0-5.5-2-8-7l-1-2a1.6 1.6 0 0 1 2.7-1.500z"/></symbol>
+<symbol id="i-poder" viewBox="0 0 24 24"><path d="M12 1l2.8 7.700L23 12l-8.2 3.300L12 23l-2.8-7.700L1 12l8.2-3.300z"/></symbol>
+</defs></svg>
+
+<canvas id="tela" aria-label="Cena 3D do parque"></canvas>
+<div id="vinheta"></div><div id="dano"></div>
+
+<section id="inicio" hidden>
+<div class="fundo"></div><div class="farol"></div><div class="nevoa"></div><div class="nevoa n2"></div><div id="vaga" aria-hidden="true"></div>
+<div id="turma" aria-hidden="true"><img src="img/capa/nox.webp" alt=""><img src="img/capa/iris.webp" alt=""><img src="img/capa/kika.webp" alt=""><img src="img/capa/nevoa.webp" alt=""><img src="img/capa/luna.webp" alt=""></div>
+<div id="porta">
+<img id="logo" src="img/logo.webp" alt="O Parque dos Esquecidos">
+<form id="passe">
+<label for="apelido">✦ &nbsp; PASSE DE ENTRADA &nbsp; ✦</label>
+<input id="apelido" maxlength="16" autocapitalize="words" autocomplete="off" spellcheck="false" aria-label="Seu apelido" enterkeyhint="go">
+<button type="button" id="retomar" class="cta" hidden></button>
+<button type="submit" id="entrar" class="cta">Entrar no parque</button>
+<p id="passaporte" role="status"></p></form></div></section>
+<section id="menu" class="modelo" hidden>
+<div id="palco"></div>
+<button class="sec" id="voltar">‹ &nbsp; Início</button>
+<div id="alternar"><button class="sec" id="anterior" aria-label="Herói anterior">‹</button><button class="sec" id="b-ver"><svg><use href="#i-poder"/></svg>Ver especial</button><button class="sec" id="proximo" aria-label="Próximo herói">›</button></div>
+<div id="escolha">
+<div id="linhaPerfil"><h1>Escolha seu herói</h1><span id="jogador"></span></div>
+    <div id="rostos" role="group" aria-label="Escolha o herói"></div>
+    <article id="ficha"><div><h2 id="f-nome"></h2><p id="f-papel"></p></div><p id="f-poder"></p><div id="f-atr"></div></article>
+    <div id="embarque"><button class="cta" id="b-jogar">Embarcar</button><button class="sec" id="b-ajuda">Como jogar</button><button id="guia" class="sec">Diário</button></div>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <div id="vida"><div id="coracoes" aria-label="Vida"></div><div id="energia" aria-label="Energia"><i></i></div><div id="ganhos"></div></div>
+  <div id="objetivo" class="bilhete"><b id="o-hora"></b><span id="o-txt"></span><strong id="fus"></strong></div>
+  <button id="rota" title="Olhar para a rota (R)"><i>➤</i><span>Rota</span></button><div id="topo"><button id="b-som" aria-label="Som"></button><button id="b-pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button></div>
+  <div id="olho" aria-hidden="true"><svg><use href="#i-olho"/></svg><i></i></div>
+  <div id="marcas" aria-hidden="true"></div>
+  <div id="area" aria-hidden="true"></div>
+  <div id="aviso" role="status"></div>
+  <button id="acao" hidden><svg><use href="#i-mao"/></svg><span></span></button>
+  <div id="itens"></div>
+  <div id="joy"><i></i></div>
+  <div id="botoes"><button id="t-poder" class="gde" aria-label="Poder"><canvas id="retrato" aria-hidden="true"></canvas><em></em><kbd>Q</kbd></button><button id="t-correr" aria-label="Correr"><svg><use href="#i-correr"/></svg></button><button id="t-pular" aria-label="Pular"><svg><use href="#i-pular"/></svg></button><button id="t-agachar" aria-label="Agachar"><svg><use href="#i-agachar"/></svg></button><button id="t-luz" aria-label="Lanterna"><svg><use href="#i-lanterna"/></svg><kbd>F</kbd></button></div>
+  <div id="mini" class="bilhete" hidden><header><b id="mini-titulo"></b><button id="mini-sair">Largar</button></header><p id="mini-dica"></p><div id="mini-corpo"></div></div>
+</section>
+
+<div id="clarao" aria-hidden="true"></div><div id="faixa" aria-hidden="true"></div>
+<div id="cena"><i></i><p><b></b><small></small></p><span>Toque para pular</span></div>
+<section id="cartao" class="tela" hidden></section>
+<div id="carga"><b>O trem está chegando</b><i></i></div>
+
+<div id="girar"><b>↻</b>Gire a tela para jogar<span>Use o aparelho na horizontal</span></div><script src="js/three.min.js?v=0.2.0"></script><script src="js/arte.js?v=0.2.0"></script><script src="js/arte2.js?v=0.2.0"></script><script src="js/base.js?v=0.2.0"></script><script src="js/figurinos.js?v=0.2.0"></script><script src="js/personagens.js?v=0.2.0"></script><script src="js/elenco.js?v=0.2.0"></script><script src="js/mapa.js?v=0.2.0"></script><script src="js/regioes.js?v=0.2.0"></script><script src="js/som.js?v=0.2.0"></script><script>const $ = s => document.querySelector(s);</script><script src="js/minigames.js?v=0.2.0"></script><script src="js/retratos.js?v=0.2.0"></script><script src="js/particulas.js?v=0.2.0"></script><script src="js/viagem.js?v=0.2.0"></script><script src="js/poderes.js?v=0.2.0"></script><script src="js/viloes.js?v=0.2.0"></script><script src="js/expedicao.js?v=0.2.0"></script><script src="js/bilheteria.js?v=0.2.0"></script><script src="js/jogo.js?v=0.2.0"></script>
+<script src="../../arcade/game-footer.js" data-game="parque"></script>
+</body></html>
