@@ -1,6 +1,6 @@
 {
   "versions": {
-    "predio23": "v0.39.6",
+    "predio23": "v0.39.7",
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
@@ -27,7 +27,7 @@
     },
     {
       "game": "predio23",
-      "version": "v0.39.6",
+      "version": "v0.39.7",
       "kind": "update",
       "title": "Prédio 23",
       "summary": "Os drones agora detectam Nico em pé: agache para passar. Ele sai do elevador de frente e corre melhor pela rua, e as salas ganharam animações novas. Seu progresso continua salvo."
