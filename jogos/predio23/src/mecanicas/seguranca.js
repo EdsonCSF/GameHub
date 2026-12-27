@@ -24,8 +24,10 @@ function scan(dt){
  if(p===terminal&&power&&Math.abs(x-120)<25){power=false;kit30.useUntil=time+.6;kit30.energy=kit30.max;say("Sem luz • use RECARREGAR para levar uma reserva");beep(310,.4)}
  if(time<frozen)return false
  const watched=cameraHits(p)
- let seen=watched||time>=smoke&&power&&!hidden()&&!crouch&&((drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24)||(laser===p&&Math.abs(x-120)<55))
- exposure=Math.min(1,Math.max(0,exposure+dt*(seen?(log.tools.shield?1.125:2.25)*[.6,1,1.4][log.difficulty]:-2)))
+ // O drone cruza Nico em cerca de 0,3 s: em pé, uma passada já basta para o alarme.
+ const noDrone=time>=smoke&&power&&!hidden()&&!crouch&&drone===p&&Math.abs(x-120-85*Math.sin(time*1.7))<24
+ let seen=watched||noDrone||time>=smoke&&power&&!hidden()&&!crouch&&laser===p&&Math.abs(x-120)<55
+ exposure=Math.min(1,Math.max(0,exposure+dt*(noDrone?(log.tools.shield?5:8)*[.7,1,1.4][log.difficulty]:seen?(log.tools.shield?1.125:2.25)*[.6,1,1.4][log.difficulty]:-2)))
  if(watched)silent=false
  if(exposure>.2)silent=false
  for(let id of guards){
@@ -43,7 +45,7 @@ function scan(dt){
  }
  if(time<kit30.grace)exposure=0
  if(exposure>=1&&time>=kit30.alarm){
-  kit30.alarm=time+20;kit30.grace=time+1.8;exposure=0;beep(112,.35);feedback(80);say('Alarme • esconda-se! Nova detecção causa captura.');return false
+  kit30.alarm=time+20;kit30.grace=time+1.8;exposure=0;beep(112,.35);feedback(80);say(noDrone?'O drone viu você! Agache quando ele passar. Outra vez causa captura.':'Alarme • esconda-se! Nova detecção causa captura.');return false
  }
  if(exposure>=1){beep(74,.45);captured(watched?'A câmera detecta toda a silhueta. Use o Pulso, fumaça ou corte a energia.':'Agache sob drones e lasers. Evite as zonas de perigo.');return true}
 }

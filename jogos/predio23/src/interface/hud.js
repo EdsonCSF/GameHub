@@ -5,7 +5,7 @@ if(required){glyph('card',205,23,22,[gold,'#41baff','#ff7163'][sector]);txt((req
 let task=kit30.tray?'Mochila':hidden()?'Escondido • espere passar':time<smoke?'Fumaça • '+Math.ceil(smoke-time)+' s':mode==='edit'?(swap===-2?'Primeira sala':swap>=0?'Segunda sala':sector===1&&level>=2?'Só vizinhas da vaga':'Siga as setas'):(objective()||goal()||hint())
 txt(task,431,23,Math.min(18,460/task.length))
 txt(time<frozen?'Pulso '+Math.ceil(frozen-time)+'s':'↔ '+moves+'/'+limit(level,sector),651,23,17,cyan)
-if(found&&!decoded)pad33(720,155,'doc','Decifrar',decode33,gold,null,true);else if(kit30.tray)txt('Pausa',794,23,17,gold);else if(mode==='play'){glyph('bolt',754,23,21,gold);txt(kit30.energy+'/'+kit30.max,809,23,16,gold)}
+if(found&&!decoded)pad33(716,136,'doc','Decifrar',decode33,gold,null,true);else if(kit30.tray)txt('Pausa',794,23,17,gold);else if(mode==='play'){glyph('bolt',754,23,21,gold);txt(kit30.energy+'/'+kit30.max,809,23,16,gold)}
 pad33(857,96,'menu37','Menu','pause',cyan,null,true)
 g.save();g.translate(0,46);g.scale(1,381/408);g.translate(0,-46);g.beginPath();g.rect(0,46,960,408);g.clip()
 let z=mode=='edit'||slide?1:1+(zoom-1)*smooth31(1-(kit30.zoomIn||0)/.23),idx=board.indexOf(p)

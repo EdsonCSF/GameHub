@@ -52,10 +52,12 @@ function camera31(X,Y,center,active){
 function drone31(X,Y,t,purple,active){
  const y=Y+(purple?75:46)+(active?1.5*Math.sin(t*5):0)
  if(active){
-  const r=purple?30:10
-  rect(X-r,y-1,r*2,Y+(purple?125:91)-y+1,purple?'#c35aff42':'#ff465a93')
+  // o facho mostra a área real; termina acima de Nico agachado
+  const r=purple?30:23,b=Y+(purple?125:90),q=g.createLinearGradient(0,y,0,b);q.addColorStop(0,purple?'#c35aff88':'#ff465ac0');q.addColorStop(1,purple?'#c35aff30':'#ff465a55')
+  g.beginPath();g.moveTo(X-7,y-1);g.lineTo(X+7,y-1);g.lineTo(X+r,b);g.lineTo(X-r,b);g.closePath();g.fillStyle=q;g.fill()
+  if(!purple)rect(X-r,b-1.5,r*2,1.5,'#ff8a96')
  }
- sprite31(active?purple?'irisDrone':'drone':'off',X,y,active?t*22:0,1,1.18)
+ sprite31(active?purple?'irisDrone':'drone':purple&&kit40.drones?'irisOff':'off',X,y,active?t*22:0,1,1.18)
 }
 // Mesmo material na conversa, na equipe da oficina e no resultado da fase.
 function badge31(key){

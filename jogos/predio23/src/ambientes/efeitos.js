@@ -21,8 +21,7 @@ function rain(t){g.strokeStyle='#8bcbff70';g.lineWidth=.8;g.beginPath();for(let 
 // Cada vidro termina antes do caixilho, das grades e dos monitores.
 const panes31={
  29:[[17,21,34,50],[58,21,33,50],[98,21,56,55],[161,21,32,50],[199,21,26,49]],
- 37:[[31,28,38,62],[99,28,48,62],[178,28,37,62]],
- 11:[[44,61,56,32],[120,61,58,32]],
+  11:[[44,61,56,32],[120,61,58,32]],
  14:[[36,37,24,54],[88,37,24,54],[140,37,24,54],[191,37,24,54]],
  40:[[180,53,37,27]],
  38:[[19,36,21,49],[200,36,21,49]]
@@ -56,7 +55,7 @@ function paintWater31(n,X,Y,t,g){
    }
    if(ray){
     const a=t*.62
-    sprite31('ray',w/2+7*Math.sin(a),center+12+3*Math.cos(a*2),t*6,Math.cos(a)<0?-1:1,1.03,g)
+    if(!peixe51(g,0,t*4.5,w/2+3.5*Math.sin(a),center+3*Math.cos(a*2),50,Math.cos(a)<0?-1:1))sprite31('ray',w/2+7*Math.sin(a),center+12+3*Math.cos(a*2),t*6,Math.cos(a)<0?-1:1,1.03,g)
    }else{
     g.globalCompositeOperation='screen'
     sprite31(index?'octo':'jelly',w/2,h/2+15+3*Math.sin(t*1.7+index),t*6,1,1.58,g)
@@ -66,7 +65,7 @@ function paintWater31(n,X,Y,t,g){
   if(n===29)for(let k=0;k<(ray?1:2);k++){
    const a=t*(.8+k*.21)+index*1.82+k*2.8
    const cy=ray?46:14+k*15+4*Math.sin(a*1.6)
-   sprite31((index+k)%3?'tang':'fish',w*.5+(w*.5-6)*Math.sin(a),cy+4,t*9+index+k,Math.cos(a)<0?-1:1,.6,g)
+   if(!peixe51(g,1,t*8+index+k,w*.5+(w*.5-6)*Math.sin(a),cy,30+(index+k)%3*5,Math.cos(a)<0?-1:1))sprite31((index+k)%3?'tang':'fish',w*.5+(w*.5-6)*Math.sin(a),cy+4,t*9+index+k,Math.cos(a)<0?-1:1,.6,g)
   }
   for(let k=0;k<(n===29?7:10);k++){
    const f=(k*.618+index*.29+t*(.18+.023*(k%4)))%1

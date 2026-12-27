@@ -38,9 +38,11 @@ function props(id,X,Y){
   if(!doc)actor31(crew31[(level-1)%5]+'_signal',X+(lado46(id)?188:112),Y+125,time*6,-1,1.38)
   if(doc)item40('arquivo',X+(lado46(id)?194:120),Y+80,'#7cc8ff');else item40('kit',X+(lado46(id)?216:154),Y+84,'#ff8a94')
  }
+ if(id===laser&&!(power&&time>=frozen))laser51(X,Y,false)
  if(id===laser&&power&&time>=frozen){
-  rect(X+66,Y+78,108,3,'#ff405b')
-  rect(X+61,Y+73,7,13,'#ff405b')
+  const a=quiet?.8:.7+.3*Math.sin(time*17)
+  if(!laser51(X,Y,true))for(const s of [-1,1]){const u=X+120+s*61;rect(u-6,Y+70,12,20,'#0a1427');rect(u-5,Y+71,10,18,'#48648a');rect(u-5,Y+71,10,2,'#8fabc8');rect(u-s*3-2,Y+77,4,5,'#ffd0d6');luz40(u-s*4,Y+79.500,11,'#ff405b',.9)}
+  rect(X+66,Y+76.500,108,6,'rgba(255,64,91,'+a*.35+')');rect(X+66,Y+78.500,108,2,'#ffc2ca')
  }
 
  if(log.tools.pip&&mode==='edit'&&id===targetRoom()){

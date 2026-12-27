@@ -254,7 +254,7 @@ records=function(){
  l.innerHTML='<h3>Andares mais rápidos</h3>'+(rap.length?rap.slice(0,8).map(([id,v],i)=>'<div><b>'+(i+1)+'</b><span>'+place(+id)+'</span><span>'+v.moves+' mov.</span><strong>'+v.seconds+' s</strong><em>'+'★'.repeat(v.stars)+'</em></div>').join(''):'<p>Vença um andar para registrar sua marca.</p>')
  panel.firstChild.insertBefore(l,panel.firstChild.querySelector(':scope > button'))
 }
-function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.39.5 · Meleka Games · Edson CSF · dez/2026',[
+function info37(){tela37('INFORMAÇÕES','PRÉDIO 23 · v0.39.6 · Meleka Games · Edson CSF · dez/2026',[
  {t:'Como jogar',d:'Controles, itens e salas',arte:cel37(9),ic:'info37',fn:()=>manual30(info37)},
  {t:'História',d:'Reveja a abertura',arte:'url(assets/cenas/Nico.webp) 0 45% / 200% auto',ic:'play',cor:gold,fn:()=>cut('NOVA AURORA • 02h13','Lia','Nico, ainda estou aqui. Não confie nos elevadores.',0,info37,'Voltar')},
  {t:'Teclado',d:'Atalhos e controle',arte:cel37(8),ic:'tools',cor:'#a9c6ea',fn:bindings},

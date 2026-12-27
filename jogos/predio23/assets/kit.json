@@ -28,5 +28,10 @@
  "acoes": "assets/cenario/acoes.webp",
  "chaves": "assets/cenario/chaves.webp",
  "escada": "assets/cenario/escada.webp",
- "bau": "assets/cenario/bau.webp"
+ "bau": "assets/cenario/bau.webp",
+ "nico-portas": "assets/personagens/nico-portas.png",
+ "drones": "assets/personagens/drones.webp",
+ "discos": "assets/cenario/discos.webp",
+ "laser": "assets/cenario/laser.webp",
+ "aquario": "assets/cenario/aquario.webp"
 }

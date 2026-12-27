@@ -73,7 +73,7 @@ elevator=function(X,Y){
  const rua=toStreet(),falta=falta40(),ok=!falta,cor=ok?'#5dffa4':'#ff5b5b',t=quiet?1:performance.now()/1000
  const abre=opening<=0?0:opening<.38?smooth31(opening/.38):opening>.72?1-smooth31((opening-.72)/.28):1
  if(ok){g.save();g.translate(X+120,Y+125);g.globalCompositeOperation='screen';const q=g.createLinearGradient(0,-90,0,6);q.addColorStop(0,'#5dffa400');q.addColorStop(1,'#5dffa477');g.fillStyle=q;g.beginPath();g.moveTo(-46,-90);g.lineTo(46,-90);g.lineTo(86,4);g.lineTo(-86,4);g.fill();g.restore()}
- vao45(X+120,Y+125,1,abre,rua,()=>{if(opening>.3)sprite31(opening<.55?'nico_walk':'nico_idle',0,-3,opening<.55?opening*46:t*5,face,1.42)})
+ vao45(X+120,Y+125,1,abre,rua,()=>{if(opening>.3){const m=smooth31((opening-.3)/.24);if(!porta51(1,opening<.54?(opening-.3)/.24*4:null,0,-1-4*m,1.5-.12*m))sprite31(opening<.55?'nico_walk':'nico_idle',0,-3,opening<.55?(opening-.3)*28:t*5,face,1.42)}})
  g.save();g.translate(X+120,Y+125)
  rect(-31,-112,62,15,'#02060f',cor);txt(rua?'SAÍDA':floorCode(),rua?0:-8,-104,11.500,'#ffcf6a');if(!rua)linha40([[13,-107],[18,-102],[23,-107]],ok?'#5dffa4':'#4c5f7c',2.500)
  const pul=ok?1:.55+.45*Math.sin(t*5);luz40(0,-119,30*pul,cor,1);rect(-9,-121,18,4,cor)
