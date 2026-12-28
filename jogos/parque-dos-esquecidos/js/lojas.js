@@ -38,7 +38,13 @@ const ROUPAS = {
     { id: 'serie', nome: 'Ninja do Pergaminho', desc: 'Traje azul, faixa vermelha e um pergaminho nas costas.', preco: 180 }],
   pingo: [{ id: 'mergulho', nome: 'Mergulho', desc: 'Capacete de latão, macacão azul e botas pesadas.', preco: 150 },
     { id: 'arraial', nome: 'Pescaria de São João', desc: 'Jardineira, galochas amarelas e vara de pescar.', preco: 110 },
-    { id: 'serie', nome: 'Robô de Sucata', desc: 'Peças de sucata, luzes no peito e uma hélice no capacete.', preco: 230 }]
+    { id: 'serie', nome: 'Robô de Sucata', desc: 'Peças de sucata, luzes no peito e uma hélice no capacete.', preco: 230 }],
+  lucky: [{ id: 'magica', nome: 'Mestra das Mágicas', desc: 'Cartola com estrela, casaca bordada e cartas presas no cinto.', preco: 180 },
+    { id: 'arraial', nome: 'Trevo da Sorte', desc: 'Chapéu de palha com trevo, mangas xadrez e saia de renda com bandeirinhas.', preco: 120 },
+    { id: 'serie', nome: 'Aviadora do Parque', desc: 'Boina listrada, óculos de voo e dois motorzinhos com hélices que giram.', preco: 250 }],
+  bolota: [{ id: 'confeiteira', nome: 'Confeiteira', desc: 'Vestido listrado, avental com bolsos e um rolo de massa nas costas.', preco: 150 },
+    { id: 'arraial', nome: 'Boneca de Retalhos', desc: 'Vestido remendado, avental xadrez e chapéu de palha com girassol.', preco: 120 },
+    { id: 'serie', nome: 'Exploradora da Neve', desc: 'Gorro de pompom, cachecol de tricô e mochila com manta enrolada.', preco: 230 }]
 };
 const visuaisDe = h => [...(ROUPAS[h] || []).map(r => [r.id, r]), ...Object.entries(VISUAIS)];
 const visual = (h, v) => (ROUPAS[h] || []).find(r => r.id === v) || VISUAIS[v] || null;

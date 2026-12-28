@@ -122,6 +122,7 @@ class Boneco {
       else if (k === 'asaE' || k === 'asaD') { const s = k === 'asaE' ? 1 : -1, bt = ar ? Math.sin(t * 26) * .55 : Math.sin(t * 2.2) * .13 + Math.sin(f * 2) * .16 * a; y = s * (.12 + .3 * a + bt); z = s * (ar ? .25 : -.06 * a + Math.sin(t * 2.2 + .6) * .05); x = .1 * a; dur = 260; am = 22; }
       else if (k === 'capa') { x = .08 + a * .5 + ar * .5 + Math.sin(u * 2.1) * .04 + pulo * .1 * a; z = -G * .06; dur = 50; am = 7; }
       else if (k === 'c') { y = Math.sin(u * 1.9) * .2 + Math.sin(f) * .3 * a - G * .12; x = Math.sin(u * 1.3) * .06 + .1 * a; z = Math.sin(u * 1.5) * .05; dur = 45; am = 7; }
+      else if (k === 'gira') { q.g.rotation.z += dt * (5 + a * 16 + ar * 20) * q.q; continue; } // hélices
       else if (k === 'h') { x = -pulo * .05 * a - ar * .12; z = Math.sin(u * 1.5) * .012; dur = 160; am = 14; } // chapéu
       else if (k === 'f') { y = Math.sin(u * 1.4) * .7; z = Math.sin(u * 1.9) * .15; }
       else { const m = k === 'a' ? .6 : 1; x = -(.1 * a + pulo * .1 * a) * m + Math.sin(u * 1.7) * .03; z = q.q * (pulo * .16 * a + Math.sin(u * 1.5) * .035 + ar * .22) * m; y = -G * .06 * m; dur = 55; am = 6; }

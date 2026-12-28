@@ -56,6 +56,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.15
+
+6 skins novas em 3D no Camarim. Lucky: Mestra das Mágicas, Trevo da Sorte e Aviadora do Parque (hélices que giram). Bolota de Neve: Confeiteira, Boneca de Retalhos e Exploradora da Neve.
+
 ## Versão 0.9.14
 
 Nova personagem: Bolota de Neve (loja, 160 ingressos). De dia rola como bola de neve e derruba vilões; à meia-noite vira o Akira, com o especial Sumiço. Cada loja e cada modo tem sempre o mesmo atendente.

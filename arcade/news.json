@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.14"
+    "parque": "v0.9.15"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.14",
+      "version": "v0.9.15",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Bolota de Neve chegou: rola como bola de neve, derruba os vilões e vira o Akira à meia-noite"
+      "summary": "6 skins novas no Camarim: 3 da Lucky e 3 da Bolota de Neve"
     },
     {
       "game": "genesis",
