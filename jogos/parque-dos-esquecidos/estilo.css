@@ -207,6 +207,7 @@ input{accent-color:#ffb645;touch-action:none}
 #turma{position:absolute;left:max(.6vw,env(safe-area-inset-left));right:max(.6vw,env(safe-area-inset-right));bottom:calc(var(--b) + var(--A)*.155);z-index:2;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;translate:calc(var(--mx)*1.2%) 0;transition:translate .35s ease-out}
 #turma img{height:min(var(--A)*.415,15.2vw);margin:0 -.7vw;transform-origin:50% 100%;animation:entra .8s cubic-bezier(.2,1.3,.5,1) both,balanca 5s ease-in-out infinite}
 #turma img:nth-child(3n+1){animation-delay:.1s,-1s}#turma img:nth-child(3n+2){animation-delay:.2s,-3s}#turma img:nth-child(3n){animation-delay:.3s,-4.2s}
+#turma .dupla{position:relative;display:flex;align-items:flex-end}#turma .dupla img:first-child{animation:entra .8s cubic-bezier(.2,1.3,.5,1) both,balanca 5s ease-in-out infinite,dia 10s infinite}#turma .dupla img+img{position:absolute;bottom:0;right:0;scale:1.14;animation:balanca 5s ease-in-out infinite,noite 10s infinite}@keyframes dia{0%,48%,98%,100%{opacity:1}54%,92%{opacity:0}}@keyframes noite{0%,46%,100%{opacity:0;filter:brightness(2.4)}54%,92%{opacity:1;filter:none}}
 #turma::before{content:"";position:absolute;z-index:-1;left:-3vw;right:-3vw;bottom:calc(var(--A)*-.16);height:calc(var(--A)*.36);background:linear-gradient(transparent,#04121ee0 60%)}
 @keyframes espreita{0%,100%{transform:none}50%{transform:translateY(-1.6%) rotate(.8deg)}}
 .nevoa.n2{z-index:1}

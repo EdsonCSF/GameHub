@@ -2,7 +2,7 @@
 'use strict';
 const TRACO = { // o que se vê em cada um, e o que ele responde
   luna: ['Bolsa laranja', 'Ilumino o que está escondido.'], kika: ['Corrente dourada', 'Rebobino o tempo quando dá errado.'], eco: ['Fone de ouvido', 'Meu grito assusta qualquer vilão.'], nox: ['Macacão listrado', 'Conserto qualquer gerador.'], iris: ['Boina preta', 'Vejo o que ninguém mais vê.'],
-  nevoa: ['Sombrinha', 'Atravesso paredes sem abrir a porta.'], mel: ['Cachecol verde', 'Minha boia salva todo mundo.'], zaza: ['Saia de origami', 'Dobro papel e faço muralhas.'], teo: ['Cauda listrada', 'Meu ímã acha todos os tesouros.'], pingo: ['Capacete amarelo', 'Apago qualquer incêndio.'], lucky: ['Cartola com trevo', 'Meu chapéu dança sozinho.']
+  nevoa: ['Sombrinha', 'Atravesso paredes sem abrir a porta.'], mel: ['Cachecol verde', 'Minha boia salva todo mundo.'], zaza: ['Saia de origami', 'Dobro papel e faço muralhas.'], teo: ['Cauda listrada', 'Meu ímã acha todos os tesouros.'], pingo: ['Capacete amarelo', 'Apago qualquer incêndio.'], lucky: ['Cartola com trevo', 'Meu chapéu dança sozinho.'], bolota: ['Laço cor-de-rosa', 'Rolo como uma bola de neve.']
 };
 const SELOS = { estrela: ['Estrela vermelha', '#c5332c', '<path d="M32 4l8 19 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>'], lua: ['Lua azul', '#2a5ab8', '<path d="M42 6a27 27 0 1 0 15 40A22 22 0 0 1 42 6z"/>'], roda: ['Roda verde', '#1f7a4a', '<path d="M32 3a29 29 0 1 0 0 58 29 29 0 0 0 0-58zm0 9a20 20 0 1 1 0 40 20 20 0 0 1 0-40zM29 12h6v40h-6zM12 29h40v6H12z" fill-rule="evenodd"/>'], raio: ['Raio amarelo', '#c98a10', '<path d="M38 2L10 36h18l-6 26 32-36H34z"/>'] };
 const desenhaSelo = k => `<svg viewBox="0 0 64 64" style="color:${SELOS[k][1]}">${SELOS[k][2]}</svg>`;

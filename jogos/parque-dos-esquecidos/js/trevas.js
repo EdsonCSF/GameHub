@@ -14,7 +14,7 @@ const Trevas = {
   vira(quis = false) {
     const R = J.run, k = R.h; J.trevas = this.DUR; J.janela = 0; J.quis = quis; J.salvos = 0; Mini.ativo && Mini.fechaSai(); if (J.ve !== null) Noite.fechaCam(); if (P.esc) saiEsconderijo(); P.agacha = false; P.cd = 0; P.fol = 100; P.cansado = 0; if (P.presa > 0) estoura(); P.choque = 0; P.inv = Math.max(P.inv, .6);
     P.rig.veste(k + '-noite'); Som.fx('trovao', .8); Som.fx('fantasma'); Som.voz('especial'); treme(.5); document.body.classList.add('trevas'); document.body.classList.remove('quase'); folhaFx('espectro', P.x, 1.3, P.z, 4.2, 1.2, { seg: P, cor: NOITE[k].c, a: .7 }); domoFx(P.x, 1, P.z, 5, '#3a1470', 1); chaoFx(P.x, P.z, 3.4, NOITE[k].c, 2, 1.6);
-    Par.nuvem(34, P.x, 1, P.z, 5, [NOITE[k].c, '#5a1ab8', '#2a0a48'], { r: .3, r1: .05, v: 1.1, at: 1.5, ad: .5 }); avisa('Agora quem caça é você!', quis ? 'Encoste nos vilões para fazê-los voltar ao normal.' : 'Encoste nos vilões. No fim, a escuridão cobra um coração.', 3);
+    Par.nuvem(34, P.x, 1, P.z, 5, [NOITE[k].c, '#5a1ab8', '#2a0a48'], { r: .3, r1: .05, v: 1.1, at: 1.5, ad: .5 }); avisa(FICHA[k].noite ? `Agora você é o ${FICHA[k].noite.nome}!` : 'Agora quem caça é você!', quis ? 'Encoste nos vilões para fazê-los voltar ao normal.' : 'Encoste nos vilões. No fim, a escuridão cobra um coração.', 3);
     for (const v of J.vil) if (!v.calmo) marca(v, 'olho', '#e6a8ff', this.DUR); botoes(); hud(); foco = null; if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) { }
   },
   volta(cura) {

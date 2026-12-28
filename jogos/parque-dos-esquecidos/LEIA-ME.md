@@ -8,10 +8,11 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `index.html`, `estilo.css` | Telas, HUD e aparência |
 | `js/jogo.js` | Estado da partida, controles, vilões, itens e trem |
 | `js/regioes.js`, `js/mapa.js` | Mapas de 7x7 blocos com dez áreas, temas das cinco estações e trem |
-| `js/bonecos.js`, `img/bonecos/` | Os 20 personagens modelados em 3D, cada um com a versão normal e a `-noite`, sem imagem colada |
-| `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 11 heróis e 9 vilões e modelos de reserva, usados se um boneco não baixar |
+| `js/bonecos.js`, `img/bonecos/` | Os 21 personagens modelados em 3D, cada um com a versão normal e a `-noite`, sem imagem colada |
+| `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 12 heróis e 9 vilões e modelos de reserva, usados se um boneco não baixar |
 | `img/entradas.bin` | Entradas dos modos, correntes, carroças, xícaras, quiosque e carrinho de doces, com a mesma textura do lobby |
 | `js/chapeu.js` | Lucky: cartola que distrai (heroína) e chapéu arremessado (vilã) |
+| `js/bolota.js` | Bolota de Neve: a bola que derruba vilões, e o sumiço do Akira |
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
 | `js/lobby.js`, `lobby.css` | Lobby andável, trocar personagem, loja, estátuas e entrada de cada modo |
@@ -22,7 +23,7 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `modos.css` | Aparência dos modos Amanhecer e Porteiro |
 | `js/amanhecer.js` | Modo Sobreviva até o amanhecer: sala, portas, câmeras, energia e horas |
 | `js/porteiro.js` | Modo Porteiro da Bilheteria 13: visitantes, disfarces e provas |
-| `img/retratos/`, `img/modos/` | Fotos dos 18 personagens nas duas versões, tiradas dos modelos do jogo, e capas dos modos |
+| `img/retratos/`, `img/modos/` | Fotos dos 21 personagens nas duas versões, tiradas dos modelos do jogo, e capas dos modos |
 | `js/objetos.js`, `img/modelos.bin`, `img/objetos.bin` | Trem, roda-gigante, gerador e objetos das estações |
 | `js/poderes.js`, `js/viloes.js` | Especiais dos heróis e truques dos vilões |
 | `js/particulas.js`, `js/som.js`, `js/viagem.js` | Partículas e clima, sons e música, cenas do trem |
@@ -54,6 +55,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.9.14
+
+Nova personagem: Bolota de Neve (loja, 160 ingressos). De dia rola como bola de neve e derruba vilões; à meia-noite vira o Akira, com o especial Sumiço. Cada loja e cada modo tem sempre o mesmo atendente.
 
 ## Versão 0.9.13
 

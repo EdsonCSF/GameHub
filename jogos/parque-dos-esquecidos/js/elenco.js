@@ -84,6 +84,7 @@ VILAO.pita = () => {
 };
 // a Lucky só existe na versão esculpida (img/bonecos); estes são os substitutos caso o arquivo não chegue
 HEROI.lucky = () => HEROI.zaza();
+HEROI.bolota = () => HEROI.zaza();
 VILAO.luckyvila = () => VILAO.pita();
 
 Object.assign(FICHA, {
@@ -92,7 +93,8 @@ Object.assign(FICHA, {
   zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, at: [2, 3, 4, 5, 2, 2], cor: '#f0c04a', preco: 80 },
   teo: { nome: 'Téo', papel: 'O coletor', poder: 'Ímã de tesouros', desc: 'Puxa fusíveis, itens e ingressos que estiverem por perto.', cd: 24, at: [2, 3, 4, 5, 1, 3], cor: '#8ae06a', preco: 100 },
   pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, at: [4, 3, 2, 1, 5, 3], cor: '#5ac8ff', preco: 120 },
-  lucky: { nome: 'Lucky', papel: 'A mais rápida', poder: 'Chapéu dançante', desc: 'A cartola atrai os vilões por 7 segundos. À meia-noite, ela corre ainda mais.', cd: 24, at: [2, 4, 5, 3, 2, 2], ligeira: .06, noturna: 1.26, cor: '#6ad88a', preco: 140 }
+  lucky: { nome: 'Lucky', papel: 'A mais rápida', poder: 'Chapéu dançante', desc: 'A cartola atrai os vilões por 7 segundos. À meia-noite, ela corre ainda mais.', cd: 24, at: [2, 4, 5, 3, 2, 2], ligeira: .06, noturna: 1.26, cor: '#6ad88a', preco: 140 },
+  bolota: { nome: 'Bolota de Neve', papel: 'A gulosa', poder: 'Bola de Neve', desc: 'Rola como uma bola de neve e derruba os vilões no caminho. À meia-noite, vira o Akira, que some nas sombras.', cd: 22, at: [4, 3, 3, 2, 1, 5], cor: '#ff8ab8', preco: 160, noite: { nome: 'Akira', poder: 'Sumiço', cor: '#b06aff', foto: 'img/retratos/bolota-noite.webp?v=1' } }
 });
 for (const k in FICHA) calculaFicha(FICHA[k]);
 Object.assign(FICHAV, {

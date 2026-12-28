@@ -24,7 +24,9 @@ const Rosto = {
     if (n.cd > a.cd + 1) this.faz('especial'); if (!n.tre && a.tre) this.faz('volta'); if (n.tre && !a.tre) this.faz('noite'); if (n.vida < a.vida) this.faz('dano');
   },
   passo(caca = false, suspeita = 0) {
-    const t = J.t, dt = Math.min(.1, Math.max(0, t - (this.t ?? t))), k = J.run.cara || J.run.h; this.t = t; this.fila ||= []; this.olha(caca); $('#vida').classList.toggle('foge', !!caca);
+    const t = J.t, dt = Math.min(.1, Math.max(0, t - (this.t ?? t))), k = J.run.cara || J.run.h; this.t = t; this.fila ||= [];
+    const r = $('#retrato'), icone = FICHA[k]?.noite && J.trevas > 0 ? k + '-noite' : ''; if ((r.dataset.noite || '') !== icone) { r.dataset.noite = icone; if (HEROI[k]) r.style.backgroundImage = `url(img/poderes/${icone || k}.webp?v=1)`; } // a Bolota vira o Akira, com outro especial
+     this.olha(caca); $('#vida').classList.toggle('foge', !!caca);
     this.parado = Math.hypot(P.vx, P.vz) > .3 || caca || Mini.ativo ? 0 : (this.parado || 0) + dt;
     const viu = J.vil.some(v => !v.calmo && v.s !== 'oculto' && v.s !== 'tonto' && (v.d || 99) < 11 && J.M.raio(P.x, 1.2, P.z, v.x, 1.2, v.z, 0, .9) > .95); // o vilão está perto e à vista, mesmo sem ter notado o herói
     const f = this.fila[0]; if (f && (f[1] -= dt) <= 0) { this.fila.shift(); if (!this.fila.length) { this.forca = 0; $('#vida').classList.remove('reage'); } }
