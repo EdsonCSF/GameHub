@@ -4,7 +4,7 @@
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
-    "genesis": "v4.8.0",
+    "genesis": "v4.9.0",
     "combat": "v3.52.7",
     "elemental": "v0.15.5",
     "mundo": "v5.4",
@@ -21,10 +21,10 @@
   "entries": [
     {
       "game": "genesis",
-      "version": "v4.8.0",
+      "version": "v4.9.0",
       "kind": "update",
       "title": "Genesis Colony",
-      "summary": "34 acontecimentos por planeta e 7 que atingem vários ao mesmo tempo: secas, piratas, meteoros, vacinas, jazidas, tratados de paz e mais. A História agora mostra também o lado bom, em verde. Músicas e efeitos novos. Seu progresso continua salvo."
+      "summary": "Do nível 7 em diante, cada era pede um Projeto de Era: prepare o planeta, junte créditos e vassalos e conclua a obra com o jogo aberto. Mais 41 acontecimentos bons e ruins, músicas e efeitos novos. Os níveis já alcançados continuam valendo."
     },
     {
       "game": "parque",
