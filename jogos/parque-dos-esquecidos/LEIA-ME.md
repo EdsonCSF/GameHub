@@ -55,6 +55,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.11
+
+Velocidade rebalanceada: nenhum vilão passa de quem corre, Nox e Lucky são os mais velozes, e a ficha mostra o valor real de cada status.
+
 ## Versão 0.9.10
 
 Bilheteria 13 de dentro da cabine: visitante do outro lado do vidro na chuva, ingresso e lista no monitor, botões de verdade, microfone, campainha, lanterna, mãos, carimbos e sons próprios.

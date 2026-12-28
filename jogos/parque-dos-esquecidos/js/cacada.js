@@ -47,18 +47,19 @@ const Cacada = {
     for (const b of this.turma) if (b !== a && b.s !== 'fora' && b.s !== 'arm' && a.s !== 'arm') { const x = a.x - b.x, z = a.z - b.z, q = Math.hypot(x, z); if (q < 1) M.mover(a, (q ? x / q : 1) * dt * 1.6, (q ? z / q : 0) * dt * 1.6, .3, a.y, false); }
     const v = !corre && a.s !== 'arm' && this.nota(a); a.medo = v ? a.medo + dt : Math.max(0, a.medo - dt * .4);
     if (v && a.medo > .35 && a.s !== 'foge') { this.muda(a, 'foge'); a.visto = 0; if (a.d < 24 && J.t - (this.gr || -9) > 1.6) { this.gr = J.t; Som.solta('voz-' + a.k + '-susto', .7, Som.lugar(a.x, a.z)); } Par.nuvem(5, a.x, 2.1, a.z, 1.2, '#ffe08a', { f: 3, r: .15, v: .6, sobe: 1 }); }
-    a.fol = Math.min(1, a.fol + (a.s === 'foge' ? -dt / 6.5 : dt / 7)); a.e.corre = a.s === 'foge' || a.s === 'trem';
+    const passo = .955 + FICHA[a.k].at[2] * .015; // quem é mais veloz na ficha também foge melhor aqui
+    a.fol = Math.min(1, a.fol + (a.s === 'foge' ? -dt / (6.5 * FICHA[a.k].fol / 1.3) : dt / 7)); a.e.corre = a.s === 'foge' || a.s === 'trem';
     if (a.s === 'foge') {
       a.visto = v ? 0 : (a.visto || 0) + dt; if (a.fol <= 0) a.cansa = 3; a.cansa = Math.max(0, (a.cansa || 0) - dt);
       if (!v && a.visto > .8 && !a.arm && a.d > 5) { const c = J.coisas.find(c => c.t === 'arm' && !c.quem && Math.hypot(c.x - a.x, c.z - a.z) < 8 && Math.hypot(c.x - P.x, c.z - P.z) > 6); if (c && Math.random() < .5) { c.quem = a; a.arm = c; } else a.visto = Math.max(a.visto, .8); }
-      if (a.arm) { const c = a.arm; if (v && a.d < 7) { c.quem = a.arm = null; a.dest = null; } else if (vai(c.x + Math.sin(c.ry) * 1.1, c.z + Math.cos(c.ry) * 1.1, G.vel, .3)) { this.muda(a, 'arm'); a.rig.root.visible = false; a.fica = 6 + Math.random() * 5; Som.solta('armario', .3, Som.lugar(a.x, a.z)); return; } }
+      if (a.arm) { const c = a.arm; if (v && a.d < 7) { c.quem = a.arm = null; a.dest = null; } else if (vai(c.x + Math.sin(c.ry) * 1.1, c.z + Math.cos(c.ry) * 1.1, G.vel * passo, .3)) { this.muda(a, 'arm'); a.rig.root.visible = false; a.fica = 6 + Math.random() * 5; Som.solta('armario', .3, Som.lugar(a.x, a.z)); return; } }
       else {
         if (a.visto > 3.2) return this.muda(a, this.fuga ? 'trem' : 'vai');
         if (!a.dest || (a.ft = (a.ft || 0) - dt) < 0) { a.ft = 1.5; let m = -1e9; const a0 = Math.atan2(a.x - P.x, a.z - P.z); for (let i = 0; i < 11; i++) { const g = a0 + (i - 5) * .45, q = 9 + i % 3 * 4, x = a.x + Math.sin(g) * q, z = a.z + Math.cos(g) * q, c = M.cel(x, z); if (Math.abs(x) > 50 || Math.abs(z) > 50 || c < 0 || !M.alc[c]) continue; const n = Math.hypot(x - P.x, z - P.z) - Math.abs(i - 5) + Math.random() * 3; if (n > m) { m = n; a.dest = [x, z]; } } a.dest ||= M.pos(M.perto((Math.random() - .5) * 80, (Math.random() - .5) * 80, M.alc)); a.cam = null; }
-        if (vai(a.dest[0], a.dest[1], a.cansa > 0 ? 3.7 : G.vel)) a.dest = null;
+        if (vai(a.dest[0], a.dest[1], a.cansa > 0 ? 3.7 : G.vel * passo)) a.dest = null;
       }
     } else if (a.s === 'arm') { if (a.st > a.fica && a.d > 6) { a.arm.quem = null; a.arm = null; a.rig.root.visible = true; this.muda(a, this.fuga ? 'trem' : 'vai'); } return; }
-    else if (a.s === 'trem') { if (vai(0, 50.5, G.vel * .94, .6)) { this.salvos++; a.s = 'fora'; a.rig.root.visible = false; Som.fx('apito', .5); avisa(`${FICHA[a.k].nome} subiu no trem!`, '', 1.6); return; } }
+    else if (a.s === 'trem') { if (vai(0, 50.5, G.vel * passo * .94, .6)) { this.salvos++; a.s = 'fora'; a.rig.root.visible = false; Som.fx('apito', .5); avisa(`${FICHA[a.k].nome} subiu no trem!`, '', 1.6); return; } }
     else {
       let g = a.gen; if (!g || g.ok) { g = a.gen = J.coisas.filter(c => c.t === 'ger' && !c.ok).map(c => [Math.hypot(c.x - a.x, c.z - a.z) + 26 * this.turma.filter(b => b !== a && b.gen === c && b.s !== 'fora' && b.s !== 'pego').length - c.q * .8, c]).sort((x, y) => x[0] - y[0])[0]?.[1]; this.muda(a, 'vai'); if (!g) return; }
       if (a.s === 'vai') { if (vai(g.fx, g.fz, 3.6, .2)) this.muda(a, 'conserta'); }

@@ -174,10 +174,11 @@ const VILAO = {
 
 // Todo herói tem 18 pontos em seis atributos de 1 a 5: um 5, que é o papel dele no grupo, e pelo menos um ponto fraco
 const ATR = ['Vida', 'Energia', 'Velocidade', 'Furtividade', 'Conserto', 'Investigação'];
-const ATR_FX = ['4 corações e mais tempo protegido depois de um golpe', 'corre por mais tempo sem cansar', 'anda e corre mais rápido', 'vilões demoram mais para ver e ouvir', 'desafios mais curtos e erro com menos barulho', 'sente fusíveis e itens por perto e ilumina mais longe'];
+const CORRE = 6.2, ANDA = 3.7, FOLEGO = 100 / 15, VILAO_MAX = 5.9, VILAO_MEIA = 6.2; // m/s antes dos pontos de velocidade; nenhum vilão passa de quem corre
+const ATR_FX = ['mais corações e mais tempo protegido depois de um golpe', 'corre por mais tempo sem cansar', 'anda e corre mais rápido', 'vilões demoram mais para ver e ouvir', 'desafios mais curtos e erro com menos barulho', 'sente fusíveis e itens por perto e ilumina mais longe'];
 const FICHA = {
-  kika: { nome: 'Kika', papel: 'A isca', poder: 'Rebobinar', desc: 'Volta para onde estava 4 segundos atrás.', cd: 18, at: [3, 4, 5, 2, 2, 2], cor: '#c0569b' },
-  nox: { nome: 'Nox', papel: 'O inventor', poder: 'Conserto acelerado', desc: 'Mostra os geradores e deixa o próximo conserto bem mais curto.', cd: 28, at: [3, 2, 2, 3, 5, 3], cor: '#2f9a72' },
+  kika: { nome: 'Kika', papel: 'A isca', poder: 'Rebobinar', desc: 'Volta para onde estava 4 segundos atrás.', cd: 18, at: [3, 5, 4, 2, 2, 2], cor: '#c0569b' },
+  nox: { nome: 'Nox', papel: 'O inventor', poder: 'Conserto acelerado', desc: 'Mostra os geradores e deixa o próximo conserto bem mais curto. Tem a corrida leve dos gatos.', cd: 28, at: [2, 2, 5, 3, 5, 1], forte: 4, cor: '#2f9a72' },
   luna: { nome: 'Luna', papel: 'A exploradora', poder: 'Luz reveladora', desc: 'Revela fusíveis, itens, segredos e rastros por 12 segundos.', cd: 22, at: [3, 4, 3, 2, 1, 5], cor: '#9a5cc4' },
   iris: { nome: 'Íris', papel: 'A investigadora', poder: 'Visão espiritual', desc: 'Enxerga os vilões através das paredes por 10 segundos.', cd: 22, at: [2, 2, 2, 4, 3, 5], cor: '#c0703a' },
   nevoa: { nome: 'Névoa', papel: 'A misteriosa', poder: 'Forma espectral', desc: 'Atravessa paredes e fica invisível por 5 segundos.', cd: 24, at: [2, 3, 3, 5, 2, 3], cor: '#3fb8bc' }
@@ -185,7 +186,9 @@ const FICHA = {
 // transforma os pontos em efeito de verdade na partida
 function calculaFicha(f) {
   const [vida, ene, vel, fur, con, inv] = f.at;
-  f.vida = vida > 4 ? 4 : 3; f.prot = 1.8 + vida * .4; f.fol = .7 + ene * .1; f.vel = .91 + vel * .03 + (f.ligeira || 0); f.fur = .64 + fur * .12; f.rep = con; f.faro = (inv - 1) * 4; f.luz = .7 + inv * .12; f.melhor = f.at.indexOf(5);
+  f.vida = Math.max(3, vida); f.prot = 1.8 + vida * .4; f.fol = .675 + ene * .21; f.vel = 1.01 + vel * .056 + (f.ligeira || 0); f.fur = .64 + fur * .12; f.rep = con; f.faro = (inv - 1) * 4; f.luz = .7 + inv * .12; f.melhor = f.forte ?? f.at.indexOf(5);
+  // o mesmo número que vale na partida aparece na ficha
+  const n = (x, c = 1) => x.toFixed(c).replace('.', ','); f.corre = n(CORRE * f.vel); f.vale = [f.vida, n(FOLEGO * f.fol, 0) + ' s', f.corre, Math.round(14 / f.fur) + ' m', con > 4 ? 'fácil' : con > 3 ? 'curto' : con > 2 ? 'discreto' : 'normal', f.faro + ' m'];
 }
 const FICHAV = {
   ziper: { nome: 'Zíper', titulo: 'Perseguição implacável', dica: 'Rápido em linha reta, mas ruim de curva. Ele fecha passagens com zíperes gigantes.' },

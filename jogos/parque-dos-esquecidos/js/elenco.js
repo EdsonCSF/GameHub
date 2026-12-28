@@ -89,10 +89,10 @@ VILAO.luckyvila = () => VILAO.pita();
 Object.assign(FICHA, {
   eco: { nome: 'Eco', papel: 'O barulhento', poder: 'Grito sonoro', desc: 'Uma onda de som atordoa os vilões por perto e os manda para longe.', cd: 26, at: [3, 5, 4, 1, 2, 3], cor: '#a07ae0', preco: 40 },
   mel: { nome: 'Mel', papel: 'A salva-vidas', poder: 'Boia protetora', desc: 'A boia segura o próximo golpe e devolve toda a energia.', cd: 36, at: [5, 4, 1, 2, 3, 3], cor: '#e0503c', preco: 60 },
-  zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, at: [2, 3, 5, 4, 2, 2], cor: '#f0c04a', preco: 80 },
+  zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, at: [2, 3, 4, 5, 2, 2], cor: '#f0c04a', preco: 80 },
   teo: { nome: 'Téo', papel: 'O coletor', poder: 'Ímã de tesouros', desc: 'Puxa fusíveis, itens e ingressos que estiverem por perto.', cd: 24, at: [2, 3, 4, 5, 1, 3], cor: '#8ae06a', preco: 100 },
   pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, at: [4, 3, 2, 1, 5, 3], cor: '#5ac8ff', preco: 120 },
-  lucky: { nome: 'Lucky', papel: 'A mais rápida', poder: 'Chapéu dançante', desc: 'A cartola atrai os vilões por 7 segundos. À meia-noite, ela corre ainda mais.', cd: 24, at: [2, 4, 5, 3, 2, 2], ligeira: .05, noturna: 1.34, cor: '#6ad88a', preco: 140 }
+  lucky: { nome: 'Lucky', papel: 'A mais rápida', poder: 'Chapéu dançante', desc: 'A cartola atrai os vilões por 7 segundos. À meia-noite, ela corre ainda mais.', cd: 24, at: [2, 4, 5, 3, 2, 2], ligeira: .06, noturna: 1.26, cor: '#6ad88a', preco: 140 }
 });
 for (const k in FICHA) calculaFicha(FICHA[k]);
 Object.assign(FICHAV, {

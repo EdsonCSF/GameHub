@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.10"
+    "parque": "v0.9.11"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.10",
+      "version": "v0.9.11",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Bilheteria 13 jogada de dentro da cabine, com monitor, microfone, campainha, lanterna e carimbos"
+      "summary": "Correr agora é sempre mais rápido que os vilões, e os pontos de cada personagem mudam de verdade vida, energia e velocidade. Nox e Lucky são os mais velozes"
     },
     {
       "game": "genesis",
