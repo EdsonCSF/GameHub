@@ -8,8 +8,9 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `index.html`, `estilo.css` | Telas, HUD e aparência |
 | `js/jogo.js` | Estado da partida, controles, vilões, itens e trem |
 | `js/regioes.js`, `js/mapa.js` | Mapas de 7x7 blocos com dez áreas, temas das cinco estações e trem |
-| `js/bonecos.js`, `img/bonecos/` | Personagens em 3D tirados das folhas de giro, incluindo as versões `-noite` |
+| `js/bonecos.js`, `img/bonecos/` | Os 18 personagens modelados em 3D, cada um com a versão normal e a `-noite`, sem imagem colada |
 | `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 10 heróis e 8 vilões e modelos de reserva, usados se um boneco não baixar |
+| `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: barra de escuridão, duração, Antídoto |
 | `js/objetos.js`, `img/modelos.bin`, `img/objetos.bin` | Trem, roda-gigante, gerador e objetos das estações |
 | `js/poderes.js`, `js/viloes.js` | Especiais dos heróis e truques dos vilões |
@@ -30,9 +31,10 @@ A barra roxa sobe com golpes (+30), perseguição (2,2 por segundo), ingressos r
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
-## Versão 0.4.1
+## Versão 0.5.0
 
-- Personagens em volume fechado, com atlas de pintura próprio (`img/bonecos/*.webp`) e malha com até 8 peças soltas (`.bin`): língua, asas, cauda, capa, bolsa, crachá. O balanço fica em `balanca()`, em `js/bonecos.js`.
-- Trem inteiro em código, seguindo a arte de referência (`criaTrem`, em `js/regioes.js`).
-- Vilões viram a versão sombria aos 4min30 da estação (`noiteVilao`, em `js/viloes.js`).
-- Relógio, geradores e fusíveis ficam ao lado dos botões do topo. O cartão do especial fica acima dos botões de ação.
+- Os 10 heróis e os 8 vilões foram modelados de novo, peça por peça, nas duas versões. Não há mais imagem sobre os modelos: cor, sombra das dobras e material (pano, pelo, couro, metal, luz) ficam nos pontos da malha.
+- `img/bonecos/*.bin`: gzip com colunas separadas por diferença, lido em `boneco()`, em `js/bonecos.js`. São até 8 peças soltas por personagem, com balanço em `balanca()`. Ao trocar um arquivo, suba o `?v=4`. Navegador sem `DecompressionStream` usa os modelos de reserva.
+- À meia-noite heróis e vilões trocam de modelo, crescem (16% a 26%), ganham contorno de energia e soltam partículas do próprio corpo.
+- A escolha de herói tem o botão Meia-noite, que mostra a versão sombria.
+- Trem em código (`criaTrem`, em `js/regioes.js`), relógio e geradores ao lado dos botões do topo e cartão do especial acima dos botões de ação continuam da 0.4.1.

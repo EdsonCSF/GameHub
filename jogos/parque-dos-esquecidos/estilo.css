@@ -258,7 +258,7 @@ input{accent-color:#ffb645;touch-action:none}
 #menu #ficha h2{color:#fff4d8}#menu #f-papel{color:color-mix(in srgb,var(--h) 45%,#fff)}#menu #f-poder b{color:#ffd98a}
 #menu #f-atr{gap:.6vh 2vw}#f-atr i{width:auto!important;height:auto;background:none;display:flex;gap:3px;overflow:visible}#f-atr i::after{display:none}#f-atr u{width:clamp(9px,1.3vw,17px);height:8px;border-radius:3px;background:#ffffff22;transform:skewX(-14deg)}#f-atr u.c{background:color-mix(in srgb,var(--h) 60%,#ffe0a0)}
 #b-jogar{display:flex;align-items:center;justify-content:center;gap:8px}#b-jogar svg{width:26px;height:26px}#b-jogar.falta{filter:saturate(.35) brightness(.8)}#b-jogar.nega{animation:tr .3s}
-#alternar{left:26.5%;bottom:3vh!important;gap:1.2vw}#alternar #b-ver{display:flex;align-items:center;gap:7px;width:auto;border-radius:30px;font:700 clamp(15px,3vh,20px)/1 var(--t);padding:0 18px!important;border-color:color-mix(in srgb,var(--h) 70%,#ffd79a)}#b-ver svg{width:20px;height:20px;color:color-mix(in srgb,var(--h) 60%,#fff)}
+#alternar{left:26.5%;bottom:3vh!important;gap:1.2vw}#alternar #b-ver,#alternar #b-meia{display:flex;align-items:center;gap:7px;width:auto;border-radius:30px;font:700 clamp(15px,3vh,20px)/1 var(--t);padding:0 18px!important;border-color:color-mix(in srgb,var(--h) 70%,#ffd79a)}#b-ver svg,#b-meia svg{width:20px;height:20px;color:color-mix(in srgb,var(--h) 60%,#fff)}
 @media(max-height:480px){#menu #f-poder{line-height:1.2}#menu #ficha h2{font-size:clamp(22px,7.4vh,34px)}#menu .cta{font-size:clamp(17px,5vh,24px)!important;padding:9px 12px!important}}
 @media(max-height:355px){#menu #f-atr{display:grid!important}#menu #f-poder{font-size:12px!important}}
 /* cenas do trem */
@@ -337,3 +337,4 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 #cartao:has(.vilao){background:linear-gradient(100deg,#050a1a66,#050a1ae6 62%),var(--capa) left center/cover}
 .livro p{display:flex;gap:10px;align-items:center;font-size:clamp(12px,2.6vh,16px);padding:8px}.livro i{flex:none;width:clamp(96px,14vw,170px);aspect-ratio:2.1;border-radius:8px;background:url(img/historia.webp) 0 0/300% 200%}.livro .perdida{opacity:.7}.livro .perdida i{filter:grayscale(1) brightness(.35) blur(2px)}
 @media(max-height:550px),(max-width:910px){#cara{width:58px;height:58px}#corr{width:104px;height:8px;margin-top:3px}}
+#b-meia[aria-pressed=true]{background:#5a1a9a!important;color:#fff}#menu #alternar{gap:.9vw}

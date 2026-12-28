@@ -133,8 +133,8 @@ function resetInput(){
 }
 function mira(){if(J.fase==='jogo'&&!Mini.ativo&&!J.pausa)J.mira=.55}
 function ajustarCamera(dt,corte){
-  const M=J.M,h=P.agacha?1.13:1.48,
-  r=(dados.dist||4.15)+(P.corre?.33:0),s=Math.sin(camYaw),c=Math.cos(camYaw);
+  const M=J.M,g=P.rig&&P.rig.tam||1,h=(P.agacha?1.13:1.48)*(1+(g-1)*.75),
+  r=(dados.dist||4.15)*(1+(g-1)*.7)+(P.corre?.33:0),s=Math.sin(camYaw),c=Math.cos(camYaw);
   camAlvo.y=corte?P.y+h:damp(camAlvo.y,P.y+h,P.ch?12:6,dt);
   camAlvo.x=P.x;camAlvo.z=P.z;
   const y=camAlvo.y,side=.95,dx=-s*Math.cos(camPit),dz=-c*Math.cos(camPit),dy=Math.sin(camPit);
