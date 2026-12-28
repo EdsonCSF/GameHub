@@ -20,7 +20,7 @@ function fogos(dt) { for (const f of (J.fogos || []).slice()) { f.t += dt; if (f
 // brilho próprio de cada vilão
 // à meia-noite cada vilão troca de corpo pela própria versão sombria, que é maior (tamanho e efeitos em meianoite.js)
 function noiteVilao(v) {
-  if (!J.meia || v.virou || v.s === 'oculto') return; if (!_bon[v.k + '-noite']?.pronto && !v.falha) return boneco(v.k + '-noite').catch(() => { v.falha = 1; });
+  if (!J.meia || v.virou || v.calmo || v.s === 'oculto') return; if (!_bon[v.k + '-noite']?.pronto && !v.falha) return boneco(v.k + '-noite').catch(() => { v.falha = 1; });
   v.virou = 1; if (v.falha) return; v.rig.veste(v.k + '-noite'); const c = NOITE[v.k].c;
   if (v.d < 40) { folhaFx('espectro', v.x, 1.5 + v.y, v.z, 5, 1.2, { cor: c, a: .8 }); chaoFx(v.x, v.z, 4.5, c, 2, 1.4); domoFx(v.x, 1.2 + v.y, v.z, 4, c, .8); Par.nuvem(leve ? 18 : 34, v.x, 1.3 + v.y, v.z, 5, [c, '#2a0a48'], { r: .3, r1: .05, v: 1, at: 1.5, ad: .6 }); Som.fx('voz_' + v.k, 1, v.x, v.z); }
 }

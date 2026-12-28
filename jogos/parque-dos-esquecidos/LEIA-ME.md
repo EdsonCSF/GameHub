@@ -11,7 +11,11 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `js/bonecos.js`, `img/bonecos/` | Os 18 personagens modelados em 3D, cada um com a versão normal e a `-noite`, sem imagem colada |
 | `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 10 heróis e 8 vilões e modelos de reserva, usados se um boneco não baixar |
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
-| `js/trevas.js` | Transformação da meia-noite: barra de escuridão, duração, Antídoto |
+| `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
+| `js/modos.js`, `modos.css` | Escolha do modo e aparência dos modos novos |
+| `js/amanhecer.js` | Modo Sobreviva até o amanhecer: sala, portas, câmeras, energia e horas |
+| `js/porteiro.js` | Modo Porteiro da Bilheteria 13: visitantes, disfarces e provas |
+| `img/retratos/`, `img/modos/` | Fotos dos 18 personagens nas duas versões, tiradas dos modelos do jogo, e capas dos modos |
 | `js/objetos.js`, `img/modelos.bin`, `img/objetos.bin` | Trem, roda-gigante, gerador e objetos das estações |
 | `js/poderes.js`, `js/viloes.js` | Especiais dos heróis e truques dos vilões |
 | `js/particulas.js`, `js/som.js`, `js/viagem.js` | Partículas e clima, sons e música, cenas do trem |
@@ -22,7 +26,13 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `ASSETS.md` | Artes, sons e animações que faltam, com prompts prontos |
 
 ## Meia-noite
-A barra roxa sobe com golpes (+30), perseguição (2,2 por segundo), ingressos roxos (+25) e, depois da meia-noite do relógio (4min30), sozinha. Perto de um gerador ligado ela desce. Cheia, o herói vira a versão `-noite` por 21 segundos: 18% mais rápido, poder recarrega cerca de três vezes mais depressa e atordoa vilões a até 12 m, mas não conserta nem se esconde e é visto de mais longe. No fim perde um coração, se tiver mais de um. O Antídoto cura na hora.
+- **Relógio:** a estação 1 começa às 23:15 e cada uma seguinte começa mais tarde. Um minuto do jogo dura 4 segundos (`MINUTO` e `meiaNoite()`, em `js/jogo.js`).
+- **Corrupção (barra roxa):** golpe +30, perseguição 2,2 por segundo, ingresso roxo +25 e um pouco por segundo depois da meia-noite. Perto de um gerador ligado ela desce.
+- **Lua:** só acende depois da meia-noite, com a corrupção cheia e fora do descanso. São 14 segundos para tocar. Quem não toca vira à força e perde um coração.
+- **Transformado (12 segundos):** nada fere o herói, os vilões fogem, e encostar em um deles faz ele voltar ao normal, ficar calmo e render 8 ingressos. Depois a lua descansa 90 segundos. Tempos em `Trevas` (`DUR`, `JANELA`, `DESCANSO`).
+
+## Modos
+O progresso de cada modo é separado, na mesma chave: `run` e `recorde` (Expedição), `noite`, `porteiro`. `viu` guarda os cartões de explicação já mostrados.
 
 ## Para publicar uma versão nova
 1. Troque a versão no `<title>`, em `game-version` e nos `?v=` do `index.html`. Se trocar uma imagem, um modelo ou um som mantendo o nome, suba também o `?v=1` em `arte.js`, `bonecos.js`, `objetos.js` ou `som.js`.
@@ -30,6 +40,11 @@ A barra roxa sobe com golpes (+30), perseguição (2,2 por segundo), ingressos r
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.6.0
+
+- Dois modos do projeto: Sobreviva até o amanhecer e Porteiro da Bilheteria 13.
+- Meia-noite com regra nova e explicada na hora em que acontece.
 
 ## Versão 0.5.0
 

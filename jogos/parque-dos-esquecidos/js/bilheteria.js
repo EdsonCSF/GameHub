@@ -1,12 +1,12 @@
 'use strict';
 // Tela inicial, escolha de herói na plataforma e loja de heróis
 function inicio(){
- J.fase='inicio';cam.clearViewOffset();$('#inicio').hidden=false;$('#menu').hidden=true;$('#cartao').hidden=true;$('#hud').hidden=true;Som.modo='menu';
+ J.fase='inicio';cam.clearViewOffset();$('#inicio').hidden=false;$('#modos').hidden=true;$('#guiche').hidden=true;$('#menu').hidden=true;$('#cartao').hidden=true;$('#hud').hidden=true;Som.modo='menu';
  $('#apelido').value=dados.nome||'';
  const r=dados.run;
  $('#retomar').hidden=!r;
  $('#retomar').textContent=r?'Continuar • Estação '+r.n:'';
- $('#entrar').classList.toggle('cta',!r);$('#entrar').classList.toggle('sec',!!r);$('#entrar').textContent=r?'Nova aventura':dados.nome?'Escolher herói':'Entrar no parque';
+ $('#entrar').classList.toggle('cta',!r);$('#entrar').classList.toggle('sec',!!r);$('#entrar').textContent=r||dados.nome?'Escolher modo':'Entrar no parque';
  $('#passaporte').textContent=dados.nome?'Melhor estação '+(dados.recorde||r?.n||1)+'   ✦   Memórias '+dados.frag.length+'/6   ✦   '+dados.ing+' ingressos':'Seu progresso fica neste navegador';
  $('#apelido').placeholder='Seu apelido';
 }
@@ -22,9 +22,9 @@ function bilheteria(){
  // lâmpadas acesas sobre os varais da pintura
  solta(16,'lampada',i=>`left:${3+i*6.3}%;top:${7+Math.sin(i*.8)*4+(i%2)*2}%;animation-delay:-${R()*5}s;--c:${i%3?'#ffc86a':'#ff7a5a'}`);
  const cena=$('#inicio');cena.addEventListener('pointermove',e=>{cena.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));cena.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))});
- $('#passe').onsubmit=e=>{e.preventDefault();if(!registrar())return;menu()};
- $('#retomar').onclick=()=>{if(dados.run&&registrar())menu(true)};
- $('#voltar').onclick=()=>{Som.fx('clique');limpa();J.M=null;inicio()};
+ $('#passe').onsubmit=e=>{e.preventDefault();if(!registrar())return;modos()};
+ $('#retomar').onclick=()=>{if(dados.run&&registrar()){J.modo='exp';menu(true)}};
+ $('#voltar').onclick=()=>{Som.fx('clique');limpa();J.M=null;modos()};
  const mudar=delta=>{Som.fx('clique');escolhe(HEROIS[(HEROIS.indexOf(J.heroi)+delta+HEROIS.length)%HEROIS.length])};
  $('#anterior').onclick=()=>mudar(-1);
  $('#proximo').onclick=()=>mudar(1);
@@ -43,7 +43,7 @@ function bilheteria(){
    J.run=JSON.parse(JSON.stringify(dados.run));J.run.h=J.heroi;
    Som.liga();Som.fx('clique');return estacao()
   }
-  if(!dados.run)return iniciarViagem();
+  if(!dados.run||J.modo!=='exp')return iniciarViagem();
   cartao('<div class="cx"><h2>Nova aventura?</h2><p>Você vai substituir a viagem de '+FICHA[dados.run.h].nome+' na estação '+dados.run.n+'. As memórias, os ingressos e o recorde continuam salvos.</p><div class="linha"><button class="sec">Voltar</button><button class="cta">Começar de novo</button></div></div>',c=>{
    c.querySelector('.sec').onclick=()=>c.hidden=true;c.querySelector('.cta').onclick=iniciarViagem
   })
@@ -60,9 +60,9 @@ function verHeroi(){
  if(J.vista){J.vista=false;$('#b-meia').setAttribute('aria-pressed',false);for(const r of J.elenco||[])if(r.k.endsWith('-noite'))r.veste(r.k.slice(0,-6))}
  J.giro=0;J.troca=1;P.rebob=null;P.jato=P.escudo=0;P.invis=P.turbo=false;
  const f=FICHA[J.heroi],ok=livre(J.heroi);
- $('#jogador').innerHTML=ic('ingresso')+'<b>'+dados.ing+'</b>';const n=document.createElement('span');n.textContent=dados.nome+(J.retomar?' • Estação '+dados.run.n:'');$('#jogador').prepend(n);
+ $('#jogador').innerHTML=ic('ingresso')+'<b>'+dados.ing+'</b>';const n=document.createElement('span');n.textContent=dados.nome+(J.modo==='noite'?' • Noite '+Noite.proxima():J.retomar?' • Estação '+dados.run.n:'');$('#jogador').prepend(n);
  const b=$('#b-jogar');b.classList.toggle('falta',!ok&&dados.ing<f.preco);
- b.innerHTML=ok?(J.retomar?'Continuar com ':'Embarcar com ')+f.nome:dados.ing<f.preco?ic('ingresso')+' Faltam '+(f.preco-dados.ing)+' ingressos':ic('ingresso')+' Liberar por '+f.preco;
+ b.innerHTML=ok?(J.modo==='noite'?'Vigiar com ':J.retomar?'Continuar com ':'Embarcar com ')+f.nome:dados.ing<f.preco?ic('ingresso')+' Faltam '+(f.preco-dados.ing)+' ingressos':ic('ingresso')+' Liberar por '+f.preco;
  const r=J.elenco&&J.elenco[HEROIS.indexOf(J.heroi)];if(r&&J.M){if(J.disco)descartar(J.disco);J.disco=discoFx(f.cor,3);J.disco.position.set(0,.19,PALCO);J.disco.scale.setScalar(1.7);J.M.raiz.add(J.disco);Par.nuvem(22,0,1.1,PALCO,3.2,[f.cor,'#fff0c0'],{f:3,r:.15,v:1,sobe:.6,at:1})}
 }
 const PALCO=ZE-4.2;
