@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.4.0"
+    "parque": "v0.4.1"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.4.0",
+      "version": "v0.4.1",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Novo visual em todas as estações, 18 personagens refeitos em 3D, músicas e vozes. E cuidado: quando a escuridão enche a barra roxa, seu herói vira a versão da Meia-Noite. Seu progresso continua salvo."
+      "summary": "Personagens esculpidos de novo em 3D, com asas, caudas, línguas e bolsas que balançam. Trem novo, tela mais limpa durante o jogo e vilões que viram a versão sombria à meia-noite. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
