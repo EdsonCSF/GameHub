@@ -24,13 +24,13 @@ const Rosto = {
     if (n.cd > a.cd + 1) this.faz('especial'); if (!n.tre && a.tre) this.faz('volta'); if (n.tre && !a.tre) this.faz('noite'); if (n.vida < a.vida) this.faz('dano');
   },
   passo(caca = false, suspeita = 0) {
-    const t = J.t, dt = Math.min(.1, Math.max(0, t - (this.t ?? t))), k = J.run.h; this.t = t; this.fila ||= []; this.olha(caca); $('#vida').classList.toggle('foge', !!caca);
+    const t = J.t, dt = Math.min(.1, Math.max(0, t - (this.t ?? t))), k = J.run.cara || J.run.h; this.t = t; this.fila ||= []; this.olha(caca); $('#vida').classList.toggle('foge', !!caca);
     this.parado = Math.hypot(P.vx, P.vz) > .3 || caca || Mini.ativo ? 0 : (this.parado || 0) + dt;
     const viu = J.vil.some(v => !v.calmo && v.s !== 'oculto' && v.s !== 'tonto' && (v.d || 99) < 11 && J.M.raio(P.x, 1.2, P.z, v.x, 1.2, v.z, 0, .9) > .95); // o vilão está perto e à vista, mesmo sem ter notado o herói
     const f = this.fila[0]; if (f && (f[1] -= dt) <= 0) { this.fila.shift(); if (!this.fila.length) { this.forca = 0; $('#vida').classList.remove('reage'); } }
     if (this.fila.length && (!(J.trevas > 0) || this.forca === 8)) return this.mostra(k, this.fila[0][0], this.forca === 9 ? 180 : 280);
     if (J.trevas > 0) return this.mostra(k + '-noite', -1);
     const q = this.parado % 16; // parado: pisca, sorri e tira um cochilo
-    this.mostra(k, P.reparo || Mini.ativo ? 7 : caca || P.esc ? 4 : suspeita > .25 || viu ? 3 : t % 6 < .8 ? 1 : this.parado > 5 && q > 5 && q < 8 ? 2 : this.parado > 5 && q > 11 && q < 14.5 ? 7 : J.run.vida === 1 && J.modo !== 'lobby' ? 4 : 0);
+    this.mostra(k, P.reparo || Mini.ativo ? 7 : caca || P.esc ? 4 : suspeita > .25 || viu ? 3 : t % 6 < .8 ? 1 : this.parado > 5 && q > 5 && q < 8 ? 2 : this.parado > 5 && q > 11 && q < 14.5 ? 7 : J.run.vida === 1 && J.run.max && J.modo !== 'lobby' ? 4 : 0);
   }
 };

@@ -85,7 +85,7 @@ function criaFusiveis(){
  for(let i=0;i<10;i++){let o=new THREE.Mesh(geo,mat);m.raiz.add(o);J.trilha.push(o)}
  sombraLocal(m);resetInput();P.correT=false;J.relCamera=0;J.mira=0;J.semToque=0;
  const k=J.run.h;
- $('#retrato').style.backgroundImage=`url(img/poderes/${k}.webp?v=1)`;
+ $('#retrato').style.backgroundImage=`url(img/poderes/${k}.webp?v=1)`;$('#retrato').style.backgroundSize='';
  $('#t-poder').setAttribute('aria-label',P.f.nome+' • '+P.f.poder);
  $('#t-poder').classList.remove('esp','on');$('#t-poder em').textContent='';$('#t-poder').style.setProperty('--cd','0%');
  $('#t-poder').title=P.f.poder+' • Q';$('#rota').hidden=false;
@@ -93,11 +93,11 @@ function criaFusiveis(){
 function destino(dt){
  if(!J.trilha)return;
  const off=J.modo==='esconde'||P.esc||Mini.ativo||J.pausa||J.ve!==null;
- $('#rota').hidden=!!off||J.modo==='meia'&&!J.alvo;J.rotaT-=dt;
+ $('#rota').hidden=!!off||(J.modo==='meia'||J.modo==='cacada')&&!J.alvo;J.rotaT-=dt;
  if(off){J.trilha.forEach(o=>o.visible=false);J.rotaT=0;return}
  if(J.rotaT<=0){
   J.rotaT=.45;
-  const NT=J.modo==='noite',LU=J.modo==='meia',tipo=NT||J.carga?'ger':'fus',list=NT?Noite.alvos():LU?Lua.alvos():J.fuga?[{x:0,z:54,t:'trem'}]:J.coisas.filter(o=>o.t===tipo&&!o.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,2);
+  const NT=J.modo==='noite',CA=J.modo==='cacada',LU=J.modo==='meia'||CA,tipo=NT||J.carga?'ger':'fus',list=NT?Noite.alvos():CA?Cacada.alvos():LU?Lua.alvos():J.fuga?[{x:0,z:54,t:'trem'}]:J.coisas.filter(o=>o.t===tipo&&!o.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,2);
   let best=Infinity,route=[];
   for(let q of list){
     const goal=[q.fx??q.x,q.fz??q.z],path=[[P.x,P.z],...(J.M.rota(P.x,P.z,...goal)||[]),goal];
@@ -119,7 +119,7 @@ function destino(dt){
    }
   }
   J.prox=J.trilha[1].visible?J.trilha[1].position:J.alvo;
-  $('#rota span').textContent=(NT?Noite.rotulo():LU?'Vilão ':J.fuga?'Trem ':tipo==='ger'?'Gerador ':'Fusível ')+Math.ceil(best)+' m'
+  $('#rota span').textContent=(NT?Noite.rotulo():CA?'Alvo ':LU?'Vilão ':J.fuga?'Trem ':tipo==='ger'?'Gerador ':'Fusível ')+Math.ceil(best)+' m'
  }
  if(J.prox){
  const a=Math.atan2(J.prox.x-P.x,J.prox.z-P.z);

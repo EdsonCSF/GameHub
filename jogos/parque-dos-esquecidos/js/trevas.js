@@ -4,13 +4,13 @@
 const Trevas = {
   DUR: 12, JANELA: 14, DESCANSO: 90, // segundos transformado, para decidir e de descanso
   comeca() { J.corr = 0; J.trevas = 0; J.avisoT = 0; J.quis = false; J.janela = 0; J.descansa = 0; J.meiaEm = 0; document.body.classList.remove('trevas', 'quase'); },
-  soma(v) { if (J.modo === 'esconde') return;
+  soma(v) { if (J.modo === 'esconde' || J.modo === 'cacada') return;
     if (J.trevas > 0 || J.descansa > 0 || J.fase !== 'jogo') return; J.corr = clamp(J.corr + v, 0, 100);
     if (J.corr >= 60 && J.avisoT < 1) { J.avisoT = 1; Som.fx('coracao'); avisa('A corrupção está subindo', J.meia ? 'Quando encher, a lua acende.' : 'Ela só tem efeito depois da meia-noite.', 2.4); }
   },
   // o que falta para poder virar; null quando a lua está pronta
   falta() { return !J.meia ? ['A lua ainda dorme', 'Ela só acorda à meia-noite.'] : J.descansa > 0 ? ['A lua está descansando', `Faltam ${Math.ceil(J.descansa)} segundos.`] : J.janela > 0 ? null : ['Corrupção em ' + Math.floor(J.corr) + '%', 'Perseguições, golpes e ingressos roxos enchem a barra.']; },
-  quer() { if (J.modo === 'meia') return Lua.bote(); if (J.fase !== 'jogo' || J.pausa || Mini.ativo || P.esc || J.trevas > 0) return; const f = this.falta(); if (f) { Som.fx('erro'); return avisa(f[0], f[1], 2); } this.vira(true); },
+  quer() { if (J.modo === 'cacada') return Cacada.bote(); if (J.modo === 'meia') return Lua.bote(); if (J.fase !== 'jogo' || J.pausa || Mini.ativo || P.esc || J.trevas > 0) return; const f = this.falta(); if (f) { Som.fx('erro'); return avisa(f[0], f[1], 2); } this.vira(true); },
   vira(quis = false) {
     const R = J.run, k = R.h; J.trevas = this.DUR; J.janela = 0; J.quis = quis; J.salvos = 0; Mini.ativo && Mini.fechaSai(); if (J.ve !== null) Noite.fechaCam(); if (P.esc) saiEsconderijo(); P.agacha = false; P.cd = 0; P.fol = 100; P.cansado = 0; if (P.presa > 0) estoura(); P.choque = 0; P.inv = Math.max(P.inv, .6);
     P.rig.veste(k + '-noite'); Som.fx('trovao', .8); Som.fx('fantasma'); Som.voz('especial'); treme(.5); document.body.classList.add('trevas'); document.body.classList.remove('quase'); folhaFx('espectro', P.x, 1.3, P.z, 4.2, 1.2, { seg: P, cor: NOITE[k].c, a: .7 }); domoFx(P.x, 1, P.z, 5, '#3a1470', 1); chaoFx(P.x, P.z, 3.4, NOITE[k].c, 2, 1.6);
@@ -51,7 +51,7 @@ const Trevas = {
   luz() { if (J.modo === 'noite' && Noite.dentro(P.x, P.z) && Noite.E > 0) return true; for (const c of J.coisas) if (c.t === 'ger' && c.ok && Math.hypot(c.x - P.x, c.z - P.z) < 9) return true; return false; },
   passo(dt) {
     for (const v of J.vil) if (v.calmo && v.s !== 'tonto' && Math.random() < dt * 5) Par.solta(v.x + (Math.random() - .5) * .8, v.y + .6 + Math.random() * 1.6, v.z + (Math.random() - .5) * .8, 0, .5, 0, Math.random() < .5 ? '#ffe08a' : '#8affd8', { f: 3, r: .1, v: 1.1, on: .3 });
-    if (J.modo === 'esconde') return; if (J.modo === 'meia') return Lua.trevas(dt);
+    if (J.modo === 'esconde' || J.modo === 'cacada') return; if (J.modo === 'meia') return Lua.trevas(dt);
     if (J.trevas > 0) { J.trevas -= dt; P.fol = Math.min(100, P.fol + dt * 30); if (P.cd > 0) P.cd = Math.max(0, P.cd - dt * 2.2); if (J.trevas <= 0) this.volta(false); return; }
     if (J.descansa > 0 && (J.descansa -= dt) <= 0) { J.descansa = 0; Som.fx('mariposa'); }
     if (J.meia && J.rel - J.meiaEm > 5 && J.corr >= 100 && !(J.janela > 0) && !(J.descansa > 0)) { J.janela = this.JANELA; Som.fx('fantasma', .8); if (!this.ensina('heroi')) avisa('A lua acendeu!', `Toque nela em ${this.JANELA} segundos, ou você vira sem querer.`, 3); }

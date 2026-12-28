@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.6"
+    "parque": "v0.9.7"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.6",
+      "version": "v0.9.7",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Novo modo Esconde-esconde: ache os amigos escondidos pelo cenário e depois se esconda dos vilões."
+      "summary": "Novo modo Caçada: escolha um vilão e pegue os personagens antes que eles liguem os geradores e fujam no trem."
     },
     {
       "game": "genesis",

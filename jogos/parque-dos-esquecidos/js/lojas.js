@@ -54,7 +54,7 @@ const LOCAIS = {
   porta: { nome: 'Porteiro da Bilheteria 13', placa: 'Bilheteria 13', x: 19, z: 6, ry: 0, d: 3.8, r: 2.9, desc: 'Confira cada visitante e barre quem estiver disfarçado.', marca: () => 'Turno ' + Porteiro.proximo() },
   aventura: { nome: 'Aventura', breve: 1, x: -31, z: 27, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: PETR, desc: 'A história do parque em capítulos, com chefes e memórias perdidas.' },
   impostor: { nome: 'Impostor', breve: 1, x: -34, z: 8, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: '#6a2f8a', desc: 'Um dos jogadores está disfarçado. O grupo precisa descobrir quem é.' },
-  cacada: { nome: 'Caçada', breve: 1, x: 34, z: 8, ry: -Math.PI / 2, d: 2.2, r: 2.4, cor: VERM, desc: 'Um jogador controla o vilão e os outros tentam escapar.' },
+  cacada: { nome: 'Caçada', marca: () => 'Rodada ' + Cacada.proxima(), x: 34, z: 8, ry: -Math.PI / 2, d: 2.2, r: 2.4, cor: VERM, desc: 'Você controla o vilão. Pegue os personagens antes que eles liguem os geradores e fujam.' },
   meia: { nome: 'Depois da Meia-Noite', marca: () => 'Noite ' + Lua.proxima(), x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Jogue com a versão da meia-noite e acalme todos os vilões antes de a lua se pôr.' },
   esconde: { nome: 'Esconde-esconde', marca: () => 'Rodada ' + Esconde.proxima(), x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Ache os amigos escondidos pelo cenário. Depois é a sua vez de se esconder dos vilões.' }
 };
@@ -70,7 +70,7 @@ const POSTOS = {
   loja: { h: 'mel', p: [-2.1, 2.7], f: ['Amigo novo, item novo, mochila maior! O que vai ser hoje?', 'Aqui eu recebo ingressos. As roupas ficam no Camarim, na tenda.'] },
   aventura: { h: 'luna', p: [-2, 2.3], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
   impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
-  cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão vai ser um jogador! Já estou treinando a corrida.'] },
+  cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão é você! Duvido que me pegue.', 'Chegue agachado e a gente demora mais para perceber.'] },
   meia: { h: 'eco', p: [-2, 2.3], f: ['A porta abriu! Lá dentro, quem caça é você.', 'Cuidado com os enfurecidos, de brilho vermelho. Deixe tontos antes de encostar.'] },
   esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Pode entrar, já estão todos escondidos!', 'Escute os risos. Quem se esconde nunca aguenta ficar sério.'] }
 };

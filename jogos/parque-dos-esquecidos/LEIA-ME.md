@@ -53,6 +53,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.7
+
+Modo Caçada (js/cacada.js): você escolhe 1 de 7 vilões, cada um com um especial; os personagens do computador consertam geradores, fogem, se escondem em armários e correm para o trem.
+
 ## Versão 0.9.6
 
 Modo Esconde-esconde (js/esconde.js): na primeira parte você acha os amigos com o painel de frio e quente, na segunda você se esconde de 1 ou 2 vilões; cada rodada fica maior.
