@@ -9,16 +9,36 @@ const VISUAIS = {
 };
 // roupas modeladas em 3D, uma lista por herói. Para pôr outra: salve o corpo em img/bonecos/<herói>-<id>.bin, a foto em img/visuais/<herói>-<id>.webp e acrescente uma linha
 const ROUPAS = {
-  kika: [{ id: 'estrela', nome: 'Estrela do palco', desc: 'Jaqueta de lantejoulas, ombreiras douradas e botas prateadas.', preco: 120 }],
-  nox: [{ id: 'cartola', nome: 'Relojoeiro', desc: 'Casaca com arabescos, colete de engrenagens e uma cartola pequena.', preco: 120 }],
-  luna: [{ id: 'inverno', nome: 'Viajante do inverno', desc: 'Casaco forrado, luvas e mochila com cobertor enrolado.', preco: 120 }],
-  iris: [{ id: 'detetive', nome: 'Detetive', desc: 'Sobretudo xadrez, bloquinho de pistas e lanterna nas costas.', preco: 120 }],
-  nevoa: [{ id: 'bailarina', nome: 'Bailarina', desc: 'Vestido de babados e um chapéu que já foi sombrinha.', preco: 120 }],
-  eco: [{ id: 'locutor', nome: 'Locutor', desc: 'Paletó laranja, calça xadrez e um rádio com microfone.', preco: 150 }],
-  mel: [{ id: 'capita', nome: 'Capitã', desc: 'Casaco de marinha, quepe com âncora e boia listrada.', preco: 150 }],
-  zaza: [{ id: 'festa', nome: 'Noite de festa', desc: 'Quimono com ondas douradas, tamancos e um laço enorme.', preco: 150 }],
-  teo: [{ id: 'pirata', nome: 'Pirata', desc: 'Chapéu de três pontas, colete bordado e um saquinho de moedas.', preco: 150 }],
-  pingo: [{ id: 'mergulho', nome: 'Mergulho', desc: 'Capacete de latão, macacão azul e botas pesadas.', preco: 150 }]
+  kika: [{ id: 'estrela', nome: 'Estrela do palco', desc: 'Jaqueta de lantejoulas, ombreiras douradas e botas prateadas.', preco: 120 },
+    { id: 'arraial', nome: 'Babados de Fita', desc: 'Vestido junino de babados, fitas nas marias-chiquinhas e botas de fivela.', preco: 110 },
+    { id: 'serie', nome: 'Órbita Cassete', desc: 'Traje espacial com painel no peito e foguetes nas costas.', preco: 240 }],
+  nox: [{ id: 'cartola', nome: 'Relojoeiro', desc: 'Casaca com arabescos, colete de engrenagens e uma cartola pequena.', preco: 120 },
+    { id: 'arraial', nome: 'Luz da Fogueira', desc: 'Camisa xadrez, colete de couro e calça com remendos.', preco: 90 },
+    { id: 'serie', nome: 'Cavaleiro da Lanterna', desc: 'Armadura prateada, capa vermelha e a lanterna sempre acesa.', preco: 210 }],
+  luna: [{ id: 'inverno', nome: 'Viajante do inverno', desc: 'Casaco forrado, luvas e mochila com cobertor enrolado.', preco: 120 },
+    { id: 'arraial', nome: 'Quadrilha das Estrelas', desc: 'Roupa de quadrilha para dançar debaixo das estrelas.', preco: 110 },
+    { id: 'serie', nome: 'Maga das Constelações', desc: 'Traje de maga bordado com constelações.', preco: 250 }],
+  iris: [{ id: 'detetive', nome: 'Detetive', desc: 'Sobretudo xadrez, bloquinho de pistas e lanterna nas costas.', preco: 120 },
+    { id: 'arraial', nome: 'Sanfoneira da Serra', desc: 'Roupa de festa da serra, pronta para puxar a sanfona.', preco: 120 },
+    { id: 'serie', nome: 'Correio Aéreo', desc: 'Uniforme de quem entrega cartas voando.', preco: 180 }],
+  nevoa: [{ id: 'bailarina', nome: 'Bailarina', desc: 'Vestido de babados e um chapéu que já foi sombrinha.', preco: 120 },
+    { id: 'arraial', nome: 'Noiva do Luar', desc: 'Vestido de noiva caipira, véu e coroa de girassóis.', preco: 120 },
+    { id: 'serie', nome: 'Rainha do Gelo', desc: 'Coroa de cristais e um vestido de pétalas congeladas.', preco: 250 }],
+  eco: [{ id: 'locutor', nome: 'Locutor', desc: 'Paletó laranja, calça xadrez e um rádio com microfone.', preco: 150 },
+    { id: 'arraial', nome: 'Triângulo do Forró', desc: 'Roupa de forrozeiro para marcar o ritmo do arraial.', preco: 100 },
+    { id: 'serie', nome: 'Raio Ultrassônico', desc: 'Traje de herói movido a som.', preco: 190 }],
+  mel: [{ id: 'capita', nome: 'Capitã', desc: 'Casaco de marinha, quepe com âncora e boia listrada.', preco: 150 },
+    { id: 'arraial', nome: 'Rainha do Milho', desc: 'Chapéu de palha, avental e um cesto cheio de espigas.', preco: 110 },
+    { id: 'serie', nome: 'Chef de Cobre', desc: 'Chapéu de chef, avental vermelho e uma panela de cobre.', preco: 150 }],
+  zaza: [{ id: 'festa', nome: 'Noite de festa', desc: 'Quimono com ondas douradas, tamancos e um laço enorme.', preco: 150 },
+    { id: 'arraial', nome: 'Festa de Papel', desc: 'Vestido de bandeirinhas de papel e um laço nas costas.', preco: 100 },
+    { id: 'serie', nome: 'Fada de Origami', desc: 'Asas dobradas, saia de pétalas e coroa de flores.', preco: 210 }],
+  teo: [{ id: 'pirata', nome: 'Pirata', desc: 'Chapéu de três pontas, colete bordado e um saquinho de moedas.', preco: 150 },
+    { id: 'arraial', nome: 'Amendoim Torrado', desc: 'Colete remendado, chapéu de palha e um saquinho de amendoim.', preco: 90 },
+    { id: 'serie', nome: 'Ninja do Pergaminho', desc: 'Traje azul, faixa vermelha e um pergaminho nas costas.', preco: 180 }],
+  pingo: [{ id: 'mergulho', nome: 'Mergulho', desc: 'Capacete de latão, macacão azul e botas pesadas.', preco: 150 },
+    { id: 'arraial', nome: 'Pescaria de São João', desc: 'Jardineira, galochas amarelas e vara de pescar.', preco: 110 },
+    { id: 'serie', nome: 'Robô de Sucata', desc: 'Peças de sucata, luzes no peito e uma hélice no capacete.', preco: 230 }]
 };
 const visuaisDe = h => [...(ROUPAS[h] || []).map(r => [r.id, r]), ...Object.entries(VISUAIS)];
 const visual = (h, v) => (ROUPAS[h] || []).find(r => r.id === v) || VISUAIS[v] || null;

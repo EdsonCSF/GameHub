@@ -17,7 +17,7 @@ function boneco(k) {
   });
   p.catch(() => { delete _bon[k]; }); return p;
 }
-// materiais: 0 pele, 1 tecido, 2 pelo e cabelo, 3 couro, 4 metal, 5 luz, 6 olho, 7 asa, 8 borracha, 9 xadrez em volta do corpo, 10 xadrez plano, 11 lantejoula
+// materiais: 0 pele, 1 tecido, 2 pelo e cabelo, 3 couro, 4 metal, 5 luz, 6 olho, 7 asa, 8 borracha, 9 xadrez em volta do corpo, 10 xadrez plano, 11 lantejoula, 12 vichy escuro, 13 vichy claro, 14 palha, 15 vichy claro em volta do corpo
 function matBoneco(d, r) {
   return new THREE.ShaderMaterial({
     uniforms: Object.assign({}, U, { uOs: { value: r.mats }, uTint: r.tint, uOp: r.op, uAura: r.aura, uNoite: r.noite, uPele: r.pele, uPeleM: r.peleM }), transparent: !!r.fan, side: THREE.FrontSide,
@@ -35,6 +35,8 @@ vec2 q=A.y>max(A.x,A.z)?vO.xz:A.x>A.z?vO.zy:vO.xy;float perto=exp(-D*.16),lis=.1
 if(M==9||M==10){vec2 w=(M==9?vec2(atan(vO.x,vO.z+.03)*.26,vO.y):q)/.092,a=abs(fract(w)-.5),b=abs(fract(w+.29)-.5),d=abs(fract(w+.55)-.5);float g=fwidth(w.x)+fwidth(w.y);g=min(g,.12);
 vec2 cl=smoothstep(.13+g,.13-g,a),es=smoothstep(.085+g,.085-g,b),vm=smoothstep(.022+g,.022-g,d);if(uPeleM<2.5){alb=mix(alb,alb*2.1+vec3(.10,.07,.035),(cl.x+cl.y)*.42);alb*=1.-(es.x+es.y)*.36;alb=mix(alb,vec3(.42,.035,.03),max(vm.x,vm.y)*.75);}M=1;}
 else if(M==11){vec2 w=q*62.;w.x+=.5*mod(floor(w.y),2.);vec2 id=floor(w),f=fract(w)-.5;float h=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5),h2=fract(h*17.3);if(uPeleM<2.5)alb*=.45+1.5*h*h+smoothstep(.93,1.,h)*2.;N=normalize(N+(vec3(h,h2,fract(h*31.7))-.5)*.75*min(1.,perto*1.6));alb*=1.-.45*smoothstep(.34,.5,length(f))*min(1.,perto*1.5);lis=.9;fo=40.;env=1.;}
+else if(M==12||M==13||M==15){vec2 w=(M==15?vec2(atan(vO.x,vO.z)*.26,vO.y):q)/.058,g=min(fwidth(w),vec2(.2))+.001,a=abs(fract(w)-.5);vec2 k=smoothstep(.25-g,.25+g,a);float e=(k.x+k.y)*.5;if(uPeleM<2.5)alb=M==12?alb*mix(vec3(1.),vec3(.10,.09,.12),e*.92):mix(vec3(.86,.80,.70),alb,.10+.90*e);M=1;}
+else if(M==14){vec2 w=q*26.,id=floor(w),f=fract(w);float h=mod(id.x+id.y,2.);vec2 u=h>.5?f:f.yx;float t=min(1.,.45+perto*1.2);if(uPeleM<2.5)alb*=1.-t*(.62*pow(abs(u.y-.5)*2.,3.)+.28*pow(abs(u.x-.5)*2.,4.)+.10*sin(u.y*25.));N=normalize(N+(h>.5?vec3(0.,u.y-.5,0.):vec3(u.y-.5,0.,u.y-.5))*.5*t);lis=.10;fo=12.;vel=.1;}
 if(M==1){vec2 w=q*230.;alb*=1.+perto*(.10*sin(w.x+w.y)*sin(w.x-w.y)+.16*(vn(q*46.)-.5));lis=.05;fo=9.;vel=.28;}
 else if(M==2){float f=vn(vec2(q.x*95.+vn(q*9.)*5.,q.y*13.))-.5;alb*=1.+perto*f*.38;lis=.17;fo=16.;vel=.22;N=normalize(N+vec3(f,0.,f)*.2*perto);}
 else if(M==3){float f=vn(q*60.)-.5;alb*=1.+perto*f*.2;lis=.34;fo=30.;}

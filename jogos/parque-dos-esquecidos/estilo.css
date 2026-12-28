@@ -241,3 +241,7 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 #cartao:has(.vilao){background:linear-gradient(100deg,#050a1a66,#050a1ae6 62%),var(--capa) left center/cover}
 .livro p{display:flex;gap:10px;align-items:center;font-size:clamp(12px,2.6vh,16px);padding:8px}.livro i{flex:none;width:clamp(96px,14vw,170px);aspect-ratio:2.1;border-radius:8px;background:url(img/historia.webp) 0 0/300% 200%}.livro .perdida{opacity:.7}.livro .perdida i{filter:grayscale(1) brightness(.35) blur(2px)}
 @media(max-height:550px),(max-width:910px){#cara{width:58px;height:58px}#corr{width:104px;height:8px;margin-top:3px}}
+/* ---------- rosto que reage: anel da cor da ação e um pulinho ---------- */
+#vida.reage #cara,.trevas #vida.reage #cara{border-color:var(--anel);box-shadow:0 0 16px 4px var(--anel);animation:reage .34s ease-out}#cara{transition:border-color .3s,box-shadow .3s}
+@keyframes reage{0%{transform:scale(1)}40%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#vida.reage #cara{animation:none}}

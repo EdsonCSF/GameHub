@@ -52,6 +52,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.1
+
+20 visuais novos (coleções Arraial e Fora de Série) à venda no Camarim por estrelas, e o rosto do personagem no canto da tela agora reage a ataque, especial, dano, meia-noite, itens, vilão por perto e descanso.
+
 ## Versão 0.9.0
 
 - O trem é a única entrada da Expedição no lobby. O jogador chega de frente para ele e vê o embarque antes da partida.

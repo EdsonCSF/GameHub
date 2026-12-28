@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.0"
+    "parque": "v0.9.1"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.0",
+      "version": "v0.9.1",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "O trem virou a entrada da Expedição, a tenda virou o Camarim, loja de roupas paga com estrelas, e há três missões por dia para ganhar estrelas."
+      "summary": "20 skins novas no Camarim e o rosto do personagem agora reage ao que acontece no jogo."
     },
     {
       "game": "genesis",
