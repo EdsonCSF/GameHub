@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.5.0"
+    "parque": "v0.6.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.5.0",
+      "version": "v0.6.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Os 18 personagens foram modelados de novo em 3D, cada um com a versão normal e a da meia-noite. À meia-noite eles crescem e soltam faíscas, fogo, bolhas e raios. Veja a versão sombria na escolha do herói. Seu progresso continua salvo."
+      "summary": "Dois modos novos: aguente até as 6h em Sobreviva até o amanhecer e descubra os disfarçados em Porteiro da Bilheteria 13. À meia-noite, com a corrupção cheia, toque na lua e corra atrás dos vilões. Seu progresso continua salvo."
     },
     {
       "game": "genesis",
