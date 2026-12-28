@@ -13,6 +13,7 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
 | `js/lobby.js`, `lobby.css` | Lobby andável, trocar personagem, loja, estátuas e entrada de cada modo |
+| `js/rosto.js`, `img/rostos/` | Rosto do herói no canto da tela: reações, cores do arco e descanso |
 | `js/perfil.js` | Nível, partidas, progresso e tela de perfil |
 | `js/praca.js` | Cenário do lobby: uma função por lugar |
 | `js/lojas.js` | Preços, visuais, locais dos modos (`LOCAIS`) e das estátuas |
@@ -51,6 +52,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.9.2
+
+O arco do rosto pisca em vermelho na perseguição, pulsa em roxo na meia-noite e acende na cor de cada ação.
 
 ## Versão 0.9.1
 

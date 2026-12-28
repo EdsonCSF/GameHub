@@ -244,4 +244,7 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 /* ---------- rosto que reage: anel da cor da ação e um pulinho ---------- */
 #vida.reage #cara,.trevas #vida.reage #cara{border-color:var(--anel);box-shadow:0 0 16px 4px var(--anel);animation:reage .34s ease-out}#cara{transition:border-color .3s,box-shadow .3s}
 @keyframes reage{0%{transform:scale(1)}40%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){#vida.reage #cara{animation:none}}
+#vida.foge:not(.reage) #cara{border-color:#ff3b3b;animation:perigo .7s ease-in-out infinite alternate}.trevas #vida #cara{border-color:#c06aff;animation:lua 1.3s ease-in-out infinite alternate}
+@keyframes perigo{0%{border-color:#7a1420;box-shadow:0 0 0 0 #ff2a2a00}100%{border-color:#ff4a4a;box-shadow:0 0 18px 6px #ff2a2ad0}}
+@keyframes lua{0%{border-color:#8a3ae0;box-shadow:0 0 8px 2px #a04aff80}100%{border-color:#d69aff;box-shadow:0 0 20px 6px #a04affd0}}
+@media(prefers-reduced-motion:reduce){#vida.reage #cara,#vida.foge #cara,.trevas #vida #cara{animation:none}}
