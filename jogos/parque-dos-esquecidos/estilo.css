@@ -242,12 +242,14 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 .livro p{display:flex;gap:10px;align-items:center;font-size:clamp(12px,2.6vh,16px);padding:8px}.livro i{flex:none;width:clamp(96px,14vw,170px);aspect-ratio:2.1;border-radius:8px;background:url(img/historia.webp) 0 0/300% 200%}.livro .perdida{opacity:.7}.livro .perdida i{filter:grayscale(1) brightness(.35) blur(2px)}
 @media(max-height:550px),(max-width:910px){#cara{width:58px;height:58px}#corr{width:104px;height:8px;margin-top:3px}}
 /* ---------- rosto que reage: anel da cor da ação e um pulinho ---------- */
-#vida.reage #cara,.trevas #vida.reage #cara{border-color:var(--anel);box-shadow:0 0 16px 4px var(--anel);animation:reage .34s ease-out}#cara{transition:border-color .3s,box-shadow .3s}
+#cara>i{display:block;width:100%;height:100%;border-radius:50%;opacity:0;background-color:#0c2a38;background-repeat:no-repeat;background-size:300% 300%}#cara{animation:cabeca 6.5s ease-in-out infinite}
+@keyframes cabeca{0%,12%,100%{transform:rotate(0)}28%,44%{transform:rotate(-7deg)}62%,80%{transform:rotate(7deg)}}
+#vida.reage #cara,.trevas #vida.reage #cara{border-color:var(--anel);box-shadow:0 0 16px 4px var(--anel);animation:reage .6s ease-out}#cara{transition:border-color .3s,box-shadow .3s}
 @keyframes reage{0%{transform:scale(1)}40%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1)}}
 #vida.foge:not(.reage) #cara{border-color:#ff3b3b;animation:perigo .7s ease-in-out infinite alternate}.trevas #vida #cara{border-color:#c06aff;animation:lua 1.3s ease-in-out infinite alternate}
 @keyframes perigo{0%{border-color:#7a1420;box-shadow:0 0 0 0 #ff2a2a00}100%{border-color:#ff4a4a;box-shadow:0 0 18px 6px #ff2a2ad0}}
 @keyframes lua{0%{border-color:#8a3ae0;box-shadow:0 0 8px 2px #a04aff80}100%{border-color:#d69aff;box-shadow:0 0 20px 6px #a04affd0}}
-@media(prefers-reduced-motion:reduce){#vida.reage #cara,#vida.foge #cara,.trevas #vida #cara{animation:none}}
+@media(prefers-reduced-motion:reduce){#cara,#vida.reage #cara,#vida.foge #cara,.trevas #vida #cara{animation:none}}
 
 /* ---------- apresentação da estação com dois ou três vilões ---------- */
 #cartao .vilao.grupo{grid-template-columns:minmax(0,1fr);gap:clamp(5px,1.6vh,14px);width:min(94vw,980px)}

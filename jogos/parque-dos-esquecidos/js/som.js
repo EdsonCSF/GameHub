@@ -27,6 +27,8 @@ const Som = {
   elenco(h, v = []) { this.prepara([...VOZES.map(x => `voz-${h}-${x}`), ...v.flatMap(k => ['achou', 'ataque', 'tonto'].map(x => `voz-${k}-${x}`)), ...new Set(Object.values(ARQ_FX).map(a => a[0])), ...PISO_FX, 'passo-terra', 'gerador-ligado']); },
   solta(nome, v, dest, d, taxa = 1) { const b = this.pronto('sons/' + nome + '.mp3'); if (!b) return false; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = taxa; g.gain.value = v; if (d) { g.gain.setValueAtTime(v, t + d - .08); g.gain.linearRampToValueAtTime(0, t + d); } s.connect(g); g.connect(dest || this.sfx); s.start(); if (d) s.stop(t + d); return s; },
   voz(tipo, k = J.run?.h, v = .8) { if (!this.ctx || this.mudo || this.ctx.state !== 'running') return; const t = this.ctx.currentTime; if (t < (this.vozT || 0)) return; if (this.solta(`voz-${k}-${tipo}`, v, null, 0, J.trevas ? .86 : 1)) this.vozT = t + .7; },
+  // voz de quem foi tocado na tela de seleção; a anterior para na hora. Troque 'vitoria' quando houver um som só para isto
+  async escolha(k) { if (!this.ctx || this.mudo) return; const n = `voz-${k}-vitoria`; this.quem = k; await this.carrega('sons/' + n + '.mp3'); if (this.quem !== k || this.ctx.state !== 'running') return; try { this.dela && this.dela.stop(); } catch (e) { } this.dela = this.solta(n, .85); },
   // laço com cruzamento, para a emenda não aparecer
   laco(url, dest, v, cruza = 1.6, taxa = 1) {
     const b = this.pronto(url); if (!b) return null; const c = this.ctx, g = c.createGain(), L = { url, g, fim: false, taxa, v, f: [] }; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + 1.1); g.connect(dest);

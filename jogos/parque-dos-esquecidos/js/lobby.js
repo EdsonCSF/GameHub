@@ -74,7 +74,7 @@ const Lobby = {
   tecla(k) { if (k === 'escape') this.sai(); if (k === 'arrowright') this.anda(1); if (k === 'arrowleft') this.anda(-1); },
   lista() { return HEROIS.filter(k => this.aba === 'comprar' ? !livre(k) : livre(k)); },
   anda(d) { const l = this.lista(); if (!l.length || this.demo > 0) return; Som.fx('clique'); this.escolhe(l[(l.indexOf(this.k) + d + l.length) % l.length]); },
-  escolhe(k) { if (this.demo > 0) return; this.k = k; this.vis = dados.visual[k] || ''; this.mostra(true); },
+  escolhe(k) { if (this.demo > 0) return; if (!$('#painel').hidden) Som.escolha(k); this.k = k; this.vis = dados.visual[k] || ''; this.mostra(true); },
   mostra(novo) {
     const k = this.k, f = FICHA[k], v = this.vis; $('#painel').style.setProperty('--h', f.cor); if (novo && J.run.h !== k || !P.rig) this.poe(k); if (J.vista) { J.vista = false; $('#b-meia').setAttribute('aria-pressed', false); } const c = corpoCom(k, v); if (P.rig.k !== c) P.rig.veste(c); P.rig.pinta(VISUAIS[v] || null);
     if (novo) { J.giro = 0; this.troca = 1; if (this.disco) descartar(this.disco); this.disco = discoFx(f.cor, 3); this.disco.position.set(0, .19, PALCO); this.disco.scale.setScalar(1.7); J.M.raiz.add(this.disco); Par.nuvem(20, 0, 1.1, PALCO, 3.2, [f.cor, '#fff0c0'], { f: 3, r: .15, v: 1, sobe: .6, at: 1 }); }
