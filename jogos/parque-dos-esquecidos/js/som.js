@@ -27,16 +27,16 @@ const Som = {
   elenco(h, v = []) { this.prepara([...VOZES.map(x => `voz-${h}-${x}`), ...v.flatMap(k => ['achou', 'ataque', 'tonto'].map(x => `voz-${k}-${x}`)), ...new Set(Object.values(ARQ_FX).map(a => a[0])), ...PISO_FX, 'passo-terra', 'gerador-ligado']); },
   solta(nome, v, dest, d, taxa = 1) { const b = this.pronto('sons/' + nome + '.mp3'); if (!b) return false; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = taxa; g.gain.value = v; if (d) { g.gain.setValueAtTime(v, t + d - .08); g.gain.linearRampToValueAtTime(0, t + d); } s.connect(g); g.connect(dest || this.sfx); s.start(); if (d) s.stop(t + d); return s; },
   voz(tipo, k = J.run?.h, v = .8) { if (!this.ctx || this.mudo || this.ctx.state !== 'running') return; const t = this.ctx.currentTime; if (t < (this.vozT || 0)) return; if (this.solta(`voz-${k}-${tipo}`, v, null, 0, J.trevas ? .86 : 1)) this.vozT = t + .7; },
-  // voz de quem foi tocado na tela de seleção; a anterior para na hora. A Névoa ainda não tem um som só para isto e usa o da vitória
-  async escolha(k) { if (!this.ctx || this.mudo) return; const n = `voz-${k}-${k === 'nevoa' ? 'vitoria' : 'escolha'}`; this.quem = k; await this.carrega('sons/' + n + '.mp3'); if (this.quem !== k || this.ctx.state !== 'running') return; try { this.dela && this.dela.stop(); } catch (e) { } this.dela = this.solta(n, .85); },
+  // voz de quem foi tocado na tela de seleção; a anterior para na hora
+  async escolha(k) { if (!this.ctx || this.mudo) return; const n = `voz-${k}-escolha`; this.quem = k; await this.carrega('sons/' + n + '.mp3'); if (this.quem !== k || this.ctx.state !== 'running') return; try { this.dela && this.dela.stop(); } catch (e) { } this.dela = this.solta(n, .85); },
   // laço com cruzamento, para a emenda não aparecer
   laco(url, dest, v, cruza = 1.6, taxa = 1) {
     const b = this.pronto(url); if (!b) return null; const c = this.ctx, g = c.createGain(), L = { url, g, fim: false, taxa, v, f: [] }; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + 1.1); g.connect(dest);
     const toca = t => { if (L.fim) return; const s = c.createBufferSource(), e = c.createGain(), d = b.duration / L.taxa; s.buffer = b; s.playbackRate.value = L.taxa; e.gain.setValueAtTime(L.prox ? .0001 : 1, t); if (L.prox) e.gain.linearRampToValueAtTime(1, t + cruza); e.gain.setValueAtTime(1, t + d - cruza); e.gain.linearRampToValueAtTime(.0001, t + d); s.connect(e); e.connect(g); s.start(t); s.stop(t + d + .05); L.f = [...L.f.slice(-1), s]; L.prox = t + d - cruza; };
     L.passo = () => { if (!L.prox || L.prox < c.currentTime + .6) toca(Math.max(c.currentTime + .02, L.prox || 0)); }; L.para = (t = 1.2) => { L.fim = true; const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(.0001, n + t); setTimeout(() => { for (const s of L.f) try { s.stop(); } catch (e) { } g.disconnect(); }, t * 1000 + 100); }; L.passo(); return L;
   },
-  // qual música cabe agora; o circo ainda não tem arquivo e fica com o realejo sintetizado
-  faixaAtual() { const m = this.modo; if (J.modo === 'lobby' && J.fase !== 'inicio') return 'lobby'; if (J.fase === 'inicio' || m === 'menu') return 'inicio'; if (m === 'viagem') return 'trem'; if (m === 'caça' || m === 'fuga') return 'perseguicao'; return J.tema === 'circo' ? null : J.tema; },
+  // qual música cabe agora: os modos com música própria vêm antes da estação
+  faixaAtual() { const m = this.modo, M = J.fase === 'inicio' ? '' : { porta: 'bilheteria', cacada: 'cacada' }[J.modo]; if (M) return M; if (J.modo === 'lobby' && J.fase !== 'inicio') return 'lobby'; if (J.fase === 'inicio' || m === 'menu') return 'inicio'; if (m === 'viagem') return 'trem'; if (m === 'caça' || m === 'fuga') return 'perseguicao'; return J.modo === 'meia' || J.modo === 'esconde' ? J.modo : J.tema; },
   musica() {
     const n = this.faixaAtual(), url = n && `musicas/musica-${n}.mp3`, m = this.mAt;
     if (m && m.url !== url) { m.para(n === 'perseguicao' ? .4 : 1.6); this.mAt = null; }

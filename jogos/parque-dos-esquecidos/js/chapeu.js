@@ -19,7 +19,7 @@ const Chapeu = {
     J.isca = { x: p[0], z: p[1] }; this.tira(r, 'h', false); P.yaw = camYaw; Som.fx('chapeu', 1); let caiu = false, som = 0;
     efeito(g, D + voo, (t, dt) => {
       const T = t * (D + voo), k = Math.min(1, T / voo), f = clamp((D + voo - T) * 3); g.position.set(lerp(x0, p[0], k), k < 1 ? 1.7 - k * 1.5 + Math.sin(k * Math.PI) * 1.3 : .18 + Math.abs(Math.sin(T * 5)) * .35 * f, lerp(z0, p[1], k)); g.rotation.set(Math.sin(T * 3) * .25, T * 9, Math.cos(T * 3) * .25); g.scale.setScalar(1.5 * Math.max(.01, f));
-      if (!caiu && k >= 1) { caiu = true; Som.fx('chapeuBate', 1, ...p); this.chama(p, D); chaoFx(p[0], p[1], 5, cor, 3, 1.4); domoFx(p[0], .6, p[1], 7, cor, .9); Par.nuvem(30, p[0], .8, p[1], 4, [cor, '#6ad88a'], { f: 3, r: .16, v: 1.2, sobe: 1 }); }
+      if (!caiu && k >= 1) { caiu = true; Som.fx('chapeuBate', 1, ...p); this.chama(p, D); folhaFx('chapeu', p[0], 1.3, p[1], 4.4, 1.2); chaoFx(p[0], p[1], 5, cor, 3, 1.4); domoFx(p[0], .6, p[1], 7, cor, .9); Par.nuvem(30, p[0], .8, p[1], 4, [cor, '#6ad88a'], { f: 3, r: .16, v: 1.2, sobe: 1 }); }
       if (caiu && (som -= dt) < 0) { som = 1.1; Som.fx('mariposa', .5, ...p); chaoFx(p[0], p[1], 3.2, cor, 1, .8); } if (caiu && Math.random() < dt * 22) Par.solta(p[0] + (Math.random() - .5), .4, p[1] + (Math.random() - .5), 0, 1.4, 0, Math.random() < .5 ? cor : '#6ad88a', { f: Math.random() < .5 ? 3 : 1, r: .13, v: 1, gi: 5 });
       if (t > .98 && r === P.rig) this.tira(r, 'h', true);
     });
@@ -36,7 +36,7 @@ const Chapeu = {
   // ---------- vilã: arremesso com mira. Bate em objetos, então dá para se proteger ----------
   arremessa(v) {
     const pre = .7, n = v.rig.k.endsWith('-noite'), d = Math.hypot(P.x - v.x, P.z - v.z), t = pre + d / 13, x = P.x + P.vx * t * .35, z = P.z + P.vz * t * .35, a = Math.atan2(x - v.x, z - v.z), cor = n ? '#b07aff' : '#ffb04a';
-    v.muda('descansa', 1.5); v.yaw = a; v.e.ataca = true; linhaFx(v.x, v.z, x, z, cor, pre); Som.solta('voz-luckyvila-ataque', .7, Som.lugar(v.x, v.z)); avisa('Lucky vai jogar o chapéu!', 'Saia da linha ou fique atrás de algo.', 1.2);
+    v.muda('descansa', 1.5); v.yaw = a; v.e.ataca = true; especialVilao('luckyvila', v.x, v.z, .3); linhaFx(v.x, v.z, x, z, cor, pre); Som.solta('voz-luckyvila-ataque', .7, Som.lugar(v.x, v.z)); avisa('Lucky vai jogar o chapéu!', 'Saia da linha ou fique atrás de algo.', 1.2);
     const g = this.malha(n, 1); g.visible = false; g.scale.setScalar(1.35); let s = 'mira', T = 0, L = 0, vy = 0; const p = { x: v.x, y: 1.05, z: v.z }, r = v.rig;
     const fim = () => { s = 'fim'; g.visible = false; if (v.rig.k === r.k) this.tira(v.rig, 'b', true); };
     efeito(g, 6, (q, dt) => {

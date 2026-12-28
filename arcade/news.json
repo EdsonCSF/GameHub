@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.11"
+    "parque": "v0.9.12"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.11",
+      "version": "v0.9.12",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Correr agora é sempre mais rápido que os vilões, e os pontos de cada personagem mudam de verdade vida, energia e velocidade. Nox e Lucky são os mais velozes"
+      "summary": "Botão Como ganhar explica ingressos e estrelas, cada vilão tem animação própria no especial, e o circo e os modos ganharam músicas novas"
     },
     {
       "game": "genesis",

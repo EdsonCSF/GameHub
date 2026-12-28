@@ -39,12 +39,25 @@ const Missoes = {
     const l = MISSOES.map((g, i) => g[(n * (i + 1) + (n / 3 | 0)) % g.length]); if (l[0][0] === l[1][0]) l[0] = MISSOES[0][1]; return l;
   },
   conta(k, n = 1) {
-    const l = this.hoje(), D = dados.dia; if (PAGA_MODO[k]) dados.estr += PAGA_MODO[k]; D.p[k] = (D.p[k] || 0) + n;
+    const l = this.hoje(), D = dados.dia; if (PAGA_MODO[k]) { dados.estr += PAGA_MODO[k]; Moedas.mostra(PAGA_MODO[k]); } D.p[k] = (D.p[k] || 0) + n;
     l.forEach(([q, meta, txt], i) => { if (q !== k || D.ok.includes(i) || D.p[k] < meta) return; D.ok.push(i); const tudo = D.ok.length === l.length, g = PAGA[i] + (tudo ? PAGA_TUDO : 0); dados.estr += g; salva(); setTimeout(() => { Som.fx('certo'); avisa(tudo ? 'Missões do dia completas!' : 'Missão completa!', `${txt}: ${g} estrelas.`, 4); }, 1200); });
   },
-  botao() { this.hoje(); const b = $('#b-missoes'), n = dados.dia.ok.length; b.hidden = false; b.querySelector('b').textContent = n + '/' + MISSOES.length; },
+  botao() { this.hoje(); const b = $('#b-missoes'), n = dados.dia.ok.length; b.hidden = $('#b-moedas').hidden = false; b.querySelector('b').textContent = n + '/' + MISSOES.length; },
   abre() {
     if (J.modo !== 'lobby' || J.fase !== 'jogo' || J.pausa || J.painel) return; Som.liga(); Som.fx('clique'); const l = this.hoje(), D = dados.dia;
-    Lobby.cartaz(`<div class="cx missoes"><h2>Missões do dia</h2><p>Mudam à meia-noite. Quem completa as três ganha mais ${PAGA_TUDO} estrelas.</p><ul>${l.map(([k, m, t], i) => { const ok = D.ok.includes(i), v = ok ? m : Math.min(m, D.p[k] || 0); return `<li class="${ok ? 'ok' : ''}"><b>${t}</b><i class="barra"><u style="width:${v / m * 100}%"></u></i><span>${ok ? 'Feita' : v + ' de ' + m}</span><em>${ic('estrela')}${PAGA[i]}</em></li>`; }).join('')}</ul><p class="dica">Você também ganha ${PAGA_MODO.est} estrelas por estação, ${PAGA_MODO.turnos} por turno, ${PAGA_MODO.noites} por noite vencida em cada modo e 5 a cada nível.</p><div class="linha"><button class="cta" data-a="volta">Voltar</button></div></div>`);
+    Lobby.cartaz(`<div class="cx missoes"><h2>Missões do dia</h2><p>Mudam à meia-noite. Quem completa as três ganha mais ${PAGA_TUDO} estrelas.</p><ul>${l.map(([k, m, t], i) => { const ok = D.ok.includes(i), v = ok ? m : Math.min(m, D.p[k] || 0); return `<li class="${ok ? 'ok' : ''}"><b>${t}</b><i class="barra"><u style="width:${v / m * 100}%"></u></i><span>${ok ? 'Feita' : v + ' de ' + m}</span><em>${ic('estrela')}${PAGA[i]}</em></li>`; }).join('')}</ul><p class="dica">Você também ganha ${PAGA_MODO.est} estrelas por estação, ${PAGA_MODO.turnos} por turno, ${PAGA_MODO.noites} por noite vencida em cada modo e 5 a cada nível.</p><div class="linha"><button class="cta" data-a="volta">Voltar</button><button class="sec" data-a="moedas">Como ganhar</button></div></div>`, c => c.querySelector('[data-a=moedas]').onclick = () => Moedas.abre());
   }
+};
+
+// Ingressos e estrelas: o que cada um compra e como se ganha. Abre no lobby, nas lojas e nas missões
+const Moedas = {
+  abre() {
+    Som.liga(); Som.fx('clique'); const li = (t, v) => `<li><span>${t}</span><b>${v}</b></li>`, V = [['ingresso', 'Ingressos', dados.ing, 'Compram personagens, itens e espaço na mochila, na <b>Loja do parque</b>.', [
+      ['Pegar os que brilham no chão', '1 cada'], ['Pegar os roxos, que aumentam a corrupção', '5 cada'], ['Acalmar um vilão', 'até 8'], ['Acertar na Bilheteria 13', '3 a 5'], ['Concluir uma estação da Expedição', '12 ou mais'], ['Vencer Meia-Noite, Caçada, Esconde-esconde ou Amanhecer', '16 ou mais'], ['Subir de nível', '10']]],
+    ['estrela', 'Estrelas', dados.estr, 'Compram roupas e cores, no <b>Camarim</b>, a tenda da praça.', [
+      ['Missões do dia', '10 a 15 cada'], ['Completar as três missões', `mais ${PAGA_TUDO}`], ['Vencer Meia-Noite, Caçada, Esconde-esconde ou Amanhecer', PAGA_MODO.noites], ['Cumprir um turno na Bilheteria 13', PAGA_MODO.turnos], ['Concluir uma estação da Expedição', PAGA_MODO.est], ['Subir de nível', '5']]]];
+    Lobby.cartaz(`<div class="cx moedas"><h2>Como ganhar</h2><div>${V.map(([i, n, q, t, l]) => `<section class="${i}"><h3>${ic(i)}${n}<em>Você tem ${q}</em></h3><p>${t}</p><ul>${l.map(x => li(...x)).join('')}</ul></section>`).join('')}</div><div class="linha"><button class="cta" data-a="volta">Entendi</button></div></div>`, null, 'sobre');
+  },
+  // aviso curto quando uma partida paga estrelas
+  mostra(n) { const e = document.createElement('div'); e.className = 'ganhou'; e.setAttribute('role', 'status'); e.innerHTML = `${ic('estrela')}+${n} ${n > 1 ? 'estrelas' : 'estrela'}`; document.body.append(e); setTimeout(() => e.remove(), 3600); }
 };
