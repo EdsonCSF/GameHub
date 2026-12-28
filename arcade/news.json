@@ -16,22 +16,22 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.4.1"
+    "parque": "v0.5.0"
   },
   "entries": [
+    {
+      "game": "parque",
+      "version": "v0.5.0",
+      "kind": "update",
+      "title": "O Parque dos Esquecidos",
+      "summary": "Os 18 personagens foram modelados de novo em 3D, cada um com a versão normal e a da meia-noite. À meia-noite eles crescem e soltam faíscas, fogo, bolhas e raios. Veja a versão sombria na escolha do herói. Seu progresso continua salvo."
+    },
     {
       "game": "genesis",
       "version": "v5.0.0",
       "kind": "update",
       "title": "Genesis Colony",
       "summary": "Colônias constroem moradias com os 14 recursos e tocam as próprias eras, no ritmo delas. Você acelera quem quiser. Metas de população bem maiores, heróis com efeito de verdade e bolinha vermelha onde precisam de você. Seus níveis foram mantidos."
-    },
-    {
-      "game": "parque",
-      "version": "v0.4.1",
-      "kind": "update",
-      "title": "O Parque dos Esquecidos",
-      "summary": "Personagens esculpidos de novo em 3D, com asas, caudas, línguas e bolsas que balançam. Trem novo, tela mais limpa durante o jogo e vilões que viram a versão sombria à meia-noite. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
