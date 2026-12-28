@@ -69,7 +69,7 @@ const Porteiro = {
   decide(entra, tempo) {
     const v = this.v; if (!v || v.s !== 'espera' || this.parado) return; const f = v.f, certo = entra === !f.falso; this.trava(true); $('#guiche').classList.remove('lanterna'); v.luz = 0; if (f.falso === 'sombra' && v.rig.k !== f.corpo) v.rig.veste(f.corpo); v.s = entra ? 'entra' : 'sai'; v.t = 0; v.certo = certo; $('#g-ing').classList.add('fora');
     const c = document.createElement('div'); c.id = 'g-carimbo'; c.textContent = tempo ? 'Demorou' : entra ? 'Entrou' : 'Barrado'; c.style.color = entra ? '#1d7a48' : '#b82a22'; if (tempo) c.style.color = '#8a5a10'; $('#g-mesa').append(c); Som.fx('impacto'); treme(.15); const nm = f.falso === 'vilao' ? FICHAV[f.corpo].nome : FICHA[f.k].nome; this.provas.push({ f, certo, nm });
-    if (certo) { this.certos++; const q = f.falso ? 5 : 3; this.pontos += q; dados.ing += q; Som.fx('certo'); this.fala(f.falso ? `Boa! Era disfarce: ${f.prova}.` : `${nm} era de verdade. Tudo certo!`, 'bom'); if (!f.falso) Som.voz('vitoria', f.k); }
+    if (certo) { this.certos++; const q = f.falso ? 5 : 3; this.pontos += q; dados.ing += q; Missoes.conta('ing', q); if (f.falso) Missoes.conta('barra'); Som.fx('certo'); this.fala(f.falso ? `Boa! Era disfarce: ${f.prova}.` : `${nm} era de verdade. Tudo certo!`, 'bom'); if (!f.falso) Som.voz('vitoria', f.k); }
     else { this.vidas--; Som.fx(entra ? 'alerta' : 'erro'); this.fala(tempo ? `A fila cansou de esperar. ${f.falso ? 'E era disfarce: ' + f.prova : nm + ' podia entrar'}.` : entra ? `Era disfarce! Olhe: ${f.prova}.` : `${nm} podia entrar. Estava tudo certo no ingresso.`, 'mau'); }
     if (f.falso) { v.vira = 1; } this.topo(); v.fim = certo ? 3 : 4.6;
   },

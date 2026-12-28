@@ -11,7 +11,7 @@ Object.assign(Mapa.prototype, {
     this.areas = []; this.casa = null; const L = LOCAIS, em = (k, fn) => this.bloco(L[k].x, L[k].z, L[k].ry, fn), fixa = { value: 1 };
     // brinquedos grandes marcam a praça de longe
     this.bloco(0, 23, 0, this.carrossel); this.chunk.fixa = fixa; this.bloco(0, -30, 0, this.roda);
-    em('exp', this.lobExpedicao); em('noite', this.lobVigia); em('porta', this.lobBilheteria); for (const k in L) if (L[k].breve) em(k, B => this.lobBreve(B, k, L[k]));
+    this.bloco(0, 1, 0, this.lobCamarim); em('noite', this.lobVigia); em('porta', this.lobBilheteria); for (const k in L) if (L[k].breve) em(k, B => this.lobBreve(B, k, L[k]));
     this.bloco(27, 30, -Math.PI / 2, this.lobLoja); this.bloco(0, 47.8, 0, this.lobPalco);
     // ambientação em volta de cada lugar
     this.bloco(-40, -8, 0, this.bosque); this.bloco(-42, 38, 0, this.canteiro); this.bloco(42, -8, 0, this.xicaras); this.bloco(43, 41, 0, this.quiosque); this.bloco(-30, -28, 0, this.tenda); this.bloco(31, -28, 0, this.carrocas); this.bloco(43, 22, 0, this.premios); this.bloco(-44, 18, 0, this.arvore1); this.bloco(-13, 36, 0, this.lobDescanso); this.bloco(13, 36, 0, this.lobDescanso);
@@ -35,11 +35,11 @@ Object.assign(Mapa.prototype, {
     B.cyl('#6d6a78', 1.3, 1.4, .45, 0, .22, 0, { s: 16 }); for (let i = 0; i < 26; i++) { const a = i * 2.4, d = Math.sqrt(i / 26) * 1.1; B.sph(['#e0607a', '#f0b83a', '#8a6ae0', '#f6e2b8'][i % 4], .12, .1, .12, Math.sin(a) * d, .58 + (i % 3) * .06, Math.cos(a) * d, { s: 6 }); B.sph('#2f6a4a', .16, .08, .16, Math.sin(a) * d, .47, Math.cos(a) * d, { s: 6 }); } this.sol(0, 0, 2.5, 2.5, .5);
     for (const k of [-1, 1]) { B.push(0, 0, 2.7 * k, k > 0 ? Math.PI : 0); if (Pecas.m) B.modelo('banco', 0, 0, 0, 0, 1.1); else { B.box(PETR, 2.1, .1, .5, 0, .5, 0); B.box(PETR, 2.1, .5, .08, 0, .85, -.25); } this.sol(0, 0, 2.1, .7, .9); B.pop(); }
   },
-  // tenda do parque com pórtico, tapete e malas de quem vai embarcar
-  lobExpedicao(B) {
-    if (Pecas.l) { B.lugar('expedicao'); this.letra('Expedição', 3.28, 2.55, 2.3); this.sol(0, -.9, 6.6, 6.2, 5); for (const k of [-1, 1]) this.sol(2.6 * k, 2.8, 1.4, 1.2, 3); this.lamp(0, 3, 5.4, '#ffb860', 9, .8); return; }
+  // tenda do parque com pórtico, tapete e malas de figurino: é a loja de visuais
+  lobCamarim(B) {
+    if (Pecas.l) { B.lugar('expedicao'); this.letra('Camarim', 3.28, 2.55, 2.3); this.sol(0, -.9, 6.6, 6.2, 5); for (const k of [-1, 1]) this.sol(2.6 * k, 2.8, 1.4, 1.2, 3); this.lamp(0, 3, 5.4, '#ffb860', 9, .8); return; }
     this.tenda(B); for (const k of [-1, 1]) { B.cyl(PETR, .15, .19, 3.7, 2.5 * k, 1.85, 4.6); B.sph(OURO, .24, .24, .24, 2.5 * k, 3.85, 4.6); this.sol(2.5 * k, 4.6, .4, .4, 3.6); B.tubo('#a8263a', [[2.5 * k, 1, 4.8], [2.7 * k, .55, 6], [2.5 * k, 1, 7.2]], .05); B.cyl('#c98a2a', .05, .07, 1, 2.5 * k, .5, 7.2); B.sph(OURO, .09, .09, .09, 2.5 * k, 1.05, 7.2); }
-    this.letreiro(B, 'Expedição', 3.5, 4.7, 4.2); B.box('#8a2036', 2.2, .03, 5, 0, .03, 6.2); for (const k of [-1, 1]) B.box(OURO, .1, .035, 5, 1.05 * k, .035, 6.2);
+    this.letreiro(B, 'Camarim', 3.5, 4.7, 4.2); B.box('#8a2036', 2.2, .03, 5, 0, .03, 6.2); for (const k of [-1, 1]) B.box(OURO, .1, .035, 5, 1.05 * k, .035, 6.2);
     B.push(3.9, 0, 5); for (const [x, y, w, h, c] of [[0, .3, 1, .6, '#8a4a2a'], [.1, .78, .75, .36, PETR]]) { B.rb(c, w, h, .55, .06, x, y, 0); B.box(OURO, .07, h * 1.02, .57, x - w * .3, y, 0); B.box(OURO, .07, h * 1.02, .57, x + w * .3, y, 0); } this.sol(0, 0, 1.1, .7, .95); B.pop(); this.lamp(0, 3, 6, '#ffb860', 9, 1.2);
   },
   // sala de segurança com janelão, telas acesas, antena e holofote

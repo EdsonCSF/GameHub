@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.8.1"
+    "parque": "v0.9.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.8.1",
+      "version": "v0.9.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Cada personagem ganhou uma roupa nova em 3D: Kika popstar, Nox relojoeiro, Íris detetive, Téo pirata, Pingo mergulhador e mais cinco. Experimente todas na aba Visuais da loja do lobby e compre com os ingressos que juntar. Seu progresso continua salvo."
+      "summary": "O trem virou a entrada da Expedição, a tenda virou o Camarim, loja de roupas paga com estrelas, e há três missões por dia para ganhar estrelas."
     },
     {
       "game": "genesis",

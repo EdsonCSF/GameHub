@@ -52,6 +52,13 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.0
+
+- O trem é a única entrada da Expedição no lobby. O jogador chega de frente para ele e vê o embarque antes da partida.
+- Duas lojas: a do parque vende personagens e itens por ingressos, e o Camarim (tenda) vende visuais por estrelas (`dados.estr`).
+- Missões do dia em `js/perfil.js` (`MISSOES`): três por dia, uma de cada grupo, com progresso em `dados.dia`. Estação, turno, noite e nível também pagam estrelas.
+- Quem já tinha visuais continua com eles. Todos começam com 60 estrelas.
+
 ## Versão 0.8.1
 
 - Dez roupas em 3D, uma por herói, à venda na aba Visuais. Cada uma é um corpo inteiro (`img/bonecos/<herói>-<id>.bin`) com foto em `img/visuais/`.

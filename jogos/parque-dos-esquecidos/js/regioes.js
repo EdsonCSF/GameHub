@@ -158,7 +158,7 @@ Object.assign(Mapa.prototype, {
       for (let i = 0; i < 26; i++) B.box(i % 2 ? CREM : VERM, .5, .08, 2.6, -6.25 + i * .5, 3.85, -.6, { rx: .16 }); B.rb(VERM, 5.4, 1.05, .16, .06, 0, 4.7, -1.7); B.rb(CREM, 5.1, .8, .2, .06, 0, 4.7, -1.7); for (let i = 0; i < 12; i++) B.luz(-2.6 + i * .47, 5.3, -1.85, '#ffc060', 1.4);
       for (const z of [4.1, 5.5]) B.box('#6a7080', 300, .1, .12, 0, .1, z); for (let i = 0; i < 100; i++) B.box('#33241f', .3, .08, 2.4, -100 + i * 2, .04, 4.8); this.cols.push({ x0: -70, x1: 70, z0: ZE + 3.5, z1: 70, h: 9, trem: 1 });
     });
-    const letra = new THREE.Mesh(new THREE.PlaneGeometry(4.9, .74), new THREE.MeshBasicMaterial({ map: placaTex('Estação ' + (this.menu ? 'do Parque' : this.t.nome)), toneMapped: false })); letra.position.set(0, 4.7, ZE - 1.83); letra.rotation.y = Math.PI; this.raiz.add(letra);
+    const letra = new THREE.Mesh(new THREE.PlaneGeometry(4.9, .74), new THREE.MeshBasicMaterial({ map: placaTex(this.menu === 'lobby' ? 'Expedição' : 'Estação ' + (this.menu ? 'do Parque' : this.t.nome)), toneMapped: false })); letra.position.set(0, 4.7, ZE - 1.83); letra.rotation.y = Math.PI; this.raiz.add(letra);
     this.trem = criaTrem(this.mat); this.trem.position.set(0, 0, ZE + 4.9); this.raiz.add(this.trem); this.lampTrem = { p: new V3(0, 2.4, ZE + 2.4), c: new V3(1.5, 1.05, .55), r: 9, pow: { value: 1 } }; this.lamps.push(this.lampTrem);
   },
   horizonte() { // arvoredo atrás da linha do trem
