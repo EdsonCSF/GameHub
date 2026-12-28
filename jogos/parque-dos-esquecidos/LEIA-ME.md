@@ -55,6 +55,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.13
+
+A Lucky fica sempre na Loja, mesmo quando é a personagem escolhida pelo jogador.
+
 ## Versão 0.9.12
 
 Botão Como ganhar no lobby e nas lojas, animação própria no especial de cada vilão e da Lucky, ícones de poder na Caçada, cinco músicas novas e a voz da Névoa na seleção.

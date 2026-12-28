@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.12"
+    "parque": "v0.9.13"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.12",
+      "version": "v0.9.13",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Botão Como ganhar explica ingressos e estrelas, cada vilão tem animação própria no especial, e o circo e os modos ganharam músicas novas"
+      "summary": "A Lucky agora fica sempre na Loja do parque, mesmo quando você joga com ela"
     },
     {
       "game": "genesis",

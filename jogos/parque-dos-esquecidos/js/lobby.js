@@ -24,7 +24,8 @@ const Lobby = {
   circulos() { this.discos = Object.keys(POSTOS).filter(k => !lugar(k).breve).map(k => { const o = lugar(k), m = discoFx('#ffc86a', 3); m.position.set(o.x + Math.sin(o.ry) * o.d, o.d ? .09 : .19, o.z + Math.cos(o.ry) * o.d); m.scale.setScalar(o.d ? 1.25 : 1.6); m.u.a.value = .55; J.M.raiz.add(m); return m; }); },
   // um herói atende em cada lugar. O que está com o jogador sai do posto, e quem espera na porta da Aventura cobre a falta
   atendentes() {
-    const quem = {}; for (const k in POSTOS) quem[k] = POSTOS[k].h; for (const k in quem) if (quem[k] === J.heroi) { quem[k] = quem.aventura; quem.aventura = null; break; }
+    // a Lucky é a dona da loja e fica lá mesmo quando você joga com ela
+    const quem = {}; for (const k in POSTOS) quem[k] = POSTOS[k].h; for (const k in quem) if (k !== 'loja' && quem[k] === J.heroi) { quem[k] = quem.aventura; quem.aventura = null; break; }
     const velha = this.turma; this.turma = Object.keys(quem).filter(k => quem[k]).map(k => { const o = lugar(k), [a, b] = POSTOS[k].p, s = Math.sin(o.ry), c = Math.cos(o.ry), x = o.x + a * c + b * s, z = o.z - a * s + b * c, yaw = o.ry - Math.sign(a) * .5; return { posto: k, k: quem[k], x, z, casa: yaw, yaw, r: null, n: 0 }; });
     for (const v of velha) { const n = this.turma.find(a => a.k === v.k); if (n) n.r = v.r; else if (v.r) { J.rigs.splice(J.rigs.indexOf(v.r), 1); descartar(v.r.root); } }
   },
