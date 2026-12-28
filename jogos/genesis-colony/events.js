@@ -21,7 +21,7 @@ function addFx(c,id,turns,mult={}){
 function fxList(c){
  return activeFx(c).map(f=>{
   const good=GOOD_FX.has(f.id);
-  return '<div class="fxRow '+(good?'good':'bad')+'"><b>'+FX_NAMES[f.id]+'</b><span>'+(f.end-c.age)+' turnos</span></div>';
+  return '<div class="fxRow '+(good?'good':'bad')+'">'+eventIcon(f.id)+'<b>'+FX_NAMES[f.id]+'</b><span>'+(f.end-c.age)+' turnos</span></div>';
  }).join('');
 }
 const GOOD_FX=new Set(['fertil','jazida','energia','bebes','alinhamento','safra','vacina']);

@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 5.0.0</title>
+<title>Genesis Colony — Administração orbital 5.1.0</title>
+<link rel="preload" as="image" href="arte/ceu-1.webp?v=510">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1868,9 +1869,9 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=500"></script><script src="audio.js?v=471"></script><script src="events.js?v=500"></script><script src="eras.js?v=500"></script><script src="economy.js?v=500"></script><script src="help.js?v=500"></script>
+</style><link rel="stylesheet" href="orbital.css?v=510"><script src="arte.js?v=510"></script><script src="orbital.js?v=510"></script><script src="audio.js?v=471"></script><script src="events.js?v=510"></script><script src="eras.js?v=500"></script><script src="economy.js?v=500"></script><script src="help.js?v=500"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
-<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
+<link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=510"></head>
 <body>
 <div id="app">
 
@@ -1926,7 +1927,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v5.0.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v5.1.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2128,7 +2129,7 @@
     </div>
 
     <div class="footer">
-      <span>v5.0.0 · Genesis Colony</span>
+      <span>v5.1.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2602,10 +2603,10 @@ function profile(c){
  const e=survey(c),ns=partners(c,aliveColonies()),unit=demand(c)
  const needs=e.needs.map(i=>{
   const supplier=ns.find(({b})=>b.eco.veins[i]&&b.eco.stock[i]>reserve(b,i))
-  return '<div><b>'+GOODS[i]+' · '+e.stock[i]+'</b> '+(e.veins[i]>=unit?'extração local':supplier?'via '+nexusEscape(supplier.b.name):'sem oferta próxima')+'</div>'
+  return '<div>'+goodIcon(GOODS[i])+' <b>'+GOODS[i]+' · '+e.stock[i]+'</b> '+(e.veins[i]>=unit?'extração local':supplier?'via '+nexusEscape(supplier.b.name):'sem oferta próxima')+'</div>'
  }).join('')
  const local=GOODS.map((k,i)=>[k,e.veins[i],e.stock[i]]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])
- return '<section class="hab"><strong>'+envLabel(c)+' · '+climate(c)+'% de afinidade</strong><div>'+cultures[c.race].tech+' · Nv. '+e.level+(climate(c)<90&&e.level<4?' · '+e.points.toFixed(1)+' / '+(7+2*e.level):'')+'</div><p>Consome '+unit+' de cada a cada 40 turnos. '+(blocked(c)?'Próximo estágio bloqueado. Precisa de 45% de afinidade e abastecimento.':'')+'</p>'+needs+'<p>'+ns.length+' vizinhos acessíveis · '+ns.filter(x=>x.ally).length+' aliados · alcance base '+e.reach+'</p><div>Importados '+e.imports+' · exportados '+e.exports+'</div><div>'+nexusEscape(e.last||'Nenhuma importação ainda')+'</div><p>Extração '+e.skill+'% · reservas locais</p>'+local.map(([k,v,n])=>k+' '+n+' ('+(uses[k]||Object.entries(cultures).find(([_,v])=>v.needs.includes(k))?.[0]?.replace(/.+/,id=>RACES.find(r=>r.id===id).name)||'trocas')+')').join(' · ')+'<p>Ferramentas melhoram a extração. Carrinhos ampliam o alcance. Livros aceleram a adaptação quando há insumos.</p></section>'
+ return '<section class="hab"><strong>'+envLabel(c)+' · '+climate(c)+'% de afinidade</strong><div>'+cultures[c.race].tech+' · Nv. '+e.level+(climate(c)<90&&e.level<4?' · '+e.points.toFixed(1)+' / '+(7+2*e.level):'')+'</div><p>Consome '+unit+' de cada a cada 40 turnos. '+(blocked(c)?'Próximo estágio bloqueado. Precisa de 45% de afinidade e abastecimento.':'')+'</p>'+needs+'<p>'+ns.length+' vizinhos acessíveis · '+ns.filter(x=>x.ally).length+' aliados · alcance base '+e.reach+'</p><div>Importados '+e.imports+' · exportados '+e.exports+'</div><div>'+nexusEscape(e.last||'Nenhuma importação ainda')+'</div><p>Extração '+e.skill+'% · reservas locais</p>'+local.map(([k,v,n])=>goodIcon(k)+' '+k+' '+n+' ('+(uses[k]||Object.entries(cultures).find(([_,v])=>v.needs.includes(k))?.[0]?.replace(/.+/,id=>RACES.find(r=>r.id===id).name)||'trocas')+')').join(' · ')+'<p>Ferramentas melhoram a extração. Carrinhos ampliam o alcance. Livros aceleram a adaptação quando há insumos.</p></section>'
 }
 
 function newGameState(colonyCount = 50) {
@@ -3804,18 +3805,18 @@ function hexA(color, a) {
 
 // ===== SCI-FI BACKGROUND HELPERS =====
 
-// Imagem de fundo do mapCanvas ("sky.webp", na raiz do HTML). Carregada uma única vez;
-// enquanto não estiver pronta (ou se falhar), o gradiente de nebulosa profunda serve de fallback.
+// Imagem de fundo do mapa. São quatro céus: cada partida fica sempre com o mesmo.
+// Enquanto não carrega, o gradiente de nebulosa profunda serve de fallback.
 let bgImage = null;
 let bgImageLoaded = false;
 let bgImageOffset = { x: 0, y: 0 };
-function loadBgImage() {
-  bgImage = new Image();
-  bgImage.onload = () => { bgImageLoaded = true; };
-  bgImage.onerror = () => { bgImageLoaded = false; console.warn('sky.webp não encontrado na raiz — usando gradiente padrão como fundo.'); };
-  bgImage.src = 'sky.webp';
+let skyIndex = 1;
+function loadBgImage(n) {
+  if (bgImage && n === skyIndex) return;
+  skyIndex = n; bgImageLoaded = false;
+  whenArt('ceu-' + n, sheet => { if (skyIndex === n) { bgImage = sheet.img; bgImageLoaded = true; } });
 }
-loadBgImage();
+const skyFor = gs => 1 + Math.floor(Math.abs((gs.colonies[0]?.x || 0) * 13 + (gs.colonies[1]?.y || 0) * 7)) % 4;
 
 // Parallax bem sutil para a imagem de fundo em si (ela é a camada mais distante de todas) —
 // desenhada em modo "cover" com leve sobre-escala (BG_IMAGE_OVERSCAN) para que o deslocamento
@@ -4499,7 +4500,7 @@ function drawMap() {
   prevMapOffset.y = mapOffset.y;
 
   // ===== SCI-FI INTERSTELLAR BACKGROUND =====
-  // 1) Imagem de fundo ("sky.webp") com leve parallax — camada mais distante de todas.
+  // 1) Imagem de fundo com leve parallax — camada mais distante de todas.
   //    Se a imagem ainda não carregou (ou não foi encontrada), o gradiente abaixo cobre 100%
   //    da tela como fallback; se carregou, o gradiente vira apenas um tint suave por cima dela.
   const imgDrawn = drawBackgroundImage(rect, dx, dy);
@@ -4615,7 +4616,7 @@ function drawMap() {
         mapCtx.setLineDash([]);
         if(rel==='friend' && mapZoom>.8){
           const f=(t*flightRate(c.x,c.y,other.x,other.y)+Math.abs(c.x*.37+other.y*.21))%1;
-          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),freightWidth(mapZoom)/30);
+          cargo(mapCtx,p1.x+(p2.x-p1.x)*f,p1.y+(p2.y-p1.y)*f,Math.atan2(p2.y-p1.y,p2.x-p1.x),freightWidth(mapZoom)/30,c.race);
         }
       }
     }
@@ -4748,9 +4749,9 @@ function drawMap() {
         mapCtx.arc(px + wobble, py - puffT * 4 * trScale, (2 + puffT * 2) * trScale, 0, TAU);
         mapCtx.fill();
       }
-      passage(mapCtx,1,p.x,p.y,angle,Math.max(12,freightWidth(mapZoom)*.87),t)
+      passage(mapCtx,1,p.x,p.y,angle,Math.max(13,freightWidth(mapZoom)*.87),t,raceAt(tr),tr.level>=6?3:2)
     } else {
-      passage(mapCtx,0,p.x,p.y,angle,freightWidth(mapZoom),t)
+      passage(mapCtx,0,p.x,p.y,angle,freightWidth(mapZoom),t,raceAt(tr),tr.color==='#ffe066'?1:0)
     }
   }
 
@@ -6424,7 +6425,7 @@ function updateFactoryPanel() {
       const trend = mult > 1.12 ? '▲' : mult < 0.9 ? '▼' : '–';
       const color = mult > 1.12 ? 'var(--danger)' : mult < 0.9 ? 'var(--success)' : 'var(--dim)';
       return `<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;">
-        <span>${i.icon} ${i.name}</span><span style="color:${color}">${trend} ${getItemCost(i)}💰</span>
+        <span>${itemIcon(i)} ${i.name}</span><span style="color:${color}">${trend} ${getItemCost(i)}💰</span>
       </div>`;
     }).join('');
   }
@@ -6445,7 +6446,10 @@ function matchesEvent(l){
 }
 function journalMessage(l){
  const text=nexusEscape(l.msg)
- if(/^\p{Extended_Pictographic}/u.test(text))return text
+ if(/^\p{Extended_Pictographic}/u.test(text)){
+  const rest=text.replace(/^[^\s]+\s/,''),icon=iconFromText(rest)
+  return icon?icon+' '+rest:text
+ }
  return gameItem(({trade:21,war:12,tech:14,growth:9,death:26,hero:54,politics:55})[l.category||l.type]??4)+' '+text
 }
 function showEvents(refresh){
@@ -7005,7 +7009,7 @@ function renderProjects(){
  ${state.plan?routePlan(state.plan):'<small>Autorize até 30.000 cr. para estufas até o próximo estágio e depois laboratórios. Reserva de 5.000 cr. para gastos automáticos. Funciona offline.</small><button data-auto="'+c.id+'">Autorizar para '+esc(c.name)+'</button>'}</article>
  ${diplomacy(c)}<h4>Projetos permanentes e logística</h4><div class="grid">${Object.keys(WORKS).map(type=>{
  const q=quoteWork(c,type)
- return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${q.name}</b> · ${q.seconds} s<br>${q.effect}${q.donor?' de '+name(q.donor):''}${type==='green'?'<br>Capacidade → '+num(Math.floor((o.food+q.gain)/.44))+' hab.':''}<br>${num(q.cost)} cr. + ${num(q.mat)} materiais<br><span class="warn">${q.reason||'Iniciar obra'}</span></button>`
+ return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}>${gx(workArt[type],'big')}<b>${q.name}</b> · ${q.seconds} s<br>${q.effect}${q.donor?' de '+name(q.donor):''}${type==='green'?'<br>Capacidade → '+num(Math.floor((o.food+q.gain)/.44))+' hab.':''}<br>${num(q.cost)} cr. + ${num(q.mat)} materiais<br><span class="warn">${q.reason||'Iniciar obra'}</span></button>`
  }).join('')}</div>`
 }
 function setupOffice(){
@@ -7070,7 +7074,7 @@ function updateHistoryPanel() {
   el.innerHTML = items.map(h => `
     <div class="history-entry ${h.category}">
       <div class="h-turn">T${h.turn}</div>
-      <div class="h-icon">${h.icon}</div>
+      <div class="h-icon">${iconFromText(h.text)||h.icon}</div>
       <div class="h-text">${h.text.replace(/\d{5,}/g,n=>nexusNumber(+n))}</div>
     </div>
   `).join('');
@@ -7408,13 +7412,13 @@ function updateColonyPopup(refresh=false) {
     <div class="pop-header">
       <div>
         <div class="pop-name colonyName" style="color:${c.color}"><span>${nexusEscape(c.name)}</span>${speciesPortrait(c)}</div>
-        <div class="pop-sub">${c.raceName || '—'} · ${c.biomeName} · ${c.resource} · ${c.personalityName}</div>
+        <div class="pop-sub">${c.raceName || '—'} · ${c.biomeName} · ${goodIcon(c.resource)} ${c.resource} · ${c.personalityName}</div>
       </div>
       <div class="pop-stage" style="--stage:${stage.color}">Nv. ${stageIdx+1} · ${stage.name}</div>
     </div>
     ${planetBrief(c)}
     ${officeSummary(c)}
-    <canvas id="surface" width="640" height="680" aria-label="Vila na superfície da colônia em tempo real"></canvas>
+    <canvas id="surface" width="960" height="1020" aria-label="Vila na superfície da colônia em tempo real"></canvas>
     <div class="surfaceSummary">${nexusNumber(c.population)} hab. · ${envLabel(c)} · ${climate(c)}%</div>
     <div id="fieldReport"></div><div class="sectorActions"><button type="button" class="btn small" data-events="${nexusEscape(c.id)}">Eventos</button><button type="button" class="btn small" id="detailToggle" aria-expanded="${popup.classList.contains('expanded')}">${popup.classList.contains('expanded')?'Recolher':'Detalhar'}</button></div>
     <div class="surfaceDetails">${profile(c)}<p class="surfaceSummary">${surfaces[c.biome].bed} · ${BIOMES.find(b=>b.id===c.biome).resources.join(" / ")}</p>
@@ -7465,7 +7469,7 @@ function updateColonyPopup(refresh=false) {
       <div class="pop-bar-label"><span>🔬 Pesquisa ${c.techs.length < TECHS.length ? '→ ' + TECHS[c.techs.length].name : ''}</span><span>${c.techs.length < TECHS.length ? Math.floor(c.resources.tech) + '/' + TECHS[c.techs.length].cost : 'MAX'}</span></div>
       <div class="pop-bar"><div style="width:${techProgress}%;background:linear-gradient(90deg,#ffd23f,#ff3ea5);"></div></div>
     </div>
-    ${c.hero ? `<div style="margin-top:6px;padding:6px 8px;background:rgba(255,210,63,0.12);border:1px solid rgba(255,210,63,0.3);border-radius:4px;font-size:11px;">⭐ <b style="color:#ffd23f">${c.hero.icon} ${c.hero.name}</b> · bônus de ${c.hero.effect} (${c.hero.boost}x)</div>` : ''}
+    ${c.hero ? `<div style="margin-top:6px;padding:6px 8px;background:rgba(255,210,63,0.12);border:1px solid rgba(255,210,63,0.3);border-radius:4px;font-size:13px;display:flex;align-items:center;gap:10px;">${heroPortrait(c.hero)}<span><b style="color:#ffd23f">${c.hero.name}</b> · bônus de ${c.hero.effect} (${c.hero.boost}x)</span></div>` : ''}
     ${popHistory.length > 1 ? `
     <div style="margin-top:8px;">
       <div class="pop-bar-label"><span>📊 População (histórico)</span><span style="color:${c.color}">${c.population}</span></div>
@@ -7486,7 +7490,7 @@ function updateColonyPopup(refresh=false) {
           const trendColor = mult > 1.12 ? 'var(--danger)' : mult < 0.9 ? 'var(--success)' : 'var(--dim)';
           return `<div class="pop-item ${state.credits < cost ? 'disabled' : ''}" data-item="${i.id}" title="${i.desc}">
             <span class="trend" style="color:${trendColor}">${trend}</span>
-            <span class="pi-icon">${i.icon}</span>
+            <span class="pi-icon">${itemIcon(i)}</span>
             <div class="pi-cost">${cost}</div>
           </div>`;
         }).join('')}
@@ -7922,6 +7926,7 @@ function startGame(savedState = null, colonyCount = 50) {
   const isLoadedSave = !!savedState;
   state = savedState || newGameState(colonyCount);
   restoreEras(state)
+  loadBgImage(skyFor(state))
   migrateGoods(state)
   for(const c of state.colonies){
     const b=BIOMES.find(x=>x.id===c.biome)||BIOMES.find(x=>x.name===c.biomeName)||BIOMES[1];
@@ -8725,7 +8730,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 5.0.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 5.1.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- ÁUDIO: ver audio.js ----------
@@ -9222,7 +9227,7 @@ const ringHUD=(()=>{
     const q=quote(c,k,extra)
     if(!q||extra&&q.title===o.title)continue
     const reason=!q.d?'Sem excedente':state.credits<q.price?'Créditos insuficientes':wait?'Em espera':'Revisar envio ›'
-    html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good}<span class="action">${reason}</span></button>`
+    html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${goodIcon(q.good).replace('gx ','gx mid ')}${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good}<span class="action">${reason}</span></button>`
    }
    html+='<h4>Projetos relacionados</h4>'+workCards(c,[['homes','green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
   }else if(pane==='work'){
@@ -9253,7 +9258,7 @@ const ringHUD=(()=>{
  function workCards(c,types){
   return '<div class="grid">'+types.map(type=>{
    const q=quoteWork(c,type)
-   return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${q.name} · ${q.seconds} s</b><small>${q.effect}</small>${num(q.cost)} cr. + ${num(q.mat)} materiais<span class="action">${q.reason||'Iniciar obra ›'}</span></button>`
+   return `<button data-build="${type}" data-id="${c.id}" ${q.reason?'disabled':''}><b>${gx(workArt[type],'mid')}${q.name} · ${q.seconds} s</b><small>${q.effect}</small>${num(q.cost)} cr. + ${num(q.mat)} materiais<span class="action">${q.reason||'Iniciar obra ›'}</span></button>`
   }).join('')+'</div>'
  }
  aid.onclick=()=>openPane('help')
@@ -9327,6 +9332,12 @@ renderLoop();
 #logList .tech .gcIcon{color:#ffd377}
 .gcIcon{display:inline-block;width:1.14em;height:1.14em;vertical-align:-.19em;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}.ruinPortrait{display:block;width:min(36%,145px);margin:16px auto;border-radius:50%;outline:2px solid #c892ff;box-shadow:0 0 26px #a053ff88}</style>
 <style>
+.gx{display:inline-block;flex:none;width:1.7em;height:1.7em;vertical-align:-.5em;background:url(arte/icones.webp?v=510) calc(var(--x)*100%/7) calc(var(--y)*100%/8)/800% 900% no-repeat;pointer-events:none}
+.gx.big{float:right;width:46px;height:46px;margin:-2px -2px 4px 8px}
+.gx.mid{width:34px;height:34px;margin-right:7px;vertical-align:-11px}
+.fxRow{align-items:center}.fxRow .gx{width:26px;height:26px}.fxRow .gx+b{margin-right:auto}
+.heroArt{flex:none;width:64px;height:64px;border-radius:12px;background:url(arte/herois.webp?v=510) calc(var(--x)*50%) calc(var(--y)*100%)/300% 200% no-repeat #10243c}
+#loreBackdrop{background-image:linear-gradient(#03081acc,#03081ae8),url(arte/capa.webp?v=510);background-size:cover;background-position:center}
 .gcIcon{display:inline-block;flex:none;width:1.48em;height:1.48em;vertical-align:-.39em;background-image:url(relics.webp);background-repeat:no-repeat;background-size:600% 1200%;pointer-events:none}
 #logList .gcIcon,.legacyWorld .gcIcon{width:1.8em;height:1.8em;vertical-align:-.55em}.inactiveStar{filter:grayscale(1);opacity:.78}
 #tabs .gcIcon,.nexus-hud-brand .gcIcon{width:30px;height:30px}

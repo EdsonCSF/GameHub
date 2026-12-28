@@ -7,7 +7,7 @@
  --lit:inset 0 1px 8px #60eaff23,0 7px 22px #0005;
 }
 #startScreen,#saveSlotModal,#dominantVictoryModal,#gameOver,#bootOverlay{
- background:linear-gradient(#02092044,#020b2055),url(sky.webp) center/cover;
+ background:linear-gradient(#02092044,#020b2055),url(arte/ceu-1.webp?v=510) center/cover;
 }
 #startScreen .menu-content{
  padding:14px 18px;background:linear-gradient(transparent 20%,#02102899 43%,#020b20cf);
@@ -54,7 +54,7 @@
  box-shadow:inset 0 1px 5px #51cdf711;
 }
 .ss-slot-item{padding:14px 10px;opacity:1!important}
-.ss-slot-icon{background:url(worlds.webp) 0 0/300% 300%;border-radius:50%;width:38px;height:38px;flex:none;color:transparent}
+.ss-slot-icon{background:url(arte/luas.webp?v=510) 0 0/300% 300%;border-radius:50%;width:38px;height:38px;flex:none;color:transparent}
 [data-slot="2"] .ss-slot-icon{background-position:50% 0}
 [data-slot="3"] .ss-slot-icon{background-position:100% 0}
 .ss-slot-meta{font-size:12px}
@@ -71,7 +71,7 @@
 #zoomControls button{border-radius:50%;color:var(--accent)}
 #speedControls .speedBtn{min-height:31px;min-width:29px}
 #mapActions button{min-height:32px;font-size:11px}
-#bottomPanel .tab-content{background:linear-gradient(#051328eb,#02081bed),url(sky.webp) center/cover}
+#bottomPanel .tab-content{background:linear-gradient(#051328eb,#02081bed),url(arte/ceu-1.webp?v=510) center/cover}
 #bottomPanel :is(input,select){background:#071933;color:#dcf6ff;border:var(--line);border-radius:8px}
 #surface{display:block;width:100%;border-radius:12px;margin:10px 0;border:var(--line)}
 #colonyPopup .pop-header{padding-right:30px}
@@ -111,7 +111,7 @@
 }
 .offline-modal .hud-corner{display:none}
 #offlineBackdrop .offline-head{
- background:linear-gradient(90deg,#030e20cf,#030a1611),url(sky.webp) center 9%/cover;
+ background:linear-gradient(90deg,#030e20cf,#030a1611),url(arte/ceu-1.webp?v=510) center 9%/cover;
  padding:24px 17px;margin:0 -16px;font:750 clamp(19px,5.4vw,24px) system-ui;
  color:white;letter-spacing:-.03em;text-transform:none;display:block;text-align:left
 }

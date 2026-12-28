@@ -1,5 +1,7 @@
 # Genesis Colony: artes e animações para criar
 
+> **Recebido em 28/12/2026 e em uso desde a versão 5.1.0:** os 116 arquivos deste guia. As versões otimizadas (WebP) estão na pasta `arte/`, com o mesmo nome e a mesma ordem de quadros. `icones.webp` reúne `recursos`, `icones-obras` e `icones-acontecimentos`, nessa ordem, em 8 colunas. O carregamento e o significado de cada quadro no jogo ficam em `arte.js`. Para trocar um desenho, substitua o arquivo em `arte/` e aumente `artVersion`.
+
 Pedido da versão 5.0.0, de dezembro de 2026. Os prompts já estão completos: copie um de cada vez, anexe a referência indicada, gere e me mande o arquivo. Eu recorto, ajusto e coloco no jogo.
 
 As referências estão no arquivo `genesis-referencias.zip`, enviado junto com este guia.

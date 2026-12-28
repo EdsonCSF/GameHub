@@ -1,7 +1,7 @@
 #ringView[hidden],#ringWar[hidden]{display:none}
 #mapContainer.withOrbit{container-type:size}
 #mapContainer.withOrbit>:is(#mapActions,#zoomControls,#mapFiltersPanel,#xrayLegend,#radarTabs,#tooltip){display:none!important}
-#ringView{position:absolute;inset:0;z-index:45;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 43%,#0b2c5680,#04112385 51%,#020b1bf7),url(sky.webp) center 46%/cover;color:#e9f6ff;font:13px/1.35 system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:center}
+#ringView{position:absolute;inset:0;z-index:45;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 43%,#0b2c5680,#04112385 51%,#020b1bf7),url(arte/ceu-1.webp?v=510) center 46%/cover;color:#e9f6ff;font:13px/1.35 system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:center}
 #ringLayout{margin:auto;max-width:510px;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px;gap:8px}
 #ringBody,#ringBottom{width:100%}
 #ringView header{display:flex;align-items:center;justify-content:space-between;padding:0 5px;gap:8px}
