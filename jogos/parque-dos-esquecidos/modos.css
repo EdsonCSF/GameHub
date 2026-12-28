@@ -40,3 +40,5 @@ body:has(#cams:not([hidden])) #hud,body:has(#guiche:not([hidden])) #hud{visibili
 #g-num{position:absolute;left:14px;bottom:10px;font:700 clamp(11px,3vh,15px)/1 var(--t);color:#8a6a48}
 /* ---------- depois da meia-noite ---------- */
 #objetivo.lua #o-hora{color:#e6c8ff}#objetivo.lua #fus{background:none;padding-left:0;color:#d8a8ff}#objetivo.lua #fus::before{content:none}
+/* ---------- esconde-esconde ---------- */
+#fus[data-t=Quente]{color:#ff8a5a!important}#fus[data-t=Morno]{color:#ffd070!important}#fus[data-t=Frio]{color:#8ad8ff!important}#fus[data-t=Gelado]{color:#cfe4ff!important}#fus[data-t='']{display:none}body.brinca #t-meia,body.brinca #corr{display:none}

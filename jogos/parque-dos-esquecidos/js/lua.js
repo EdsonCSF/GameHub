@@ -68,8 +68,10 @@ const Lua = {
     let t = 0, ok = 0; const y0 = P.yaw; J.cena = dt => { t += dt; P.rig.anima(dt, { v: 0, pose: POSES[R.h] }); P.rig.root.visible = true; const a = y0 + .5 - t * .12, r = Math.max(2, 3.6 * J.M.raio(P.x, P.y + 1.7, P.z, P.x + Math.sin(a) * 4, P.y + 1.7, P.z + Math.cos(a) * 4, .2)); cam.position.set(P.x + Math.sin(a) * r, P.y + 1.7, P.z + Math.cos(a) * r); cam.lookAt(P.x, P.y + 1.1, P.z); U.uFP.value.copy(cam.position); U.uFD.value.set(-Math.sin(a), -.15, -Math.cos(a)).normalize(); U.uFC.value.set(.9, .7, 1); J.M.luzes(P.x, P.z); J.M.corta(P.x, P.z, D_VER); if (t > 1.8 && !ok) { ok = 1; this.placar('O parque acordou!', `Todos lembraram quem eram na noite ${R.n}. Você ganhou ${q} ingressos e ${PAGA_MODO.luas} estrelas.`, `Noite ${R.n + 1}`); } };
   },
   fim(t) { const R = J.run; J.fase = 'fim'; Mini.fecha(); this.placar(t, `Faltou acalmar ${this.total - (J.salvos || 0)} de ${this.total} vilões na noite ${R.n}.`, 'Tentar de novo'); },
-  placar(t, p, b) {
-    const R = J.run; document.body.classList.remove('trevas', 'quase'); document.body.classList.add('oculta'); Som.modo = 'menu'; J.marcas = []; $('#marcas').innerHTML = ''; salva();
-    cartao(`<div class="cx"><h2>${t}</h2><p>${p}</p><div class="nums"><span><b>${J.salvos || 0}/${this.total}</b>vilões acalmados</span><span><b>${Math.ceil(this.lua)}</b>segundos de lua</span><span><b>${R.ing}</b>ingressos</span></div><div class="linha"><button class="cta">${b}</button><button class="sec">Voltar ao lobby</button></div></div>`, c => { c.querySelector('.cta').onclick = () => { Som.fx('clique'); this.novo(); }; c.querySelector('.sec').onclick = () => { Som.fx('clique'); limpa(); J.M = null; Lobby.entra(); }; }, 'viaja');
-  }
+  placar(t, p, b) { placarModo(this, t, p, b, [[`${J.salvos || 0}/${this.total}`, 'vilões acalmados'], [Math.ceil(this.lua), 'segundos de lua'], [J.run.ing, 'ingressos']]); }
 };
+// cartão de fim dos modos por rodada: três números, jogar de novo ou voltar ao lobby
+function placarModo(M, t, p, b, nums) {
+  document.body.classList.remove('trevas', 'quase'); document.body.classList.add('oculta'); Som.modo = 'menu'; J.marcas = []; $('#marcas').innerHTML = ''; salva();
+  cartao(`<div class="cx"><h2>${t}</h2><p>${p}</p><div class="nums">${nums.map(([n, q]) => `<span><b>${n}</b>${q}</span>`).join('')}</div><div class="linha"><button class="cta">${b}</button><button class="sec">Voltar ao lobby</button></div></div>`, c => { c.querySelector('.cta').onclick = () => { Som.fx('clique'); M.novo(); }; c.querySelector('.sec').onclick = () => { Som.fx('clique'); limpa(); J.M = null; Lobby.entra(); }; }, 'viaja');
+}

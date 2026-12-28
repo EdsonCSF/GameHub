@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.5"
+    "parque": "v0.9.6"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.5",
+      "version": "v0.9.6",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Novo modo Depois da Meia-Noite: jogue com a versão da meia-noite, acalme os vilões em 3 ondas e volte antes de a lua se pôr."
+      "summary": "Novo modo Esconde-esconde: ache os amigos escondidos pelo cenário e depois se esconda dos vilões."
     },
     {
       "game": "genesis",

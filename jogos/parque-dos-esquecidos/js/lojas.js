@@ -56,7 +56,7 @@ const LOCAIS = {
   impostor: { nome: 'Impostor', breve: 1, x: -34, z: 8, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: '#6a2f8a', desc: 'Um dos jogadores está disfarçado. O grupo precisa descobrir quem é.' },
   cacada: { nome: 'Caçada', breve: 1, x: 34, z: 8, ry: -Math.PI / 2, d: 2.2, r: 2.4, cor: VERM, desc: 'Um jogador controla o vilão e os outros tentam escapar.' },
   meia: { nome: 'Depois da Meia-Noite', marca: () => 'Noite ' + Lua.proxima(), x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Jogue com a versão da meia-noite e acalme todos os vilões antes de a lua se pôr.' },
-  esconde: { nome: 'Esconde-esconde', breve: 1, x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Um procura, os outros se escondem pelo cenário. Para brincar com amigos.' }
+  esconde: { nome: 'Esconde-esconde', marca: () => 'Rodada ' + Esconde.proxima(), x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Ache os amigos escondidos pelo cenário. Depois é a sua vez de se esconder dos vilões.' }
 };
 // as duas lojas também têm círculo e atendente: a do parque cobra ingressos e o Camarim, na tenda, cobra estrelas
 const EXTRAS = { loja: { x: 27, z: 30, ry: -Math.PI / 2, d: 2.9, r: 2.6 }, camarim: { x: 0, z: 1, ry: 0, d: 5.8, r: 3.2 } };
@@ -72,7 +72,7 @@ const POSTOS = {
   impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
   cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão vai ser um jogador! Já estou treinando a corrida.'] },
   meia: { h: 'eco', p: [-2, 2.3], f: ['A porta abriu! Lá dentro, quem caça é você.', 'Cuidado com os enfurecidos, de brilho vermelho. Deixe tontos antes de encostar.'] },
-  esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Ops, este lugar ainda está fechado!'] }
+  esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Pode entrar, já estão todos escondidos!', 'Escute os risos. Quem se esconde nunca aguenta ficar sério.'] }
 };
 // os vilões em estátua, cada um perto de um lugar que combina com ele
 const ESTATUAS = { ziper: [-8.5, 13, .5], bambo: [9.5, 14, -.5], tufo: [30, 20, -1.2], pix: [-24, 18, .9], volt: [-27, 40, 1.9], bolha: [27, 41, -1.9], brasa: [25, -4, -.4], pita: [-26, -4, .4] };

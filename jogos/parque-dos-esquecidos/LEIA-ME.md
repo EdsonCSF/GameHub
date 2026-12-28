@@ -53,6 +53,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.6
+
+Modo Esconde-esconde (js/esconde.js): na primeira parte você acha os amigos com o painel de frio e quente, na segunda você se esconde de 1 ou 2 vilões; cada rodada fica maior.
+
 ## Versão 0.9.5
 
 Modo Depois da Meia-Noite (js/lua.js): 3 ondas por noite, vilões enfurecidos, bote e lua como tempo; a porta do modo no lobby abre com um portal.

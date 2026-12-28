@@ -92,8 +92,8 @@ function criaFusiveis(){
 }
 function destino(dt){
  if(!J.trilha)return;
- const off=P.esc||Mini.ativo||J.pausa||J.ve!==null;
- $('#rota').hidden=!!off;J.rotaT-=dt;
+ const off=J.modo==='esconde'||P.esc||Mini.ativo||J.pausa||J.ve!==null;
+ $('#rota').hidden=!!off||J.modo==='meia'&&!J.alvo;J.rotaT-=dt;
  if(off){J.trilha.forEach(o=>o.visible=false);J.rotaT=0;return}
  if(J.rotaT<=0){
   J.rotaT=.45;
