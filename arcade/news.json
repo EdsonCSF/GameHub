@@ -4,7 +4,7 @@
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
-    "genesis": "v4.9.0",
+    "genesis": "v5.0.0",
     "combat": "v3.52.7",
     "elemental": "v0.15.5",
     "mundo": "v5.4",
@@ -21,10 +21,10 @@
   "entries": [
     {
       "game": "genesis",
-      "version": "v4.9.0",
+      "version": "v5.0.0",
       "kind": "update",
       "title": "Genesis Colony",
-      "summary": "Do nível 7 em diante, cada era pede um Projeto de Era: prepare o planeta, junte créditos e vassalos e conclua a obra com o jogo aberto. Mais 41 acontecimentos bons e ruins, músicas e efeitos novos. Os níveis já alcançados continuam valendo."
+      "summary": "Colônias constroem moradias com os 14 recursos e tocam as próprias eras, no ritmo delas. Você acelera quem quiser. Metas de população bem maiores, heróis com efeito de verdade e bolinha vermelha onde precisam de você. Seus níveis foram mantidos."
     },
     {
       "game": "parque",
