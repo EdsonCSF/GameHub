@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.7.1</title>
+<title>Genesis Colony — Administração orbital 4.8.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1549,6 +1549,14 @@
   .history-entry.death { border-color: #666; }
   .history-entry.stage { border-color: var(--success); }
   .history-entry.milestone { border-color: var(--accent2); background: rgba(255,62,165,0.08); }
+  #historyTab .history-entry.good { border-color: #5eff9d99; }
+  #historyTab .history-entry.good .h-turn { color: #7cf6c0; }
+  #historyTab .history-entry.bad { border-color: #ff775599; }
+  #historyTab .history-entry.bad .h-turn { color: #ff9c85; }
+  .fxRow { display:flex; justify-content:space-between; gap:8px; margin-top:6px; padding:6px 8px; border:1px solid; border-radius:4px; font-size:12px; }
+  .fxRow b, .fxRow span { color:inherit !important; }
+  .fxRow.good { color:#7cf6c0; border-color:#5eff9d66; background:#5eff9d14; }
+  .fxRow.bad { color:#ffa793; border-color:#ff775566; background:#ff775514; }
   .history-entry .h-turn {
     flex-shrink: 0;
     background: rgba(0,0,0,0.4);
@@ -1850,7 +1858,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=470"></script><script src="audio.js?v=471"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=470"></script><script src="audio.js?v=471"></script><script src="events.js?v=480"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 <link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
 <body>
@@ -1908,7 +1916,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.7.1 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v4.8.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2110,7 +2118,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.7.1 · Genesis Colony</span>
+      <span>v4.8.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2998,6 +3006,7 @@ function produce(gs,c,away){
  c.age++
  if(c.stabilizationTicks>0)c.stabilizationTicks--
  updateEconomicState(c)
+ if(c.fx?.length)c.fx=activeFx(c)
  const m=stateProductionMult(c),o=output(c),a=c.resources
  if(!away)recordProduction(c,o,m)
  a.materials+=o.mats*m.materials
@@ -3014,7 +3023,7 @@ function produce(gs,c,away){
   gs.stats.deathsByFamine=(gs.stats.deathsByFamine||0)+loss
  }else{
   const limit=growthLimit(c,o)
-  const rate=.012*(.35+.65*c.morale/STAT_MAX)*(1+c.itemBoosts.health*.2)*stateGrowthMult(c)
+  const rate=.012*(.35+.65*c.morale/STAT_MAX)*(1+c.itemBoosts.health*.2)*stateGrowthMult(c)*fxMult(c,'growth')
   // Ease growth while drawing on food reserves beyond local production.
   const pressure=stageIndexOf(c)>=10&&c.population>=o.cap
   let g=(c.fraction||0)+c.population*(pressure?Math.min(rate,.0002):rate)
@@ -5538,6 +5547,10 @@ function updateEconomicState(c) {
 
 // Retorna os multiplicadores de produção para o estado atual da colônia.
 function stateProductionMult(c) {
+  const m = stateBaseMult(c);
+  return { food: m.food * fxMult(c,'food'), materials: m.materials * fxMult(c,'mats'), tech: m.tech * fxMult(c,'tech') };
+}
+function stateBaseMult(c) {
   switch (c.economicState) {
     case 'survival':      return { food: 1.6, materials: 0.5, tech: 0.7 };  // foca comida, larga materiais
     case 'stabilization': return { food: 1.25, materials: 0.85, tech: 1.0 }; // leve boost comida
@@ -5733,7 +5746,9 @@ function tick() {
     }
 
     const pers=PERSONALITIES.find(p=>p.id===c.personality)
+    const starved=state.stats.deathsByFamine||0
     produce(state,c,null)
+    trackFamine(c,(state.stats.deathsByFamine||0)-starved)
     if (c.population <= 5) {
       // A colônia não desaparece: vira uma colônia "fantasma" — uma lua isolada com uma
       // lápide 🪦 no centro. Fica visível no mapa para sempre, mas sem produção, sem
@@ -6085,43 +6100,8 @@ function tick() {
     }
   }
 
-  if (Math.random() < 0.05 && aliveNow.length > 0) {
-    const c = pick(aliveNow);
-    const events = [
-      () => {
-        const lost = c.population - Math.floor(c.population * 0.7);
-        c.population = Math.floor(c.population * 0.7);
-        state.stats.deathsByPlague = (state.stats.deathsByPlague || 0) + lost;
-        addLog(`🦠 Praga em ${c.name}! ${lost} morreram.`, 'death', [c]);
-        addMilestone('🦠', `Praga em ${c.name}: ${lost} mortos`, 'death');
-        signalAt(c.x, c.y,'Praga','#ff7755'); screenShake(); c.pulseFlash = 1;
-      },
-      () => {
-        c.morale = clamp(c.morale + 20, 0, STAT_MAX); c.population += 20;
-        addLog(`🎉 Festival em ${c.name}! Moral +20, população +20.`, 'hero', [c], 'growth');
-        signalAt(c.x, c.y,'Festival','#ffd46b'); c.pulseFlash = 0.7;
-      },
-      () => {
-        c.resources.food += 100;
-        addLog(`🌾 Colheita abundante em ${c.name}! +100 alimentos.`, 'trade', [c]);
-        signalAt(c.x,c.y,'Colheita','#5eff9d');
-      },
-      () => {
-        c.intelligence = clamp(c.intelligence + 10, 0, STAT_MAX);
-        addLog(`💡 Descoberta em ${c.name}! Inteligência +10 (agora ${nexusNumber(c.intelligence)}).`, 'tech', [c]);
-        signalAt(c.x, c.y,'Descoberta','#65faff'); c.pulseFlash = 0.6;
-      },
-      () => {
-        const lost = c.population - Math.floor(c.population * 0.8);
-        c.population = Math.floor(c.population * 0.8);
-        state.stats.deathsByDisaster = (state.stats.deathsByDisaster || 0) + lost;
-        addLog(`🌋 Desastre natural em ${c.name}! ${lost} mortos.`, 'death', [c]);
-        addMilestone('🌋', `Desastre natural em ${c.name}: ${lost} mortos`, 'death');
-        screenShake(); signalAt(c.x,c.y,'Desastre','#ff7755',true); c.pulseFlash = 1;
-      }
-    ];
-    pick(events)();
-  }
+  // Acontecimentos bons e ruins: ver events.js
+  rollEvents(aliveNow);
 
   for(const colony of state.colonies)census(state,colony)
   const totalPop = aliveNow.reduce((s, c) => s + c.population, 0);
@@ -6183,7 +6163,8 @@ function addMilestone(icon, text, category = 'event') {
     category,
     turn: state.turn
   });
-  if (state.worldHistory.length > 500) state.worldHistory.shift();
+  // Ao encher, saem primeiro os acontecimentos antigos; marcos de evolução ficam.
+  if (state.worldHistory.length > 500) state.worldHistory.splice(Math.max(0, state.worldHistory.findIndex(h => ['good','bad','death','event'].includes(h.category))), 1);
   updateHistoryPanel();
 }
 
@@ -6634,14 +6615,20 @@ function updateStatsPanel() {
     </div>
 
     <div class="stats-section">
+      <h3>📅 ACONTECIMENTOS</h3>
+      <div class="stats-cause-row"><span class="cause-label">🎉 Bons</span><span class="cause-val">${s.goodEvents || 0}</span></div>
+      <div class="stats-cause-row"><span class="cause-label">🚨 Ruins</span><span class="cause-val">${s.badEvents || 0}</span></div>
+    </div>
+
+    <div class="stats-section">
       <h3>💀 CAUSAS DE MORTE</h3>
-      <div class="stats-cause-row"><span class="cause-label">⚔️ Mortos em guerra</span><span class="cause-val">${s.deathsByWar || 0}</span></div>
-      <div class="stats-cause-row"><span class="cause-label">🍽️ Mortos de fome</span><span class="cause-val">${s.deathsByFamine || 0}</span></div>
-      <div class="stats-cause-row"><span class="cause-label">🦠 Mortos por praga</span><span class="cause-val">${s.deathsByPlague || 0}</span></div>
-      <div class="stats-cause-row"><span class="cause-label">🌋 Mortos por desastre</span><span class="cause-val">${s.deathsByDisaster || 0}</span></div>
+      <div class="stats-cause-row"><span class="cause-label">⚔️ Mortos em guerra</span><span class="cause-val">${nexusNumber(s.deathsByWar || 0)}</span></div>
+      <div class="stats-cause-row"><span class="cause-label">🍽️ Mortos de fome</span><span class="cause-val">${nexusNumber(s.deathsByFamine || 0)}</span></div>
+      <div class="stats-cause-row"><span class="cause-label">🦠 Mortos por praga</span><span class="cause-val">${nexusNumber(s.deathsByPlague || 0)}</span></div>
+      <div class="stats-cause-row"><span class="cause-label">🌋 Mortos por desastre</span><span class="cause-val">${nexusNumber(s.deathsByDisaster || 0)}</span></div>
       <div class="stats-cause-row" style="border-top:1px solid var(--border);margin-top:4px;padding-top:6px;">
         <span class="cause-label" style="color:var(--accent3)">☠️ Total de mortes</span>
-        <span class="cause-val" style="color:var(--accent3)">${totalDeaths}</span>
+        <span class="cause-val" style="color:var(--accent3)">${nexusNumber(totalDeaths)}</span>
       </div>
       <div class="stats-cause-row"><span class="cause-label">💀 Colônias extintas</span><span class="cause-val">${s.coloniesDied}</span></div>
     </div>
@@ -6902,7 +6889,7 @@ function officeSummary(c){
  const s=supervision(c)
  return `<div class="nsummary"><button data-manage="${c.id}">Gerir</button> ${num(c.population)} hab. · ${populationCapacity(c)}
  ${s.lord?`<br><b style="color:#a6e4f4">Torre de ${s.label}</b> ${s.count?' · '+num(s.count)+' supervisores e '+num(c.population-s.count)+' nativos':''}`:''}
- ${c.loan?'<br>'+debt(c):''}</div>`
+ ${c.loan?'<br>'+debt(c):''}${fxList(c)}</div>`
 }
 function officeFilter(c){
  switch(filterMode){
@@ -7056,7 +7043,7 @@ function updateHistoryPanel() {
     <div class="history-entry ${h.category}">
       <div class="h-turn">T${h.turn}</div>
       <div class="h-icon">${h.icon}</div>
-      <div class="h-text">${h.text}</div>
+      <div class="h-text">${h.text.replace(/\d{5,}/g,n=>nexusNumber(+n))}</div>
     </div>
   `).join('');
 }
@@ -8704,7 +8691,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.7.1
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.8.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- ÁUDIO: ver audio.js ----------
@@ -9185,7 +9172,7 @@ const ringHUD=(()=>{
   panel.style.setProperty('--accent',k===2&&fronts(c).length?'#ff8391':palette[k])
   sheet.dataset.planet=c.id;byId('manageName').textContent=c.name
   sheet.querySelectorAll('[data-pane]').forEach(b=>b.classList.toggle('on',b.dataset.pane===pane))
-  let html=`<small class="funds">${num(state.credits)} cr. · ${num(c.resources.materials)} materiais locais</small>`
+  let html=`<small class="funds">${num(state.credits)} cr. · ${num(c.resources.materials)} materiais locais</small>${fxList(c)}`
   if(pane==='help'){
    const o=offer(c,k),v=metrics(c)[k]
    html+=`<div class="need"><b>${esc(v[1])}</b> · ${esc(v[2])}<div class="warn">${esc(v[3])}</div></div>`
