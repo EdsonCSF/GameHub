@@ -1,10 +1,16 @@
-// Projeto de Era: até o Nv. 6 as colônias evoluem sozinhas. Do Nv. 7 em diante,
-// cada era nova depende de o jogador preparar o planeta e pagar um projeto,
-// que só avança com o jogo aberto. Níveis já alcançados num save continuam valendo.
+// Projeto de Era: do Nv. 7 em diante cada era pede um projeto. A colônia toca o dela
+// sozinha, devagar (economy.js). O jogador pode preparar o planeta e pagar um projeto
+// rápido, que avança só com o jogo aberto. Níveis já alcançados continuam valendo.
 const FREE_ERA=5; // índice do Nv. 6
 const ERA_SPARE=1.15; // a população para um pouco acima da meta até o projeto terminar
 const eraPass=c=>Math.max(FREE_ERA,c.peakEra||0,c.eraPass||0);
-const eraGated=c=>stageIndexOf(c)+1>eraPass(c)&&!!STAGES[stageIndexOf(c)+1];
+const earnedEra=c=>Math.max(c.peakEra||0,c.eraPass||0);
+// Abaixo do Nv. 7 só há projeto quando a era pede vassalos e a colônia não tem.
+function eraGated(c){
+ const n=stageIndexOf(c)+1,st=STAGES[n];
+ if(!st||n<=earnedEra(c))return false;
+ return n>FREE_ERA||!!st.requiresVassals&&activeVassals(c)<st.requiresVassals;
+}
 const activeVassals=c=>(c.vassalIds||[]).filter(id=>{const v=state.colonies.find(x=>x.id===id);return isAliveColony(v)&&v.vassalRole!=='bridge'}).length;
 function eraCeiling(c){
  const next=STAGES[Math.max(stageIndexOf(c),eraPass(c))+1];
@@ -21,7 +27,11 @@ function eraPlan(c){
   vassals:Math.max(0,...STAGES.slice(0,n+1).map(s=>s.requiresVassals||0))};
 }
 // Cada apoio, obra, comboio, item ou tratado neste planeta conta como preparação.
-function careFor(c){c.care=(c.care||0)+1}
+// Também adianta 4% do projeto que a colônia já toca sozinha.
+function careFor(c){
+ c.care=(c.care||0)+1;
+ if(c.eraAuto)c.eraAuto.p+=autoTurns(c.eraAuto.n)*.04;
+}
 function eraChecks(c){
  const p=eraPlan(c),v=activeVassals(c);
  return [
@@ -48,7 +58,7 @@ function startEra(c){
  if(other){showToast('Já há um Projeto de Era em '+other.name,'danger');playErrorSound();return false}
  if(eraChecks(c).some(x=>!x[0])){showToast('Ainda faltam requisitos','danger');playErrorSound();return false}
  const p=eraPlan(c);
- state.credits-=p.cost;c.care=0;
+ state.credits-=p.cost;c.care=0;delete c.eraAuto;
  c.eraWork={n:p.n,left:p.turns,total:p.turns};
  addLog('🏗️ Projeto de Era iniciado em '+c.name+': '+p.next.name+'.','tech',[c],'growth');
  signalAt(c.x,c.y,'Projeto de Era','#ffd46b');
@@ -74,7 +84,9 @@ function eraStatus(c){
   const w=c.eraWork,why=eraPause(c);
   return 'Projeto de Era '+Math.floor((1-w.left/w.total)*100)+'%'+(why?' · pausado: '+why:' · '+w.left+' turnos');
  }
- return eraGated(c)&&c.population>=eraPlan(c).next.minPop?(eraChecks(c).every(x=>x[0])?'Pronta para o Projeto de Era':'Meta atingida · prepare o Projeto de Era'):'';
+ if(!eraGated(c)||c.population<eraPlan(c).next.minPop)return '';
+ const a=c.eraAuto;
+ return a?'Projeto próprio '+Math.floor(a.p/autoTurns(a.n)*100)+'% · cerca de '+nexusNumber(Math.ceil((autoTurns(a.n)-a.p)/Math.max(.1,autoSpeed(c))))+' turnos':'Meta atingida · projeto próprio parado pelo habitat';
 }
 function eraCard(c){
  if(!eraGated(c)&&!c.eraWork)return '';
@@ -85,6 +97,7 @@ function eraCard(c){
  const p=eraPlan(c),checks=eraChecks(c),other=eraBusy(),miss=checks.filter(x=>!x[0]).length;
  return '<article class="eraCard"><h4>Projeto de Era · Nv. '+(p.n+1)+' '+p.next.name+'</h4>'+
   checks.map(([ok,name,val])=>'<div class="eraRow '+(ok?'ok':'no')+'"><span>'+(ok?'✓ ':'• ')+name+'</span><b>'+val+'</b></div>').join('')+
+  (c.eraAuto?'<p><b>'+eraStatus(c)+'.</b> Cada ação sua adianta 4%. Vassalos em falta e guerra atrasam.</p><h4>Acelerar</h4>':'')+
   '<p>Apoios, obras, comboios e tratados neste planeta contam como ações. São '+p.turns+' turnos com o jogo aberto; fome e guerra pausam.</p>'+
   '<button class="go" data-era="'+c.id+'" '+(miss||other?'disabled':'')+'>'+(other?'Projeto em andamento em '+nexusEscape(other.name):miss?'Falta'+(miss>1?'m ':' ')+miss+(miss>1?' requisitos':' requisito'):'Iniciar por '+nexusNumber(p.cost)+' cr.')+'</button></article>';
 }

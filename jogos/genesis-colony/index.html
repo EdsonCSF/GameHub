@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0420">
-<title>Genesis Colony — Administração orbital 4.9.0</title>
+<title>Genesis Colony — Administração orbital 5.0.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -1555,6 +1555,13 @@
   #historyTab .history-entry.bad .h-turn { color: #ff9c85; }
   .fxRow { display:flex; justify-content:space-between; gap:8px; margin-top:6px; padding:6px 8px; border:1px solid; border-radius:4px; font-size:12px; }
   .fxRow b, .fxRow span { color:inherit !important; }
+  [data-dot] { position:relative; overflow:visible !important; }
+  [data-dot]::after { content:attr(data-dot); position:absolute; top:-5px; right:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:#ff3b4e; color:#fff; font:700 11px/18px system-ui,sans-serif; text-align:center; box-shadow:0 0 0 2px #06122b; pointer-events:none; z-index:3; letter-spacing:0; }
+  #tabs [data-dot]::after { top:3px; right:14%; }
+  .directory-row[data-dot]::after { top:-9px; }
+  small[data-dot]::after { position:static; display:inline-block; margin-left:4px; min-width:16px; height:16px; line-height:16px; box-shadow:none; }
+  .helpRow { display:flex !important; flex-direction:column; align-items:flex-start; gap:2px; width:100%; margin:0 0 8px; text-align:left; border-color:#ff5c6c88 !important; }
+  .helpRow span { font-size:12px; font-weight:400; color:#ffb0a8; white-space:normal; }
   .eraRow { display:flex; justify-content:space-between; gap:10px; padding:5px 0; font-size:13px; border-bottom:1px solid #ffffff14; }
   .eraRow.ok, .eraRow.ok b { color:#7cf6c0; }
   .eraRow.no, .eraRow.no b { color:#ffc27a; }
@@ -1861,7 +1868,7 @@
   .nexus-order-btn:disabled{cursor:default;opacity:.72}
   .nexus-order-btn em{font-size:10px;color:var(--accent3);font-style:normal}
   .nexus-toggle,.nexus-colony-link{padding:6px 8px;font-size:11px}
-</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=470"></script><script src="audio.js?v=471"></script><script src="events.js?v=480"></script><script src="eras.js?v=490"></script>
+</style><link rel="stylesheet" href="orbital.css?v=410"><script src="orbital.js?v=500"></script><script src="audio.js?v=471"></script><script src="events.js?v=500"></script><script src="eras.js?v=500"></script><script src="economy.js?v=500"></script><script src="help.js?v=500"></script>
 <script defer src="../../arcade/game-footer.js" data-game="genesis"></script>
 <link rel="stylesheet" href="office.css?v=410"><link rel="stylesheet" href="arc.css?v=440"></head>
 <body>
@@ -1919,7 +1926,7 @@
         <ul class="hs-list" id="hsList"></ul>
       </div>
 
-      <div class="hud-footer-note">NEXUS-7 v4.9.0 · Administração orbital</div>
+      <div class="hud-footer-note">NEXUS-7 v5.0.0 · Administração orbital</div>
     </div>
 
     <!-- Lore overlay: shown full-screen after the player clicks Start/Continue -->
@@ -2121,7 +2128,7 @@
     </div>
 
     <div class="footer">
-      <span>v4.9.0 · Genesis Colony</span>
+      <span>v5.0.0 · Genesis Colony</span>
       <span id="footerDate">12/2026</span>
     </div>
   </div>
@@ -2310,19 +2317,19 @@ const STATE_LABELS = {
 
 const STAGES = [
   { id: 'village',       name: 'Aldeia',                minPop: 0,     radius: 9,  color: '#aaaaaa', rings: 0 },
-  { id: 'city',          name: 'Cidade',                minPop: 80,    radius: 18, color: '#5eff9d', rings: 0 },
-  { id: 'fortress',      name: 'Fortaleza',             minPop: 250,   radius: 24, color: '#ffd23f', rings: 1 },
-  { id: 'metropolis',    name: 'Metrópole',             minPop: 700,   radius: 30, color: '#ff3ea5', rings: 1 },
-  { id: 'empire',        name: 'Império',               minPop: 2500,  radius: 42, color: '#00ffcc', rings: 2, requiresVassals: 1 },  // Império exige 1 vassalo
-  { id: 'supreme',       name: 'Reino Supremo',         minPop: 7000,  radius: 49, color: '#b57bff', rings: 2 },
-  { id: 'federation',    name: 'Federação Planetária',  minPop: 25000, radius: 63, color: '#7fd8ff', rings: 2 },
-  { id: 'megastruct',    name: 'Megaestrutura',         minPop: 55000, radius: 75, color: '#ff8c42', rings: 3, requiresVassals: 2 },  // Megaestrutura exige 2 vassalos
-  { id: 'ancestral',     name: 'Civilização Ancestral', minPop: 105000, radius: 82, color: '#ff3ea5', rings: 3 },
-  { id: 'ascension',     name: 'Ascensão',              minPop: 200000, radius: 98, color: '#ffffff', rings: 4 },
+  { id: 'city',          name: 'Cidade',                minPop: 120,    radius: 18, color: '#5eff9d', rings: 0 },
+  { id: 'fortress',      name: 'Fortaleza',             minPop: 500,   radius: 24, color: '#ffd23f', rings: 1 },
+  { id: 'metropolis',    name: 'Metrópole',             minPop: 2000,   radius: 30, color: '#ff3ea5', rings: 1 },
+  { id: 'empire',        name: 'Império',               minPop: 8000,  radius: 42, color: '#00ffcc', rings: 2, requiresVassals: 1 },  // Império exige 1 vassalo
+  { id: 'supreme',       name: 'Reino Supremo',         minPop: 30000,  radius: 49, color: '#b57bff', rings: 2 },
+  { id: 'federation',    name: 'Federação Planetária',  minPop: 120000, radius: 63, color: '#7fd8ff', rings: 2 },
+  { id: 'megastruct',    name: 'Megaestrutura',         minPop: 400000, radius: 75, color: '#ff8c42', rings: 3, requiresVassals: 2 },  // Megaestrutura exige 2 vassalos
+  { id: 'ancestral',     name: 'Civilização Ancestral', minPop: 1200000, radius: 82, color: '#ff3ea5', rings: 3 },
+  { id: 'ascension',     name: 'Ascensão',              minPop: 4000000, radius: 98, color: '#ffffff', rings: 4 },
   // Primeira era sem teto populacional — exige população >= 350000 E >= 5 vassalos (reduzido de 10 para 5).
   // Representa uma superpotência política: a colônia senhora reúne uma rede de domínio
   // suficiente para ascender como Mega Federação Ascendida.
-  { id: 'megaascended',  name: 'Mega Federação Ascendida', minPop: 350000, radius: 115, color: '#ffe066', rings: 13, requiresVassals: 5 }
+  { id: 'megaascended',  name: 'Mega Federação Ascendida', minPop: 12000000, radius: 115, color: '#ffe066', rings: 13, requiresVassals: 5 }
 ];
 
 // Teto máximo dos atributos de colônia (Moral, Inteligência, Força, Agricultura).
@@ -2335,17 +2342,17 @@ STAGES.forEach((stage,i)=>stage.color=eraColors[i]);
 
 // Extend the same era table for simulation, saves, rankings and the orbital view.
 const advancedEras=[
- ['União Orbital',800000,'#76faff'],
- ['Confederação Estelar',1800000,'#ff9edf'],
- ['Domínio Interestelar',4000000,'#ffbf59'],
- ['Aliança Galáctica',9000000,'#79ffb0'],
- ['Civilização Cósmica',20000000,'#c7adff'],
- ['Convergência Universal',45000000,'#fff0ac']
+ ['União Orbital',35000000,'#76faff'],
+ ['Confederação Estelar',100000000,'#ff9edf'],
+ ['Domínio Interestelar',300000000,'#ffbf59'],
+ ['Aliança Galáctica',900000000,'#79ffb0'],
+ ['Civilização Cósmica',2500000000,'#c7adff'],
+ ['Convergência Universal',7500000000,'#fff0ac']
 ]
 function extendEras(level){
  while(STAGES.length<level){
   const n=STAGES.length+1,index=n-12
-  const [name,minPop,color]=advancedEras[index]||['Horizonte Cósmico '+(index-advancedEras.length+1),STAGES.at(-1).minPop*2.25,advancedEras[index%advancedEras.length][2]]
+  const [name,minPop,color]=advancedEras[index]||['Horizonte Cósmico '+(index-advancedEras.length+1),STAGES.at(-1).minPop*2.8,advancedEras[index%advancedEras.length][2]]
   STAGES.push({id:'era'+n,name,minPop:Math.round(minPop),color,radius:115,rings:13,requiresVassals:5})
   const filter=document.getElementById('filterStage'),legend=document.getElementById('xrayLegend')
   if(filter?.options.length===n)filter.add(new Option(n+' · '+name,'era'+n))
@@ -2447,7 +2454,7 @@ const oldGoods=BIOMES.flatMap(b=>b.resources)
 const retained=k=>!['Veneno','Sal','Gelo','Lava'].includes(k)
 for(const b of BIOMES)b.resources=b.resources.filter(retained)
 const GOODS=oldGoods.filter(retained)
-const uses={Madeira:'estufas',Cogumelos:'rações',Enxofre:'pesquisa',Areia:'biodomos',Ferro:'robôs e defesa'}
+const uses={Madeira:'estufas e moradias',Cogumelos:'rações e moradias',Enxofre:'pesquisa e moradias',Areia:'biodomos e moradias',Ferro:'robôs, defesa e moradias',Pedra:'litóides e moradias',Obsidiana:'litóides e moradias',Cristais:'sintéticos e moradias','Cristal Azul':'sintéticos e moradias',Petróleo:'robôs e moradias',Gás:'alienígenas e moradias',Água:'humanos e moradias',Plantas:'humanos e moradias',Fungos:'alienígenas e moradias'}
 function migrateGoods(gs){
  for(const b of gs.biomeCenters||[])if(b.resources)b.resources=b.resources.filter(retained)
  for(const c of gs.colonies){
@@ -2497,7 +2504,7 @@ function canReach(a,b,relays=[]){
  const ally=linked||a.memory[b.id]==='friend'||b.memory[a.id]==='friend'
  if(!linked&&[a.memory[b.id],b.memory[a.id]].some(x=>x==='enemy'||x==='hostile'))return null
  const d=Math.hypot(a.x-b.x,a.y-b.y)
- const range=survey(a).reach+(ally?100:0)+(a.techs.includes('ships')?70:0)+Math.min(60,a.itemBoosts.trade*10)
+ const range=survey(a).reach+(ally?100:0)+(a.techs.includes('ships')?70:0)+(heroIs(a,'explore')?80:0)+Math.min(60,a.itemBoosts.trade*10)
  if(d>range){
    if(d>range*2)return null
    const via=relays.find(v=>v!==b && Math.hypot(v.x-b.x,v.y-b.y)<=range &&
@@ -2523,7 +2530,12 @@ function environmentRound(gs,away=false){
  gs.envRound=(gs.envRound||0)+1
  for(const c of live){
   const e=survey(c),eff=(e.skill/100)*(1+.16*stageIndexOf(c)+.25*c.itemBoosts.mining+.12*c.itemBoosts.industry+.2*c.techs.length)
-  for(let i=0;i<GOODS.length;i++)e.stock[i]=Math.min(120,e.stock[i]+Math.round(e.veins[i]*eff))
+  // O que não cabe no estoque é refinado em materiais.
+  for(let i=0;i<GOODS.length;i++){
+   const total=e.stock[i]+Math.round(e.veins[i]*eff)
+   if(total>120)c.resources.materials+=(total-120)*4
+   e.stock[i]=Math.min(120,total)
+  }
  }
  for(let j=0;j<live.length;j++){
   const a=live[(j+gs.envRound)%live.length],e=a.eco,unit=demand(a)
@@ -2555,6 +2567,8 @@ function environmentRound(gs,away=false){
     }
     break
    }
+   // Sem fornecedor ao alcance, compra do mercado NEXUS com materiais.
+   if(e.stock[i]<unit&&a.resources.materials>=unit*30){a.resources.materials-=unit*30;e.stock[i]+=unit;e.last='Mercado NEXUS · '+unit+' de '+GOODS[i]}
   }
  }
  for(const c of live){
@@ -2709,6 +2723,7 @@ function newGameState(colonyCount = 50) {
   }
 
   return {
+    popVersion: 2,
     turn: 0,
     colonies,
     credits: 200,
@@ -2979,16 +2994,17 @@ function unlock(c){
 function output(c){
  const p=PERSONALITIES.find(x=>x.id===c.personality)||PERSONALITIES[0],r=RACES.find(x=>x.id===c.race)||RACES[0],b=c.itemBoosts
  const factor=economicHabitat(c)*p.prod*r.bonuses.prod*(1+.1*(b.industry+b.mining))
- const food=(5+.3*c.agriculture+2*b.agriculture)*factor*nexusFoodMultiplier(c)+(c.green||0)
- const mats=(3+.2*c.strength+1.5*b.metal+b.wood*2)*factor*(1+.35*(c.plant||0))
- const science=(.35+c.intelligence/120)*(1+.5*b.research+.6*(c.lab||0))*(c.hero&&['research','tech'].includes(c.hero.effect)?c.hero.boost:1)
+ const food=(5+.3*c.agriculture+2*b.agriculture)*factor*nexusFoodMultiplier(c)+(c.green||0)*heroAll(c)
+ const mats=(3+.2*c.strength+1.5*b.metal+b.wood*2+Math.sqrt(c.population)*.02)*factor*heroAll(c)*(1+.35*(c.plant||0))
+ const science=(.35+c.intelligence/120)*(1+.5*b.research+.6*(c.lab||0))*(c.hero&&['research','tech','all'].includes(c.hero.effect)?c.hero.boost:1)
  return {food,mats,science,cap:Math.floor(food/.44)}
 }
 function growthLimit(c,o=output(c)){
- return Math.min(eraCeiling(c),stageIndexOf(c)>=10?Infinity:o.cap+(c.routeIn?Math.floor(c.routeIn/.44):0))
+ return Math.min(eraCeiling(c),housing(c),stageIndexOf(c)>=10?Infinity:o.cap+(c.routeIn?Math.floor(c.routeIn/.44):0))
 }
 function populationCapacity(c){
- return eraCeiling(c)<Infinity&&(stageIndexOf(c)>=10||eraCeiling(c)<output(c).cap)?'limite da era '+nexusNumber(eraCeiling(c)):stageIndexOf(c)>=10?'sem teto populacional':'capacidade local '+nexusNumber(output(c).cap)
+ const o=output(c).cap,h=housing(c),e=eraCeiling(c),m=Math.min(stageIndexOf(c)>=10?Infinity:o,h,e)
+ return (m===e?'limite da era ':m===h?'moradia para ':'comida para ')+nexusNumber(m)
 }
 function eraChange(c){
  const next=getStageForColony(c),idx=STAGES.indexOf(next),before=stageIndexOf(c)
@@ -3026,7 +3042,7 @@ function produce(gs,c,away){
   gs.stats.deathsByFamine=(gs.stats.deathsByFamine||0)+loss
  }else{
   const limit=growthLimit(c,o)
-  const rate=.012*(.35+.65*c.morale/STAT_MAX)*(1+c.itemBoosts.health*.2)*stateGrowthMult(c)*fxMult(c,'growth')
+  const rate=.012*(.35+.65*c.morale/STAT_MAX)*(1+c.itemBoosts.health*.2)*stateGrowthMult(c)*fxMult(c,'growth')*(heroIs(c,'morale')?1.25:1)
   // Ease growth while drawing on food reserves beyond local production.
   const pressure=stageIndexOf(c)>=10&&c.population>=o.cap
   let g=(c.fraction||0)+c.population*(pressure?Math.min(rate,.0002):rate)
@@ -3099,13 +3115,13 @@ function finance(gs){
  b.cursor=(b.cursor+1)%n
 }
 const WORKS={
- green:['Estufas',6000,500,45],plant:['Indústria',9000,850,90],lab:['Laboratório',12000,1200,120],
+ homes:['Moradias',8000,700,60],green:['Estufas',6000,500,45],plant:['Indústria',9000,850,90],lab:['Laboratório',12000,1200,120],
  route:['Rota regional',30000,2000,300],city:['Bairro orbital',45000,5000,600],science:['Instituto orbital',90000,12000,5400]
 }
 function quoteWork(c,type){
  const [name,cost,baseMat,seconds]=WORKS[type],mat=Math.ceil(baseMat*(c.techs.includes('metal')?.9:1)), next=STAGES[stageIndexOf(c)+1]
  const gain=Math.max(24,Math.ceil((next?.minPop||350000)*.04))
- const effects={green:'+'+gain+' comida/turno',plant:'+35% materiais base',lab:'+60% pesquisa base',route:'Até 20 comida/turno por 1.200 ciclos',city:'+1 saúde e +40 moral',science:'+3 níveis de laboratório'}
+ const effects={green:'+'+gain+' comida/turno',plant:'+35% materiais base',lab:'+60% pesquisa base',homes:'+'+nexusNumber(homePlan(c,.15).gain)+' vagas de moradia',route:'Até 20 comida/turno por 1.200 ciclos',city:'+1 saúde, +40 moral e +'+nexusNumber(homePlan(c,.3).gain)+' vagas',science:'+3 níveis de laboratório'}
  const donor=type==='route'?partners(c,aliveColonies()).map(p=>p.b).filter(x=>x.resources.food>x.population*8+20).sort((a,b)=>b.resources.food-a.resources.food)[0]:null
  const reason=state.builds.length+state.nexusOrders.length>=2?'Fila cheia':type==='route'&&!donor?'Sem excedente ao alcance':state.credits<cost?'Faltam '+nexusNumber(cost-state.credits)+' cr.':c.resources.materials<mat?'Faltam '+Math.ceil(mat-c.resources.materials)+' materiais':''
  return {name,cost,mat,seconds,gain,effect:effects[type],donor:donor?.id,reason}
@@ -3127,7 +3143,8 @@ function finishWorks(gs,now){
    gs.credits+=q.cost;c.resources.materials+=q.mat;bankNote(gs,c,'Cancelado • '+q.name+' • reembolso');return false
   }
   if(q.type==='route')gs.routes.push({...q,left:1200})
-  else if(q.type==='city'){c.itemBoosts.health++;c.morale=Math.min(300,c.morale+40)}
+  else if(q.type==='homes'){c.housing=housing(c)+homePlan(c,.15).gain;c.homes=(c.homes||0)+3}
+  else if(q.type==='city'){c.housing=housing(c)+homePlan(c,.3).gain;c.itemBoosts.health++;c.morale=Math.min(300,c.morale+40)}
   else if(q.type==='science')c.lab=(c.lab||0)+3
   else c[q.type]=(c[q.type]||0)+(q.type==='green'?q.gain:1)
   bankNote(gs,c,q.name+' • '+q.effect);gs.completed=(gs.completed||0)+1
@@ -3135,7 +3152,7 @@ function finishWorks(gs,now){
  })
 }
 function cycleStart(gs,now){
- gs.cycle++;finishWorks(gs,now)
+ gs.cycle++;finishWorks(gs,now);localWork(gs)
  for(const c of gs.colonies)c.routeIn=0
  gs.routes=gs.routes.filter(r=>{
   let d=gs.colonies.find(c=>c.id===r.donor),a=gs.colonies.find(c=>c.id===r.id)
@@ -3180,7 +3197,7 @@ function automaticWorks(gs,now){
  const c=gs.colonies.find(c=>c.id===plan.id)
  if(!isAliveColony(c)||gs.builds.some(q=>q.id===plan.id))return
  const next=STAGES[stageIndexOf(c)+1]
- const type=next&&output(c).cap<next.minPop?'green':'lab'
+ const type=next&&housing(c)<next.minPop&&c.population>=housing(c)*.9?'homes':next&&output(c).cap<next.minPop?'green':'lab'
  const q=quoteWork(c,type)
  if(q.reason||plan.left<q.cost||gs.credits-q.cost<plan.reserve)return
  gs.credits-=q.cost;plan.left-=q.cost;c.resources.materials-=q.mat
@@ -4898,7 +4915,7 @@ function getStageForColony(c, colonies = state.colonies) {
     if(pop2(c)<st.minPop)break;
     const ahead=STAGES.indexOf(st)-stageIndexOf(c)
     if(ahead>1||(ahead>0&&(blocked(c)||STAGES.indexOf(st)>eraPass(c))))break;
-    if (st.requiresVassals && activeVassalCount < st.requiresVassals) break;
+    if (st.requiresVassals && activeVassalCount < st.requiresVassals && STAGES.indexOf(st) > earnedEra(c)) break;
     s = st;
   }
   return s;
@@ -4986,7 +5003,7 @@ function influenceRadiusWorld(c) {
 // Vassalos-ponte não contribuem para combate (mas a senhora ainda pode atacar).
 function colonyWarPower(c) {
   if (!c) return 0;
-  const own = c.strength * c.population * (1 + (c.itemBoosts?.military || 0) * 0.3);
+  const own = c.strength * c.population * (1 + (c.itemBoosts?.military || 0) * 0.3) * (heroIs(c,'military') ? 1.5 : 1);
   let total = own;
   if (c.vassalIds && c.vassalIds.length > 0) {
     for (const vid of c.vassalIds) {
@@ -5837,7 +5854,7 @@ function tick() {
     if (!c.hero && c.population > 100 && Math.random() < 0.003) {
       c.hero = pick(HEROES);
       state.stats.heroesSpawned++;
-      addLog(`⭐ ${c.name}: um ${c.hero.name} nasceu! Bônus de ${({research:'pesquisa',tech:'tecnologia',military:'força',morale:'moral',all:'atributos'})[c.hero.effect]||c.hero.effect} (${c.hero.boost}x).`, 'hero', [c]);
+      addLog(`⭐ ${c.name}: um ${c.hero.name} nasceu! Bônus de ${({research:'pesquisa',tech:'tecnologia',military:'força',morale:'moral',all:'produção',explore:'alcance comercial'})[c.hero.effect]||c.hero.effect}.`, 'hero', [c]);
       checkFirstHero(c);
       signalAt(c.x, c.y,'Herói','#ffd46b');
 
@@ -6088,7 +6105,7 @@ function tick() {
         amount = Math.floor((a.resources.food - nearest.resources.food) * 0.2);
         a.resources.food -= amount;
         nearest.resources.food += amount;
-        nearest.resources.materials += Math.floor(amount * 0.5);
+        nearest.resources.materials += Math.min(Math.floor(amount * 0.5), Math.ceil(output(nearest).mats * 120)); // carga limitada à indústria local
       }
       a.memory[nearest.id] = 'friend';
       nearest.memory[a.id] = 'friend';
@@ -6311,8 +6328,9 @@ function updateUI() {
   // até serem reativadas (pelo sistema de vassalagem ou outro mecanismo futuro).
   const alive = aliveColonies();
   document.getElementById('statColonies').textContent = alive.length;
-  document.getElementById('statPop').textContent = alive.reduce((s, c) => s + c.population, 0);
-  document.getElementById('statCredits').textContent = state.credits;
+  document.getElementById('statPop').textContent = nexusNumber(alive.reduce((s, c) => s + c.population, 0));
+  document.getElementById('statCredits').textContent = nexusNumber(state.credits);
+  refreshHelp();
   updateFactoryPanel();
   updateStatsPanel();
   updateHistoryPanel();
@@ -6365,7 +6383,7 @@ function updateColonyDirectory(force = false) {
   const rows = directoryRows(state.colonies, query, sort).filter(({c})=>officeFilter(c));
   document.getElementById('directoryCount').textContent = rows.length + ' de ' + state.colonies.length + ' colônias';
   const markup = rows.map(({c, stage, biome, species, status, statusClass, rank, population}) =>
-    `<button type="button" class="directory-row" data-directory-open="${nexusEscape(c.id)}" style="--era:${rank ? stage.color : '#aaa5bc'};--biome:${/^#[a-f0-9]{6}$/i.test(biome.color) ? biome.color : '#b5adc7'}">
+    `<button type="button" class="directory-row"${helpReasons(c).length?' data-dot="'+helpReasons(c).length+'"':''} data-directory-open="${nexusEscape(c.id)}" style="--era:${rank ? stage.color : '#aaa5bc'};--biome:${/^#[a-f0-9]{6}$/i.test(biome.color) ? biome.color : '#b5adc7'}">
       <strong>${nexusEscape(c.name)}</strong><span class="directory-pop">${nexusNumber(population)} hab.</span>
       <span class="directory-identity"><span class="directory-era">${rank ? 'Nv. ' + rank + ' · ' : ''}${nexusEscape(stage.name)}</span>
       <span class="directory-biome">${nexusEscape(biome.name)}</span>
@@ -6733,7 +6751,7 @@ const NEXUS_TYPES = {
 };
 let nexusExpand = false;
 let nexusHiddenAt = null;
-const nexusNumber = n => Math.round(n).toLocaleString('pt-BR');
+const nexusNumber = n => { const a=Math.abs(n); for (const [v,u] of [[1e15,'qua'],[1e12,'tri'],[1e9,'bi'],[1e8,'mi']]) if (a>=v) return (n/(u==='mi'?1e6:v)).toLocaleString('pt-BR',{maximumFractionDigits:2})+' '+u; return Math.round(n).toLocaleString('pt-BR'); };
 const nexusEscape = s => String(s).replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 
 function nexusState(gs) {
@@ -6901,6 +6919,7 @@ function officeSummary(c){
 function officeFilter(c){
  switch(filterMode){
  case 'fav':return favoriteColonyIds.has(c.id)
+ case 'help':return helpReasons(c).length>0
  case 'debt':return !!c.loan
  case 'lords':return !!(c.loan?.bound||c.overlordId)
  case 'risk':return isAliveColony(c)&&nexusColonyEconomy(c).net<0
@@ -6913,7 +6932,7 @@ function advice(c){
  const next=STAGES[stageIndexOf(c)+1],o=output(c),a=nexusColonyEconomy(c)
  const lack=(next?.requiresVassals||0)-c.vassalIds.filter(id=>state.colonies.some(v=>v.id===id&&isAliveColony(v)&&v.vassalRole!=='bridge')).length
  const urgent=a.net<0&&a.cover<30
- let msg=!next?'Estágio máximo':eraStatus(c)&&!urgent?eraStatus(c)+'.':lack>0&&c.population>=next.minPop?'Faltam '+lack+' vassalos ativos. Veja o tratado de proteção.':a.net<0?'Déficit de '+(-a.net).toFixed(1)+' por turno. '+(gameSpeed?'Estoque para '+Math.ceil(a.cover*1.5/gameSpeed)+' s.':'Jogo pausado.'):c.economicState==='survival'?'Recuperando moral e reservas.':o.cap<next.minPop?'Faltam '+Math.ceil(next.minPop*.44-o.food)+' alimentos por turno para sustentar a evolução.':'Abastecimento suficiente. Acompanhe o crescimento.'
+ let msg=!next?'Estágio máximo':eraStatus(c)&&!urgent?eraStatus(c)+'.':lack>0&&c.population>=next.minPop?(lack>1?'Faltam '+lack+' vassalos ativos':'Falta 1 vassalo ativo')+'. Veja o tratado de proteção.':a.net<0?'Déficit de '+(-a.net).toFixed(1)+' por turno. '+(gameSpeed?'Estoque para '+Math.ceil(a.cover*1.5/gameSpeed)+' s.':'Jogo pausado.'):c.economicState==='survival'?'Recuperando moral e reservas.':o.cap<next.minPop?'Faltam '+Math.ceil(next.minPop*.44-o.food)+' alimentos por turno para sustentar a evolução.':'Abastecimento suficiente. Acompanhe o crescimento.'
  const pending=state.builds.find(q=>q.id===c.id)||state.nexusOrders.find(q=>q.colonyId===c.id)
  const type=urgent?'convoy':o.cap<(next?.minPop||0)?'green':'lab'
  return {msg,next,urgent,type,pending,score:(pending?-100:0)+(urgent?60:0)+(favoriteColonyIds.has(c.id)?25:0)+(a.net<0?15:0)+(c.population>=growthLimit(c,o)?8:0)+c.population/(next?.minPop||1e8)}
@@ -6931,7 +6950,7 @@ function updateOrdersPanel(){
  const focus=list.find(x=>x.c.id===state.goal)
  if(focus)list.splice(list.indexOf(focus),1)
  const first=focus||list.shift()
- byId('ordersList').innerHTML=`<div class="row"><span class="ey">NEXUS / ${focus?'OBJETIVO FIXADO':'PRÓXIMA DECISÃO'}</span><button data-mode="bank">Banco · ${num(outstanding(state))} a receber</button></div>
+ byId('ordersList').innerHTML=helpList()+`<div class="row"><span class="ey">NEXUS / ${focus?'OBJETIVO FIXADO':'PRÓXIMA DECISÃO'}</span><button data-mode="bank">Banco · ${num(outstanding(state))} a receber</button></div>
  ${first?progressCard(first.c):''}<div class="row"><h4>Outras prioridades</h4><button data-list="risk">Déficit · ${aliveColonies().filter(c=>nexusColonyEconomy(c).net<0).length}</button></div>
  ${list.slice(0,2).map(x=>progressCard(x.c)).join('')}`
 }
@@ -6979,6 +6998,7 @@ function renderProjects(){
  <p class="warn">${a.msg}</p><small>${num(e.food)} comida · saldo ${e.net.toFixed(1)}/turno · ${num(c.resources.materials)} materiais</small>
  <small>${num(state.credits)} cr. disponíveis ${c.loan?'· '+debt(c):''}</small>
  <small>Pesquisa · ${TECHS[c.techs.length]?.name||"Completa"} ${TECHS[c.techs.length]?num(c.resources.tech)+" / "+num(TECHS[c.techs.length].cost):""} ${c.techs.length>stageIndexOf(c)&&TECHS[c.techs.length]?"· exige "+STAGES[c.techs.length].name:""}</small>
+ <small>Moradias · ${num(housing(c))} vagas · ${c.homes||0} bairros construídos com recursos locais</small>
  <small>Cooperativas locais · ${c.coops||0} ampliações com materiais excedentes</small>${queue}</article>
  <h4>Abastecimento</h4><div class="grid">${nexusOrderButtons(c,now)}</div>
  <article><h4>Plano automático</h4>
@@ -6989,7 +7009,7 @@ function renderProjects(){
  }).join('')}</div>`
 }
 function setupOffice(){
- byId('directoryCount').insertAdjacentHTML('beforebegin','<div class="nbar"><select id="groupFilter" aria-label="Filtrar"><option value="all">Todas</option><option value="fav">Favoritas</option><option value="risk">Déficit</option><option value="stop">No limite</option><option value="near">Perto de evoluir</option><option value="debt">Com empréstimo</option><option value="lords">Vassalas</option></select></div>')
+ byId('directoryCount').insertAdjacentHTML('beforebegin','<div class="nbar"><select id="groupFilter" aria-label="Filtrar"><option value="all">Todas</option><option value="fav">Favoritas</option><option value="help">Precisam de ajuda</option><option value="risk">Déficit</option><option value="stop">No limite</option><option value="near">Perto de evoluir</option><option value="debt">Com empréstimo</option><option value="lords">Vassalas</option></select></div>')
  byId('groupFilter').onchange=e=>{filterMode=e.target.value;updateColonyDirectory(true)}
  for(const t of ['history','stats','log'])byId(t+'Tab').insertAdjacentHTML('afterbegin',`<div class="nbar">${[['log','Eventos'],['history','História'],['stats','Dados']].map(([id,n])=>`<button class="${t===id?'on':''}" data-page="${id}">${n}</button>`).join('')}</div>`)
  document.addEventListener('change',e=>{if(e.target.id==='planetPick'){selectedWork=e.target.value;renderProjects()}})
@@ -7014,7 +7034,7 @@ function setupOffice(){
    }
   }
   if(d.manual){state.manualLoans=!state.manualLoans;saveSilent();updateUI()}
-  if(d.manage||d.request){hideColonyPopup();switchTab('map');ringHUD.show(find(d.manage||d.request));if(d.request)byId('ringLoans').click()}
+  if(d.manage||d.request){hideColonyPopup();switchTab('map');ringHUD.show(find(d.manage||d.request),Number(d.sector)||0);if(d.request||d.loan)byId('ringLoans').click();else if(d.sector)byId('ringAid').click()}
   if(d.bank){state.noLoans=!state.noLoans;saveSilent();updateUI()}
  })
 }
@@ -7159,7 +7179,7 @@ function renderVassalageInfo(c) {
           <div style="font-size:10px;color:var(--dim);margin-top:3px;letter-spacing:0;">
             ${vassals.length} vassalos ativos · ${num(c.population)} habitantes<br>
             A população para em ${num(eraCeiling(c))} até a próxima era, que exige um Projeto de Era.
-            Para manter o nível, preserve ${num(STAGES[stageIndexOf(c)].minPop)} habitantes e ${megaStage.requiresVassals} vassalos ativos.
+            Para manter o nível, preserve ${num(STAGES[stageIndexOf(c)].minPop)} habitantes.
           </div>
         </div>
       ` : ''}
@@ -7888,6 +7908,10 @@ function switchTab(tabId) {
 // ---------- GAME FLOW ----------
 // PRINCÍPIO: startGame() NUNCA muda activeSlot. O chamador DEVE definir activeSlot
 // explicitamente antes de chamar startGame(). Se activeSlot for null, recusa.
+function backupBeforePopulation(){
+  if(state.popVersion>=2)return;
+  try{const k=slotKey(activeSlot),raw=localStorage.getItem(k);if(raw&&!localStorage.getItem(k+'_before5'))localStorage.setItem(k+'_before5',raw)}catch(e){}
+}
 function startGame(savedState = null, colonyCount = 50) {
   if (!activeSlot) {
     console.error('startGame: activeSlot é null — o chamador deve definir activeSlot antes');
@@ -7907,6 +7931,8 @@ function startGame(savedState = null, colonyCount = 50) {
   }
   nexusHiddenAt = null;
   nexusExpand = false;
+  backupBeforePopulation();
+  if(migratePopulation(state))setTimeout(()=>showToast('População ajustada às novas metas. Seus níveis foram mantidos.','info'),1500);
   prepareEconomy(state);
   resetOffice();
   if (!state.market) state.market = Object.fromEntries(ITEMS.map(i => [i.id, 1]));
@@ -8699,7 +8725,7 @@ window.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 window.visualViewport?.addEventListener('resize', queueVisibleViewportSync, {passive:true});
 syncVisibleViewport();
 
-// Data de lançamento fixa (não atualiza dinamicamente) — versão 4.9.0
+// Data de lançamento fixa (não atualiza dinamicamente) — versão 5.0.0
 // document.getElementById('footerDate').textContent já está definido no HTML como 07/2026
 
 // ---------- ÁUDIO: ver audio.js ----------
@@ -8940,7 +8966,7 @@ const ringHUD=(()=>{
  function refresh(c,values){
   const stage=stageIndexOf(c),war=fronts(c).length,chosen=values[sector]
   const color=i=>i===2&&war?'#ff6879':palette[i]
-  navigation(c);refreshAid(c)
+  navigation(c);refreshAid(c);dotPanel(c)
   const goal=values[4],read=byId('populationRead')
   read.firstElementChild.textContent='População · '+goal.value
   read.lastElementChild.textContent=goal.status
@@ -9115,6 +9141,7 @@ const ringHUD=(()=>{
     return {project:true,title:'Ver tratado de proteção'}
    if(c.population>=next.minPop)return {stop:'Aguardando mudança de era'}
    if(output(c).cap>=next.minPop&&c.resources.food<c.population*4)return ration(c)
+   if(c.population>=housing(c)*.95){const gain=homePlan(c,.04).gain;return {good:'Pedra',title:'Construir moradias',effect:'+'+num(gain)+' vagas de moradia',apply:()=>c.housing=housing(c)+gain}}
    const gain=Math.max(4,Math.ceil(next.minPop*.008))
    return {good:'Madeira',title:'Ampliar estufas',effect:'+'+gain+' comida por turno · aumenta a capacidade local',apply:()=>c.green=(c.green||0)+gain}
   }
@@ -9197,13 +9224,13 @@ const ringHUD=(()=>{
     const reason=!q.d?'Sem excedente':state.credits<q.price?'Créditos insuficientes':wait?'Em espera':'Revisar envio ›'
     html+=`<button class="choice" data-extra="${Number(extra)}" ${!q.d||state.credits<q.price||wait?'disabled':''}><b>${q.title}</b><small>${esc(q.effect)}</small>${num(q.price)} cr. + ${q.qty} de ${q.good}<span class="action">${reason}</span></button>`
    }
-   html+='<h4>Projetos relacionados</h4>'+workCards(c,[['green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
+   html+='<h4>Projetos relacionados</h4>'+workCards(c,[['homes','green','city'],['lab','science','plant'],['plant','city'],['green','route']][k])
   }else if(pane==='work'){
    html+=`<div class="need"><button class="global" data-mode="queue">Fila geral ›</button><b>Obras · ${state.builds.length+state.nexusOrders.length}/2</b>
    ${state.builds.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.id)?.name||'Ruínas')+' · '+q.name+' · '+Math.max(0,Math.ceil((q.finish-Date.now())/1000))+' s</p>').join('')}
    ${state.nexusOrders.map(q=>'<p>'+esc(state.colonies.find(x=>x.id===q.colonyId)?.name||'Ruínas')+' · '+NEXUS_TYPES[q.kind].title+' · '+nexusDurationLeft(q,Date.now())+' s</p>').join('')}
    <small>Laboratório nv. ${c.lab||0} · Pesquisa base +${output(c).science.toFixed(1)}/turno</small></div>
-   ${workCards(c,['lab','green','plant','route','city','science'])}
+   ${workCards(c,['homes','lab','green','plant','route','city','science'])}
    <h4>Abastecimento</h4><div class="grid">${nexusOrderButtons(c,Date.now())}</div>${diplomacy(c)}
    <article><button data-goal="${c.id}">${state.goal===c.id?'Soltar objetivo':'Fixar objetivo'}</button>
    ${state.plan?routePlan(state.plan):'<p>Estufas e laboratórios automáticos com reserva de 5.000 cr.</p><button data-auto="'+c.id+'">Autorizar até 30.000 cr.</button>'}</article>`

@@ -1136,5 +1136,9 @@ function mapSpecies(g,c,p,r,zones,rect,alertWidth){
   paintItem(g,3,sx,y,sz)
   zones.push([sx-half,y-half,sx+half,y+half])
  }
+ if(watched.has(c.id)&&helpReasons(c).length){
+  g.fillStyle='#ff3b4e';g.strokeStyle='#fff';g.lineWidth=1.2
+  g.beginPath();g.arc(x+half*.8,y-half*.8,Math.max(4,half*.38),0,Math.PI*2);g.fill();g.stroke()
+ }
  g.restore()
 }
