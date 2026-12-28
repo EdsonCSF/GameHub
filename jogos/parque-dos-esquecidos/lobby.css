@@ -2,7 +2,10 @@
 .lobby :is(#coracoes,#energia,#corr,#objetivo,#rota,#olho,#itens,#marcas,#t-meia,#t-poder,#t-agachar,#t-luz,#area){display:none!important}
 .lobby #botoes{width:150px;height:80px}.lobby #botoes #t-correr{right:0;bottom:0;width:70px;height:70px}.lobby #botoes #t-pular{right:82px;bottom:0;width:62px;height:62px}
 .lobby #ganhos{font-size:clamp(18px,5vh,24px);margin-top:8px;flex-direction:column;gap:4px}
-#b-trocar{position:absolute;left:max(12px,env(safe-area-inset-left));top:clamp(84px,24vh,112px);display:flex;align-items:center;gap:9px;min-height:46px;padding:3px 18px 3px 4px;border-radius:28px;background:#062634ed;border:2px solid #efba68;color:#fff2cc;font:800 italic clamp(17px,4.8vh,23px)/1 var(--t);box-shadow:0 4px 0 #0007}#b-trocar[hidden]{display:none}#b-trocar .cara{width:40px;height:40px;border-radius:50%;background-color:#0c2a38;border:2px solid #efba68}
+#topo :is(#b-trocar,#b-missoes)[hidden],body:not(.lobby) :is(#b-trocar,#b-missoes){display:none}
+#topo :is(#b-trocar,#b-missoes)>span{position:absolute;top:calc(100% + 4px);left:50%;translate:-50%;color:#fff2cc;font:700 13px/1 var(--t);white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000a}
+.lobby #topo{gap:12px}#b-trocar .cara{width:100%;height:100%;border-radius:50%}#b-trocar::after{content:'⇄';position:absolute;right:-6px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#efba68;color:#17202e;font:800 13px/1 sans-serif}
+
 .lobby #acao{bottom:clamp(20px,8vh,46px);max-width:58vw}.lobby #aviso{left:50%;width:min(60vw,560px);bottom:26%}
 
 /* ---------- cartões dos lugares ---------- */
@@ -48,15 +51,13 @@
 #f-atr em{flex:none;width:clamp(19px,5.4vh,30px);aspect-ratio:1;margin-right:-1px;background:url(img/status.webp?v=1) calc(var(--i)*20%) 0/600% 100%}#f-atr i{margin-left:auto}#f-atr span{justify-content:flex-start}
 
 /* ---------- estrelas e missões do dia ---------- */
-#b-missoes{position:absolute;left:max(12px,env(safe-area-inset-left));top:clamp(138px,38.500vh,176px);display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 14px 3px 12px;border-radius:28px;background:#062634ed;border:2px solid #efba68;color:#fff2cc;font:italic 800 clamp(16px,4.6vh,20px)/1 var(--t)}#b-missoes[hidden],#l-abas[hidden]{display:none}#b-missoes svg{width:22px;height:22px;color:#ffd84a}#b-missoes b{padding:4px 8px;border-radius:10px;background:#efba68;color:#17202e;font-style:normal}
-body:not(.lobby) #b-missoes{display:none}
+#l-abas[hidden]{display:none}#b-missoes svg{width:60%;height:60%;color:#ffd84a}#b-missoes b{position:absolute;right:-9px;bottom:-4px;padding:3px 5px;border-radius:9px;background:#efba68;color:#17202e;font:800 12px/1 var(--t)}
 #ganhos .es svg,#l-ing svg:has([href="#i-estrela"]),#l-ok svg:has([href="#i-estrela"]),.visuais small svg:has([href="#i-estrela"]){color:#ffd84a}#l-ok svg:has([href="#i-estrela"]){color:#fff3a0}
 .missoes ul{display:grid;gap:clamp(6px,2vh,12px);margin:0;padding:0;list-style:none;text-align:left}.missoes li{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center;padding:clamp(7px,2.1vh,14px) 16px;border-radius:14px;background:#0b2f3dcc;font:600 clamp(16px,4.6vh,22px)/1.1 var(--t)}.missoes li .barra{grid-column:1;grid-row:2}.missoes li span{grid-row:1/3;grid-column:2;color:#cfe6ea}.missoes li em{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:5px;font:800 clamp(18px,5.4vh,26px)/1 var(--t);color:#ffe08a}.missoes li em svg{width:22px;height:22px}.missoes li.ok{background:#1d5a3fcc}
 #lado>header{grid-row:1}#l-abas{grid-row:2}#l-corpo{grid-row:3}#l-ok{grid-row:4}
 .lobby #ganhos{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:clamp(170px,26vw,260px)}.lobby #ganhos .nv{flex:0 0 auto;margin-right:20px}
 #f-atr small{min-width:3.1em;font-size:.86em;color:#cfe6e4;white-space:nowrap}#f-atr .melhor small{color:inherit}#f-ponto{margin:2px 0 0;font-size:clamp(13px,3.4vh,18px);line-height:1.12}#f-ponto b{color:#ffd98a}
 /* moedas: o que compram e como se ganham */
-#b-moedas{position:absolute;left:max(12px,env(safe-area-inset-left));top:clamp(186px,51.5vh,230px);display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 14px 3px 12px;border-radius:28px;background:#062634ed;border:2px solid #efba68;color:#fff2cc;font:italic 800 clamp(15px,4.1vh,19px)/1 var(--t)}#b-moedas[hidden],body:not(.lobby) #b-moedas{display:none}#b-moedas svg{width:22px;height:22px;color:var(--ouro)}
 #l-ing{min-height:44px;padding:0 6px;border:0;background:none;box-shadow:none}#l-ing b{padding:5px 9px;margin-left:4px;border-radius:12px;border:1px solid #efba68;background:#062634;color:#fff2cc;font:700 clamp(13px,3.5vh,17px)/1 var(--t)}#l-ok small{margin-left:12px;padding-left:12px;border-left:2px solid #fff5;font:700 .68em/1 var(--t)}
 .moedas{width:min(820px,94vw)}.moedas>div:not(.linha){display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,26px);text-align:left}.moedas h3{display:flex;align-items:center;gap:7px;margin:0 0 3px;font:italic 800 clamp(18px,5.2vh,26px)/1 var(--t);color:#fff2cc}.moedas h3 svg{width:24px;height:24px;color:var(--ouro)}.moedas .estrela h3 svg{color:#ffd84a}.moedas h3 em{margin-left:auto;padding:4px 9px;border-radius:10px;background:#ffffff1c;font:700 clamp(13px,3.6vh,17px)/1 var(--t)}
 .moedas section p{margin:0 0 5px;font-size:clamp(13px,3.5vh,17px);line-height:1.2}.moedas ul{margin:0;padding:0;list-style:none}.moedas li{display:flex;justify-content:space-between;gap:12px;padding:clamp(2px,.7vh,5px) 0;border-top:1px solid #ffffff24;font-size:clamp(13px,3.4vh,17px);line-height:1.15}.moedas li b{color:#ffd98a;white-space:nowrap}

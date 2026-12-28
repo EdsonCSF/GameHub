@@ -56,6 +56,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.18
+
+Lobby mais limpo: Trocar e Missões viraram botões pequenos no canto, e Como ganhar fica só na Loja e no Camarim. O botão Instalar aparece também dentro do Meleka Games e leva para o Chrome.
+
 ## Versão 0.9.17
 
 Ícone do aplicativo trocado: agora é a Lucky com a cartola.

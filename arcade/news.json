@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.17"
+    "parque": "v0.9.18"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.17",
+      "version": "v0.9.18",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "A Lucky agora é o ícone do jogo instalado"
+      "summary": "Lobby mais limpo e botão Instalar corrigido"
     },
     {
       "game": "genesis",

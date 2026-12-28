@@ -28,7 +28,7 @@ function pedido(titulo,texto,botoes){
  p.hidden=false;p.querySelector('button').focus({preventScroll:true});
 }
 function perguntaCheia(){
- if(!noToque()||!podeCheia()||emCheia())return;
+ if(!noToque()||!podeCheia()||emCheia()||/[?&]instalar\b/.test(location.search))return;
  pedido('Jogar em tela cheia?','O jogo fica maior e a tela não gira quando você vira o celular.',[
   ['Sim, tela cheia',async()=>{if(!await telaCheia())pedido('Não deu desta vez','O navegador não liberou a tela cheia agora. Você pode tentar de novo no botão de tela cheia.',[['Entendi']])}],
   ['Agora não',()=>pedido('Dá para ligar depois','Use o botão de tela cheia no canto da tela inicial ou nos Ajustes.',[['Entendi']])]
