@@ -14,7 +14,7 @@ const Noite = {
     const R = J.run, T = ORDEM[(R.n - 1) % ORDEM.length], ate = (p, s) => Promise.race([p, new Promise(f => setTimeout(f, s * 1000))]); cam.clearViewOffset(); J.fase = 'carga'; for (const q of ['#cartao', '#hud']) $(q).hidden = true;
     $('#carga b').textContent = 'Noite ' + R.n + ' no parque'; $('#carga').style.backgroundImage = 'linear-gradient(#050a1a55,#050a1acc),url(img/modos/noite.webp?v=1)'; $('#carga').classList.remove('some'); for (const f of FOLHAS) pintura('fx/' + f);
     const pool = Object.keys(VILAO).filter(k => k !== 'tufo' && k !== TEMAS[T].vilao).sort(() => Math.random() - .5), l = [TEMAS[T].vilao === 'tufo' ? pool.pop() : TEMAS[T].vilao, ...pool].slice(0, 3), horas = R.n === 1 ? [.25, 2, 4] : R.n === 2 ? [.2, 1, 3] : [.15, .8, 2.2]; this.chegam = l.map((k, i) => ({ k, h: horas[i] }));
-    Som.elenco(R.h, l.slice(0, 1)); await ate(Promise.all([Pecas.carrega(), PIN.estacao(T), boneco(R.h).catch(() => { }), new Promise(f => setTimeout(f, 450))]), 12);
+    Som.elenco(R.h, l.slice(0, 1)); await ate(Promise.all([Pecas.carrega(), PIN.estacao(T), boneco(corpo(R.h)).catch(() => { }), new Promise(f => setTimeout(f, 450))]), 12);
     montaEstacao(); await ate(Promise.allSettled([l[0], l[0] + '-noite'].map(boneco)), 8); boneco(R.h + '-noite').catch(() => { }); setTimeout(() => { for (const k of l.slice(1)) { boneco(k).catch(() => { }); boneco(k + '-noite').catch(() => { }); } Som.elenco(R.h, l); }, 6000);
     this.prepara(); J.fase = 'intro'; quadro(0, 1); this.apresenta(); $('#carga').classList.add('some');
   },
@@ -119,7 +119,7 @@ const Noite = {
 
   // ---------- fim ----------
   amanhece() {
-    const R = J.run; J.fase = 'aurora'; if (J.ve !== null) this.fechaCam(); Mini.fecha(); if (J.trevas > 0) { J.trevas = 0; P.rig.veste(R.h); } if (P.esc) saiEsconderijo(); document.body.classList.remove('trevas', 'quase'); $('#hud').hidden = true; $('#marcas').innerHTML = ''; J.marcas = []; for (const o of J.trilha) o.visible = false; Som.modo = 'viagem'; Som.fx('sino', .5); Som.fx('vitoria'); setTimeout(() => Som.voz('vitoria'), 900);
+    const R = J.run; J.fase = 'aurora'; if (J.ve !== null) this.fechaCam(); Mini.fecha(); if (J.trevas > 0) { J.trevas = 0; P.rig.veste(corpo(R.h)); } if (P.esc) saiEsconderijo(); document.body.classList.remove('trevas', 'quase'); $('#hud').hidden = true; $('#marcas').innerHTML = ''; J.marcas = []; for (const o of J.trilha) o.visible = false; Som.modo = 'viagem'; Som.fx('sino', .5); Som.fx('vitoria'); setTimeout(() => Som.voz('vitoria'), 900);
     this.E = 100; J.nt.pow.value = 1; for (const c of J.coisas) if (c.t === 'ger') this.acende(c, true); for (const p of this.portas) this.porta(p.i, false); P.x = 0; P.z = 40.4; P.y = 0; P.yaw = Math.PI; J.meia = false; const px = [-2.1, 2.1, -3.7]; for (const v of J.vil) if (v.k === 'tufo') { v.e.escondido = false; }
     J.vil.forEach((v, i) => { v.virou = 0; v.rig.veste(v.k); v.x = px[i]; v.z = i > 1 ? 40.6 : 41.4; v.y = 0; v.yaw = Math.PI; v.rig.root.visible = true; v.põe(); Par.nuvem(20, v.x, 1.4, v.z, 4, ['#ffe08a', '#8affd8'], { f: 3, r: .16, v: 1.2, sobe: 1 }); });
     let t = 0, pronto = 0; J.cena = dt => {

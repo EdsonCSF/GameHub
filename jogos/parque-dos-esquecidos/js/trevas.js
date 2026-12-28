@@ -18,7 +18,7 @@ const Trevas = {
     for (const v of J.vil) if (!v.calmo) marca(v, 'olho', '#e6a8ff', this.DUR); botoes(); hud(); foco = null; if (navigator.vibrate) try { navigator.vibrate([60, 40, 120]); } catch (e) { }
   },
   volta(cura) {
-    const R = J.run, bem = cura || J.quis; J.trevas = 0; for (const m of J.marcas) if (J.vil.includes(m.o)) m.t = 0; P.rig.veste(R.h); P.rig.aura.value.set(0); document.body.classList.remove('trevas'); P.inv = Math.max(P.inv, 2); Som.fx(bem ? 'mariposa' : 'fim2'); Par.nuvem(28, P.x, 1, P.z, 4, bem ? ['#8affd8', '#fff'] : ['#5a2a8a', '#c8b0e0'], { f: bem ? 3 : 0, r: .16, v: 1, sobe: 1 }); folhaFx(bem ? 'cristal' : 'vapor', P.x, 1.2, P.z, 3.4, .9, { seg: P }); J.corr = 0; J.avisoT = 0; J.descansa = this.DESCANSO;
+    const R = J.run, bem = cura || J.quis; J.trevas = 0; for (const m of J.marcas) if (J.vil.includes(m.o)) m.t = 0; P.rig.veste(corpo(R.h)); P.rig.aura.value.set(0); document.body.classList.remove('trevas'); P.inv = Math.max(P.inv, 2); Som.fx(bem ? 'mariposa' : 'fim2'); Par.nuvem(28, P.x, 1, P.z, 4, bem ? ['#8affd8', '#fff'] : ['#5a2a8a', '#c8b0e0'], { f: bem ? 3 : 0, r: .16, v: 1, sobe: 1 }); folhaFx(bem ? 'cristal' : 'vapor', P.x, 1.2, P.z, 3.4, .9, { seg: P }); J.corr = 0; J.avisoT = 0; J.descansa = this.DESCANSO;
     const n = J.salvos, s = n ? `Você acalmou ${n} ${n > 1 ? 'vilões' : 'vilão'}.` : '';
     if (bem) avisa('Você voltou ao normal', s || 'A lua precisa descansar.', 2.2);
     else { P.fol = 0; P.cansado = 1.6; const doi = R.vida > 1; if (doi) { R.vida--; J.dano = .7; Som.voz('dor'); } avisa('A escuridão passou', doi ? 'Você virou sem querer e perdeu um coração.' : 'Você ficou sem energia.', 2.8); }

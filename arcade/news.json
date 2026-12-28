@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.8.0"
+    "parque": "v0.8.1"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.8.0",
+      "version": "v0.8.1",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "O lobby ficou de cara nova: tenda, bilheteria, sala de câmeras e loja com arte própria, música, chafariz e capas dos próximos modos. Ande até um lugar para jogar, toque no seu rosto para ver o perfil e visite a loja. Seu progresso continua salvo."
+      "summary": "Cada personagem ganhou uma roupa nova em 3D: Kika popstar, Nox relojoeiro, Íris detetive, Téo pirata, Pingo mergulhador e mais cinco. Experimente todas na aba Visuais da loja do lobby e compre com os ingressos que juntar. Seu progresso continua salvo."
     },
     {
       "game": "genesis",

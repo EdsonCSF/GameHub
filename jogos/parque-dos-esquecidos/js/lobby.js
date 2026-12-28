@@ -7,7 +7,7 @@ const Lobby = {
     J.modo = 'lobby'; limpa(); const h = J.heroi = dados.heroi && livre(dados.heroi) ? dados.heroi : 'luna'; J.fase = 'carga'; J.painel = null; J.pausa = false; J.tema = 'praca'; J.meia = false; J.rel = J.fuga = J.trevas = J.corr = J.dano = 0; J.trilha = null; Som.modo = 'menu'; cam.clearViewOffset();
     for (const q of ['#inicio', '#hud', '#cartao', '#guiche', '#cams', '#painel']) $(q).hidden = true; document.body.classList.remove('oculta', 'trevas', 'quase');
     $('#carga b').textContent = 'Entrando no parque'; $('#carga').style.backgroundImage = 'linear-gradient(#050a1a55,#050a1acc),url(img/estacoes/lobby.webp?v=1)'; Som.prepara(['lobby-troca', 'lobby-compra', 'lobby-trancado']); $('#carga').classList.remove('some'); const ate = (p, s) => Promise.race([p, new Promise(f => setTimeout(f, s * 1000))]);
-    await ate(Promise.all([Pecas.carrega(), Pecas.lobby(), PIN.lobby().espera, PIN.enfeites().espera, PIN.estacao('praca'), boneco(h).catch(() => { }), new Promise(f => setTimeout(f, 350))]), 12); if (J.modo !== 'lobby') return; this.fala = null; $('#fala').hidden = true;
+    await ate(Promise.all([Pecas.carrega(), Pecas.lobby(), PIN.lobby().espera, PIN.enfeites().espera, PIN.estacao('praca'), boneco(corpo(h)).catch(() => { }), new Promise(f => setTimeout(f, 350))]), 12); if (J.modo !== 'lobby') return; this.fala = null; $('#fala').hidden = true;
     const M = J.M = new Mapa(cena, 'praca', 12, 'lobby'); M.fechar([{ x: 0, z: 0 }]); M.zonas[0].value = 1; sombraLocal(M); J.run = { n: 1, h, up: {}, vida: 3, max: 3, ing: dados.ing, itens: [], cons: 0 }; this.poe(h); noite(0);
     const v = this.volta || [0, 42.5]; Object.assign(P, { x: v[0], z: v[1], y: 0, vx: 0, vy: 0, vz: 0, yaw: Math.PI, fol: 100, cansado: 0, agacha: false, corre: false, correT: false, luz: true, inv: 0, esc: null, poder: 0, cd: 0, doce: 0, amuleto: false, hist: [], turbo: false, pulo: 0, invis: false, ch: true, reparo: null, rebob: null, presa: 0, choque: 0, escudo: 0, jato: 0, queima: 0, mestra: false }); camYaw = Math.PI; camPit = .1; J.relCamera = 0; J.lento = 0; J.fov = 0;
     for (const k in LOCAIS) { const o = LOCAIS[k]; this.ponto(o, { t: 'modo', k, txt: o.breve ? 'Ver ' + o.nome : 'Jogar ' + o.nome }); }
@@ -15,7 +15,7 @@ const Lobby = {
     if (!dados.viuLobby) { dados.viuLobby = 1; salva(); avisa('Este é o lobby', 'Entre em um círculo e toque no botão que aparece.', 5); } else if (subiu) subiu();
   },
   ponto(o, c) { J.coisas.push(Object.assign(c, { x: o.x + Math.sin(o.ry) * o.d, z: o.z + Math.cos(o.ry) * o.d, r: o.r })); },
-  poe(h) { if (P.rig) { descartar(P.rig.root); J.rigs.splice(J.rigs.indexOf(P.rig), 1); } P.f = FICHA[h]; P.rig = rig(() => new Boneco(h, { sombra: .5, pele: pele(h) })); J.run.h = h; },
+  poe(h) { if (P.rig) { descartar(P.rig.root); J.rigs.splice(J.rigs.indexOf(P.rig), 1); } P.f = FICHA[h]; P.rig = rig(() => new Boneco(corpo(h), { sombra: .5, pele: pele(h) })); J.run.h = h; },
   // os vilões param na pose e viram pedra; depois do primeiro quadro não gastam mais nada
   estatuas() {
     for (const k in ESTATUAS) { const [x, z, ry] = ESTATUAS[k], r = rig(() => new Boneco(k, { sombra: .1, pele: PEDRA })); r.root.position.set(x, .76, z); r.root.rotation.y = ry; r.fica = 0; r.pedra = 1; J.coisas.push({ t: 'estatua', k, x: x + Math.sin(ry) * 2, z: z + Math.cos(ry) * 2, r: 2, txt: 'Ver ' + FICHAV[k].nome }); }
@@ -76,7 +76,7 @@ const Lobby = {
   anda(d) { const l = this.lista(); if (!l.length || this.demo > 0) return; Som.fx('clique'); this.escolhe(l[(l.indexOf(this.k) + d + l.length) % l.length]); },
   escolhe(k) { if (this.demo > 0) return; this.k = k; this.vis = dados.visual[k] || ''; this.mostra(true); },
   mostra(novo) {
-    const k = this.k, f = FICHA[k], v = this.vis; $('#painel').style.setProperty('--h', f.cor); if (novo && J.run.h !== k || !P.rig) this.poe(k); if (J.vista) { J.vista = false; P.rig.veste(k); $('#b-meia').setAttribute('aria-pressed', false); } P.rig.pinta(v ? VISUAIS[v] : null);
+    const k = this.k, f = FICHA[k], v = this.vis; $('#painel').style.setProperty('--h', f.cor); if (novo && J.run.h !== k || !P.rig) this.poe(k); if (J.vista) { J.vista = false; $('#b-meia').setAttribute('aria-pressed', false); } const c = corpoCom(k, v); if (P.rig.k !== c) P.rig.veste(c); P.rig.pinta(VISUAIS[v] || null);
     if (novo) { J.giro = 0; this.troca = 1; if (this.disco) descartar(this.disco); this.disco = discoFx(f.cor, 3); this.disco.position.set(0, .19, PALCO); this.disco.scale.setScalar(1.7); J.M.raiz.add(this.disco); Par.nuvem(20, 0, 1.1, PALCO, 3.2, [f.cor, '#fff0c0'], { f: 3, r: .15, v: 1, sobe: .6, at: 1 }); }
     this.tela();
   },
@@ -90,7 +90,7 @@ const Lobby = {
     if (a === 'heroi') { h = rostos(this.lista()) + ficha; ok = k === J.heroi ? f.nome + ' já está com você' : 'Usar ' + f.nome; pode = k !== J.heroi; }
     if (a === 'comprar') { const l = this.lista(); if (l.length) { h = rostos(l) + ficha; ok = `Comprar por ${ic('ingresso')}${f.preco}`; falta = f.preco - dados.ing; } else { h = '<p class="vazio">Você já tem todos os personagens. Veja os visuais!</p>'; pode = false; ok = 'Turma completa'; } }
     if (a === 'visual') {
-      h = `<p class="dica">Visuais de ${f.nome}. Só muda a aparência.</p><div class="visuais">${[['', { nome: 'Original', cor: f.cor, preco: 0 }], ...Object.entries(VISUAIS)].map(([i, s]) => `<button data-v="${i}" aria-pressed="${i === this.vis}"><i style="background:${s.cor}"></i><b>${s.nome}</b><small>${temVisual(k, i) ? (dados.visual[k] || '') === i ? 'Em uso' : 'Seu' : ic('ingresso') + s.preco}</small></button>`).join('')}</div>`; const s = VISUAIS[this.vis], tem = temVisual(k, this.vis), uso = (dados.visual[k] || '') === this.vis;
+      h = `<p class="dica">${visual(k, this.vis)?.desc || `Visuais de ${f.nome}.`} Só muda a aparência.</p><div class="visuais">${[['', { nome: 'Original', cor: f.cor, preco: 0 }], ...visuaisDe(k)].map(([i, s]) => `<button data-v="${i}" aria-pressed="${i === this.vis}">${s.id ? `<img src="img/visuais/${k}-${i}.webp?v=1" alt="">` : `<i style="background:${s.cor}"></i>`}<b>${s.nome}</b><small>${temVisual(k, i) ? (dados.visual[k] || '') === i ? 'Em uso' : 'Seu' : ic('ingresso') + s.preco}</small></button>`).join('')}</div>`; const s = visual(k, this.vis), tem = temVisual(k, this.vis), uso = (dados.visual[k] || '') === this.vis;
       if (tem) { ok = uso ? 'Visual em uso' : 'Usar este visual'; pode = !uso; } else if (loja) { ok = `Comprar por ${ic('ingresso')}${s.preco}`; falta = s.preco - dados.ing; } else { ok = 'À venda na loja'; pode = false; }
     }
     if (a === 'item') {
@@ -103,12 +103,12 @@ const Lobby = {
     if (this.demo > 0) return; const a = this.aba, k = this.k, paga = p => { if (dados.ing < p) { Som.fx('erro'); const b = $('#l-ok'); b.classList.remove('nega'); void b.offsetWidth; b.classList.add('nega'); return false; } dados.ing -= p; Som.fx('compra'); return true; };
     if (a === 'heroi') { J.heroi = dados.heroi = k; salva(); Som.fx('troca'); Som.elenco && Som.elenco(k, []); J.poseT = 1.4; return this.sai(); }
     if (a === 'comprar') { if (!paga(FICHA[k].preco)) return; dados.livres.push(k); salva(); Par.nuvem(40, 0, 1.2, PALCO, 5, ['#ffe08a', FICHA[k].cor, '#fff'], { f: 3, r: .18, v: 1.4, sobe: 1 }); this.recado(`${FICHA[k].nome} agora faz parte da turma. Use o botão Trocar personagem.`); const l = this.lista(); if (l.length) this.escolhe(l[0]); else this.tela(); return; }
-    if (a === 'visual') { const v = this.vis; if (!temVisual(k, v)) { if (!paga(VISUAIS[v].preco)) return; (dados.visuais[k] ||= []).push(v); this.recado(`Visual ${VISUAIS[v].nome} é seu e já está em uso.`); } else Som.fx('certo'); dados.visual[k] = v; salva(); Par.nuvem(24, 0, 1.2, PALCO, 4, ['#ffe08a', '#fff'], { f: 3, r: .16, v: 1.2, sobe: 1 }); return this.tela(); }
+    if (a === 'visual') { const v = this.vis; if (!temVisual(k, v)) { if (!paga(visual(k, v).preco)) return; (dados.visuais[k] ||= []).push(v); this.recado(`Visual ${visual(k, v).nome} é seu e já está em uso.`); } else Som.fx('certo'); dados.visual[k] = v; salva(); Par.nuvem(24, 0, 1.2, PALCO, 4, ['#ffe08a', '#fff'], { f: 3, r: .16, v: 1.2, sobe: 1 }); return this.tela(); }
     const i = this.item; if (!paga(i === 'mochila' ? PRECO_MOCHILA[dados.mochila || 0] : PRECO_ITEM[i])) return; if (i === 'mochila') dados.mochila = (dados.mochila || 0) + 1; else dados.mala.push(i); salva(); this.tela();
   },
   recado(t) { const e = document.createElement('div'); e.className = 'recado'; e.setAttribute('role', 'status'); e.textContent = t; $('#painel').append(e); setTimeout(() => e.remove(), 3600); },
   meiaNoite() {
-    if (this.demo > 0) return; const v = J.vista = !J.vista, k = this.k; $('#b-meia').setAttribute('aria-pressed', v); P.rig.veste(k + (v ? '-noite' : '')); if (v) { const c = NOITE[k].c; Som.fx('fantasma'); domoFx(0, 1, PALCO, 2.6, c, .8); Par.nuvem(26, 0, 1.1, PALCO, 3.6, [c, '#2a0a48'], { r: .22, r1: .04, v: 1, at: 1.4, ad: .6 }); } else Som.fx('mariposa');
+    if (this.demo > 0) return; const v = J.vista = !J.vista, k = this.k; $('#b-meia').setAttribute('aria-pressed', v); P.rig.veste(v ? k + '-noite' : corpoCom(k, this.vis)); if (v) { const c = NOITE[k].c; Som.fx('fantasma'); domoFx(0, 1, PALCO, 2.6, c, .8); Par.nuvem(26, 0, 1.1, PALCO, 3.6, [c, '#2a0a48'], { r: .22, r1: .04, v: 1, at: 1.4, ad: .6 }); } else Som.fx('mariposa');
   },
   mostraPoder() {
     if (this.demo > 0) return; if (J.vista) this.meiaNoite(); const k = this.k, f = FICHA[k]; this.demo = 2.6; Object.assign(P, { x: 0, y: .16, z: PALCO, vx: 0, vz: 0, inv: 0, hist: Array.from({ length: 16 }, (_, i) => [Math.sin(i * .42) * 2.1, 0, PALCO - 1.6 + Math.cos(i * .42) * 1.3]).concat([[0, .16, PALCO]]), f, esc: null, rebob: null }); const y = camYaw; camYaw = Math.PI * .82; Poder[k](); faixa(k, f.poder, f.cor); Som.fx('impacto'); camYaw = y;

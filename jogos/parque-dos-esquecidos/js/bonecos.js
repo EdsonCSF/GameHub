@@ -17,7 +17,7 @@ function boneco(k) {
   });
   p.catch(() => { delete _bon[k]; }); return p;
 }
-// materiais: 0 pele, 1 tecido, 2 pelo e cabelo, 3 couro, 4 metal, 5 luz, 6 olho, 7 asa, 8 borracha
+// materiais: 0 pele, 1 tecido, 2 pelo e cabelo, 3 couro, 4 metal, 5 luz, 6 olho, 7 asa, 8 borracha, 9 xadrez em volta do corpo, 10 xadrez plano, 11 lantejoula
 function matBoneco(d, r) {
   return new THREE.ShaderMaterial({
     uniforms: Object.assign({}, U, { uOs: { value: r.mats }, uTint: r.tint, uOp: r.op, uAura: r.aura, uNoite: r.noite, uPele: r.pele, uPeleM: r.peleM }), transparent: !!r.fan, side: THREE.FrontSide,
@@ -29,9 +29,12 @@ vK=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*-.6+normal
 vec3 gira(vec3 c,float a){vec3 k=vec3(.57735);return max(vec3(0.),c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a)));}${GLSL_COMUM}
 void main(){vec3 N=normalize(vN),V=cameraPosition-vW,K=normalize(vK),alb=vC.rgb,A=abs(vA);float D=length(V),ao=vC.a;V/=D;int M=int(vM.x+.5);
 // visual comprado: muda a cor de roupas e acessórios (modo 1 gira o matiz, 2 tinge) e nunca a pele, o pelo ou os olhos; 3 é estátua
-if(uPeleM>.5){float lu=dot(alb,vec3(.3,.59,.11));if(uPeleM>2.5)alb=uPele.rgb*(.16+sqrt(lu)*.95);else if(M==1||M==3||M==7||M==8)alb=uPeleM<1.5?gira(alb,uPele.x)*uPele.y:mix(alb,uPele.rgb*(.1+pow(lu,.6)*1.5),uPele.a);}
+if(uPeleM>.5){float lu=dot(alb,vec3(.3,.59,.11));if(uPeleM>2.5)alb=uPele.rgb*(.16+sqrt(lu)*.95);else if(M==1||M==3||M>6)alb=uPeleM<1.5?gira(alb,uPele.x)*uPele.y:mix(alb,uPele.rgb*(.1+pow(lu,.6)*1.5),uPele.a);}
 
 vec2 q=A.y>max(A.x,A.z)?vO.xz:A.x>A.z?vO.zy:vO.xy;float perto=exp(-D*.16),lis=.16,fo=22.,env=0.,vel=0.;// textura fina feita por conta, sem imagem
+if(M==9||M==10){vec2 w=(M==9?vec2(atan(vO.x,vO.z+.03)*.26,vO.y):q)/.092,a=abs(fract(w)-.5),b=abs(fract(w+.29)-.5),d=abs(fract(w+.55)-.5);float g=fwidth(w.x)+fwidth(w.y);g=min(g,.12);
+vec2 cl=smoothstep(.13+g,.13-g,a),es=smoothstep(.085+g,.085-g,b),vm=smoothstep(.022+g,.022-g,d);if(uPeleM<2.5){alb=mix(alb,alb*2.1+vec3(.10,.07,.035),(cl.x+cl.y)*.42);alb*=1.-(es.x+es.y)*.36;alb=mix(alb,vec3(.42,.035,.03),max(vm.x,vm.y)*.75);}M=1;}
+else if(M==11){vec2 w=q*62.;w.x+=.5*mod(floor(w.y),2.);vec2 id=floor(w),f=fract(w)-.5;float h=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5),h2=fract(h*17.3);if(uPeleM<2.5)alb*=.45+1.5*h*h+smoothstep(.93,1.,h)*2.;N=normalize(N+(vec3(h,h2,fract(h*31.7))-.5)*.75*min(1.,perto*1.6));alb*=1.-.45*smoothstep(.34,.5,length(f))*min(1.,perto*1.5);lis=.9;fo=40.;env=1.;}
 if(M==1){vec2 w=q*230.;alb*=1.+perto*(.10*sin(w.x+w.y)*sin(w.x-w.y)+.16*(vn(q*46.)-.5));lis=.05;fo=9.;vel=.28;}
 else if(M==2){float f=vn(vec2(q.x*95.+vn(q*9.)*5.,q.y*13.))-.5;alb*=1.+perto*f*.38;lis=.17;fo=16.;vel=.22;N=normalize(N+vec3(f,0.,f)*.2*perto);}
 else if(M==3){float f=vn(q*60.)-.5;alb*=1.+perto*f*.2;lis=.34;fo=30.;}
@@ -81,7 +84,7 @@ class Boneco {
   // troca o corpo (usado também na transformação da meia-noite)
   veste(k) {
     this.k = k; const d = _bon[k]?.pronto; if (d) return this.monta(d);
-    boneco(k).then(d => { if (this.k === k) this.monta(d); }).catch(() => { if (this.k !== k || this.malha || this.velho) return; const f = HEROI[k.replace('-noite', '')] || VILAO[k]; this.velho = f(); this.velho.sombra.visible = false; this.root.add(this.velho.root); });
+    boneco(k).then(d => { if (this.k === k) this.monta(d); }).catch(() => { if (this.k !== k) return; if (k.includes('-') && !k.endsWith('-noite')) return this.veste(k.split('-')[0]); if (this.malha || this.velho) return; const f = HEROI[k.replace('-noite', '')] || VILAO[k]; this.velho = f(); this.velho.sombra.visible = false; this.root.add(this.velho.root); });
   }
   monta(d) {
     if (this.malha) { this.malha.removeFromParent(); this.malha.material.dispose(); }

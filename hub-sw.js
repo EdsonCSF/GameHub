@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = 'gummy-hub:' + scope.pathname + ':';
-const cacheName = prefix + 'arcade-0.5.22-parque';
+const cacheName = prefix + 'arcade-0.5.23-parque';
 const url = path => new URL(path, scope).href;
 const home = url('./');
 const html = url('./index.html');

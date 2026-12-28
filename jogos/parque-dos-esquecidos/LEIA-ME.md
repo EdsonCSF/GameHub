@@ -52,12 +52,19 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.8.1
+
+- Dez roupas em 3D, uma por herói, à venda na aba Visuais. Cada uma é um corpo inteiro (`img/bonecos/<herói>-<id>.bin`) com foto em `img/visuais/`.
+- Para pôr outra roupa: salve os dois arquivos e acrescente uma linha em `ROUPAS`, em `js/lojas.js`. O id não pode ser `noite`, que é o corpo da meia-noite.
+- As cores antigas (`VISUAIS`) continuam valendo para todos. O que foi comprado fica em `dados.visuais` e o que está em uso em `dados.visual`.
+- Três materiais novos no shader dos personagens: xadrez em volta do corpo, xadrez plano e lantejoula.
+
 ## Versão 0.8.0
 
 - Lugares do lobby em `img/lobby.bin` (gzip, lido em `Pecas.lobby()`), com uma textura só, `img/tex/lobby.webp`, de 16 materiais. A sombra dos cantos vem gravada nos pontos. Sem esse arquivo, `js/praca.js` monta a versão antiga em código.
 - Enfeites da praça em `img/tex/objetos-lobby.webp`, capas dos cinco modos trancados, ícones de status, mochila e tela de carregamento.
 - Música e ambiente do lobby e sons de trocar, comprar, trancado, Extintor, Pilha e Relógio.
-- `ASSETS-LOBBY.md`: só faltam entrar as roupas da parte 4, que precisam ser modeladas.
+- As roupas da parte 4 de `ASSETS-LOBBY.md` entraram na 0.8.1.
 
 ## Versão 0.7.1
 

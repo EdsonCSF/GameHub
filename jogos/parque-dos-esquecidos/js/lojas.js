@@ -1,12 +1,29 @@
 // O que se compra e o que se escolhe no lobby: visuais, itens e os locais de cada modo de jogo
 'use strict';
-// visual muda só a cor de roupas e acessórios. m: 1 gira o matiz (c = ângulo, f = brilho), 2 tinge (c = cor, f = força)
+// visuais que mudam só a cor de roupas e acessórios, iguais para todos. m: 1 gira o matiz (c = ângulo, f = brilho), 2 tinge (c = cor, f = força)
 const VISUAIS = {
   festival: { nome: 'Festival', desc: 'Roupas em cores trocadas, como numa noite de desfile.', preco: 30, m: 1, c: 2.2, f: 1.08, cor: 'conic-gradient(#e0453a,#f0b32c,#35b6a8,#a566d0,#e0453a)' },
   neve: { nome: 'Neve', desc: 'Tecidos claros, com um azul bem frio.', preco: 45, m: 2, c: '#cfe4ff', f: .86, cor: 'linear-gradient(135deg,#fff,#a8c8f0)' },
   sombra: { nome: 'Sombra', desc: 'Roxo escuro para combinar com a meia-noite.', preco: 60, m: 2, c: '#5a2fa8', f: .84, cor: 'linear-gradient(135deg,#8a5ae0,#1c0f3c)' },
   ouro: { nome: 'Ouro velho', desc: 'Dourado gasto, igual ao dos brinquedos do parque.', preco: 90, m: 2, c: '#e8a83a', f: .88, cor: 'linear-gradient(135deg,#ffe08a,#a86a1c)' }
 };
+// roupas modeladas em 3D, uma lista por herói. Para pôr outra: salve o corpo em img/bonecos/<herói>-<id>.bin, a foto em img/visuais/<herói>-<id>.webp e acrescente uma linha
+const ROUPAS = {
+  kika: [{ id: 'estrela', nome: 'Estrela do palco', desc: 'Jaqueta de lantejoulas, ombreiras douradas e botas prateadas.', preco: 120 }],
+  nox: [{ id: 'cartola', nome: 'Relojoeiro', desc: 'Casaca com arabescos, colete de engrenagens e uma cartola pequena.', preco: 120 }],
+  luna: [{ id: 'inverno', nome: 'Viajante do inverno', desc: 'Casaco forrado, luvas e mochila com cobertor enrolado.', preco: 120 }],
+  iris: [{ id: 'detetive', nome: 'Detetive', desc: 'Sobretudo xadrez, bloquinho de pistas e lanterna nas costas.', preco: 120 }],
+  nevoa: [{ id: 'bailarina', nome: 'Bailarina', desc: 'Vestido de babados e um chapéu que já foi sombrinha.', preco: 120 }],
+  eco: [{ id: 'locutor', nome: 'Locutor', desc: 'Paletó laranja, calça xadrez e um rádio com microfone.', preco: 150 }],
+  mel: [{ id: 'capita', nome: 'Capitã', desc: 'Casaco de marinha, quepe com âncora e boia listrada.', preco: 150 }],
+  zaza: [{ id: 'festa', nome: 'Noite de festa', desc: 'Quimono com ondas douradas, tamancos e um laço enorme.', preco: 150 }],
+  teo: [{ id: 'pirata', nome: 'Pirata', desc: 'Chapéu de três pontas, colete bordado e um saquinho de moedas.', preco: 150 }],
+  pingo: [{ id: 'mergulho', nome: 'Mergulho', desc: 'Capacete de latão, macacão azul e botas pesadas.', preco: 150 }]
+};
+const visuaisDe = h => [...(ROUPAS[h] || []).map(r => [r.id, r]), ...Object.entries(VISUAIS)];
+const visual = (h, v) => (ROUPAS[h] || []).find(r => r.id === v) || VISUAIS[v] || null;
+const corpoCom = (h, v) => (ROUPAS[h] || []).some(r => r.id === v) ? h + '-' + v : h;
+const corpo = h => corpoCom(h, dados.visual[h]); // o corpo que o herói está usando
 const temVisual = (h, v) => v === '' || (dados.visuais[h] || []).includes(v);
 const PRECO_ITEM = { mapa: 6, doce: 8, radio: 8, curativo: 10, antidoto: 10, pilha: 12, extintor: 14, relogio: 14, chave: 14, amuleto: 16 };
 const PRECO_MOCHILA = [60, 120];
