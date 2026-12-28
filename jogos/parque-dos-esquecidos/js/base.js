@@ -85,7 +85,7 @@ vec3 an=abs(N);
 vec2 pu=vec2((an.x>an.z?vW.z:vW.x)/uEP,vW.y/uEP);c=pow(texture2D(tParede,pu).rgb,vec3(2.1))*vC;c*=.55+.45*smoothstep(0.,1.1,vW.y);
 #else
 #ifdef OBJETO
-c=pow(texture2D(tMapa,vUv).rgb,vec3(2.1))*1.12;c*=.62+.38*smoothstep(0.,.8,vW.y);
+c=pow(texture2D(tMapa,vUv).rgb,vec3(2.1))*1.12*vC;c*=.62+.38*smoothstep(0.,.8,vW.y);
 #else
 vec2 uv=an.y>.71?vLocal.xz:(an.x>an.z?vLocal.zy:vLocal.xy);
 #ifdef TOON

@@ -17,6 +17,11 @@ const MODS = {
 const MARCOS = { praca: ['roda', 'carrossel'], espelhos: ['estrelao', 'cupula'], oficina: ['alavanca', 'poco'], circo: ['palco', 'picadeiro'], fabrica: ['torre', 'maquina'] };
 const PAREDES = { praca: ['grade', 'sebeMuro', 'fachada'], espelhos: ['espelhada', 'painel', 'arcos'], oficina: ['chapa', 'gradeTela'], circo: ['lona', 'grade', 'lona'], fabrica: ['tijolo', 'gradeTela'] };
 let texPlaca = null;
+// nome escrito direto na placa do modelo, com fundo transparente
+function letraTex(txt, cor) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = cor; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 104; do { x.font = `900 italic ${f}px "Barlow Condensed","Arial Narrow",sans-serif`; f -= 2; } while (x.measureText(txt).width > 496 && f > 30); x.fillText(txt, 256, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
 function placaTex(txt) { // letreiro pintado do portão
   const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#10333a'; x.fillRect(0, 0, 512, 96); x.strokeStyle = '#e8b45a'; x.lineWidth = 6; x.strokeRect(7, 7, 498, 82); x.fillStyle = '#ffdf9a'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 52; do { x.font = `900 italic ${f}px "Barlow Condensed","Arial Narrow",sans-serif`; f -= 2; } while (x.measureText(txt).width > 440 && f > 22); x.fillText(txt, 256, 51);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;

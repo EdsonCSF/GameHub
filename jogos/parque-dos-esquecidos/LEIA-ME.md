@@ -52,6 +52,13 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.8.0
+
+- Lugares do lobby em `img/lobby.bin` (gzip, lido em `Pecas.lobby()`), com uma textura só, `img/tex/lobby.webp`, de 16 materiais. A sombra dos cantos vem gravada nos pontos. Sem esse arquivo, `js/praca.js` monta a versão antiga em código.
+- Enfeites da praça em `img/tex/objetos-lobby.webp`, capas dos cinco modos trancados, ícones de status, mochila e tela de carregamento.
+- Música e ambiente do lobby e sons de trocar, comprar, trancado, Extintor, Pilha e Relógio.
+- `ASSETS-LOBBY.md`: só faltam entrar as roupas da parte 4, que precisam ser modeladas.
+
 ## Versão 0.7.1
 
 - Círculo de entrada em cada lugar do lobby. O do trem também leva à Expedição.
