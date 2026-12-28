@@ -64,13 +64,15 @@ async function refreshCardVersion(card) {
   const rule=card.dataset.versionRule;
   const refugio=rule==='refugio'&&card.dataset.game==='refugio'&&
     card.origin==='https://ultimo-refugio-td-testes-0352.combatsector09.workers.dev';
-  if(!rule || (!refugio && card.origin!==window.location.origin))return;
+  // Jogo com servidor próprio: ele mesmo informa a versão publicada.
+  const servidor=rule==='servidor'&&card.origin==='https://parque-dos-esquecidos.combatsector09.workers.dev';
+  if(!rule || (!refugio && !servidor && card.origin!==window.location.origin))return;
   try {
-    const url=refugio?new URL('/fortaleza-api/version',card.href):card.href;
-    const response=await fetch(url,{cache:'no-cache',credentials:refugio?'omit':'same-origin',signal:AbortSignal.timeout(6500)});
+    const url=refugio?new URL('/fortaleza-api/version',card.href):servidor?new URL('/api/versao',card.href):card.href;
+    const response=await fetch(url,{cache:'no-cache',credentials:refugio||servidor?'omit':'same-origin',signal:AbortSignal.timeout(6500)});
     if(!response.ok)return;
     let revision;
-    if(refugio){
+    if(refugio||servidor){
       const {version}=await response.json();
       if(typeof version!=='string'||!/^\d+\.\d+\.\d+$/.test(version))return;
       revision='v'+version;
@@ -290,6 +292,11 @@ $('play').onclick=()=>{
   return;
  }
  const id=current.dataset.game;
+ // Abre fora do Meleka Games, para o jogo poder ser instalado como aplicativo próprio.
+ if(current.dataset.abre==='navegador'&&window.open(current.href,'_blank')){
+  statsFor(id).starts++;record(id);updateDetails();
+  return;
+ }
  if(external(current)){
   statsFor(id).starts++;record(id);updateDetails();
   try{sessionStorage.setItem(pendingKey,JSON.stringify({id,start:Date.now()}))}catch{}
