@@ -4,7 +4,7 @@
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
-    "genesis": "v5.0.0",
+    "genesis": "v5.1.0",
     "combat": "v3.52.7",
     "elemental": "v0.15.5",
     "mundo": "v5.4",
@@ -28,10 +28,10 @@
     },
     {
       "game": "genesis",
-      "version": "v5.0.0",
+      "version": "v5.1.0",
       "kind": "update",
       "title": "Genesis Colony",
-      "summary": "Colônias constroem moradias com os 14 recursos e tocam as próprias eras, no ritmo delas. Você acelera quem quiser. Metas de população bem maiores, heróis com efeito de verdade e bolinha vermelha onde precisam de você. Seus níveis foram mantidos."
+      "summary": "Arte nova no jogo inteiro. Cada raça tem as próprias casas, prédios, moradores, veículos e naves, e as cidades mudam a cada era. Os planetas ganharam nuvens, luzes à noite, luas e anéis. Seca, nevasca, meteoro e festa agora aparecem na superfície. Seu progresso continua salvo."
     },
     {
       "game": "predio23",
