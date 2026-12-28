@@ -13,6 +13,7 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
 | `js/lobby.js`, `lobby.css` | Lobby andável, trocar personagem, loja, estátuas e entrada de cada modo |
+| `js/perfil.js` | Nível, partidas, progresso e tela de perfil |
 | `js/praca.js` | Cenário do lobby: uma função por lugar |
 | `js/lojas.js` | Preços, visuais, locais dos modos (`LOCAIS`) e das estátuas |
 | `modos.css` | Aparência dos modos Amanhecer e Porteiro |
@@ -43,7 +44,6 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 ## Lobby
 - **Modo futuro:** em `LOCAIS`, os que têm `breve` aparecem trancados. Para abrir, tire `breve`, crie `marca` e trate o modo em `Lobby.modo()`.
 - **Compras:** `livres` (heróis), `visuais` e `visual` (cores compradas e em uso), `mala` (itens para a próxima partida) e `mochila` (espaços extras, de 4 até 6).
-- **Outros jogadores:** `Lobby.turma` já anda pela praça com heróis liberados. No multijogador, esses lugares serão das pessoas.
 
 ## Para publicar uma versão nova
 1. Troque a versão no `<title>`, em `game-version` e nos `?v=` do `index.html`. Se trocar uma imagem, um modelo ou um som mantendo o nome, suba também o `?v=1` em `arte.js`, `bonecos.js`, `objetos.js` ou `som.js`.
@@ -51,6 +51,13 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.7.1
+
+- Círculo de entrada em cada lugar do lobby. O do trem também leva à Expedição.
+- Um herói atende em cada lugar, com falas (`POSTOS`, em `js/lojas.js`).
+- Tela inicial com um botão só. O apelido passou para o perfil, e a viagem salva continua pela tenda ou pelo trem.
+- Perfil no rosto do lobby: nível, partidas, progresso e ficha do herói. Os números ficam em `dados.est` e `dados.nv`.
 
 ## Versão 0.7.0
 

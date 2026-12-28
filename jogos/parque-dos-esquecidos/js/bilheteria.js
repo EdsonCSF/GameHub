@@ -1,19 +1,8 @@
 'use strict';
-// Tela inicial: apelido, continuar a viagem salva ou ir para o lobby
+// Tela inicial: um botão só. Modo, personagem e viagem salva ficam no lobby
 function inicio(){
  J.fase='inicio';cam.clearViewOffset();$('#inicio').hidden=false;$('#guiche').hidden=true;$('#painel').hidden=true;$('#cartao').hidden=true;$('#hud').hidden=true;Som.modo='menu';
- $('#apelido').value=dados.nome||'';
- const r=dados.run;
- $('#retomar').hidden=!r;
- $('#retomar').textContent=r?'Continuar • Estação '+r.n:'';
- $('#entrar').classList.toggle('cta',!r);$('#entrar').classList.toggle('sec',!!r);$('#entrar').textContent=r||dados.nome?'Ir para o lobby':'Entrar no parque';
- $('#passaporte').textContent=dados.nome?'Melhor estação '+(dados.recorde||r?.n||1)+'   ✦   Memórias '+dados.frag.length+'/6   ✦   '+dados.ing+' ingressos':'Seu progresso fica neste navegador';
- $('#apelido').placeholder='Seu apelido';
-}
-function registrar(){
- const nome=$('#apelido').value.trim();
- if(!nome){$('#apelido').focus();$('#passaporte').textContent='Digite seu apelido para começar';return false}
- dados.nome=nome;salva();$('#apelido').blur();Som.liga();Som.fx('clique');$('#inicio').hidden=true;return true
+ $('#passaporte').textContent=dados.viuLobby?[dados.nome,'Nível '+Perfil.nivel().n,dados.ing+' ingressos'].filter(Boolean).join('   ✦   '):'Seu progresso fica neste navegador';
 }
 function bilheteria(){
  const R=Math.random,solta=(n,cl,f)=>{for(let i=0;i<n;i++){const a=document.createElement('i');a.className=cl;a.style.cssText=f(i);$('#vaga').append(a)}};
@@ -22,8 +11,7 @@ function bilheteria(){
  // lâmpadas acesas sobre os varais da pintura
  solta(16,'lampada',i=>`left:${3+i*6.3}%;top:${7+Math.sin(i*.8)*4+(i%2)*2}%;animation-delay:-${R()*5}s;--c:${i%3?'#ffc86a':'#ff7a5a'}`);
  const cena=$('#inicio');cena.addEventListener('pointermove',e=>{cena.style.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));cena.style.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))});
- $('#passe').onsubmit=e=>{e.preventDefault();if(registrar())Lobby.entra()};
- $('#retomar').onclick=()=>{if(dados.run&&registrar())seguir()};
+ $('#passe').onsubmit=e=>{e.preventDefault();Som.liga();Som.fx('clique');Lobby.entra()};
  inicio()
 }
 // volta para a expedição salva, com o herói e os itens que estavam nela

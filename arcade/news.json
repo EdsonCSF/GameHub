@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.7.0"
+    "parque": "v0.7.1"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.7.0",
+      "version": "v0.7.1",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Agora você entra em um lobby e anda até o modo que quer jogar. Visite a loja para liberar personagens, visuais e itens, e veja as estátuas dos vilões. Os dez heróis ganharam status equilibrados e a mochila leva mais itens. Seu progresso continua salvo."
+      "summary": "Entre em um lobby aberto e ande até o modo que quer jogar, pela tenda ou pelo trem. Em cada lugar um personagem recebe você. Toque no seu rosto para ver nível, partidas e status, e visite a loja para liberar heróis, visuais e itens. Seu progresso continua salvo."
     },
     {
       "game": "genesis",

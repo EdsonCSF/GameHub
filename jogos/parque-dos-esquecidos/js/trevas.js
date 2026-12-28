@@ -44,7 +44,7 @@ const Trevas = {
     if (v.vai(v.dest[0], v.dest[1], VELV[v.k][1] * .74, dt)) v.dest = null; v.põe();
   },
   acalma(v) {
-    const n = 8; v.paz = J.rel + (J.modo === 'noite' ? 25 : 45); v.virou = 0; v.dest = null; v.gelo = 0; if (v.rig.k !== v.k) v.rig.veste(v.k); v.s = 'foge'; v.tonto(2.2); v.e.v = 0; J.salvos++; J.run.salvos = (J.run.salvos || 0) + 1; ganha(n); for (const m of J.marcas) if (m.o === v) m.t = 0;
+    const n = 8; v.paz = J.rel + (J.modo === 'noite' ? 25 : 45); v.virou = 0; v.dest = null; v.gelo = 0; if (v.rig.k !== v.k) v.rig.veste(v.k); v.s = 'foge'; v.tonto(2.2); v.e.v = 0; J.salvos++; Perfil.soma('calm', 5); J.run.salvos = (J.run.salvos || 0) + 1; ganha(n); for (const m of J.marcas) if (m.o === v) m.t = 0;
     Som.fx('gerador'); Som.fx('fragmento'); treme(.25); folhaFx('cristal', v.x, 1.4, v.z, 4.4, 1); domoFx(v.x, 1.2, v.z, 4, '#8affd8', .9); chaoFx(v.x, v.z, 4, '#ffe08a', 2, 1.2); Par.nuvem(40, v.x, 1.4, v.z, 5, ['#ffe08a', '#8affd8', '#fff'], { f: 3, r: .18, v: 1.3, sobe: 1, at: 1.4 });
     avisa(`${FICHAV[v.k].nome} lembrou quem era!`, `Mais ${n} ingressos. Ele fica calmo por um tempo.`, 2); if (navigator.vibrate) try { navigator.vibrate(70); } catch (e) { } hud();
   },

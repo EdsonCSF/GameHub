@@ -81,7 +81,7 @@ Mande em `.glb`, com textura junto (1024x1024), olhando para a frente e com a ba
 | `lobby-porta.glb` | 5 m de largura, 4,5 m de altura | Correntes e cadeado, porta esquerda e porta direita |
 | `lobby-pedestal.glb` | 3 m de largura, 0,8 m de altura | Nenhuma |
 
-**`lobby-expedicao.png`** · referência: captura do lobby
+**`lobby-expedicao.png`** · referência: `ref-lobby-expedicao.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -89,7 +89,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Tenda de circo listrada de vermelho e creme, com entrada em cortina aberta, pórtico de dois postes verde-petróleo com bolas douradas, placa larga vazia no alto, tapete vermelho com borda dourada, malas antigas ao lado e fios de lâmpadas acesas. Um único objeto isolado para modelagem 3D, vista em três quartos, objeto inteiro no quadro, luz branca uniforme, sem sombra. Deixe a placa lisa, sem nada escrito. Fundo cinza claro liso.
 ```
 
-**`lobby-vigia.png`** · referência: captura do lobby
+**`lobby-vigia.png`** · referência: `ref-lobby-vigia.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -97,7 +97,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Pequena sala de segurança de parque antigo, verde-petróleo e latão, com janelão aberto, três televisores de tubo acesos em verde, azul e âmbar no balcão, antena no telhado, holofote, telhado vermelho e placa larga vazia. Um único objeto isolado para modelagem 3D, vista em três quartos, objeto inteiro no quadro, luz branca uniforme, sem sombra. Deixe a placa lisa, sem nada escrito. Fundo cinza claro liso.
 ```
 
-**`lobby-bilheteria.png`** · referência: captura do lobby
+**`lobby-bilheteria.png`** · referência: `ref-lobby-bilheteria.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -105,7 +105,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Bilheteria redonda de parque antigo, base listrada de vermelho e creme, colunas douradas, guichê iluminado por dentro, telhado de lona em cone com estrela dourada no topo, placa larga vazia e cordão vermelho formando a fila. Um único objeto isolado para modelagem 3D, vista em três quartos, objeto inteiro no quadro, luz branca uniforme, sem sombra. Deixe a placa lisa, sem nada escrito. Fundo cinza claro liso.
 ```
 
-**`lobby-loja.png`** · referência: captura do lobby
+**`lobby-loja.png`** · referência: `ref-lobby-loja.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -113,7 +113,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Barraca de loja de parque, larga, toldo listrado de vermelho e creme, prateleiras com pelúcias coloridas e chapéus, dois manequins de madeira com roupas de fantasia, uma mochila laranja em cima de um caixote, balões e placa larga roxa vazia. Um único objeto isolado para modelagem 3D, vista em três quartos, objeto inteiro no quadro, luz branca uniforme, sem sombra. Deixe a placa lisa, sem nada escrito. Fundo cinza claro liso.
 ```
 
-**`lobby-porta.png`** · referência: captura do lobby
+**`lobby-porta.png`** · referência: `ref-lobby-porta.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.
@@ -121,7 +121,7 @@ Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência
 Portal de pedra cinza-arroxeada com porta dupla de madeira listrada, duas correntes de ferro cruzadas em X, cadeado dourado grande no centro, placa larga vazia no alto e lâmpadas apagadas. A madeira da porta em cor neutra clara, porque o jogo pinta cada porta com uma cor. Um único objeto isolado para modelagem 3D, vista em três quartos, objeto inteiro no quadro, luz branca uniforme, sem sombra. Deixe a placa lisa, sem nada escrito. Fundo cinza claro liso.
 ```
 
-**`lobby-pedestal.png`** · referência: captura do lobby
+**`lobby-pedestal.png`** · referência: `ref-lobby-pedestal.jpg`
 
 ```text
 Estilo de jogo de aventura em desenho animado 3D, igual à imagem de referência anexada. Formas arredondadas e exageradas, materiais detalhados (tecido, couro, latão, pelo), cores ricas de parque de diversões antigo: vermelho queimado, creme, verde-petróleo, roxo e dourado. Terror leve para crianças: misterioso, nunca sangrento. Sem texto, sem letras, sem logotipo e sem marca d'água.

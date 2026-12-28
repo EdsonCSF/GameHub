@@ -21,5 +21,21 @@ const LOCAIS = {
   meia: { nome: 'Depois da Meia-Noite', breve: 1, x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Todos jogam com as versões da meia-noite, com poderes novos e mais perigo.' },
   esconde: { nome: 'Esconde-esconde', breve: 1, x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Um procura, os outros se escondem pelo cenário. Para brincar com amigos.' }
 };
+// a loja e o embarque do trem também têm círculo e atendente. O trem leva à Expedição, igual à tenda
+const EXTRAS = { loja: { x: 27, z: 30, ry: -Math.PI / 2, d: 2.9, r: 2.6 }, trem: { x: 0, z: 47.8, ry: Math.PI, d: 0, r: 2.1 } };
+const lugar = k => LOCAIS[k] || EXTRAS[k];
+// quem atende cada lugar: herói, posição em volta do lugar (lado, frente) e falas
+const POSTOS = {
+  exp: { h: 'mel', p: [-3.6, 5.6], f: ['A tenda é o começo da Expedição. Eu fico de olho em quem se machucar.', 'Ligue os geradores e volte para o trem antes que ele parta!'] },
+  trem: { h: 'teo', p: [2.5, .9], f: ['Suba no círculo e embarque! O trem para em todas as estações do parque.', 'Leve itens na mochila. A viagem fica mais difícil a cada estação.'] },
+  noite: { h: 'nox', p: [2.5, 3.5], f: ['Arrumei as câmeras. A energia é pouca, então não deixe tudo ligado.', 'Se a noite chegar às 6h, você venceu. Fique perto das portas.'] },
+  porta: { h: 'iris', p: [3.2, 3.6], f: ['Observe bem cada visitante. Sempre há um detalhe que não combina.', 'Confira a prancheta antes de abrir. Tem gente disfarçada na fila.'] },
+  loja: { h: 'kika', p: [-2.1, 2.7], f: ['Roupa nova, amigo novo, mochila maior! O que vai ser hoje?', 'O que você comprar fica no botão Trocar personagem.'] },
+  aventura: { h: 'luna', p: [-2, 2.3], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
+  impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
+  cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão vai ser um jogador! Já estou treinando a corrida.'] },
+  meia: { h: 'eco', p: [-2, 2.3], f: ['Shhh... ouço a meia-noite atrás desta porta. Ainda não é hora.'] },
+  esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Ops, este lugar ainda está fechado!'] }
+};
 // os vilões em estátua, cada um perto de um lugar que combina com ele
 const ESTATUAS = { ziper: [-8.5, 13, .5], bambo: [9.5, 14, -.5], tufo: [30, 20, -1.2], pix: [-24, 18, .9], volt: [-27, 40, 1.9], bolha: [27, 41, -1.9], brasa: [25, -4, -.4], pita: [-26, -4, .4] };

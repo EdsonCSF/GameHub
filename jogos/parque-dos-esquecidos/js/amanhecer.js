@@ -9,7 +9,7 @@ const Noite = {
   seguro() { return this.portas.length === 2 && this.portas.every(p => p.fecha) && this.dentro(P.x, P.z) && !J.vil.some(v => this.dentro(v.x, v.z)); },
 
   // ---------- começo ----------
-  novo() { J.run = { modo: 'noite', n: this.proxima(), h: J.heroi, up: {}, vida: FICHA[J.heroi].vida, max: FICHA[J.heroi].vida, ing: 0, itens: levaMala(['radio']), segunda: true, cons: 0, salvos: 0, seed: 1 + (Math.random() * 1e9 | 0) }; this.entra(); },
+  novo() { Perfil.partida(J.heroi); J.run = { modo: 'noite', n: this.proxima(), h: J.heroi, up: {}, vida: FICHA[J.heroi].vida, max: FICHA[J.heroi].vida, ing: 0, itens: levaMala(['radio']), segunda: true, cons: 0, salvos: 0, seed: 1 + (Math.random() * 1e9 | 0) }; this.entra(); },
   async entra() {
     const R = J.run, T = ORDEM[(R.n - 1) % ORDEM.length], ate = (p, s) => Promise.race([p, new Promise(f => setTimeout(f, s * 1000))]); cam.clearViewOffset(); J.fase = 'carga'; for (const q of ['#cartao', '#hud']) $(q).hidden = true;
     $('#carga b').textContent = 'Noite ' + R.n + ' no parque'; $('#carga').style.backgroundImage = 'linear-gradient(#050a1a55,#050a1acc),url(img/modos/noite.webp?v=1)'; $('#carga').classList.remove('some'); for (const f of FOLHAS) pintura('fx/' + f);
@@ -129,7 +129,7 @@ const Noite = {
     };
   },
   venceu() {
-    const R = J.run, q = 20 + R.n * 5, D = dados.noite = dados.noite || {}; ganha(q); D.rec = Math.max(D.rec || 0, R.n); D.n = R.n + 1; salva();
+    const R = J.run, q = 20 + R.n * 5, D = dados.noite = dados.noite || {}; ganha(q); Perfil.soma('noites', 60); D.rec = Math.max(D.rec || 0, R.n); D.n = R.n + 1; salva();
     cartao(`<div class="cx"><h2>Amanheceu!</h2><p>Você passou a noite ${R.n} no parque. Com o sol, os vilões voltaram ao normal.</p><div class="nums"><span><b>${R.cons}</b>consertos</span><span><b>${R.salvos}</b>vilões acalmados</span><span><b>${R.ing}</b>ingressos</span></div><div class="linha"><button class="cta">Noite ${R.n + 1}</button><button class="sec">Voltar ao lobby</button></div></div>`, c => { c.querySelector('.cta').onclick = () => { Som.fx('clique'); this.novo(); }; c.querySelector('.sec').onclick = () => { Som.fx('clique'); limpa(); J.M = null; Lobby.entra(); }; }, 'viaja');
   },
   fim(t) {
