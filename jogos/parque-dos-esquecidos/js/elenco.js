@@ -82,13 +82,17 @@ VILAO.pita = () => {
   const C = o.cab; C.sph(PK, .24, .22, .21, 0, .18, -.01); C.sph(PL, .19, .15, .1, 0, .13, .13); for (let i = 0; i < 10; i++) C.sph('#2a1420', .008, .01, .006, Math.sin(i * 2.4) * .13, .1 + (i % 4) * .03, .225 - Math.abs(Math.sin(i * 2.4)) * .04, { s: 5 }); for (const k of [1, -1]) { olho(C, .095 * k, .2, .165, .07, '#e8d81c', { palp: PK, brava: .35 * k, luz: 1, ry: .2 * k }); C.put(G.cyl(1, 0, 5), '#fff', .045 * k, .055, .235, {}, [.012, .035, .012]); } C.sph('#7a1f34', .08, .045, .025, 0, .055, .215); C.sph('#f0708a', .05, .02, .028, 0, .035, .22); C.sph('#2a1420', .02, .014, .015, 0, .15, .232); for (let i = 0; i < 17; i++) { const a = -1.9 + i / 16 * 3.8, L = i % 2; C.push(Math.sin(a) * .19, .2 + Math.cos(a) * .17, -.04 - L * .1, 0, -.35 - L * .3, -a); C.put(G.cyl(.35, 1, 4), PK, 0, .06, 0, {}, [.085, .15, .035]); C.put(G.cyl(0, 1, 4), VD, 0, .19, 0, {}, [.045, .16, .025]); C.pop(); } for (let i = 0; i < 7; i++) { C.push(Math.sin(i * 2.4) * .1, .24 + Math.cos(i * 2.4) * .1, -.18, 0, -1.1, -i * 2.4); C.put(G.cyl(0, 1, 4), i % 2 ? VD : ES, 0, .1, 0, {}, [.07, .22, .03]); C.pop(); }
   const T = r.mola('cauda', 'corpo', 0, -.02, -.15, .3, 2.6, 0, 'y'); T.tubo((x, y, z) => PK, [[0, 0, 0], [0, -.2, -.22], [0, -.22, -.5], [0, .02, -.68], [0, .22, -.6]], t => .11 * (1 - t) + .02, { n: 20 }); for (let i = 0; i < 6; i++) T.put(G.cyl(0, 1, 4), VD, 0, [-.02, -.12, -.1, 0, .14, .26][i], [-.12, -.28, -.46, -.62, -.72, -.62][i], { rx: [-.6, -.3, -.5, -1, -1.6, -.4][i] }, [.03, .13, .04]); return r.pronto();
 };
+// a Lucky só existe na versão esculpida (img/bonecos); estes são os substitutos caso o arquivo não chegue
+HEROI.lucky = () => HEROI.zaza();
+VILAO.luckyvila = () => VILAO.pita();
 
 Object.assign(FICHA, {
   eco: { nome: 'Eco', papel: 'O barulhento', poder: 'Grito sonoro', desc: 'Uma onda de som atordoa os vilões por perto e os manda para longe.', cd: 26, at: [3, 5, 4, 1, 2, 3], cor: '#a07ae0', preco: 40 },
   mel: { nome: 'Mel', papel: 'A salva-vidas', poder: 'Boia protetora', desc: 'A boia segura o próximo golpe e devolve toda a energia.', cd: 36, at: [5, 4, 1, 2, 3, 3], cor: '#e0503c', preco: 60 },
   zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, at: [2, 3, 5, 4, 2, 2], cor: '#f0c04a', preco: 80 },
   teo: { nome: 'Téo', papel: 'O coletor', poder: 'Ímã de tesouros', desc: 'Puxa fusíveis, itens e ingressos que estiverem por perto.', cd: 24, at: [2, 3, 4, 5, 1, 3], cor: '#8ae06a', preco: 100 },
-  pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, at: [4, 3, 2, 1, 5, 3], cor: '#5ac8ff', preco: 120 }
+  pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, at: [4, 3, 2, 1, 5, 3], cor: '#5ac8ff', preco: 120 },
+  lucky: { nome: 'Lucky', papel: 'A mais rápida', poder: 'Chapéu dançante', desc: 'A cartola atrai os vilões por 7 segundos. À meia-noite, ela corre ainda mais.', cd: 24, at: [2, 4, 5, 3, 2, 2], ligeira: .05, noturna: 1.34, cor: '#6ad88a', preco: 140 }
 });
 for (const k in FICHA) calculaFicha(FICHA[k]);
 Object.assign(FICHAV, {
@@ -96,5 +100,6 @@ Object.assign(FICHAV, {
   pix: { nome: 'Pix', titulo: 'Ilusão digital', dica: 'Ele cria cópias de si mesmo e dá saltos na tela. As cópias somem quando chegam perto.' },
   bolha: { nome: 'Bolha', titulo: 'Prisão de cristal', dica: 'Ela atira bolhas lentas. Se ficar preso, toque sem parar no botão de ação para estourar.' },
   brasa: { nome: 'Brasa', titulo: 'Caminho de fogo', dica: 'Ele deixa um rastro de chamas por onde persegue. Não volte pelo mesmo caminho.' },
-  pita: { nome: 'Pita', titulo: 'Caçada vertical', dica: 'Ela espera no alto dos postes e salta. Olhe para cima e saia do círculo vermelho.' }
+  pita: { nome: 'Pita', titulo: 'Caçada vertical', dica: 'Ela espera no alto dos postes e salta. Olhe para cima e saia do círculo vermelho.' },
+  luckyvila: { nome: 'Lucky, a esquecida', titulo: 'Chapéu voador', dica: 'Ela aparece poucas vezes. De média distância, arremessa o chapéu, que bate em paredes e objetos: esconda-se atrás de algo.' }
 });

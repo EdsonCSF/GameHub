@@ -13,7 +13,7 @@ const Noite = {
   async entra() {
     const R = J.run, T = ORDEM[(R.n - 1) % ORDEM.length], ate = (p, s) => Promise.race([p, new Promise(f => setTimeout(f, s * 1000))]); cam.clearViewOffset(); J.fase = 'carga'; for (const q of ['#cartao', '#hud']) $(q).hidden = true;
     $('#carga b').textContent = 'Noite ' + R.n + ' no parque'; $('#carga').style.backgroundImage = 'linear-gradient(#050a1a55,#050a1acc),url(img/modos/noite.webp?v=1)'; $('#carga').classList.remove('some'); for (const f of FOLHAS) pintura('fx/' + f);
-    const pool = Object.keys(VILAO).filter(k => k !== 'tufo' && k !== TEMAS[T].vilao).sort(() => Math.random() - .5), l = [TEMAS[T].vilao === 'tufo' ? pool.pop() : TEMAS[T].vilao, ...pool].slice(0, 3), horas = R.n === 1 ? [.25, 2, 4] : R.n === 2 ? [.2, 1, 3] : [.15, .8, 2.2]; this.chegam = l.map((k, i) => ({ k, h: horas[i] }));
+    const pool = comuns().filter(k => k !== TEMAS[T].vilao).sort(() => Math.random() - .5), l = [TEMAS[T].vilao === 'tufo' ? pool.pop() : TEMAS[T].vilao, ...pool].slice(0, 3), horas = R.n === 1 ? [.25, 2, 4] : R.n === 2 ? [.2, 1, 3] : [.15, .8, 2.2]; this.chegam = l.map((k, i) => ({ k, h: horas[i] }));
     Som.elenco(R.h, l.slice(0, 1)); await ate(Promise.all([Pecas.carrega(), PIN.estacao(T), boneco(corpo(R.h)).catch(() => { }), new Promise(f => setTimeout(f, 450))]), 12);
     montaEstacao(); await ate(Promise.allSettled([l[0], l[0] + '-noite'].map(boneco)), 8); boneco(R.h + '-noite').catch(() => { }); setTimeout(() => { for (const k of l.slice(1)) { boneco(k).catch(() => { }); boneco(k + '-noite').catch(() => { }); } Som.elenco(R.h, l); }, 6000);
     this.prepara(); J.fase = 'intro'; quadro(0, 1); this.apresenta(); $('#carga').classList.add('some');

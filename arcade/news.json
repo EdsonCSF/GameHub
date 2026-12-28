@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.7"
+    "parque": "v0.9.8"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.7",
+      "version": "v0.9.8",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Novo modo Caçada: escolha um vilão e pegue os personagens antes que eles liguem os geradores e fujam no trem."
+      "summary": "Lucky chegou! Ela atende na loja, entra na turma por 140 ingressos, é a mais rápida e distrai os vilões com a cartola. A versão vilã aparece de vez em quando e arremessa o chapéu. Cada personagem ganhou uma voz na tela de seleção."
     },
     {
       "game": "genesis",

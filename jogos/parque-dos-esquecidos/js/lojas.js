@@ -67,7 +67,7 @@ const POSTOS = {
   exp: { h: 'teo', p: [2.5, .9], f: ['Suba no círculo e embarque! O trem para em todas as estações do parque.', 'Ligue os geradores e volte para o trem antes que ele parta!', 'Leve itens na mochila. A viagem fica mais difícil a cada estação.'] },
   noite: { h: 'nox', p: [2.5, 3.5], f: ['Arrumei as câmeras. A energia é pouca, então não deixe tudo ligado.', 'Se a noite chegar às 6h, você venceu. Fique perto das portas.'] },
   porta: { h: 'iris', p: [3.2, 3.6], f: ['Observe bem cada visitante. Sempre há um detalhe que não combina.', 'Confira a prancheta antes de abrir. Tem gente disfarçada na fila.'] },
-  loja: { h: 'mel', p: [-2.1, 2.7], f: ['Amigo novo, item novo, mochila maior! O que vai ser hoje?', 'Aqui eu recebo ingressos. As roupas ficam no Camarim, na tenda.'] },
+  loja: { h: 'lucky', p: [-2.1, 2.7], f: ['Oi, eu sou a Lucky! Amigo novo, item novo, mochila maior?', 'Também saio para brincar: me leve com você e ninguém nos alcança.', 'Aqui eu recebo ingressos. As roupas ficam no Camarim, na tenda.'] },
   aventura: { h: 'luna', p: [-2, 2.3], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
   impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
   cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão é você! Duvido que me pegue.', 'Chegue agachado e a gente demora mais para perceber.'] },
@@ -75,4 +75,4 @@ const POSTOS = {
   esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Pode entrar, já estão todos escondidos!', 'Escute os risos. Quem se esconde nunca aguenta ficar sério.'] }
 };
 // os vilões em estátua, cada um perto de um lugar que combina com ele
-const ESTATUAS = { ziper: [-8.5, 13, .5], bambo: [9.5, 14, -.5], tufo: [30, 20, -1.2], pix: [-24, 18, .9], volt: [-27, 40, 1.9], bolha: [27, 41, -1.9], brasa: [25, -4, -.4], pita: [-26, -4, .4] };
+const ESTATUAS = { ziper: [-8.5, 13, .5], bambo: [9.5, 14, -.5], tufo: [30, 20, -1.2], pix: [-24, 18, .9], volt: [-27, 40, 1.9], bolha: [27, 41, -1.9], brasa: [25, -4, -.4], pita: [-26, -4, .4], luckyvila: [13, 33, -2.4] };

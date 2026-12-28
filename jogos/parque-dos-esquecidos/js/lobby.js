@@ -34,7 +34,7 @@ const Lobby = {
       if (!a.r) { if (criou) continue; criou = true; a.r = rig(() => new Boneco(a.k, { sombra: .5 })); }
       a.yaw += angDiff(a.yaw, d < 5 ? Math.atan2(P.x - a.x, P.z - a.z) : a.casa) * (1 - Math.exp(-dt * 5)); a.r.root.position.set(a.x, J.M.piso(a.x, a.z, .3), a.z); a.r.root.rotation.y = a.yaw; a.r.anima(dt, { v: 0, pose: d < 5 ? POSES[a.k] : null });
     }
-    if (perto === this.fala) return; this.fala = perto; const e = $('#fala'); e.hidden = !perto; if (!perto) return; const f = POSTOS[perto.posto].f; cara(e.querySelector('i'), perto.k, 2); e.querySelector('b').textContent = FICHA[perto.k].nome; e.querySelector('span').textContent = f[perto.n++ % f.length];
+    if (perto === this.fala) return; this.fala = perto; const e = $('#fala'); e.hidden = !perto; if (!perto) return; const f = POSTOS[perto.posto].f; cara(e.querySelector('i'), perto.k, 2); e.querySelector('b').textContent = FICHA[perto.k].nome; if (perto.k === 'lucky') Som.solta('voz-lucky-escolha', .6); e.querySelector('span').textContent = f[perto.n++ % f.length];
   },
   vivos(dt) { for (const r of J.rigs) if (r.pedra) r.root.visible = Math.hypot(r.root.position.x - P.x, r.root.position.z - P.z) < (leve ? 30 : 44); for (const r of J.rigs) if (r.pedra && r.fica < 12 && (r.malha || r.velho)) { r.fica++; r.anima(.05, { v: 0, corre: 1, ataca: 1 }); } },
   passo(dt) {
@@ -102,7 +102,7 @@ const Lobby = {
   confirma() {
     if (this.demo > 0) return; const a = this.aba, k = this.k, paga = (p, m = 'ing') => { if (dados[m] < p) { Som.fx('erro'); const b = $('#l-ok'); b.classList.remove('nega'); void b.offsetWidth; b.classList.add('nega'); return false; } dados[m] -= p; Som.fx('compra'); return true; };
     if (a === 'heroi') { J.heroi = dados.heroi = k; salva(); Som.fx('troca'); Som.elenco && Som.elenco(k, []); J.poseT = 1.4; return this.sai(); }
-    if (a === 'comprar') { if (!paga(FICHA[k].preco)) return; dados.livres.push(k); salva(); Par.nuvem(40, 0, 1.2, PALCO, 5, ['#ffe08a', FICHA[k].cor, '#fff'], { f: 3, r: .18, v: 1.4, sobe: 1 }); this.recado(`${FICHA[k].nome} agora faz parte da turma. Use o botão Trocar personagem.`); const l = this.lista(); if (l.length) this.escolhe(l[0]); else this.tela(); return; }
+    if (a === 'comprar') { if (!paga(FICHA[k].preco)) return; dados.livres.push(k); salva(); Som.solta('voz-lucky-vitoria', .7); Par.nuvem(40, 0, 1.2, PALCO, 5, ['#ffe08a', FICHA[k].cor, '#fff'], { f: 3, r: .18, v: 1.4, sobe: 1 }); this.recado(`${FICHA[k].nome} agora faz parte da turma. Use o botão Trocar personagem.`); const l = this.lista(); if (l.length) this.escolhe(l[0]); else this.tela(); return; }
     if (a === 'visual') { const v = this.vis; if (!temVisual(k, v)) { if (!paga(visual(k, v).preco, 'estr')) return; (dados.visuais[k] ||= []).push(v); this.recado(`Visual ${visual(k, v).nome} é seu e já está em uso.`); } else Som.fx('certo'); dados.visual[k] = v; salva(); Par.nuvem(24, 0, 1.2, PALCO, 4, ['#ffe08a', '#fff'], { f: 3, r: .16, v: 1.2, sobe: 1 }); return this.tela(); }
     const i = this.item; if (!paga(i === 'mochila' ? PRECO_MOCHILA[dados.mochila || 0] : PRECO_ITEM[i])) return; if (i === 'mochila') dados.mochila = (dados.mochila || 0) + 1; else dados.mala.push(i); salva(); this.tela();
   },
@@ -118,7 +118,7 @@ const Lobby = {
     const a = P.rig, k = this.k; this.troca = Math.max(0, (this.troca || 0) - dt * 2.6); const pulo = Math.sin(Math.min(1, 1 - this.troca) * Math.PI) * .5;
     if (P.rebob && this.demo > 0) { rebobina(dt, a); a.root.position.set(P.x, P.y, P.z); a.root.rotation.y = P.yaw; } else { a.root.position.set(0, .16 + pulo, PALCO); a.root.rotation.y = Math.PI + .34 + J.giro + Math.sin(J.t * .85) * .12 + this.troca * 2.4; a.anima(dt, { pose: POSES[k], ar: pulo > .2 }); } a.root.visible = true; a.tint.value.setScalar(P.invis ? .5 : 1);
     if (this.demo > 0) { this.demo -= dt; const y = camYaw; camYaw = Math.PI * .82; J.run.h = k; poderPasso(dt); camYaw = y; if (this.demo <= 0) this.fimDemo(); } if (this.disco) this.disco.u.t.value += dt;
-    const alto = ({ mel: .04, zaza: .05, eco: .32, luna: .1 }[k] || 0) + (a.tam - 1) * 1.7, y = .98 + alto * .5, dist = 4.3 + alto; cam.fov = 44; cam.position.set(0, y + .18, PALCO - dist); cam.lookAt(0, y, PALCO); cam.setViewOffset(innerWidth, innerHeight, innerWidth * .235, -innerHeight * .01, innerWidth, innerHeight);
+    const alto = ({ mel: .04, zaza: .05, eco: .32, luna: .1, lucky: .3 }[k] || 0) + (a.tam - 1) * 1.7, y = .98 + alto * .5, dist = 4.3 + alto; cam.fov = 44; cam.position.set(0, y + .18, PALCO - dist); cam.lookAt(0, y, PALCO); cam.setViewOffset(innerWidth, innerHeight, innerWidth * .235, -innerHeight * .01, innerWidth, innerHeight);
     U.uFP.value.set(.8, 3.4, PALCO - 3.4); U.uFD.value.set(-.15, -.55, .8).normalize(); U.uFC.value.set(1, .86, .7); J.M.luzes(0, PALCO + 1); J.M.corta(0, PALCO, D_VER); Clima.trem(dt, J.M.trem, .7);
   },
   liga() {

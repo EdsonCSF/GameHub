@@ -2,7 +2,7 @@
 'use strict';
 const TRACO = { // o que se vê em cada um, e o que ele responde
   luna: ['Bolsa laranja', 'Ilumino o que está escondido.'], kika: ['Corrente dourada', 'Rebobino o tempo quando dá errado.'], eco: ['Fone de ouvido', 'Meu grito assusta qualquer vilão.'], nox: ['Macacão listrado', 'Conserto qualquer gerador.'], iris: ['Boina preta', 'Vejo o que ninguém mais vê.'],
-  nevoa: ['Sombrinha', 'Atravesso paredes sem abrir a porta.'], mel: ['Cachecol verde', 'Minha boia salva todo mundo.'], zaza: ['Saia de origami', 'Dobro papel e faço muralhas.'], teo: ['Cauda listrada', 'Meu ímã acha todos os tesouros.'], pingo: ['Capacete amarelo', 'Apago qualquer incêndio.']
+  nevoa: ['Sombrinha', 'Atravesso paredes sem abrir a porta.'], mel: ['Cachecol verde', 'Minha boia salva todo mundo.'], zaza: ['Saia de origami', 'Dobro papel e faço muralhas.'], teo: ['Cauda listrada', 'Meu ímã acha todos os tesouros.'], pingo: ['Capacete amarelo', 'Apago qualquer incêndio.'], lucky: ['Cartola com trevo', 'Meu chapéu dança sozinho.']
 };
 const SELOS = { estrela: ['Estrela vermelha', '#c5332c', '<path d="M32 4l8 19 20 2-15 13 5 20-18-11-18 11 5-20L4 25l20-2z"/>'], lua: ['Lua azul', '#2a5ab8', '<path d="M42 6a27 27 0 1 0 15 40A22 22 0 0 1 42 6z"/>'], roda: ['Roda verde', '#1f7a4a', '<path d="M32 3a29 29 0 1 0 0 58 29 29 0 0 0 0-58zm0 9a20 20 0 1 1 0 40 20 20 0 0 1 0-40zM29 12h6v40h-6zM12 29h40v6H12z" fill-rule="evenodd"/>'], raio: ['Raio amarelo', '#c98a10', '<path d="M38 2L10 36h18l-6 26 32-36H34z"/>'] };
 const desenhaSelo = k => `<svg viewBox="0 0 64 64" style="color:${SELOS[k][1]}">${SELOS[k][2]}</svg>`;
@@ -28,7 +28,7 @@ const Porteiro = {
       if (tipo === 'foto') { f.foto = outro; f.prova = `a foto do ingresso era de ${FICHA[outro].nome}`; } if (tipo === 'nome') { f.nome = FICHA[outro].nome; f.prova = `o ingresso dizia ${f.nome}, mas quem estava ali era ${FICHA[k].nome}`; }
       if (tipo === 'data') { f.data = `${dia > 14 ? dia - 3 - (Math.random() * 9 | 0) : dia + 4 + (Math.random() * 9 | 0)} ${mes}`; f.prova = `o ingresso era do dia ${f.data}, e hoje é ${this.dia}`; } if (tipo === 'selo') { f.selo = S(Object.keys(SELOS).filter(x => x !== this.selo)); f.prova = `o selo era ${SELOS[f.selo][0].toLowerCase()}, e o de hoje é ${SELOS[this.selo][0].toLowerCase()}`; }
       if (tipo === 'traco') { f.traco = TRACO[S(['nevoa', 'pingo', 'eco', 'iris', 'nox', 'zaza'].filter(x => x !== k))][0]; f.prova = `o ingresso falava em “${f.traco.toLowerCase()}”, e isso não estava ali`; } if (tipo === 'conversa') { f.fala = S([TRACO[outro][1], 'Quem eu sou? Eu obedeço à meia-noite.', 'Eu trabalho para o escuro.']); f.prova = 'a resposta não combinava com quem dizia ser'; }
-      if (tipo === 'lista') f.prova = `${FICHA[k].nome} não estava na lista de convidados`; if (tipo === 'sombra') f.prova = 'a lanterna mostrou a versão da meia-noite'; if (tipo === 'vilao') { f.corpo = S(Object.keys(VILAO).filter(v => v !== 'tufo')); f.prova = `era ${FICHAV[f.corpo].nome} com o ingresso de ${FICHA[k].nome}`; } return f;
+      if (tipo === 'lista') f.prova = `${FICHA[k].nome} não estava na lista de convidados`; if (tipo === 'sombra') f.prova = 'a lanterna mostrou a versão da meia-noite'; if (tipo === 'vilao') { f.corpo = S(comuns()); f.prova = `era ${FICHAV[f.corpo].nome} com o ingresso de ${FICHA[k].nome}`; } return f;
     });
   },
   cenario() {

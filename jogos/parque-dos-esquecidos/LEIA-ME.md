@@ -9,7 +9,8 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `js/jogo.js` | Estado da partida, controles, vilões, itens e trem |
 | `js/regioes.js`, `js/mapa.js` | Mapas de 7x7 blocos com dez áreas, temas das cinco estações e trem |
 | `js/bonecos.js`, `img/bonecos/` | Os 18 personagens modelados em 3D, cada um com a versão normal e a `-noite`, sem imagem colada |
-| `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 10 heróis e 8 vilões e modelos de reserva, usados se um boneco não baixar |
+| `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 11 heróis e 9 vilões e modelos de reserva, usados se um boneco não baixar |
+| `js/chapeu.js` | Lucky: cartola que distrai (heroína) e chapéu arremessado (vilã) |
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
 | `js/lobby.js`, `lobby.css` | Lobby andável, trocar personagem, loja, estátuas e entrada de cada modo |
@@ -52,6 +53,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.9.8
+
+Lucky, a louva-a-deus: heroína (loja, 140 ingressos, a mais rápida, cartola que distrai os vilões, versão da meia-noite) e vilã rara (chapéu arremessado que bate em objetos, versão da meia-noite, jogável na Caçada). Voz própria de cada personagem na seleção.
 
 ## Versão 0.9.7
 

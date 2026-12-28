@@ -7,7 +7,8 @@ const PODER_V = { // especial de cada vilão: tipo do efeito, nome, explicação
   pix: ['some', 'Falha na imagem', 'Ninguém percebe você por 7 segundos.', '#6ae0ff'],
   bolha: ['prende', 'Bolhas grudentas', 'Prende por 3 segundos quem estiver a até 11 metros.', '#ff8ad0'],
   brasa: ['veloz', 'Rastro de brasa', 'Corre muito mais rápido por 5 segundos, sem cansar.', '#ff7a3a'],
-  pita: ['salto', 'Bote do poste', 'Pula por cima dos obstáculos e cai bem à frente.', '#a8e06a']
+  pita: ['salto', 'Bote do poste', 'Pula por cima dos obstáculos e cai bem à frente.', '#a8e06a'],
+  luckyvila: ['chapeu', 'Chapéu voador', 'O chapéu voa até quem estiver à vista e o paralisa por 3 segundos.', '#ffb04a']
 };
 const Cacada = {
   proxima() { return (dados.cacada && dados.cacada.n) || 1; },
@@ -86,7 +87,7 @@ const Cacada = {
   },
   poder() {
     if (J.fase !== 'jogo' || J.pausa || P.cd > 0) return; const [t, nome, , cor] = PODER_V[this.k]; P.cd = P.f.cd; Som.solta(`voz-${this.k}-achou`, .8); Som.fx('impacto'); domoFx(P.x, 1, P.z, t === 'prende' ? 11 : 4, cor, .8); chaoFx(P.x, P.z, t === 'prende' ? 11 : 4, cor, 1, .8); treme(.25); if (!reduz) J.fov = 1; avisa(nome, '', 1.2);
-    if (t === 'veloz') { this.vz = 5; P.doce = 5; P.cansado = 0; P.fol = 100; } if (t === 'salto') { P.vy = 7.4; P.ch = false; P.y += .1; this.bt = .85; this.bv = 13; this.by = Math.hypot(P.vx, P.vz) > 1 ? Math.atan2(P.vx, P.vz) : camYaw; Som.fx('mola'); } if (t === 'some') this.oculto = 7;
+    if (t === 'veloz') { this.vz = 5; P.doce = 5; P.cansado = 0; P.fol = 100; } if (t === 'salto') { P.vy = 7.4; P.ch = false; P.y += .1; this.bt = .85; this.bv = 13; this.by = Math.hypot(P.vx, P.vz) > 1 ? Math.atan2(P.vx, P.vz) : camYaw; Som.fx('mola'); } if (t === 'some') this.oculto = 7; if (t === 'chapeu') Chapeu.caca(this);
     if (t === 'prende') { let n = 0; for (const a of this.ativos()) if (a.d < 11 && a.s !== 'arm') { a.preso = 3; n++; } Som.fx(this.k === 'volt' ? 'raio' : 'preso', 1, P.x, P.z); if (!n) avisa(nome, 'Ninguém por perto.', 1.4); }
   },
   passo(dt) {

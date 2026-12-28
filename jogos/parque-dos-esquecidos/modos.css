@@ -44,3 +44,4 @@ body:has(#cams:not([hidden])) #hud,body:has(#guiche:not([hidden])) #hud{visibili
 #fus[data-t=Quente]{color:#ff8a5a!important}#fus[data-t=Morno]{color:#ffd070!important}#fus[data-t=Frio]{color:#8ad8ff!important}#fus[data-t=Gelado]{color:#cfe4ff!important}#fus[data-t='']{display:none}body.brinca #t-meia,body.brinca #corr{display:none}
 /* ---------- caçada ---------- */
 body.cacador :is(#corr,#coracoes,#itens){display:none}#cartao .pegam{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}#cartao .pegam button{width:clamp(44px,12vh,62px);aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #ad864f;background-color:#1a1030;background-size:300% 300%;background-position:0 0;opacity:.75}#cartao .pegam .on{opacity:1;border-color:#ffd263;box-shadow:0 0 0 3px #ffd26366}#cartao .pv{font-size:clamp(13px,3.7vh,17px);line-height:1.25}
+#cartao .vilao img[src*=luckyvila]{object-position:50% 10%}

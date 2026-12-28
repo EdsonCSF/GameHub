@@ -35,6 +35,7 @@ const Trevas = {
     v.y = damp(v.y, 0, 7, dt); noiteVilao(v);
     if (d < 1.95 && v.y < 1.6) { this.acalma(v); return v.põe(); }
     if (v.gelo > 0) { v.e.v = 0; v.yaw += Math.sin(J.t * 40) * dt * 2; if (Math.random() < .3) Par.solta(v.x, 1.4, v.z, 0, .4, 0, '#c88aff', { f: 3, r: .12, v: .5 }); return v.põe(); }
+    if (v.isca > J.t && J.isca) { if (v.vai(J.isca.x, J.isca.z, VELV[v.k][1] * .8, dt)) v.e.v = 0; v.dest = null; return v.põe(); } // a cartola da Lucky engana até quem foge
     if (d > 22) { v.e.v = damp(v.e.v, 0, 6, dt); v.yaw += clamp(angDiff(v.yaw, Math.atan2(P.x - v.x, P.z - v.z)), -3 * dt, 3 * dt); return v.põe(); } // longe o bastante: espia de lá
     if (!v.dest || (v.ft = (v.ft || 0) - dt) < 0) {
       v.ft = 1.6; let b = null, m = -1e9; const a0 = Math.atan2(v.x - P.x, v.z - P.z);

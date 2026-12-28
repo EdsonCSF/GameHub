@@ -9,7 +9,7 @@ const Esconde = {
     const R = J.run, T = ORDEM[(R.n + 2) % ORDEM.length], sorte = l => l.sort(() => Math.random() - .5); cam.clearViewOffset(); J.fase = 'carga'; for (const q of ['#cartao', '#hud']) $(q).hidden = true;
     $('#carga b').textContent = 'Esconde-esconde • Rodada ' + R.n; $('#carga').style.backgroundImage = 'linear-gradient(#050a1a55,#050a1acc),url(img/modos/esconde.webp?v=1)'; $('#carga').classList.remove('some'); for (const f of FOLHAS) pintura('fx/' + f);
     const G = this.g = this.regra(R.n); this.total = G.amigos; this.vez = 'procura'; this.t = G.procura; this.achados = 0; this.riso = 6; this.pausa = 0; this.velho = 0; this.temp = ''; this.vazio = new Set();
-    const quem = sorte(HEROIS.filter(k => k !== R.h)).slice(0, G.amigos); this.pegam = sorte(Object.keys(VILAO).filter(k => k !== 'tufo')).slice(0, G.viloes);
+    const quem = sorte(HEROIS.filter(k => k !== R.h)).slice(0, G.amigos); this.pegam = sorte(comuns()).slice(0, G.viloes);
     Som.elenco(R.h, this.pegam); Som.prepara(quem.map(k => `voz-${k}-vitoria`)); await Promise.race([Promise.all([Pecas.carrega(), PIN.estacao(T), ...[corpo(R.h), ...quem, ...this.pegam].map(k => boneco(k).catch(() => { }))]), new Promise(f => setTimeout(f, 16000))]);
     if (J.modo !== 'esconde' || J.run !== R) return; montaEstacao(); J.tema = T; for (const c of J.coisas) if (c.t === 'ger') { Noite.acende.call({ conta() { } }, c, true); J.M.zonas[c.i].value = 1; }
     this.espalha(quem); J.fase = 'intro'; quadro(0, 1); this.apresenta(); $('#carga').classList.add('some');

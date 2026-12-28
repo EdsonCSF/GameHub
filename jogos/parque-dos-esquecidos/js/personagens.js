@@ -185,7 +185,7 @@ const FICHA = {
 // transforma os pontos em efeito de verdade na partida
 function calculaFicha(f) {
   const [vida, ene, vel, fur, con, inv] = f.at;
-  f.vida = vida > 4 ? 4 : 3; f.prot = 1.8 + vida * .4; f.fol = .7 + ene * .1; f.vel = .91 + vel * .03; f.fur = .64 + fur * .12; f.rep = con; f.faro = (inv - 1) * 4; f.luz = .7 + inv * .12; f.melhor = f.at.indexOf(5);
+  f.vida = vida > 4 ? 4 : 3; f.prot = 1.8 + vida * .4; f.fol = .7 + ene * .1; f.vel = .91 + vel * .03 + (f.ligeira || 0); f.fur = .64 + fur * .12; f.rep = con; f.faro = (inv - 1) * 4; f.luz = .7 + inv * .12; f.melhor = f.at.indexOf(5);
 }
 const FICHAV = {
   ziper: { nome: 'Zíper', titulo: 'Perseguição implacável', dica: 'Rápido em linha reta, mas ruim de curva. Ele fecha passagens com zíperes gigantes.' },

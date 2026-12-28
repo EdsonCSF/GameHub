@@ -33,7 +33,7 @@ function folhaFx(nome, x, y, z, tam, d = 1, o = {}) {
   return efeito(m, d, t => { m.material.uniforms.q.value = o.laco ? t * d * 14 % 11 + 2 : t * 15; if (o.seg) m.position.set(o.seg.x, (o.seg.y || 0) + y, o.seg.z); });
 }
 // cartão com a arte do herói acima dos botões de ação: o centro da tela fica livre para o especial
-function faixa(k, nome, cor, vilao) { const f = $('#faixa'), im = arte2.faixa[k]; f.style.setProperty('--fx', cor); f.innerHTML = `<div>${im ? `<img src="${im}" alt="">` : ''}<b>${nome}</b><small>${FICHA[k].nome}</small></div>`; f.className = ''; void f.offsetWidth; f.className = 'v'; clearTimeout(faixa.t); faixa.t = setTimeout(() => f.className = '', 1500); }
+function faixa(k, nome, cor, vilao) { const f = $('#faixa'), im = arte2.faixa[k] || `img/poderes/faixa-${k}.jpg`; f.style.setProperty('--fx', cor); f.innerHTML = `<div>${im ? `<img src="${im}" alt="">` : ''}<b>${nome}</b><small>${FICHA[k].nome}</small></div>`; f.className = ''; void f.offsetWidth; f.className = 'v'; clearTimeout(faixa.t); faixa.t = setTimeout(() => f.className = '', 1500); }
 
 const Poder = {
   kika() { // a fita volta: Kika percorre de trás para frente os últimos 4 segundos
