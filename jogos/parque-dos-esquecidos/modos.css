@@ -1,15 +1,3 @@
-/* ---------- escolha do modo ---------- */
-#modos{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;gap:clamp(8px,2.4vh,22px);padding:clamp(10px,3vh,30px) max(3vw,env(safe-area-inset-right)) clamp(12px,4vh,34px) max(3vw,env(safe-area-inset-left));background:linear-gradient(#03142be0,#03142b8c 45%,#03142be8),url(img/praca.webp) center/cover;overflow:auto}
-#modos header{display:flex;align-items:center;justify-content:space-between;gap:14px}#modos h1{font-size:clamp(28px,8.4vh,60px);color:var(--creme);text-shadow:0 3px 0 #0a1230}
-#m-volta{min-height:clamp(36px,8vh,48px);background:#062634ed;border:1px solid #ca995b;font-size:clamp(15px,3.6vh,19px)}
-#m-ing{display:flex;align-items:center;gap:6px;font:700 clamp(17px,4.4vh,24px) var(--t);color:#ffe0a0;min-width:88px;justify-content:flex-end}
-#m-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,26px);width:100%;max-width:1240px;justify-self:center;align-self:center;height:min(100%,560px)}
-#m-lista article{display:grid;grid-template-rows:1fr auto;gap:8px;animation:surge .5s both}#m-lista article:nth-child(2){animation-delay:.08s}#m-lista article:nth-child(3){animation-delay:.16s}
-#m-lista .sec{background:#062634ed;border:1px solid #ca995b;min-height:44px;font-size:clamp(15px,3.8vh,20px)}
-.modo{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;text-align:left;padding:clamp(10px,3vh,22px);border-radius:16px;border:3px solid #efba68;overflow:hidden;background:linear-gradient(transparent 46%,#04101eee 80%),var(--f) center/cover #0d2b3a;box-shadow:0 6px 0 #0a1230,0 14px 26px #0008;transition:transform .15s}
-.modo:active{transform:translateY(4px)}.modo:hover{transform:translateY(-3px)}
-.modo b{font:900 italic clamp(22px,6.4vh,40px)/.95 var(--t);color:#fff0d0;text-shadow:0 2px 0 #0a1230;text-wrap:balance}.modo span{font:500 clamp(13px,3.4vh,17px)/1.25 Barlow,sans-serif;color:#e8f2f0}
-.modo em{position:absolute;top:10px;left:10px;font:700 clamp(14px,3.6vh,18px)/1 var(--t);font-style:normal;color:#17202e;background:var(--creme);padding:6px 10px;border-radius:7px}
 /* ---------- meia-noite do herói ---------- */
 #botoes #t-meia{right:2px;bottom:160px;width:56px;height:56px;background:radial-gradient(circle at 35% 25%,#4a3470,#140a2c 72%)!important;border:2px solid #9a7ac8;color:#c8b0e8}#t-meia svg{width:27px;height:27px;margin-top:-9px}#botoes #t-meia::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(#d06aff var(--q,0%),#0a123088 0);-webkit-mask:radial-gradient(closest-side,transparent 87%,#000 90%);mask:radial-gradient(closest-side,transparent 87%,#000 90%)}
 #t-meia em{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 14px/1 var(--t);color:#fff}#botoes #t-meia.dorme{filter:grayscale(.75);opacity:.75}
@@ -47,7 +35,6 @@
 #guiche .escuro{position:absolute;inset:0;background:radial-gradient(circle at 24% 52%,transparent 13%,#020814b8 34%);opacity:0;transition:opacity .25s}#guiche.lanterna .escuro{opacity:1}
 .provas{display:grid;gap:6px;max-height:34vh;overflow:auto;touch-action:pan-y}.provas p{display:flex;gap:10px;align-items:center;font-size:clamp(13px,3.6vh,16px)}.provas img{width:42px;height:42px;border-radius:8px}
 @media(max-height:480px),(max-width:910px){.vilao.noite .cx{gap:6px}}
-@media(orientation:portrait){#m-lista{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#botoes #t-meia,#cams .ruido{animation:none}}
 body:has(#cams:not([hidden])) #hud,body:has(#guiche:not([hidden])) #hud{visibility:hidden}
 #g-num{position:absolute;left:14px;bottom:10px;font:700 clamp(11px,3vh,15px)/1 var(--t);color:#8a6a48}

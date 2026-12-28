@@ -172,13 +172,21 @@ const VILAO = {
   }
 };
 
+// Todo herói tem 18 pontos em seis atributos de 1 a 5: um 5, que é o papel dele no grupo, e pelo menos um ponto fraco
+const ATR = ['Vida', 'Energia', 'Velocidade', 'Furtividade', 'Conserto', 'Investigação'];
+const ATR_FX = ['4 corações e mais tempo protegido depois de um golpe', 'corre por mais tempo sem cansar', 'anda e corre mais rápido', 'vilões demoram mais para ver e ouvir', 'desafios mais curtos e erro com menos barulho', 'sente fusíveis e itens por perto e ilumina mais longe'];
 const FICHA = {
-  kika: { nome: 'Kika', papel: 'A rebelde', poder: 'Rebobinar', desc: 'Volta para onde estava 4 segundos atrás.', cd: 16, vel: 1.05, fol: 1, fur: .9, rep: 1, at: [4, 4, 2, 2] , cor: '#c0569b' },
-  nox: { nome: 'Nox', papel: 'O inventor', poder: 'Conserto acelerado', desc: 'Mostra os geradores e deixa o próximo conserto bem mais curto.', cd: 28, vel: .97, fol: .95, fur: 1, rep: 2, at: [3, 3, 3, 5], cor: '#2f9a72' },
-  luna: { nome: 'Luna', papel: 'A exploradora', poder: 'Luz reveladora', desc: 'Revela fusíveis, itens, segredos e rastros por 12 segundos.', cd: 22, vel: 1.02, fol: 1.1, fur: 1, rep: 1, luz: 1.5, at: [4, 4, 3, 2], cor: '#9a5cc4' },
-  iris: { nome: 'Íris', papel: 'A investigadora', poder: 'Visão espiritual', desc: 'Enxerga os vilões através das paredes por 10 segundos.', cd: 22, vel: .97, fol: 1.05, fur: 1.25, rep: 1, at: [3, 4, 4, 3], cor: '#c0703a' },
-  nevoa: { nome: 'Névoa', papel: 'A misteriosa', poder: 'Forma espectral', desc: 'Atravessa paredes e fica invisível por 5 segundos.', cd: 24, vel: 1, fol: .95, fur: 1.5, rep: 1, at: [3, 3, 5, 2], cor: '#3fb8bc' }
+  kika: { nome: 'Kika', papel: 'A isca', poder: 'Rebobinar', desc: 'Volta para onde estava 4 segundos atrás.', cd: 18, at: [3, 4, 5, 2, 2, 2], cor: '#c0569b' },
+  nox: { nome: 'Nox', papel: 'O inventor', poder: 'Conserto acelerado', desc: 'Mostra os geradores e deixa o próximo conserto bem mais curto.', cd: 28, at: [3, 2, 2, 3, 5, 3], cor: '#2f9a72' },
+  luna: { nome: 'Luna', papel: 'A exploradora', poder: 'Luz reveladora', desc: 'Revela fusíveis, itens, segredos e rastros por 12 segundos.', cd: 22, at: [3, 4, 3, 2, 1, 5], cor: '#9a5cc4' },
+  iris: { nome: 'Íris', papel: 'A investigadora', poder: 'Visão espiritual', desc: 'Enxerga os vilões através das paredes por 10 segundos.', cd: 22, at: [2, 2, 2, 4, 3, 5], cor: '#c0703a' },
+  nevoa: { nome: 'Névoa', papel: 'A misteriosa', poder: 'Forma espectral', desc: 'Atravessa paredes e fica invisível por 5 segundos.', cd: 24, at: [2, 3, 3, 5, 2, 3], cor: '#3fb8bc' }
 };
+// transforma os pontos em efeito de verdade na partida
+function calculaFicha(f) {
+  const [vida, ene, vel, fur, con, inv] = f.at;
+  f.vida = vida > 4 ? 4 : 3; f.prot = 1.8 + vida * .4; f.fol = .7 + ene * .1; f.vel = .91 + vel * .03; f.fur = .64 + fur * .12; f.rep = con; f.faro = (inv - 1) * 4; f.luz = .7 + inv * .12; f.melhor = f.at.indexOf(5);
+}
 const FICHAV = {
   ziper: { nome: 'Zíper', titulo: 'Perseguição implacável', dica: 'Rápido em linha reta, mas ruim de curva. Ele fecha passagens com zíperes gigantes.' },
   bambo: { nome: 'Bambo', titulo: 'Salto surpresa', dica: 'Pula por cima de tudo. Quando ele se abaixar, saia do círculo vermelho.' },

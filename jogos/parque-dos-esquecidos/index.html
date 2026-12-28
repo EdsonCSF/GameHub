@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>O Parque dos Esquecidos v0.6.0</title>
-<meta name="game-version" content="0.6.0">
+<title>O Parque dos Esquecidos v0.7.0</title>
+<meta name="game-version" content="0.7.0">
 <meta name="theme-color" content="#041c2b">
 <link rel="icon" type="image/png" href="../../arcade/meleka-192.png">
 <meta name="description" content="Jogo 3D de aventura e terror leve no navegador, em português. O jogador escolhe um de dez heróis, chega de trem, conserta geradores em um parque de diversões abandonado à noite, foge dos vilões e corre para o trem. Visual de desenho animado com roda-gigante, palácio de espelhos, oficina submersa, circo e fábrica de brinquedos. Lembra jogos de sobrevivência com mascotes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="estilo.css?v=0.6.0"><link rel="stylesheet" href="modos.css?v=0.6.0"></head>
+<link rel="stylesheet" href="estilo.css?v=0.7.0"><link rel="stylesheet" href="modos.css?v=0.7.0"><link rel="stylesheet" href="lobby.css?v=0.7.0"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 11 20 15 12 21z"/></symbol>
@@ -30,6 +30,13 @@
 <symbol id="i-mao" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v5V3a1.5 1.5 0 0 1 3 0v7V4a1.5 1.5 0 0 1 3 0v7V7a1.5 1.5 0 0 1 3 0v8a8 8 0 0 1-8 8c-4 0-5.5-2-8-7l-1-2a1.6 1.6 0 0 1 2.7-1.500z"/></symbol>
 <symbol id="i-poder" viewBox="0 0 24 24"><path d="M12 1l2.8 7.700L23 12l-8.2 3.300L12 23l-2.8-7.700L1 12l8.2-3.300z"/></symbol>
 <symbol id="i-ajuste" viewBox="0 0 24 24"><path d="M10 1h4l.6 3 2 .9L19.2 3 22 6l-1.8 2.500.8 2 3 .5v4l-3 .5-.8 2L22 20l-2.800 2.800-2.600-1.800-2 .9-.6 3h-4l-.6-3-2-.9-2.600 1.800L2 20l1.800-2.500-.8-2-3-.5v-4l3-.5.8-2L2 6l2.800-3L7.400 4.900l2-.9zM12 8.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z" fill-rule="evenodd" transform="translate(1.2 .3) scale(.9)"/></symbol>
+<symbol id="i-fusivel" viewBox="0 0 24 24"><path d="M7 1h10v5H7zM8 7h8v10H8zM7 18h10v5H7z"/></symbol>
+<symbol id="i-antidoto" viewBox="0 0 24 24"><path d="M9 1h6v3h-1v5l6 10a3 3 0 0 1-3 4H7a3 3 0 0 1-3-4l6-10V4H9z"/></symbol>
+<symbol id="i-extintor" viewBox="0 0 24 24"><path d="M10 1h5v3l6-1v3l-6-1v2a4 4 0 0 1 3 4v12H7V11a4 4 0 0 1 3-4V5C6 5 5 8 5 13H3C3 6 5 3 10 3z"/></symbol>
+<symbol id="i-pilha" viewBox="0 0 24 24"><path d="M9 1h6v3h3v19H6V4h3zm4 6l-5 7h3l-1 6 6-8h-3l1-5z" fill-rule="evenodd"/></symbol>
+<symbol id="i-relogio" viewBox="0 0 24 24"><path d="M10 0h4v4a9.500 9.500 0 1 1-4 0zM11 7v7l5 3 1-1.700-4-2.300V7z" fill-rule="evenodd"/></symbol>
+<symbol id="i-chave" viewBox="0 0 24 24"><path d="M12 1a6 6 0 0 1 1.500 11.800V15h4v3h-2v2h2v3h-7V12.800A6 6 0 0 1 12 1zm0 3.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z" fill-rule="evenodd"/></symbol>
+<symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v13H4V10zm3 0h6V7a3 3 0 0 0-6 0z" fill-rule="evenodd"/></symbol>
 <symbol id="i-cheia-s" viewBox="0 0 24 24"><path d="M2 2h8v3H5v5H2zM14 2h8v8h-3V5h-5zM2 14h3v5h5v3H2zM19 14h3v8h-8v-3h5z"/></symbol>
 </defs></svg>
 
@@ -47,25 +54,16 @@
 <button type="button" id="retomar" class="cta" hidden></button>
 <button type="submit" id="entrar" class="cta">Entrar no parque</button>
 <p id="passaporte" role="status"></p></form></section>
-<section id="modos" hidden>
-<header><button class="sec" id="m-volta">‹ &nbsp; Início</button><h1>Escolha o modo</h1><span id="m-ing"></span></header>
-<div id="m-lista"></div></section>
-<section id="menu" class="modelo" hidden>
+<section id="painel" hidden>
 <div id="palco"></div>
-<div id="cantos"><button class="sec" id="voltar">‹ &nbsp; Modos</button><button class="sec" id="m-aj" aria-label="Ajustes"><svg><use href="#i-ajuste"/></svg></button></div>
-<div id="alternar"><button class="sec" id="anterior" aria-label="Herói anterior">‹</button><button class="sec" id="b-ver"><svg><use href="#i-poder"/></svg>Ver especial</button><button class="sec" id="b-meia" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z"/></svg>Meia-noite</button><button class="sec" id="proximo" aria-label="Próximo herói">›</button></div>
-<div id="escolha">
-<div id="linhaPerfil"><h1>Escolha seu herói</h1><span id="jogador"></span></div>
-    <div id="rostos" role="group" aria-label="Escolha o herói"></div>
-    <article id="ficha"><div><h2 id="f-nome"></h2><p id="f-papel"></p></div><p id="f-poder"></p><div id="f-atr"></div></article>
-    <div id="embarque"><button class="cta" id="b-jogar">Embarcar</button><button class="sec" id="b-ajuda">Como jogar</button><button id="guia" class="sec">Diário</button></div>
-  </div>
+<div id="alternar"><button class="sec" id="anterior" aria-label="Anterior">‹</button><button class="sec" id="b-ver"><svg><use href="#i-poder"/></svg>Ver especial</button><button class="sec" id="b-meia" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z"/></svg>Meia-noite</button><button class="sec" id="proximo" aria-label="Próximo">›</button></div>
+<div id="lado"><header><h1 id="l-tit"></h1><span id="l-ing"></span><button class="red" id="l-fecha" aria-label="Fechar">✕</button></header><nav id="l-abas"></nav><div id="l-corpo"></div><button class="cta" id="l-ok"></button></div>
 </section>
 
 <section id="hud" hidden>
   <div id="vida"><i id="cara" class="cara" aria-hidden="true"></i><div id="coracoes" aria-label="Vida"></div><div id="energia" aria-label="Energia"><i></i></div><div id="corr" aria-label="Escuridão"><i></i></div><div id="ganhos"></div></div>
   <div id="objetivo"><b id="o-hora"></b><svg aria-hidden="true"><use href="#i-gerador"/></svg><span id="o-txt" aria-label="Geradores ligados"></span><strong id="fus"></strong></div>
-  <button id="rota" title="Olhar para a rota (R)"><i>➤</i><span>Rota</span></button><div id="topo"><button id="b-som" aria-label="Som"></button><button id="b-pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button></div>
+  <button id="b-trocar" hidden><i class="cara" aria-hidden="true"></i><span>Trocar personagem</span></button><button id="rota" title="Olhar para a rota (R)"><i>➤</i><span>Rota</span></button><div id="topo"><button id="b-som" aria-label="Som"></button><button id="b-pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button></div>
   <div id="olho" aria-hidden="true"><svg><use href="#i-olho"/></svg><i></i></div>
   <div id="marcas" aria-hidden="true"></div>
   <div id="area" aria-hidden="true"></div>
@@ -91,6 +89,6 @@
 <section id="cartao" class="tela" hidden></section>
 <div id="carga"><b>O trem está chegando</b><i></i></div>
 
-<div id="girar"><b>↻</b>Gire a tela para jogar<span>Ou toque no botão, que ela vira sozinha</span><button class="cta" id="g-cheia">Jogar em tela cheia</button></div><div id="pedido" role="dialog" aria-modal="true" aria-labelledby="p-tit" hidden></div><script src="js/three.min.js?v=0.6.0"></script><script src="js/arte.js?v=0.6.0"></script><script src="js/arte2.js?v=0.6.0"></script><script src="js/base.js?v=0.6.0"></script><script src="js/figurinos.js?v=0.6.0"></script><script src="js/personagens.js?v=0.6.0"></script><script src="js/elenco.js?v=0.6.0"></script><script src="js/objetos.js?v=0.6.0"></script><script src="js/bonecos.js?v=0.6.0"></script><script src="js/mapa.js?v=0.6.0"></script><script src="js/regioes.js?v=0.6.0"></script><script src="js/som.js?v=0.6.0"></script><script>const $ = s => document.querySelector(s);</script><script src="js/minigames.js?v=0.6.0"></script><script src="js/particulas.js?v=0.6.0"></script><script src="js/meianoite.js?v=0.6.0"></script><script src="js/viagem.js?v=0.6.0"></script><script src="js/poderes.js?v=0.6.0"></script><script src="js/viloes.js?v=0.6.0"></script><script src="js/trevas.js?v=0.6.0"></script><script src="js/expedicao.js?v=0.6.0"></script><script src="js/bilheteria.js?v=0.6.0"></script><script src="js/modos.js?v=0.6.0"></script><script src="js/amanhecer.js?v=0.6.0"></script><script src="js/porteiro.js?v=0.6.0"></script><script src="js/ajustes.js?v=0.6.0"></script><script src="js/jogo.js?v=0.6.0"></script>
+<div id="girar"><b>↻</b>Gire a tela para jogar<span>Ou toque no botão, que ela vira sozinha</span><button class="cta" id="g-cheia">Jogar em tela cheia</button></div><div id="pedido" role="dialog" aria-modal="true" aria-labelledby="p-tit" hidden></div><script src="js/three.min.js?v=0.7.0"></script><script src="js/arte.js?v=0.7.0"></script><script src="js/arte2.js?v=0.7.0"></script><script src="js/base.js?v=0.7.0"></script><script src="js/figurinos.js?v=0.7.0"></script><script src="js/personagens.js?v=0.7.0"></script><script src="js/elenco.js?v=0.7.0"></script><script src="js/objetos.js?v=0.7.0"></script><script src="js/bonecos.js?v=0.7.0"></script><script src="js/mapa.js?v=0.7.0"></script><script src="js/regioes.js?v=0.7.0"></script><script src="js/som.js?v=0.7.0"></script><script>const $ = s => document.querySelector(s);</script><script src="js/minigames.js?v=0.7.0"></script><script src="js/particulas.js?v=0.7.0"></script><script src="js/meianoite.js?v=0.7.0"></script><script src="js/viagem.js?v=0.7.0"></script><script src="js/poderes.js?v=0.7.0"></script><script src="js/viloes.js?v=0.7.0"></script><script src="js/trevas.js?v=0.7.0"></script><script src="js/expedicao.js?v=0.7.0"></script><script src="js/bilheteria.js?v=0.7.0"></script><script src="js/amanhecer.js?v=0.7.0"></script><script src="js/porteiro.js?v=0.7.0"></script><script src="js/lojas.js?v=0.7.0"></script><script src="js/praca.js?v=0.7.0"></script><script src="js/lobby.js?v=0.7.0"></script><script src="js/ajustes.js?v=0.7.0"></script><script src="js/jogo.js?v=0.7.0"></script>
 <script src="../../arcade/game-footer.js" data-game="parque"></script>
 </body></html>

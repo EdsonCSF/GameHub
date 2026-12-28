@@ -160,9 +160,9 @@ function ajustarCamera(dt,corte){
   const fv=60+(P.corre?4:0)+J.fov*J.fov*16;if(Math.abs(cam.fov-fv)>.05){cam.fov=damp(cam.fov,fv,12,dt||1);cam.updateProjectionMatrix()}
   if(camD<1.26&&!P.esc)P.rig.root.visible=false;
 }
+function diario(volta){cartao(`<div class="cx"><h2>Diário do parque</h2><p>Memórias encontradas • ${dados.frag.length}/6</p><div class="livro">${MEMORIAS.map((x,i)=>{const tem=dados.frag.includes(i),q=[0,2,1,3,4,5][i];return `<p class="${tem?'':'perdida'}"><i style="background-position:${q%3*50}% ${(q/3|0)*100}%"></i><span><b>0${i+1}</b> ${tem?x:'Fragmento perdido'}</span></p>`}).join('')}</div><div class="linha"><button class="cta">Voltar</button></div></div>`,c=>c.querySelector('button').onclick=()=>{Som.fx('clique');volta?volta():c.hidden=true})}
 function iniciarUX(){
  $('#rota').onclick=mira;
- $('#guia').onclick=()=>cartao(`<div class="cx"><h2>Diário do parque</h2><p>Memórias encontradas • ${dados.frag.length}/6</p><div class="livro">${MEMORIAS.map((x,i)=>{const tem=dados.frag.includes(i),q=[0,2,1,3,4,5][i];return `<p class="${tem?'':'perdida'}"><i style="background-position:${q%3*50}% ${(q/3|0)*100}%"></i><span><b>0${i+1}</b> ${tem?x:'Fragmento perdido'}</span></p>`}).join('')}</div><div class="linha"><button class="cta">Voltar</button></div></div>`,c=>c.querySelector('button').onclick=()=>c.hidden=true)
  addEventListener('resize',()=>{if(innerHeight>innerWidth&&J.fase==='jogo')pausa(true)});
  tela.addEventListener('wheel',e=>{if(J.fase==='jogo'&&!J.pausa&&!Mini.ativo)dados.dist=clamp((dados.dist||4.15)+Math.sign(e.deltaY)*.32,3.2,6)});
 

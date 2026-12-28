@@ -58,7 +58,7 @@ function ajustes(volta){
 function iniciarAjustes(){
  icoSom();
  $('#b-som').onclick=$('#i-som-b').onclick=trocaSom;
- $('#i-aj').onclick=$('#m-aj').onclick=()=>ajustes();
+ $('#i-aj').onclick=()=>ajustes();
  $('#i-cheia').hidden=!podeCheia();$('#g-cheia').hidden=!podeCheia();
  $('#i-cheia').onclick=()=>telaCheia(!emCheia());
  $('#g-cheia').onclick=()=>telaCheia();

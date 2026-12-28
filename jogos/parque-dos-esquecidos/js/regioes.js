@@ -23,7 +23,7 @@ function placaTex(txt) { // letreiro pintado do portão
 }
 Object.assign(Mapa.prototype, {
   montar() {
-    const T = this.tema; this.menu ? this.montarMenu() : this.montarAreas(); this.estacao(); this.bloco(0, 0, 0, this.cerca); this.horizonte();
+    const T = this.tema; this.menu === 'lobby' ? this.montarLobby() : this.menu ? this.montarMenu() : this.montarAreas(); this.estacao(); this.bloco(0, 0, 0, this.cerca); this.horizonte();
     const g = new THREE.PlaneGeometry(420, 420, 1, 1).rotateX(-Math.PI / 2); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3)); this.raiz.add(new THREE.Mesh(g, material({ CHAO: 1 }))); this.raiz.add(ceu());
   },
   montarMenu() { this.areas = []; this.casa = null; this.bloco(-13, ZE - 5, 0, this.poste); this.bloco(13, ZE - 5, 0, this.poste); },
@@ -141,7 +141,7 @@ Object.assign(Mapa.prototype, {
 
   // ---------- limites, estação e fundo ----------
   cerca(B) {
-    this.chunk.longe = 1; const L = 53.4; for (let s = 0; s < 4; s++) { B.push(0, 0, 0, s * Math.PI / 2); for (let i = 0; i < 36; i++) { const x = -53.4 + i * 3.05; if (s === 0 && Math.abs(x) < 9) continue; B.box('#fff', 3.05, 2.9, .2, x, 1.45, L, { par: 1 }); B.box(OUROE, 3.05, .14, .3, x, 2.95, L); B.cyl(OUROE, .12, .14, 3.5, x + 1.52, 1.75, L, { s: 6 }); B.sph(OURO, .17, .17, .17, x + 1.52, 3.6, L, { s: 6 }); if (i % 2) B.star(OUROE, .5, x, 1.55, L - .14, { ry: Math.PI }); } B.pop(); }
+    this.chunk.longe = 1; const L = 53.4; if (this.menu !== 'lobby') for (let s = 0; s < 4; s++) { B.push(0, 0, 0, s * Math.PI / 2); for (let i = 0; i < 36; i++) { const x = -53.4 + i * 3.05; if (s === 0 && Math.abs(x) < 9) continue; B.box('#fff', 3.05, 2.9, .2, x, 1.45, L, { par: 1 }); B.box(OUROE, 3.05, .14, .3, x, 2.95, L); B.cyl(OUROE, .12, .14, 3.5, x + 1.52, 1.75, L, { s: 6 }); B.sph(OURO, .17, .17, .17, x + 1.52, 3.6, L, { s: 6 }); if (i % 2) B.star(OUROE, .5, x, 1.55, L - .14, { ry: Math.PI }); } B.pop(); }
     this.cols.push({ x0: -70, x1: 70, z0: -70, z1: -53.2, h: 9 }, { x0: -70, x1: -53.2, z0: -70, z1: 70, h: 9 }, { x0: 53.2, x1: 70, z0: -70, z1: 70, h: 9 }, { x0: -70, x1: -8.6, z0: 53.2, z1: 70, h: 9 }, { x0: 8.6, x1: 70, z0: 53.2, z1: 70, h: 9 });
   },
   estacao() {

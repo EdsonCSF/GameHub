@@ -12,18 +12,21 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 | `js/personagens.js`, `js/elenco.js`, `js/figurinos.js` | Fichas dos 10 heróis e 8 vilões e modelos de reserva, usados se um boneco não baixar |
 | `js/meianoite.js` | Cor do contorno, tamanho e partículas de cada personagem à meia-noite |
 | `js/trevas.js` | Transformação da meia-noite: corrupção, botão da lua, vilões que fogem e se acalmam, cartões de primeira vez |
-| `js/modos.js`, `modos.css` | Escolha do modo e aparência dos modos novos |
+| `js/lobby.js`, `lobby.css` | Lobby andável, trocar personagem, loja, estátuas e entrada de cada modo |
+| `js/praca.js` | Cenário do lobby: uma função por lugar |
+| `js/lojas.js` | Preços, visuais, locais dos modos (`LOCAIS`) e das estátuas |
+| `modos.css` | Aparência dos modos Amanhecer e Porteiro |
 | `js/amanhecer.js` | Modo Sobreviva até o amanhecer: sala, portas, câmeras, energia e horas |
 | `js/porteiro.js` | Modo Porteiro da Bilheteria 13: visitantes, disfarces e provas |
 | `img/retratos/`, `img/modos/` | Fotos dos 18 personagens nas duas versões, tiradas dos modelos do jogo, e capas dos modos |
 | `js/objetos.js`, `img/modelos.bin`, `img/objetos.bin` | Trem, roda-gigante, gerador e objetos das estações |
 | `js/poderes.js`, `js/viloes.js` | Especiais dos heróis e truques dos vilões |
 | `js/particulas.js`, `js/som.js`, `js/viagem.js` | Partículas e clima, sons e música, cenas do trem |
-| `js/bilheteria.js`, `js/expedicao.js`, `js/minigames.js` | Início e seleção, melhorias entre estações, consertos |
+| `js/bilheteria.js`, `js/expedicao.js`, `js/minigames.js` | Tela inicial, melhorias entre estações, consertos |
 | `js/ajustes.js` | Ajustes, som, pedido de tela cheia e trava na horizontal |
 | `js/arte.js`, `img/tex`, `img/fx`, `img/rostos`, `img/estacoes` | Chão, paredes e céus, efeitos em 16 quadros, expressões e capas |
 | `sons/`, `musicas/` | Efeitos, vozes, ambientes e músicas. O que não tem arquivo é sintetizado em `js/som.js` (hoje, a música do circo) |
-| `ASSETS.md` | Artes, sons e animações que faltam, com prompts prontos |
+| `ASSETS.md`, `ASSETS-LOBBY.md` | Artes, sons e animações, com prompts prontos. O segundo é o pedido em aberto |
 
 ## Meia-noite
 - **Relógio:** a estação 1 começa às 23:15 e cada uma seguinte começa mais tarde. Um minuto do jogo dura 4 segundos (`MINUTO` e `meiaNoite()`, em `js/jogo.js`).
@@ -34,12 +37,26 @@ Three.js r160 em scripts comuns, sem etapa de build. Precisa de um servidor (loc
 ## Modos
 O progresso de cada modo é separado, na mesma chave: `run` e `recorde` (Expedição), `noite`, `porteiro`. `viu` guarda os cartões de explicação já mostrados.
 
+## Status dos heróis
+Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um único 5. `calculaFicha()` transforma os pontos em efeito: Vida (corações e tempo protegido), Energia (fôlego), Velocidade, Furtividade (visão e audição dos vilões), Conserto (desafio curto e barulho do erro) e Investigação (sente fusíveis e itens por perto e alcance da lanterna). Herói novo: mantenha a soma em 18.
+
+## Lobby
+- **Modo futuro:** em `LOCAIS`, os que têm `breve` aparecem trancados. Para abrir, tire `breve`, crie `marca` e trate o modo em `Lobby.modo()`.
+- **Compras:** `livres` (heróis), `visuais` e `visual` (cores compradas e em uso), `mala` (itens para a próxima partida) e `mochila` (espaços extras, de 4 até 6).
+- **Outros jogadores:** `Lobby.turma` já anda pela praça com heróis liberados. No multijogador, esses lugares serão das pessoas.
+
 ## Para publicar uma versão nova
 1. Troque a versão no `<title>`, em `game-version` e nos `?v=` do `index.html`. Se trocar uma imagem, um modelo ou um som mantendo o nome, suba também o `?v=1` em `arte.js`, `bonecos.js`, `objetos.js` ou `som.js`.
 2. No Meleka Games, atualize o cartão em `index.html` e a novidade em `arcade/news.json`.
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.7.0
+
+- Lobby aberto e andável no lugar das telas de modo e de seleção, com três modos, cinco lugares trancados, loja e oito estátuas.
+- Status dos dez heróis refeitos com a mesma soma e efeito real na partida.
+- Mochila com 4 espaços, até 6 na loja, e quatro itens novos: Extintor, Pilha, Relógio de bolso e Chave mestra.
 
 ## Versão 0.6.0
 

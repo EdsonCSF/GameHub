@@ -34,14 +34,14 @@ const Som = {
     L.passo = () => { if (!L.prox || L.prox < c.currentTime + .6) toca(Math.max(c.currentTime + .02, L.prox || 0)); }; L.para = (t = 1.2) => { L.fim = true; const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(.0001, n + t); setTimeout(() => { for (const s of L.f) try { s.stop(); } catch (e) { } g.disconnect(); }, t * 1000 + 100); }; L.passo(); return L;
   },
   // qual música cabe agora; o circo ainda não tem arquivo e fica com o realejo sintetizado
-  faixaAtual() { const m = this.modo; if (J.fase === 'inicio' || J.fase === 'menu' || m === 'menu') return 'inicio'; if (m === 'viagem') return 'trem'; if (m === 'caça' || m === 'fuga') return 'perseguicao'; return J.tema === 'circo' ? null : J.tema; },
+  faixaAtual() { const m = this.modo; if (J.fase === 'inicio' || J.modo === 'lobby' || m === 'menu') return 'inicio'; if (m === 'viagem') return 'trem'; if (m === 'caça' || m === 'fuga') return 'perseguicao'; return J.tema === 'circo' ? null : J.tema; },
   musica() {
     const n = this.faixaAtual(), url = n && `musicas/musica-${n}.mp3`, m = this.mAt;
     if (m && m.url !== url) { m.para(n === 'perseguicao' ? .4 : 1.6); this.mAt = null; }
     if (!url) return false; if (!this.mAt) { this.mAt = this.laco(url, this.mus, n === 'perseguicao' ? .95 : .85); if (this.mAt) { this.usoMus = [url, ...this.usoMus.filter(u => u !== url)]; for (const u of this.usoMus.splice(3)) delete this.buf[u]; } } this.mAt?.passo(); return !!this.mAt || !this.buf[url]?.erro;
   },
   fundo() { // ambiente da estação e zumbido do gerador ligado mais próximo
-    const T = J.fase === 'inicio' || J.fase === 'menu' ? 'praca' : J.tema || 'praca', url = `sons/amb-${T}.mp3`; if (this.aAt && this.aAt.url !== url) { this.aAt.para(2); this.aAt = null; } if (!this.aAt) this.aAt = this.laco(url, this.amb, 1.3, 2); this.aAt?.passo();
+    const T = J.fase === 'inicio' || J.modo === 'lobby' ? 'praca' : J.tema || 'praca', url = `sons/amb-${T}.mp3`; if (this.aAt && this.aAt.url !== url) { this.aAt.para(2); this.aAt = null; } if (!this.aAt) this.aAt = this.laco(url, this.amb, 1.3, 2); this.aAt?.passo();
     const c = this.ctx; let v = 0; if (J.fase === 'jogo') for (const q of J.coisas) if (q.t === 'ger' && q.ok) v = Math.max(v, .3 / (1 + (Math.hypot(q.x - P.x, q.z - P.z) / 4) ** 2)); if (v > .012 && !this.gAt) this.gAt = this.laco('sons/gerador-ligado.mp3', this.amb, .001, .5); if (this.gAt) { this.gAt.g.gain.cancelScheduledValues(c.currentTime); this.gAt.g.gain.setTargetAtTime(v * 1.6, c.currentTime, .25); this.gAt.passo(); if (v <= .012) { this.gAt.para(.8); this.gAt = null; } }
   },
   vinheta(n) { if (this.ctx && !this.mudo) this.carrega(`musicas/musica-${n}.mp3`).then(b => { if (!b || this.mudo) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(this.mus); s.start(); const m = this.mus.gain, t = this.ctx.currentTime; if (this.mAt) { const a = this.mAt.g.gain; a.cancelScheduledValues(t); a.setTargetAtTime(.15, t, .1); a.setTargetAtTime(this.mAt.v, t + b.duration - 1, .6); } }); },
@@ -88,7 +88,7 @@ const Som = {
   ambiente() {
     const c = this.ctx, t = c.currentTime + .05, T = J.tema; if (t < this.proxA) return; const r = Math.random; this.D = this.amb; const N = (...a) => this.nota(...a), R = (...a) => this.chiado(...a);
     const jogo = J.fase === 'jogo' && !J.meia; this.vento && (this.vento.gain.setTargetAtTime(J.meia ? .15 : T === 'oficina' || T === 'fabrica' ? .045 : .075, t, 2), this.ventoF.Q.setTargetAtTime(J.meia ? 3 : .7, t, 2));
-    if (J.fase === 'menu' || J.fase === 'inicio' || T === 'praca') { if (r() < .75) { const f = 3900 + r() * 500; for (let i = 0; i < 5; i++) N(f, t + i * .06, .045, .025, 'sine'); } else if (r() < .5) { N(420, t, .3, .05, 'sine', null, 370, .05); N(410, t + .45, .6, .05, 'sine', null, 340, .08); } else N(320, t, 1.4, .02, 'sawtooth', null, 270, .5); }
+    if (J.fase === 'inicio' || J.modo === 'lobby' || T === 'praca') { if (r() < .75) { const f = 3900 + r() * 500; for (let i = 0; i < 5; i++) N(f, t + i * .06, .045, .025, 'sine'); } else if (r() < .5) { N(420, t, .3, .05, 'sine', null, 370, .05); N(410, t + .45, .6, .05, 'sine', null, 340, .08); } else N(320, t, 1.4, .02, 'sawtooth', null, 270, .5); }
     else if (T === 'espelhos') { const f = [1047, 1175, 1319, 1568, 1760, 2093][r() * 6 | 0]; N(f, t, 2.2, .035, 'sine'); N(f * 2.76, t, 1, .012, 'sine'); if (r() < .3) N(180, t, 2.6, .05, 'sine', null, 240, 1); }
     else if (T === 'oficina') { for (let i = 0; i < 1 + r() * 3; i++) N(700 + r() * 700, t + r() * .8, .09, .07, 'sine', null, 1500 + r() * 500); if (r() < .35) { N(70 + r() * 25, t, 2.8, .1, 'sine', null, 60, 1); R(t, 2, .05, 300, 2, 'bandpass', 180, .7); } if (r() < .2) N(rngF(), t, .7, .03, 'square', null, 140); }
     else if (T === 'circo') { if (r() < .45) [523, 587, 659, 587, 523, 440].forEach((f, i) => N(f * .992, t + i * .2, .22, .018, 'square')); else if (r() < .5) for (let i = 0; i < 4; i++) N(500 - i * 40, t + i * .16, .13, .03, 'sawtooth', null, 400 - i * 40); else N(260, t, 1.6, .025, 'sawtooth', null, 220, .6); }
@@ -98,7 +98,7 @@ const Som = {
   // música em compasso de valsa; vira perseguição quando há perigo
   toca() {
     const c = this.ctx; if (!c || this.mudo || c.state !== 'running') { if (c) this.prox = Math.max(this.prox || 0, c.currentTime + .1); return; } this.fundo(); if (!J.pausa && J.fase !== 'intro' && J.fase !== 'fim') this.ambiente(); if (this.musica()) { this.prox = c.currentTime + .1; return; } if (this.prox < c.currentTime - .5) this.prox = c.currentTime + .05;
-    const T = J.fase === 'menu' || J.fase === 'inicio' ? 'praca' : J.tema, F = m => 440 * 2 ** ((m - 69) / 12), tom = { praca: 0, espelhos: 3, oficina: -5, circo: 2, fabrica: -2 }[T] || 0, onda = { praca: 'sine', espelhos: 'sine', oficina: 'triangle', circo: 'square', fabrica: 'triangle' }[T] || 'sine', vm = onda === 'square' ? .028 : .07;
+    const T = J.fase === 'inicio' || J.modo === 'lobby' ? 'praca' : J.tema, F = m => 440 * 2 ** ((m - 69) / 12), tom = { praca: 0, espelhos: 3, oficina: -5, circo: 2, fabrica: -2 }[T] || 0, onda = { praca: 'sine', espelhos: 'sine', oficina: 'triangle', circo: 'square', fabrica: 'triangle' }[T] || 'sine', vm = onda === 'square' ? .028 : .07;
     const M = [69, 0, 72, 76, 0, 74, 72, 0, 71, 69, 0, 0, 65, 0, 69, 72, 0, 71, 69, 0, 68, 64, 0, 0, 69, 0, 72, 76, 0, 79, 77, 0, 76, 74, 0, 0, 71, 0, 74, 72, 0, 68, 69, 0, 0, 0, 0, 0], H = [45, 45, 50, 45, 41, 41, 40, 40, 45, 45, 50, 50, 40, 40, 45, 45];
     while (this.prox < c.currentTime + .25) {
       const p = this.passo++ % 48, t = this.prox, x = this.modo === 'caça', fuga = this.modo === 'fuga', via = this.modo === 'viagem', b = x ? .16 : fuga ? .19 : via ? .22 : this.modo === 'menu' ? .3 : .36, m = M[p];

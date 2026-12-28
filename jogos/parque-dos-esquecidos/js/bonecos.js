@@ -20,13 +20,17 @@ function boneco(k) {
 // materiais: 0 pele, 1 tecido, 2 pelo e cabelo, 3 couro, 4 metal, 5 luz, 6 olho, 7 asa, 8 borracha
 function matBoneco(d, r) {
   return new THREE.ShaderMaterial({
-    uniforms: Object.assign({}, U, { uOs: { value: r.mats }, uTint: r.tint, uOp: r.op, uAura: r.aura, uNoite: r.noite }), transparent: !!r.fan, side: THREE.FrontSide,
+    uniforms: Object.assign({}, U, { uOs: { value: r.mats }, uTint: r.tint, uOp: r.op, uAura: r.aura, uNoite: r.noite, uPele: r.pele, uPeleM: r.peleM }), transparent: !!r.fan, side: THREE.FrontSide,
     vertexShader: `attribute vec4 osso,peso,ns,mt,cor;uniform mat4 uOs[28];varying vec3 vW,vN,vK,vO,vA;varying vec4 vC;varying vec2 vM;
 void main(){mat4 m=uOs[int(osso.x)]*peso.x+uOs[int(osso.y)]*peso.y+uOs[int(osso.z)]*peso.z+uOs[int(osso.w)]*peso.w;
 vO=position;vA=ns.xyz;vC=vec4(pow(cor.rgb,vec3(2.2)),cor.a);vM=vec2(mt.x,mt.y/255.);vN=normalize(mat3(modelMatrix)*(mat3(m)*ns.xyz));vec4 w=modelMatrix*(m*vec4(position,1.));vW=w.xyz;
 vK=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*-.6+normalize(cameraPosition-vW)*.6+vec3(0.,.8,0.));gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `precision highp float;varying vec3 vW,vN,vK,vO,vA;varying vec4 vC;varying vec2 vM;uniform float uOp,uNoite;uniform vec3 uTint,uAura;${GLSL_COMUM}
+    fragmentShader: `precision highp float;varying vec3 vW,vN,vK,vO,vA;varying vec4 vC;varying vec2 vM;uniform float uOp,uNoite;uniform vec3 uTint,uAura;uniform vec4 uPele;uniform float uPeleM;
+vec3 gira(vec3 c,float a){vec3 k=vec3(.57735);return max(vec3(0.),c*cos(a)+cross(k,c)*sin(a)+k*dot(k,c)*(1.-cos(a)));}${GLSL_COMUM}
 void main(){vec3 N=normalize(vN),V=cameraPosition-vW,K=normalize(vK),alb=vC.rgb,A=abs(vA);float D=length(V),ao=vC.a;V/=D;int M=int(vM.x+.5);
+// visual comprado: muda a cor de roupas e acessórios (modo 1 gira o matiz, 2 tinge) e nunca a pele, o pelo ou os olhos; 3 é estátua
+if(uPeleM>.5){float lu=dot(alb,vec3(.3,.59,.11));if(uPeleM>2.5)alb=uPele.rgb*(.16+sqrt(lu)*.95);else if(M==1||M==3||M==7||M==8)alb=uPeleM<1.5?gira(alb,uPele.x)*uPele.y:mix(alb,uPele.rgb*(.1+pow(lu,.6)*1.5),uPele.a);}
+
 vec2 q=A.y>max(A.x,A.z)?vO.xz:A.x>A.z?vO.zy:vO.xy;float perto=exp(-D*.16),lis=.16,fo=22.,env=0.,vel=0.;// textura fina feita por conta, sem imagem
 if(M==1){vec2 w=q*230.;alb*=1.+perto*(.10*sin(w.x+w.y)*sin(w.x-w.y)+.16*(vn(q*46.)-.5));lis=.05;fo=9.;vel=.28;}
 else if(M==2){float f=vn(vec2(q.x*95.+vn(q*9.)*5.,q.y*13.))-.5;alb*=1.+perto*f*.38;lis=.17;fo=16.;vel=.22;N=normalize(N+vec3(f,0.,f)*.2*perto);}
@@ -69,9 +73,11 @@ vec4 v=modelViewMatrix*vec4(p,1.);float D=length(v.xyz);vA=(.35+.65*o*l)*a*exp(-
 // O mesmo contrato do Rig antigo: root, anima(dt, e), tint, op
 class Boneco {
   constructor(k, o = {}) {
-    this.k = k; this.o = o; this.root = new THREE.Group(); this.t = Math.random() * 9; this.f = 0; this.b = {}; this.tint = { value: new THREE.Color(1, 1, 1) }; this.op = { value: 1 }; this.vento = { value: new V3() }; this.aura = { value: new THREE.Color(0, 0, 0) }; this.mats = Array.from({ length: 28 }, () => new THREE.Matrix4()); this.solto = []; this.fan = 0; this.noite = { value: 0 }; this.brilho = { value: 0 }; this.tam = 1; this.vt = 0; this.fx = 0;
+    this.k = k; this.o = o; this.root = new THREE.Group(); this.t = Math.random() * 9; this.f = 0; this.b = {}; this.tint = { value: new THREE.Color(1, 1, 1) }; this.op = { value: 1 }; this.vento = { value: new V3() }; this.aura = { value: new THREE.Color(0, 0, 0) }; this.mats = Array.from({ length: 28 }, () => new THREE.Matrix4()); this.solto = []; this.fan = 0; this.noite = { value: 0 }; this.pele = { value: new THREE.Vector4() }; this.peleM = { value: 0 }; if (o.pele) this.pinta(o.pele); this.brilho = { value: 0 }; this.tam = 1; this.vt = 0; this.fx = 0;
     const s = this.sombra = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .42, depthWrite: false })); s.rotation.x = -Math.PI / 2; s.position.y = .03; s.scale.setScalar(o.sombra || .5); this.root.add(s); this.veste(k);
   }
+  // o: { m: 1 gira o matiz, 2 tinge, 3 pedra; c: cor ou ângulo; f: força }
+  pinta(o) { this.peleM.value = o ? o.m : 0; if (!o) return; if (o.m === 1) return this.pele.value.set(o.c, o.f, 0, 0); const c = new THREE.Color(o.c); this.pele.value.set(c.r, c.g, c.b, o.f ?? 1); }
   // troca o corpo (usado também na transformação da meia-noite)
   veste(k) {
     this.k = k; const d = _bon[k]?.pronto; if (d) return this.monta(d);

@@ -84,12 +84,13 @@ VILAO.pita = () => {
 };
 
 Object.assign(FICHA, {
-  eco: { nome: 'Eco', papel: 'O barulhento', poder: 'Grito sonoro', desc: 'Uma onda de som atordoa os vilões por perto e os manda para longe.', cd: 26, vel: 1.03, fol: 1, fur: .85, rep: 1, at: [4, 3, 1, 3], cor: '#a07ae0', preco: 40 },
-  mel: { nome: 'Mel', papel: 'A salva-vidas', poder: 'Boia protetora', desc: 'A boia segura o próximo golpe e devolve toda a energia.', cd: 38, vel: .93, fol: 1.35, fur: .9, rep: 1, at: [2, 5, 2, 3], cor: '#e0503c', preco: 60 },
-  zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, vel: 1.08, fol: .95, fur: 1.05, rep: 1, at: [5, 3, 3, 2], cor: '#f0c04a', preco: 80 },
-  teo: { nome: 'Téo', papel: 'O coletor', poder: 'Ímã de tesouros', desc: 'Puxa fusíveis, itens e ingressos que estiverem por perto.', cd: 24, vel: 1.02, fol: 1, fur: 1.15, rep: 1, at: [4, 3, 4, 2], cor: '#8ae06a', preco: 100 },
-  pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, vel: .98, fol: 1.1, fur: 1, rep: 1, at: [3, 4, 3, 3], cor: '#5ac8ff', preco: 120 }
+  eco: { nome: 'Eco', papel: 'O barulhento', poder: 'Grito sonoro', desc: 'Uma onda de som atordoa os vilões por perto e os manda para longe.', cd: 26, at: [3, 5, 4, 1, 2, 3], cor: '#a07ae0', preco: 40 },
+  mel: { nome: 'Mel', papel: 'A salva-vidas', poder: 'Boia protetora', desc: 'A boia segura o próximo golpe e devolve toda a energia.', cd: 36, at: [5, 4, 1, 2, 3, 3], cor: '#e0503c', preco: 60 },
+  zaza: { nome: 'Zazá', papel: 'A artista', poder: 'Muralha de origami', desc: 'Ergue uma parede de papel que barra os vilões por 9 segundos.', cd: 26, at: [2, 3, 5, 4, 2, 2], cor: '#f0c04a', preco: 80 },
+  teo: { nome: 'Téo', papel: 'O coletor', poder: 'Ímã de tesouros', desc: 'Puxa fusíveis, itens e ingressos que estiverem por perto.', cd: 24, at: [2, 3, 4, 5, 1, 3], cor: '#8ae06a', preco: 100 },
+  pingo: { nome: 'Pingo', papel: 'O bombeiro', poder: "Jato d'água", desc: 'Empurra e deixa lentos os vilões à frente. Também apaga o fogo.', cd: 20, at: [4, 3, 2, 1, 5, 3], cor: '#5ac8ff', preco: 120 }
 });
+for (const k in FICHA) calculaFicha(FICHA[k]);
 Object.assign(FICHAV, {
   volt: { nome: 'Volt', titulo: 'Sobrecarga elétrica', dica: 'Ele percebe quem corre de muito longe. O raio dele prende você no lugar por um instante.' },
   pix: { nome: 'Pix', titulo: 'Ilusão digital', dica: 'Ele cria cópias de si mesmo e dá saltos na tela. As cópias somem quando chegam perto.' },

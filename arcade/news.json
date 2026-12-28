@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.6.0"
+    "parque": "v0.7.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.6.0",
+      "version": "v0.7.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Dois modos novos: aguente até as 6h em Sobreviva até o amanhecer e descubra os disfarçados em Porteiro da Bilheteria 13. À meia-noite, com a corrupção cheia, toque na lua e corra atrás dos vilões. Seu progresso continua salvo."
+      "summary": "Agora você entra em um lobby e anda até o modo que quer jogar. Visite a loja para liberar personagens, visuais e itens, e veja as estátuas dos vilões. Os dez heróis ganharam status equilibrados e a mochila leva mais itens. Seu progresso continua salvo."
     },
     {
       "game": "genesis",
