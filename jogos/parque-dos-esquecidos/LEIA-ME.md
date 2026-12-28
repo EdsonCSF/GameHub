@@ -53,6 +53,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.3
+
+Vilões sorteados na Expedição: 1 ou 2 na primeira estação, 2 (às vezes 3) na segunda e 2 ou 3 daí em diante. Quem apareceu em uma estação não volta na seguinte. As quantidades ficam em `QUANTOS`, no começo de `js/jogo.js`.
+
 ## Versão 0.9.2
 
 O arco do rosto pisca em vermelho na perseguição, pulsa em roxo na meia-noite e acende na cor de cada ação.

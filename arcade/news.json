@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.2"
+    "parque": "v0.9.3"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.2",
+      "version": "v0.9.3",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "20 skins novas no Camarim e rosto do personagem que reage: o arco do rosto pisca em vermelho na perseguição, pulsa em roxo na meia-noite e acende na cor de cada ação."
+      "summary": "Cada estação da Expedição agora sorteia de um a três vilões, com mais vilões conforme você avança."
     },
     {
       "game": "genesis",

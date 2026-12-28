@@ -248,3 +248,11 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 @keyframes perigo{0%{border-color:#7a1420;box-shadow:0 0 0 0 #ff2a2a00}100%{border-color:#ff4a4a;box-shadow:0 0 18px 6px #ff2a2ad0}}
 @keyframes lua{0%{border-color:#8a3ae0;box-shadow:0 0 8px 2px #a04aff80}100%{border-color:#d69aff;box-shadow:0 0 20px 6px #a04affd0}}
 @media(prefers-reduced-motion:reduce){#vida.reage #cara,#vida.foge #cara,.trevas #vida #cara{animation:none}}
+
+/* ---------- apresentação da estação com dois ou três vilões ---------- */
+#cartao .vilao.grupo{grid-template-columns:minmax(0,1fr);gap:clamp(5px,1.6vh,14px);width:min(94vw,980px)}
+.grupo .quem{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.grupo .quem>div{display:grid;grid-template-columns:clamp(62px,21vh,150px) minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:14px;background:#071c2ad9;border:2px solid #ad864f}
+#cartao .grupo .quem img{width:100%;aspect-ratio:6/7;max-height:none;object-fit:cover;object-position:50% 15%;border-width:2px;border-radius:10px;transform:none;box-shadow:none}
+.grupo .quem b{font:800 italic clamp(18px,5vh,27px)/1 var(--t);color:#fff0d0}.grupo .quem p{margin:4px 0 0;font-size:clamp(13px,3.5vh,17px);line-height:1.2}
+@media(orientation:portrait){.grupo .quem{grid-auto-flow:row}}
