@@ -29,3 +29,10 @@ A barra roxa sobe com golpes (+30), perseguição (2,2 por segundo), ingressos r
 3. O rodapé vem de `arcade/game-footer.js`, igual ao dos outros jogos, e lê a versão do `<title>`.
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
+
+## Versão 0.4.1
+
+- Personagens em volume fechado, com atlas de pintura próprio (`img/bonecos/*.webp`) e malha com até 8 peças soltas (`.bin`): língua, asas, cauda, capa, bolsa, crachá. O balanço fica em `balanca()`, em `js/bonecos.js`.
+- Trem inteiro em código, seguindo a arte de referência (`criaTrem`, em `js/regioes.js`).
+- Vilões viram a versão sombria aos 4min30 da estação (`noiteVilao`, em `js/viloes.js`).
+- Relógio, geradores e fusíveis ficam ao lado dos botões do topo. O cartão do especial fica acima dos botões de ação.

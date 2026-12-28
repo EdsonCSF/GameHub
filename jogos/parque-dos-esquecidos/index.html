@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>O Parque dos Esquecidos v0.4.0</title>
-<meta name="game-version" content="0.4.0">
+<title>O Parque dos Esquecidos v0.4.1</title>
+<meta name="game-version" content="0.4.1">
 <meta name="theme-color" content="#041c2b">
 <link rel="icon" type="image/png" href="../../arcade/meleka-192.png">
 <meta name="description" content="Jogo 3D de aventura e terror leve no navegador, em português. O jogador escolhe um de dez heróis, chega de trem, conserta geradores em um parque de diversões abandonado à noite, foge dos vilões e corre para o trem. Visual de desenho animado com roda-gigante, palácio de espelhos, oficina submersa, circo e fábrica de brinquedos. Lembra jogos de sobrevivência com mascotes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="estilo.css?v=0.4.0"></head>
+<link rel="stylesheet" href="estilo.css?v=0.4.1"></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 21C4 15 2 11 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 11 20 15 12 21z"/></symbol>
@@ -61,7 +61,7 @@
 
 <section id="hud" hidden>
   <div id="vida"><i id="cara" class="cara" aria-hidden="true"></i><div id="coracoes" aria-label="Vida"></div><div id="energia" aria-label="Energia"><i></i></div><div id="corr" aria-label="Escuridão"><i></i></div><div id="ganhos"></div></div>
-  <div id="objetivo" class="bilhete"><b id="o-hora"></b><span id="o-txt"></span><strong id="fus"></strong></div>
+  <div id="objetivo"><b id="o-hora"></b><svg aria-hidden="true"><use href="#i-gerador"/></svg><span id="o-txt" aria-label="Geradores ligados"></span><strong id="fus"></strong></div>
   <button id="rota" title="Olhar para a rota (R)"><i>➤</i><span>Rota</span></button><div id="topo"><button id="b-som" aria-label="Som"></button><button id="b-pausa" aria-label="Pausar"><svg><use href="#i-pausa"/></svg></button></div>
   <div id="olho" aria-hidden="true"><svg><use href="#i-olho"/></svg><i></i></div>
   <div id="marcas" aria-hidden="true"></div>
@@ -79,6 +79,6 @@
 <section id="cartao" class="tela" hidden></section>
 <div id="carga"><b>O trem está chegando</b><i></i></div>
 
-<div id="girar"><b>↻</b>Gire a tela para jogar<span>Ou toque no botão, que ela vira sozinha</span><button class="cta" id="g-cheia">Jogar em tela cheia</button></div><div id="pedido" role="dialog" aria-modal="true" aria-labelledby="p-tit" hidden></div><script src="js/three.min.js?v=0.4.0"></script><script src="js/arte.js?v=0.4.0"></script><script src="js/arte2.js?v=0.4.0"></script><script src="js/base.js?v=0.4.0"></script><script src="js/figurinos.js?v=0.4.0"></script><script src="js/personagens.js?v=0.4.0"></script><script src="js/elenco.js?v=0.4.0"></script><script src="js/objetos.js?v=0.4.0"></script><script src="js/bonecos.js?v=0.4.0"></script><script src="js/mapa.js?v=0.4.0"></script><script src="js/regioes.js?v=0.4.0"></script><script src="js/som.js?v=0.4.0"></script><script>const $ = s => document.querySelector(s);</script><script src="js/minigames.js?v=0.4.0"></script><script src="js/particulas.js?v=0.4.0"></script><script src="js/viagem.js?v=0.4.0"></script><script src="js/poderes.js?v=0.4.0"></script><script src="js/viloes.js?v=0.4.0"></script><script src="js/trevas.js?v=0.4.0"></script><script src="js/expedicao.js?v=0.4.0"></script><script src="js/bilheteria.js?v=0.4.0"></script><script src="js/ajustes.js?v=0.4.0"></script><script src="js/jogo.js?v=0.4.0"></script>
+<div id="girar"><b>↻</b>Gire a tela para jogar<span>Ou toque no botão, que ela vira sozinha</span><button class="cta" id="g-cheia">Jogar em tela cheia</button></div><div id="pedido" role="dialog" aria-modal="true" aria-labelledby="p-tit" hidden></div><script src="js/three.min.js?v=0.4.1"></script><script src="js/arte.js?v=0.4.1"></script><script src="js/arte2.js?v=0.4.1"></script><script src="js/base.js?v=0.4.1"></script><script src="js/figurinos.js?v=0.4.1"></script><script src="js/personagens.js?v=0.4.1"></script><script src="js/elenco.js?v=0.4.1"></script><script src="js/objetos.js?v=0.4.1"></script><script src="js/bonecos.js?v=0.4.1"></script><script src="js/mapa.js?v=0.4.1"></script><script src="js/regioes.js?v=0.4.1"></script><script src="js/som.js?v=0.4.1"></script><script>const $ = s => document.querySelector(s);</script><script src="js/minigames.js?v=0.4.1"></script><script src="js/particulas.js?v=0.4.1"></script><script src="js/viagem.js?v=0.4.1"></script><script src="js/poderes.js?v=0.4.1"></script><script src="js/viloes.js?v=0.4.1"></script><script src="js/trevas.js?v=0.4.1"></script><script src="js/expedicao.js?v=0.4.1"></script><script src="js/bilheteria.js?v=0.4.1"></script><script src="js/ajustes.js?v=0.4.1"></script><script src="js/jogo.js?v=0.4.1"></script>
 <script src="../../arcade/game-footer.js" data-game="parque"></script>
 </body></html>

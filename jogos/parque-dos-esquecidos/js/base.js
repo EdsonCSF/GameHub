@@ -32,17 +32,17 @@ function material(o = {}) {
   return new THREE.ShaderMaterial({
     uniforms, defines: def, side: o.CONTORNO ? THREE.BackSide : o.TOON && !o.FANTASMA ? THREE.FrontSide : THREE.DoubleSide,
     transparent: !!o.FANTASMA, vertexColors: true, depthWrite: true,
-    vertexShader: `varying vec3 vW,vN,vC,vLocal;varying vec2 vUv;uniform float uW;
+    vertexShader: `varying vec3 vW,vN,vC,vLocal;varying vec2 vUv;varying float vMac;uniform float uW;
 void main(){vUv=vec2(0.);
 #ifdef OBJETO
 vUv=uv;
 #endif
-vLocal=position;vC=color;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);
+vLocal=position;vC=color;vMac=0.;if(color.r>2.){vC.r-=4.;vMac=1.;}vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);
 #ifdef CONTORNO
 w.xyz+=vN*uW;
 #endif
 vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `precision highp float;varying vec3 vW,vN,vC,vLocal;varying vec2 vUv;uniform float uPow,uOp,uEP;uniform vec3 uTint;uniform sampler2D tParede;
+    fragmentShader: `precision highp float;varying vec3 vW,vN,vC,vLocal;varying vec2 vUv;varying float vMac;uniform float uPow,uOp,uEP;uniform vec3 uTint;uniform sampler2D tParede;
 #ifdef OBJETO
 uniform sampler2D tMapa;
 #endif
@@ -54,7 +54,7 @@ c=vC*(.36+uPow*1.25);
 #ifdef CONTORNO
 c=vC*.10+vec3(.012,.008,.03);
 #else
-float wet=0.;
+float wet=0.,ou=0.;
 #ifdef CHAO
 float g=vn(vW.xz*.23)*.6+vn(vW.xz*.9)*.28+vn(vW.xz*3.7)*.12;
 vec2 q=vW.xz/1.6;
@@ -96,6 +96,8 @@ c*=.78+.46*cloth;
 float grain=texture2D(tWood,uv*.44).g;
 if(vC.b>vC.r)grain=texture2D(tMetal,uv*.48).g;
 if(vC.r>.34&&vC.g<.12)grain=texture2D(tStripe,uv*.33).r;
+ou=step(.4,vC.r)*step(.15,vC.g)*step(vC.g,vC.r*.62)*step(vC.b,.07);grain=mix(grain,.45+.16*texture2D(tMetal,uv*.48).g,ou);
+if(vMac>.5){grain=.12+.62*texture2D(tFabric,vec2(vC.r>vC.b?.5:0.,vC.g>vC.r?0.:.5)+.012+.475*fract(uv*.9)).r;ou=0.;}
 c*=.59+grain*.91;
 c*=.69+.31*smoothstep(0.,.95,vW.y);
 #endif
@@ -104,6 +106,7 @@ c*=.69+.31*smoothstep(0.,.95,vW.y);
 #endif
 #endif
 #ifndef ESPELHO
+c+=ou*vec3(.5,.33,.12)*pow(max(0.,dot(N,normalize(V+vec3(-.45,.8,-.35)))),14.);
 vec3 L=mix(uAB,uAT,N.y*.5+.5);float d=dot(N,uMD);
 #ifdef TOON
 L=L*1.17+vec3(.20,.16,.13)+uMC*max(0.,d)*.67;
@@ -199,12 +202,12 @@ const G = {
 };
 class Malha {
   constructor() { this.p = []; this.n = []; this.c = []; this.i = []; }
-  add(g, m, cor) {
+  add(g, m, cor, macio) {
     const p = g.attributes.position, n = g.attributes.normal, b = this.p.length / 3, v = new V3(), nm = new THREE.Matrix3().getNormalMatrix(m), inv = m.determinant() < 0, cv = cor === null && g.attributes.color;
     const f = typeof cor === 'function' ? cor : null, k = new THREE.Color(f || cv ? '#fff' : cor);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i); if (f) k.set(f(v.x, v.y, v.z)); if (cv) k.fromBufferAttribute(cv, i); if (this.uv) this.uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i)); v.applyMatrix4(m); this.p.push(v.x, v.y, v.z);
-      v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(k.r, k.g, k.b);
+      v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(k.r + (macio ? 4 : 0), k.g, k.b);
     }
     const ix = g.index, N = ix ? ix.count : p.count;
     for (let i = 0; i < N; i += 3) { const a = [0, 1, 2].map(j => b + (ix ? ix.getX(i + j) : i + j)); inv ? this.i.push(a[0], a[2], a[1]) : this.i.push(...a); }
@@ -222,10 +225,11 @@ class Build {
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) { this.st.push(this.m.clone()); this.m.multiply(Build.mat([x, y, z], [rx, ry, rz], [s, s, s])); return this; }
   pop() { this.m = this.st.pop(); return this; }
   static mat(p, r, s) { return new THREE.Matrix4().compose(new V3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r, 'YXZ')), new V3(...s)); }
-  put(g, cor, x, y, z, o = {}, s = [1, 1, 1]) { const m = this.m.clone().multiply(Build.mat([x, y, z], [o.rx || 0, o.ry || 0, o.rz || 0], s)); let a = o.luz ? this.g : o.esp ? this.e : o.par ? this.p : this.s; if (o.mapa) { a = this.mapas[o.mapa]; if (!a) { a = this.mapas[o.mapa] = new Malha(); a.uv = []; } } a.add(g, m, cor); return this; }
+  put(g, cor, x, y, z, o = {}, s = [1, 1, 1]) { const m = this.m.clone().multiply(Build.mat([x, y, z], [o.rx || 0, o.ry || 0, o.rz || 0], s)); let a = o.luz ? this.g : o.esp ? this.e : o.par ? this.p : this.s; if (o.mapa) { a = this.mapas[o.mapa]; if (!a) { a = this.mapas[o.mapa] = new Malha(); a.uv = []; } } a.add(g, m, cor, o.macio); return this; }
   box(c, w, h, d, x, y, z, o) { return this.put(G.box(), c, x, y, z, o, [w, h, d]); }
   rb(c, w, h, d, r, x, y, z, o) { return this.put(G.rbox(w, h, d, r), c, x, y, z, o); }
-  sph(c, a, b, d, x, y, z, o = {}) { return this.put(G.sph(o.s), c, x, y, z, o, [a, b, d]); }
+  // esferas grandes são pano ou folhagem; as pequenas são rebites e puxadores
+  sph(c, a, b, d, x, y, z, o = {}) { if (a > .3 && !o.luz && !o.duro) o = { ...o, macio: 1 }; return this.put(G.sph(o.s), c, x, y, z, o, [a, b, d]); }
   cyl(c, rt, rb, h, x, y, z, o = {}) { const R = Math.max(rt, rb); return this.put(G.cyl(+(rt / R).toFixed(3), +(rb / R).toFixed(3), o.s, o.open), c, x, y, z, o, [R, h, R * (o.fz || 1)]); }
   tor(c, R, r, x, y, z, o = {}) { return this.put(G.tor(1, +(r / R).toFixed(3), o.a, o.s), c, x, y, z, o, [R, R, R * (o.fz || 1)]); }
   disc(c, a, b, x, y, z, o = {}) { return this.put(G.disc(o.s), c, x, y, z, o, [a, b, 1]); }

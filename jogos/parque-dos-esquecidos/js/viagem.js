@@ -2,7 +2,7 @@
 'use strict';
 const Viagem = {
   trilho: ZE + 4.9,
-  roda(T, dx) { for (const [g, R] of T.rodas) g.rotation.z -= dx / R; },
+  roda(T, dx) { for (const [g, R] of T.rodas) g.rotation.z -= dx / R; T.gira(); },
   poe(T, x, dt) { const dx = x - T.position.x; T.v = dt ? dx / dt : 0; T.position.x = x; this.roda(T, dx); const l = J.M.lampTrem; l.p.x = x + 2; l.p.z = J.fase === 'viagem' ? this.trilho + 4 : ZE + 2.4; l.r = J.fase === 'viagem' ? 16 : 9; },
   olha(px, py, pz, ax, ay, az, fov = 52) { cam.position.set(px, py, pz); cam.lookAt(ax, ay, az); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } },
   inicia(f, fim) { J.fase = f; J.ct = 0; J.ev = {}; J.fimCena = fim; document.body.classList.add('oculta', 'cine'); $('#hud').hidden = true; $('#cartao').hidden = true; cam.clearViewOffset(); J.fase0 = f; },

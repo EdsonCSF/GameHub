@@ -119,7 +119,7 @@ function destino(dt){
    }
   }
   J.prox=J.trilha[1].visible?J.trilha[1].position:J.alvo;
-  $('#rota span').textContent=(J.fuga?'Trem':tipo==='ger'?'Gerador':'Fusível')+' · '+Math.ceil(best)+' m'
+  $('#rota span').textContent=(J.fuga?'Trem ':tipo==='ger'?'Gerador ':'Fusível ')+Math.ceil(best)+' m'
  }
  if(J.prox){
  const a=Math.atan2(J.prox.x-P.x,J.prox.z-P.z);
