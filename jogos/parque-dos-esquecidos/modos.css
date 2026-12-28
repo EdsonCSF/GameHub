@@ -38,3 +38,5 @@
 @media(prefers-reduced-motion:reduce){#botoes #t-meia,#cams .ruido{animation:none}}
 body:has(#cams:not([hidden])) #hud,body:has(#guiche:not([hidden])) #hud{visibility:hidden}
 #g-num{position:absolute;left:14px;bottom:10px;font:700 clamp(11px,3vh,15px)/1 var(--t);color:#8a6a48}
+/* ---------- depois da meia-noite ---------- */
+#objetivo.lua #o-hora{color:#e6c8ff}#objetivo.lua #fus{background:none;padding-left:0;color:#d8a8ff}#objetivo.lua #fus::before{content:none}

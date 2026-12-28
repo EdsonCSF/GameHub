@@ -31,9 +31,9 @@ const Pecas = {
 // parte do modelo dentro do construtor; o: escala e quais nós entram
 Build.prototype.modelo = function (nome, x, y, z, ry = 0, s = 1, quais, solto) { for (const q of Pecas.m?.[nome] || []) { if (quais && !quais(q.n)) continue; this.push(x, y, z, ry, 0, 0, s); const t = solto ? [0, 0, 0] : q.t; if (q.s) this.put(q.s, null, ...t); if (q.g) this.put(q.g, null, ...t, { luz: 1 }); this.pop(); } return this; };
 Build.prototype.objeto = function (T, i, x, y, z, ry = 0, s = 1) { const q = Pecas.o?.[T]?.[i]; if (q) this.put(q.g, '#fff', x, y, z, { ry, mapa: 'objetos' }, [s, s, s]); return this; };
-// lugar do lobby, com a sombra dos cantos guardada nos pontos; cor tinge só as peças escolhidas (as portas trancadas mudam por modo)
-Build.prototype.lugar = function (nome, cor, quais) {
-  for (const q of Pecas.l.m[nome]) { let g = q.g; if (quais && quais(q.n)) { g = g.clone(); const c = g.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * cor.r, c.getY(i) * cor.g, c.getZ(i) * cor.b); } this.put(g, null, 0, 0, 0, q.z ? { luz: 1 } : { mapa: 'lobby' }); } return this;
+// lugar do lobby, com a sombra dos cantos guardada nos pontos; cor tinge só as peças escolhidas (as portas mudam por modo); aberta tira as correntes e gira as folhas
+Build.prototype.lugar = function (nome, cor, quais, aberta) {
+  for (const q of Pecas.l.m[nome]) { let g = q.g, x = 0, z = 0, ry = 0; if (aberta) { if (/^(Corrente|Cadeado)/.test(q.n)) continue; if (/^Porta_/.test(q.n)) { const h = q.n === 'Porta_D' ? 1.5 : -1.5; ry = Math.sign(h) * 1.9; x = h - h * Math.cos(ry); z = h * Math.sin(ry); } } if (quais && quais(q.n)) { g = g.clone(); const c = g.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * cor.r, c.getY(i) * cor.g, c.getZ(i) * cor.b); } this.put(g, null, x, 0, z, q.z ? { luz: 1 } : { mapa: 'lobby', ry }); } return this;
 };
 Build.prototype.enfeite = function (i, x, y, z, ry = 0, s = 1) { const q = Pecas.l?.o[i]; if (q) this.put(q.g, '#fff', x, y, z, { ry, mapa: 'enfeites' }, [s, s, s]); return this; };
 const _gCartaz = Array.from({ length: 8 }, (_, i) => { const g = new THREE.PlaneGeometry(1, 1), u = g.attributes.uv, a = i % 4, b = 1 - (i / 4 | 0); for (let k = 0; k < 4; k++) u.setXY(k, (a + .035 + u.getX(k) * .93) / 4, (b + .035 + u.getY(k) * .93) / 2); return g; });

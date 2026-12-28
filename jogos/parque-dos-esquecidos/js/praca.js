@@ -11,7 +11,7 @@ Object.assign(Mapa.prototype, {
     this.areas = []; this.casa = null; const L = LOCAIS, em = (k, fn) => this.bloco(L[k].x, L[k].z, L[k].ry, fn), fixa = { value: 1 };
     // brinquedos grandes marcam a praça de longe
     this.bloco(0, 23, 0, this.carrossel); this.chunk.fixa = fixa; this.bloco(0, -30, 0, this.roda);
-    this.bloco(0, 1, 0, this.lobCamarim); em('noite', this.lobVigia); em('porta', this.lobBilheteria); for (const k in L) if (L[k].breve) em(k, B => this.lobBreve(B, k, L[k]));
+    this.bloco(0, 1, 0, this.lobCamarim); em('noite', this.lobVigia); em('porta', this.lobBilheteria); for (const k in L) if (L[k].cor) em(k, B => this.lobBreve(B, k, L[k]));
     this.bloco(27, 30, -Math.PI / 2, this.lobLoja); this.bloco(0, 47.8, 0, this.lobPalco);
     // ambientação em volta de cada lugar
     this.bloco(-40, -8, 0, this.bosque); this.bloco(-42, 38, 0, this.canteiro); this.bloco(42, -8, 0, this.xicaras); this.bloco(43, 41, 0, this.quiosque); this.bloco(-30, -28, 0, this.tenda); this.bloco(31, -28, 0, this.carrocas); this.bloco(43, 22, 0, this.premios); this.bloco(-44, 18, 0, this.arvore1); this.bloco(-13, 36, 0, this.lobDescanso); this.bloco(13, 36, 0, this.lobDescanso);
@@ -66,14 +66,19 @@ Object.assign(Mapa.prototype, {
     roupa(-3.5, '#a87ae0'); roupa(-4.6, '#e8b02c'); roupa(3.5, '#cfe4ff'); this.caixote(B, 4.8, 1.8, 1); B.rb('#b8602a', .6, .7, .4, .15, 4.8, 1.35, 1.8); B.rb('#8a4a2a', .44, .26, .16, .06, 4.8, 1.22, 2.05); B.tor(OURO, .1, .025, 4.8, 1.75, 1.8);
     for (let i = 0; i < 6; i++) { const x = -5.4 + (i % 3) * .3, y = 3 + i * .22; B.sph(['#e0453a', '#f0b32c', '#35b6a8', '#a566d0', '#e86aa0', '#5ac8ff'][i], .26, .32, .26, x, y, .9 + (i % 2) * .3, { s: 10 }); B.tubo('#d8c8a0', [[x, y - .3, .9 + (i % 2) * .3], [-5.1, .5, 1]], .008, { s: 3 }); } B.cyl(FERRO, .16, .2, .5, -5.1, .25, 1); this.sol(-5.1, 1, .5, .5, .6); this.lamp(0, 2.8, 3, '#ffc070', 9, 1.4);
   },
-  // modo que ainda não abriu: pórtico apagado, porta, correntes e cadeado
+  // porta de cada modo: com correntes e cadeado enquanto não abre, com as folhas abertas e um portal quando já dá para jogar
   lobBreve(B, k, o) {
-    if (Pecas.l) { B.lugar('porta', new THREE.Color(o.cor).lerp(new THREE.Color('#fff'), .45), n => /^Porta/.test(n)); this.letra(o.nome, 3.98, .72, 2.6); this.motivo(B, k, o.cor); this.sol(0, 0, 4.9, 1.3, 4); this.lamp(0, 2.6, 2.4, '#a8b8ff', 6, .9); return; }
+    if (Pecas.l) { B.lugar('porta', new THREE.Color(o.cor).lerp(new THREE.Color('#fff'), .45), n => /^Porta/.test(n), !o.breve); if (!o.breve) { this.portal(o.cor); this.lamp(0, 2, 2.2, o.cor, 9, 2); } this.letra(o.nome, 3.98, .72, 2.6); this.motivo(B, k, o.cor); this.sol(0, 0, 4.9, 1.3, 4); if (o.breve) this.lamp(0, 2.6, 2.4, '#a8b8ff', 6, .9); return; }
     const c = o.cor; B.rb('#4a4658', 5, .22, 2.4, .05, 0, .11, 0); for (const q of [-1, 1]) { B.rb('#5c586c', .7, 3.1, .8, .07, 2.05 * q, 1.7, 0); B.rb('#7d798a', .9, .22, 1, .05, 2.05 * q, 3.3, 0); B.sph(c, .3, .3, .3, 2.05 * q, 3.62, 0); } B.rb('#2a2436', 3.5, 2.9, .3, .05, 0, 1.6, -.15);
     for (let i = 0; i < 8; i++) B.box(i % 2 ? c : '#2c2838', .42, 2.7, .12, -1.5 + i * .43, 1.55, .04); this.letreiro(B, o.nome, 4.05, .4, 4.1, '#3a3450'); this.motivo(B, k, c);
     for (const q of [-1, 1]) { const n = 13; for (let i = 0; i < n; i++) { const t = i / (n - 1); B.tor('#9a9fb0', .12, .035, lerp(-1.6, 1.6, t), lerp(q > 0 ? .5 : 2.6, q > 0 ? 2.6 : .5, t), .3 + .06 * Math.sin(t * Math.PI), { rz: q * .58 + (i % 2 ? 0 : 1.57), ry: i % 2 ? .9 : 0, s: 10 }); } }
     B.rb('#d9a032', .74, .62, .24, .07, 0, 1.4, .48); B.tor('#b8bcc8', .22, .055, 0, 1.75, .48, { a: Math.PI }); B.cyl('#241808', .08, .08, .06, 0, 1.45, .61, { rx: 1.57 }); B.box('#241808', .06, .18, .06, 0, 1.32, .61);
     B.push(0, 2.62, .5, 0, 0, -.06); B.rb(CREM, 2.5, .58, .07, .03, 0, 0, 0); const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .45), new THREE.MeshBasicMaterial({ map: placaTex('Em breve'), toneMapped: false })); m.position.copy(this.mundo(0, 0, .05)); m.lookAt(this.mundo(0, 0, 5)); this.raiz.add(m); (this.placas ||= []).push(m); B.pop(); this.sol(0, 0, 4.9, 1.4, 4); this.lamp(0, 2.6, 2.4, '#a8b8ff', 6, .9);
+  },
+  portal(cor) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; const g = x.createRadialGradient(128, 128, 6, 128, 128, 180); g.addColorStop(0, '#fff'); g.addColorStop(.16, '#e6c8ff'); g.addColorStop(.42, cor); g.addColorStop(1, '#0c0618'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.lineCap = 'round'; for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 24 + i * 3; x.strokeStyle = `rgba(255,235,255,${.42 - i * .007})`; x.lineWidth = 2 + (i % 3); x.beginPath(); x.arc(128, 128, r, a, a + .7); x.stroke(); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); m.material.map.colorSpace = THREE.SRGBColorSpace; m.position.copy(this.mundo(0, 1.72, -.05)); m.lookAt(this.mundo(0, 1.72, 5)); this.raiz.add(m); (this.placas ||= []).push(m);
   },
   // um objeto ao lado de cada porta já conta do que se trata
   motivo(B, k, c) {

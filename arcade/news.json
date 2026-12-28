@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.4"
+    "parque": "v0.9.5"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.4",
+      "version": "v0.9.5",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "O rosto do personagem muda com calma, mexe a cabeça, e cada um tem seu som na tela de seleção."
+      "summary": "Novo modo Depois da Meia-Noite: jogue com a versão da meia-noite, acalme os vilões em 3 ondas e volte antes de a lua se pôr."
     },
     {
       "game": "genesis",

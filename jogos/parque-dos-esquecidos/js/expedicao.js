@@ -50,7 +50,7 @@ function iconeMundo(c,i,y,tam){
 }
 function criaFusiveis(){
  const m=J.M; J.carga=0; J.alvo=null;J.rotaT=0;J.trilha=[];
- const ger=J.modo==='noite'?[]:J.coisas.filter(o=>o.t==='ger');
+ const ger=J.modo!=='exp'?[]:J.coisas.filter(o=>o.t==='ger');
  let antigos=[];
  for(const g of ger){
    const rota=m.rota(0,49,g.fx,g.fz)||[];
@@ -97,7 +97,7 @@ function destino(dt){
  if(off){J.trilha.forEach(o=>o.visible=false);J.rotaT=0;return}
  if(J.rotaT<=0){
   J.rotaT=.45;
-  const NT=J.modo==='noite',tipo=NT||J.carga?'ger':'fus',list=NT?Noite.alvos():J.fuga?[{x:0,z:54,t:'trem'}]:J.coisas.filter(o=>o.t===tipo&&!o.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,2);
+  const NT=J.modo==='noite',LU=J.modo==='meia',tipo=NT||J.carga?'ger':'fus',list=NT?Noite.alvos():LU?Lua.alvos():J.fuga?[{x:0,z:54,t:'trem'}]:J.coisas.filter(o=>o.t===tipo&&!o.ok).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,2);
   let best=Infinity,route=[];
   for(let q of list){
     const goal=[q.fx??q.x,q.fz??q.z],path=[[P.x,P.z],...(J.M.rota(P.x,P.z,...goal)||[]),goal];
@@ -105,7 +105,7 @@ function destino(dt){
     for(let i=1;i<path.length;i++)d+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
     if(d<best){best=d;route=path;J.alvo=q}
   }
-  if(!route.length)return;
+  if(!route.length){if(LU){J.trilha.forEach(o=>o.visible=false);J.prox=J.alvo=null;$('#rota').hidden=true}return}
   let j=1,total=0;
   for(const [i,o] of J.trilha.entries()){
    o.visible=false;
@@ -119,7 +119,7 @@ function destino(dt){
    }
   }
   J.prox=J.trilha[1].visible?J.trilha[1].position:J.alvo;
-  $('#rota span').textContent=(NT?Noite.rotulo():J.fuga?'Trem ':tipo==='ger'?'Gerador ':'Fusível ')+Math.ceil(best)+' m'
+  $('#rota span').textContent=(NT?Noite.rotulo():LU?'Vilão ':J.fuga?'Trem ':tipo==='ger'?'Gerador ':'Fusível ')+Math.ceil(best)+' m'
  }
  if(J.prox){
  const a=Math.atan2(J.prox.x-P.x,J.prox.z-P.z);

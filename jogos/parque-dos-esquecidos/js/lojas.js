@@ -47,7 +47,7 @@ const corpo = h => corpoCom(h, dados.visual[h]); // o corpo que o herói está u
 const temVisual = (h, v) => v === '' || (dados.visuais[h] || []).includes(v);
 const PRECO_ITEM = { mapa: 6, doce: 8, radio: 8, curativo: 10, antidoto: 10, pilha: 12, extintor: 14, relogio: 14, chave: 14, amuleto: 16 };
 const PRECO_MOCHILA = [60, 120];
-// Para liberar um modo futuro, troque breve por abre e marca
+// Para liberar um modo futuro, troque breve por marca
 const LOCAIS = {
   exp: { nome: 'Expedição', x: 0, z: 47.8, ry: Math.PI, d: 0, r: 2.1, desc: 'Embarque no trem, ligue os geradores e fuja antes da partida.', marca: () => dados.recorde ? 'Melhor: estação ' + dados.recorde : 'Comece por aqui' },
   noite: { nome: 'Sobreviva até o amanhecer', placa: 'Até o amanhecer', x: -19, z: 6, ry: 0, d: 3.8, r: 2.9, desc: 'Aguente da meia-noite às 6h com câmeras, portas e pouca energia.', marca: () => 'Noite ' + Noite.proxima() },
@@ -55,7 +55,7 @@ const LOCAIS = {
   aventura: { nome: 'Aventura', breve: 1, x: -31, z: 27, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: PETR, desc: 'A história do parque em capítulos, com chefes e memórias perdidas.' },
   impostor: { nome: 'Impostor', breve: 1, x: -34, z: 8, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: '#6a2f8a', desc: 'Um dos jogadores está disfarçado. O grupo precisa descobrir quem é.' },
   cacada: { nome: 'Caçada', breve: 1, x: 34, z: 8, ry: -Math.PI / 2, d: 2.2, r: 2.4, cor: VERM, desc: 'Um jogador controla o vilão e os outros tentam escapar.' },
-  meia: { nome: 'Depois da Meia-Noite', breve: 1, x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Todos jogam com as versões da meia-noite, com poderes novos e mais perigo.' },
+  meia: { nome: 'Depois da Meia-Noite', marca: () => 'Noite ' + Lua.proxima(), x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Jogue com a versão da meia-noite e acalme todos os vilões antes de a lua se pôr.' },
   esconde: { nome: 'Esconde-esconde', breve: 1, x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Um procura, os outros se escondem pelo cenário. Para brincar com amigos.' }
 };
 // as duas lojas também têm círculo e atendente: a do parque cobra ingressos e o Camarim, na tenda, cobra estrelas
@@ -71,7 +71,7 @@ const POSTOS = {
   aventura: { h: 'luna', p: [-2, 2.3], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
   impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
   cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão vai ser um jogador! Já estou treinando a corrida.'] },
-  meia: { h: 'eco', p: [-2, 2.3], f: ['Shhh... ouço a meia-noite atrás desta porta. Ainda não é hora.'] },
+  meia: { h: 'eco', p: [-2, 2.3], f: ['A porta abriu! Lá dentro, quem caça é você.', 'Cuidado com os enfurecidos, de brilho vermelho. Deixe tontos antes de encostar.'] },
   esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Ops, este lugar ainda está fechado!'] }
 };
 // os vilões em estátua, cada um perto de um lugar que combina com ele

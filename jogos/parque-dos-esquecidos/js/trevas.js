@@ -10,7 +10,7 @@ const Trevas = {
   },
   // o que falta para poder virar; null quando a lua está pronta
   falta() { return !J.meia ? ['A lua ainda dorme', 'Ela só acorda à meia-noite.'] : J.descansa > 0 ? ['A lua está descansando', `Faltam ${Math.ceil(J.descansa)} segundos.`] : J.janela > 0 ? null : ['Corrupção em ' + Math.floor(J.corr) + '%', 'Perseguições, golpes e ingressos roxos enchem a barra.']; },
-  quer() { if (J.fase !== 'jogo' || J.pausa || Mini.ativo || P.esc || J.trevas > 0) return; const f = this.falta(); if (f) { Som.fx('erro'); return avisa(f[0], f[1], 2); } this.vira(true); },
+  quer() { if (J.modo === 'meia') return Lua.bote(); if (J.fase !== 'jogo' || J.pausa || Mini.ativo || P.esc || J.trevas > 0) return; const f = this.falta(); if (f) { Som.fx('erro'); return avisa(f[0], f[1], 2); } this.vira(true); },
   vira(quis = false) {
     const R = J.run, k = R.h; J.trevas = this.DUR; J.janela = 0; J.quis = quis; J.salvos = 0; Mini.ativo && Mini.fechaSai(); if (J.ve !== null) Noite.fechaCam(); if (P.esc) saiEsconderijo(); P.agacha = false; P.cd = 0; P.fol = 100; P.cansado = 0; if (P.presa > 0) estoura(); P.choque = 0; P.inv = Math.max(P.inv, .6);
     P.rig.veste(k + '-noite'); Som.fx('trovao', .8); Som.fx('fantasma'); Som.voz('especial'); treme(.5); document.body.classList.add('trevas'); document.body.classList.remove('quase'); folhaFx('espectro', P.x, 1.3, P.z, 4.2, 1.2, { seg: P, cor: NOITE[k].c, a: .7 }); domoFx(P.x, 1, P.z, 5, '#3a1470', 1); chaoFx(P.x, P.z, 3.4, NOITE[k].c, 2, 1.6);
@@ -24,9 +24,9 @@ const Trevas = {
     else { P.fol = 0; P.cansado = 1.6; const doi = R.vida > 1; if (doi) { R.vida--; J.dano = .7; Som.voz('dor'); } avisa('A escuridão passou', doi ? 'Você virou sem querer e perdeu um coração.' : 'Você ficou sem energia.', 2.8); }
     hud();
   },
-  antidoto() { if (J.trevas > 0) { this.volta(true); return true; } if (J.janela > 0) { J.janela = 0; J.corr = 100; } if (J.corr < 5) { avisa('Você não precisa agora', 'O Antídoto limpa a barra roxa.', 1.6); return false; } J.corr = Math.max(0, J.corr - 60); J.avisoT = J.corr >= 60 ? 1 : 0; Som.fx('mariposa'); folhaFx('cristal', P.x, 1.2, P.z, 3, .9, { seg: P }); avisa('Escuridão controlada', '', 1.4); return true; },
+  antidoto() { if (J.modo === 'meia') return Lua.antidoto(); if (J.trevas > 0) { this.volta(true); return true; } if (J.janela > 0) { J.janela = 0; J.corr = 100; } if (J.corr < 5) { avisa('Você não precisa agora', 'O Antídoto limpa a barra roxa.', 1.6); return false; } J.corr = Math.max(0, J.corr - 60); J.avisoT = J.corr >= 60 ? 1 : 0; Som.fx('mariposa'); folhaFx('cristal', P.x, 1.2, P.z, 3, .9, { seg: P }); avisa('Escuridão controlada', '', 1.4); return true; },
   onda() { // junto com o poder, a versão sombria paralisa quem estiver perto: fica fácil encostar
-    domoFx(P.x, 1, P.z, 12, '#a04aff', .9); chaoFx(P.x, P.z, 12, '#a04aff', 1, .9); treme(.35); for (const v of J.vil) if (Math.hypot(v.x - P.x, v.z - P.z) < 12) v.gelo = 3; },
+    domoFx(P.x, 1, P.z, 12, '#a04aff', .9); chaoFx(P.x, P.z, 12, '#a04aff', 1, .9); treme(.35); for (const v of J.vil) if (Math.hypot(v.x - P.x, v.z - P.z) < 12 && !v.calmo) { if (v.bravo) v.tonto(4); else v.gelo = 3; } },
   // durante a meia-noite do herói, o vilão corre dele; se for alcançado, lembra quem era
   foge(v, d, dt) {
     const M = J.M; v.sus = 0; v.d = d; v.gelo = Math.max(0, (v.gelo || 0) - dt);
@@ -41,16 +41,17 @@ const Trevas = {
       for (let i = 0; i < 9; i++) { const a = a0 + (i - 4) * .5, q = 9 + i % 3 * 3, x = v.x + Math.sin(a) * q, z = v.z + Math.cos(a) * q; if (Math.abs(x) > 50 || Math.abs(z) > 50) continue; const c = M.cel(x, z); if (c < 0 || !M.alc[c]) continue; const n = Math.hypot(x - P.x, z - P.z) - Math.abs(i - 4) * 1.2 + Math.random() * 2; if (n > m) { m = n; b = [x, z]; } }
       v.dest = b || M.pos(M.perto((Math.random() - .5) * 90, (Math.random() - .5) * 80, M.alc)); v.cam = null;
     }
-    if (v.vai(v.dest[0], v.dest[1], VELV[v.k][1] * .74, dt)) v.dest = null; v.põe();
+    if (v.vai(v.dest[0], v.dest[1], VELV[v.k][1] * (J.modo === 'meia' ? Math.min(.95, .7 + J.run.n * .04) : .74), dt)) v.dest = null; v.põe();
   },
   acalma(v) {
-    const n = 8; v.paz = J.rel + (J.modo === 'noite' ? 25 : 45); v.virou = 0; v.dest = null; v.gelo = 0; if (v.rig.k !== v.k) v.rig.veste(v.k); v.s = 'foge'; v.tonto(2.2); v.e.v = 0; J.salvos++; Perfil.soma('calm', 5); J.run.salvos = (J.run.salvos || 0) + 1; ganha(n); for (const m of J.marcas) if (m.o === v) m.t = 0;
+    const n = J.modo === 'meia' ? 3 : 8; v.paz = J.rel + (J.modo === 'noite' ? 25 : 45); v.virou = 0; v.dest = null; v.gelo = 0; if (v.rig.k !== v.k) v.rig.veste(v.k); v.s = 'foge'; v.tonto(2.2); v.e.v = 0; J.salvos++; Perfil.soma('calm', 5); J.run.salvos = (J.run.salvos || 0) + 1; ganha(n); for (const m of J.marcas) if (m.o === v) m.t = 0;
     Som.fx('gerador'); Som.fx('fragmento'); treme(.25); folhaFx('cristal', v.x, 1.4, v.z, 4.4, 1); domoFx(v.x, 1.2, v.z, 4, '#8affd8', .9); chaoFx(v.x, v.z, 4, '#ffe08a', 2, 1.2); Par.nuvem(40, v.x, 1.4, v.z, 5, ['#ffe08a', '#8affd8', '#fff'], { f: 3, r: .18, v: 1.3, sobe: 1, at: 1.4 });
-    avisa(`${FICHAV[v.k].nome} lembrou quem era!`, `Mais ${n} ingressos. Ele fica calmo por um tempo.`, 2); if (navigator.vibrate) try { navigator.vibrate(70); } catch (e) { } hud();
+    avisa(`${FICHAV[v.k].nome} lembrou quem era!`, `Mais ${n} ingressos. Ele fica calmo por um tempo.`, 2); if (J.modo === 'meia') Lua.acalmou(v); if (navigator.vibrate) try { navigator.vibrate(70); } catch (e) { } hud();
   },
   luz() { if (J.modo === 'noite' && Noite.dentro(P.x, P.z) && Noite.E > 0) return true; for (const c of J.coisas) if (c.t === 'ger' && c.ok && Math.hypot(c.x - P.x, c.z - P.z) < 9) return true; return false; },
   passo(dt) {
     for (const v of J.vil) if (v.calmo && v.s !== 'tonto' && Math.random() < dt * 5) Par.solta(v.x + (Math.random() - .5) * .8, v.y + .6 + Math.random() * 1.6, v.z + (Math.random() - .5) * .8, 0, .5, 0, Math.random() < .5 ? '#ffe08a' : '#8affd8', { f: 3, r: .1, v: 1.1, on: .3 });
+    if (J.modo === 'meia') return Lua.trevas(dt);
     if (J.trevas > 0) { J.trevas -= dt; P.fol = Math.min(100, P.fol + dt * 30); if (P.cd > 0) P.cd = Math.max(0, P.cd - dt * 2.2); if (J.trevas <= 0) this.volta(false); return; }
     if (J.descansa > 0 && (J.descansa -= dt) <= 0) { J.descansa = 0; Som.fx('mariposa'); }
     if (J.meia && J.rel - J.meiaEm > 5 && J.corr >= 100 && !(J.janela > 0) && !(J.descansa > 0)) { J.janela = this.JANELA; Som.fx('fantasma', .8); if (!this.ensina('heroi')) avisa('A lua acendeu!', `Toque nela em ${this.JANELA} segundos, ou você vira sem querer.`, 3); }

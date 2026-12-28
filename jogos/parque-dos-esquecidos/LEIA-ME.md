@@ -53,6 +53,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.5
+
+Modo Depois da Meia-Noite (js/lua.js): 3 ondas por noite, vilões enfurecidos, bote e lua como tempo; a porta do modo no lobby abre com um portal.
+
 ## Versão 0.9.4
 
 Todas as trocas de rosto ficaram mais lentas e suaves, a cabeça balança devagar no descanso, e tocar em um personagem na tela de seleção toca a voz dele (`Som.escolha`).
