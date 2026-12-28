@@ -16,22 +16,22 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.3.0"
+    "parque": "v0.4.0"
   },
   "entries": [
+    {
+      "game": "parque",
+      "version": "v0.4.0",
+      "kind": "update",
+      "title": "O Parque dos Esquecidos",
+      "summary": "Novo visual em todas as estações, 18 personagens refeitos em 3D, músicas e vozes. E cuidado: quando a escuridão enche a barra roxa, seu herói vira a versão da Meia-Noite. Seu progresso continua salvo."
+    },
     {
       "game": "predio23",
       "version": "v0.41.0",
       "kind": "update",
       "title": "Prédio 23",
       "summary": "As fases agora ocupam a tela inteira. As maiores viraram duas partes: conclua a primeira, entre no elevador e siga para a segunda. Se for pego lá, você volta ao começo da parte 2. Seu progresso continua salvo."
-    },
-    {
-      "game": "parque",
-      "version": "v0.3.0",
-      "kind": "new",
-      "title": "O Parque dos Esquecidos",
-      "summary": "Nova tela inicial com os 10 heróis e os 8 vilões, tela cheia deitada e ajustes de música, efeitos e câmera. Escolha seu herói, conserte os geradores e volte ao trem."
     },
     {
       "game": "border",

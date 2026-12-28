@@ -1,5 +1,7 @@
 # O Parque dos Esquecidos: artes, animações e sons para criar
 
+> **Recebido e aplicado na v0.4.0 (dezembro de 2026):** o pacote de 230 arquivos cobriu todos os lotes abaixo. Falta só a música do circo, `musica-circo` (parte 7).
+
 Pedido da versão 0.2.0, de dezembro de 2026. Os prompts já estão completos: copie um de cada vez, anexe a referência indicada, gere e me mande o arquivo. Eu recorto, ajusto e coloco no jogo.
 
 ## Por onde começar

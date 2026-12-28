@@ -1,5 +1,8 @@
-// Som: tudo sintetizado na hora, sem arquivos de áudio. Efeitos com eco do lugar, posição em volta do jogador e ambiente por estação
+// Som: músicas, ambientes, efeitos e vozes em arquivo. O que não tem arquivo, ou ainda não chegou, é sintetizado na hora
 'use strict';
+// efeito do jogo -> arquivo, volume e, se preciso, duração máxima
+const ARQ_FX = { item: ['item', .4], ingresso: ['ingresso', .3], certo: ['certo', .42], erro: ['erro', .5], gerador: ['gerador-liga', .75], alerta: ['alerta', .5], dano: ['dano', .7], esconde: ['armario', .6], ziper: ['ziper-ataque', .7], mola: ['bambo-mola', .75], sino: ['sino', .9], sirene: ['sirene', .55], apito: ['trem-apito', .6], trem: ['trem-parte', .8], freio: ['trem-chega', .55], porta: ['portao', .5], coracao: ['coracao', .75, .82], rebobina: ['rebobinar', .8], choque: ['conserto', .65], mariposa: ['luz-reveladora', .75], fantasma: ['visao', .55], sopro: ['espectro', .65], eco: ['grito-eco', .8], boia: ['boia', .7], papel: ['origami', .85], ima: ['ima', .7], jato: ['jato', .75], raio: ['volt-raio', .7], falha: ['pix-falha', .6], preso: ['bolha-prende', .7], estoura: ['bolha-estoura', .7], pita: ['pita-salto', .6], fogo: ['brasa-fogo', .3], pano: ['tufo-pano', .6], fusivel: ['fusivel', .65] };
+const PISO_FX = ['passo-pedra', 'passo-madeira', 'passo-metal', 'passo-agua', 'passo-pedra'], VOZES = ['susto', 'dor', 'especial', 'vitoria'];
 const Som = {
   ctx: null, mudo: false, modo: 'menu', passo: 0, fila: 0,
   liga(ctxTeste) {
@@ -12,9 +15,36 @@ const Som = {
       const L = c.sampleRate * 1.7 | 0, ir = c.createBuffer(2, L, c.sampleRate); for (let q = 0; q < 2; q++) { const e = ir.getChannelData(q); let y = 0; for (let i = 0; i < L; i++) { y += (Math.random() * 2 - 1 - y) * .45; e[i] = y * Math.pow(1 - i / L, 3.2); } } this.rev = c.createConvolver(); this.rev.buffer = ir; this.eco = G_(.28, this.out); this.rev.connect(this.eco); this.env = G_(.5, this.rev); this.sfx.connect(this.env); this.musE = G_(.35, this.rev); this.mus.connect(this.musE);
       this.prox = c.currentTime + .1; this.proxA = c.currentTime + 1;
       // vento contínuo com rajadas lentas
-      const v = c.createBufferSource(), f = c.createBiquadFilter(), g = this.vento = G_(.07, this.amb), l = c.createOscillator(), lg = G_(130, f.frequency); v.buffer = n; v.loop = true; f.type = 'bandpass'; f.Q.value = .7; f.frequency.value = 300; l.frequency.value = .13; l.connect(lg); v.connect(f); f.connect(g); v.start(); l.start(); this.ventoF = f;
+      const v = c.createBufferSource(), f = c.createBiquadFilter(), g = this.vento = G_(.07, this.amb), l = c.createOscillator(), lg = G_(130, f.frequency); v.buffer = n; v.loop = true; f.type = 'bandpass'; f.Q.value = .7; f.frequency.value = 300; l.frequency.value = .13; l.connect(lg); v.connect(f); f.connect(g); v.start(); l.start(); this.ventoF = f; clearInterval(this.rel); if (!ctxTeste) { this.rel = setInterval(() => { if (!document.hidden && !J.manual) this.toca(); }, 110); this.carrega('musicas/musica-inicio.mp3'); }
     } catch (e) { this.ctx = null; }
   },
+  // ---------- arquivos ----------
+  buf: {}, usoMus: [],
+  carrega(url) { return this.buf[url] ||= (async () => { const r = await fetch(url + '?v=1'); if (!r.ok) throw Error(r.status); return this.buf[url].b = await this.ctx.decodeAudioData(await r.arrayBuffer()); })().catch(e => { if (this.buf[url]) this.buf[url].erro = 1; }); },
+  pronto(url) { const q = this.buf[url]; if (!q) this.carrega(url); return q && q.b; },
+  // o básico vem no primeiro toque; vozes e truques, conforme quem está na estação
+  prepara(l) { if (this.ctx) for (const n of l) this.carrega('sons/' + n + '.mp3'); },
+  elenco(h, v = []) { this.prepara([...VOZES.map(x => `voz-${h}-${x}`), ...v.flatMap(k => ['achou', 'ataque', 'tonto'].map(x => `voz-${k}-${x}`)), ...new Set(Object.values(ARQ_FX).map(a => a[0])), ...PISO_FX, 'passo-terra', 'gerador-ligado']); },
+  solta(nome, v, dest, d, taxa = 1) { const b = this.pronto('sons/' + nome + '.mp3'); if (!b) return false; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; s.playbackRate.value = taxa; g.gain.value = v; if (d) { g.gain.setValueAtTime(v, t + d - .08); g.gain.linearRampToValueAtTime(0, t + d); } s.connect(g); g.connect(dest || this.sfx); s.start(); if (d) s.stop(t + d); return s; },
+  voz(tipo, k = J.run?.h, v = .8) { if (!this.ctx || this.mudo || this.ctx.state !== 'running') return; const t = this.ctx.currentTime; if (t < (this.vozT || 0)) return; if (this.solta(`voz-${k}-${tipo}`, v, null, 0, J.trevas ? .86 : 1)) this.vozT = t + .7; },
+  // laço com cruzamento, para a emenda não aparecer
+  laco(url, dest, v, cruza = 1.6, taxa = 1) {
+    const b = this.pronto(url); if (!b) return null; const c = this.ctx, g = c.createGain(), L = { url, g, fim: false, taxa, v, f: [] }; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.linearRampToValueAtTime(v, c.currentTime + 1.1); g.connect(dest);
+    const toca = t => { if (L.fim) return; const s = c.createBufferSource(), e = c.createGain(), d = b.duration / L.taxa; s.buffer = b; s.playbackRate.value = L.taxa; e.gain.setValueAtTime(L.prox ? .0001 : 1, t); if (L.prox) e.gain.linearRampToValueAtTime(1, t + cruza); e.gain.setValueAtTime(1, t + d - cruza); e.gain.linearRampToValueAtTime(.0001, t + d); s.connect(e); e.connect(g); s.start(t); s.stop(t + d + .05); L.f = [...L.f.slice(-1), s]; L.prox = t + d - cruza; };
+    L.passo = () => { if (!L.prox || L.prox < c.currentTime + .6) toca(Math.max(c.currentTime + .02, L.prox || 0)); }; L.para = (t = 1.2) => { L.fim = true; const n = c.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(.0001, n + t); setTimeout(() => { for (const s of L.f) try { s.stop(); } catch (e) { } g.disconnect(); }, t * 1000 + 100); }; L.passo(); return L;
+  },
+  // qual música cabe agora; o circo ainda não tem arquivo e fica com o realejo sintetizado
+  faixaAtual() { const m = this.modo; if (J.fase === 'inicio' || J.fase === 'menu' || m === 'menu') return 'inicio'; if (m === 'viagem') return 'trem'; if (m === 'caça' || m === 'fuga') return 'perseguicao'; return J.tema === 'circo' ? null : J.tema; },
+  musica() {
+    const n = this.faixaAtual(), url = n && `musicas/musica-${n}.mp3`, m = this.mAt;
+    if (m && m.url !== url) { m.para(n === 'perseguicao' ? .4 : 1.6); this.mAt = null; }
+    if (!url) return false; if (!this.mAt) { this.mAt = this.laco(url, this.mus, n === 'perseguicao' ? .95 : .85); if (this.mAt) { this.usoMus = [url, ...this.usoMus.filter(u => u !== url)]; for (const u of this.usoMus.splice(3)) delete this.buf[u]; } } this.mAt?.passo(); return !!this.mAt || !this.buf[url]?.erro;
+  },
+  fundo() { // ambiente da estação e zumbido do gerador ligado mais próximo
+    const T = J.fase === 'inicio' || J.fase === 'menu' ? 'praca' : J.tema || 'praca', url = `sons/amb-${T}.mp3`; if (this.aAt && this.aAt.url !== url) { this.aAt.para(2); this.aAt = null; } if (!this.aAt) this.aAt = this.laco(url, this.amb, 1.3, 2); this.aAt?.passo();
+    const c = this.ctx; let v = 0; if (J.fase === 'jogo') for (const q of J.coisas) if (q.t === 'ger' && q.ok) v = Math.max(v, .3 / (1 + (Math.hypot(q.x - P.x, q.z - P.z) / 4) ** 2)); if (v > .012 && !this.gAt) this.gAt = this.laco('sons/gerador-ligado.mp3', this.amb, .001, .5); if (this.gAt) { this.gAt.g.gain.cancelScheduledValues(c.currentTime); this.gAt.g.gain.setTargetAtTime(v * 1.6, c.currentTime, .25); this.gAt.passo(); if (v <= .012) { this.gAt.para(.8); this.gAt = null; } }
+  },
+  vinheta(n) { if (this.ctx && !this.mudo) this.carrega(`musicas/musica-${n}.mp3`).then(b => { if (!b || this.mudo) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(this.mus); s.start(); const m = this.mus.gain, t = this.ctx.currentTime; if (this.mAt) { const a = this.mAt.g.gain; a.cancelScheduledValues(t); a.setTargetAtTime(.15, t, .1); a.setTargetAtTime(this.mAt.v, t + b.duration - 1, .6); } }); },
   // volumes escolhidos nos ajustes, de 0 a 1
   volumes() { if (!this.ctx) return; const v = k => dados[k] ?? 1; this.mus.gain.value = .5 * v('vMus'); this.sfx.gain.value = 1.6 * v('vEfe'); this.amb.gain.value = .55 * v('vAmb'); },
   alterna() { this.mudo = !this.mudo; if (this.out) this.out.gain.value = this.mudo ? 0 : .8; return this.mudo; },
@@ -24,7 +54,17 @@ const Som = {
   lugar(x, z) { const c = this.ctx, dx = x - cam.position.x, dz = z - cam.position.z, d = Math.hypot(dx, dz), g = c.createGain(); g.gain.value = 1 / (1 + (d / 7) ** 2 * .6); let s = g; if (c.createStereoPanner) { const p = c.createStereoPanner(), e = cam.matrixWorld.elements; p.pan.value = clamp((dx * e[0] + dz * e[2]) / Math.max(3, d), -.85, .85); g.connect(p); s = p; } s.connect(this.sfx); return g; },
   fx(n, v = 1, x, z) {
     if (!this.ctx || this.mudo || (this.ctx.state !== 'running' && !this.teste)) return; const t = this.ctx.currentTime + (this.teste || 0), N = (f, a, d, vol, tp, de, f2, at) => this.nota(f, a, d, vol * v, tp, de, f2, at), R = (a, d, vol, ...r) => this.chiado(a, d, vol * v, ...r), seq = (l, dt, d, vol, tp) => l.forEach((f, i) => N(f, t + i * dt, d, vol, tp)), rnd = (a, b) => a + Math.random() * (b - a); this.D = x === undefined ? null : this.lugar(x, z);
-    const piso = U.uGT.value; if (n === 'passo') v *= 2;
+    const piso = U.uGT.value;
+    if (!this.teste) { // arquivo primeiro; se ainda não chegou, segue para o sintetizado
+      const A = ARQ_FX[n], de = this.D; this.D = null; let ok = false;
+      if (n === 'passo') { const a = J.M?.areas?.[J.sala]?.nome || ''; ok = this.solta(piso === 0 && /Jardim|Bosque|Quintal/.test(a) ? 'passo-terra' : PISO_FX[piso], .3 * v, de, 0, rnd(.92, 1.1)); }
+      else if (A) ok = this.solta(A[0], A[1] * Math.min(v, 1.6), de, A[2], ['item', 'ingresso', 'certo'].includes(n) ? rnd(.97, 1.05) : 1);
+      else if (n.startsWith('voz_')) ok = this.solta(`voz-${n.slice(4)}-${this.modo === 'caça' ? 'ataque' : 'achou'}`, this.modo === 'caça' ? .6 : .42, de);
+      else if (n === 'rugido') ok = this.solta('voz-tufo-ataque', .9, de);
+      else if (n === 'fim' || n === 'vitoria') { this.vinheta(n === 'fim' ? 'derrota' : 'vitoria'); ok = true; }
+      if (ok) return; this.D = de;
+    }
+    if (n === 'passo') v *= 2;
     const E = {
       passo: () => { if (piso === 1) { N(rnd(105, 130), t, .1, .16, 'triangle', null, 70); R(t, .05, .08, 900, 1.5); } else if (piso === 3) { R(t, .12, .13, rnd(700, 1100), 1.6, 'bandpass', 380); N(rnd(320, 380), t, .08, .04, 'sine', null, 640); } else if (piso === 2) { N(rnd(210, 250), t, .13, .05, 'square', null, 190); R(t, .05, .1, 1800, 2); } else if (piso === 4) { R(t, .04, .11, 2300, 3); N(rnd(500, 560), t, .06, .035, 'sine'); } else { R(t, .07, .12, rnd(330, 500), 1.2); R(t + .02, .05, .04, 2600, 1); } },
       pulo: () => { N(260, t, .16, .12, 'sine', null, 520); R(t, .12, .05, 900, .8); }, item: () => seq([660, 880, 1320], .06, .24, .12), ingresso: () => seq([1180, 1570], .05, .18, .08, 'sine'), fragmento: () => { seq([523, 659, 784, 1047, 1319], .09, .9, .11, 'sine'); seq([1047, 1319, 1568], .13, 1, .03, 'triangle'); },
@@ -37,7 +77,7 @@ const Som = {
       // especiais
       impacto: () => { N(110, t, .5, .4, 'sine', null, 40); R(t, .4, .22, 500, .6, 'bandpass', 3600); }, rebobina: () => { for (let i = 0; i < 9; i++) { N(1500 - i * 120, t + i * .075, .07, .07, 'sawtooth', null, 700 - i * 50); R(t + i * .075, .05, .14, 2600 - i * 180, 3); } N(300, t, .75, .1, 'triangle', null, 1500); N(1047, t + .78, .4, .12, 'sine'); }, choque: () => { for (let i = 0; i < 9; i++) R(t + i * .05 + rnd(0, .03), .05, .3, rnd(2200, 6000), 1.4); N(60, t, .8, .25, 'sawtooth', null, 120); seq([659, 988, 1319], .07, .35, .08, 'square'); }, mariposa: () => { seq([784, 988, 1175, 1568, 1976], .07, .9, .07, 'sine'); for (let i = 0; i < 14; i++) R(t + i * .05, .03, .05, 5200, 3); }, fantasma: () => { for (const [f, g, a] of [[330, 470, 0], [415, 560, .12], [262, 392, .2]]) { const o = N(f, t + a, 1.5, .1, 'sine', null, g, .4); } R(t, 1.4, .05, 1400, 5, 'bandpass', 2600, .4); }, sopro: () => { R(t, 1.2, .25, 500, .8, 'bandpass', 2600, .3); N(880, t, 1.1, .05, 'sine', null, 440, .3); }, eco: () => { for (let i = 0; i < 4; i++) { N(620 - i * 40, t + i * .17, .4, .24 / (1 + i * .4), 'sawtooth', null, 1300); N(1240, t + i * .17, .3, .07 / (1 + i * .4), 'square', null, 420); } R(t, .5, .2, 2200, .8); }, boia: () => { N(180, t, .35, .3, 'sine', null, 420); N(240, t + .06, .4, .14, 'triangle', null, 640); seq([523, 659, 784], .09, .5, .08, 'sine'); }, papel: () => { for (let i = 0; i < 9; i++) { R(t + i * .05, .06, .26, rnd(2400, 4600), 1.2); N(300 + i * 60, t + i * .05, .06, .06, 'triangle'); } seq([587, 740, 880], .1, .4, .07); }, ima: () => { N(80, t, 1.4, .2, 'sawtooth', null, 240, .3); N(83, t, 1.4, .16, 'sawtooth', null, 248, .3); seq([880, 1175, 1760], .16, .3, .05, 'sine'); }, jato: () => { R(t, 1.5, .4, 900, .5, 'bandpass', 1500, .06); R(t, 1.5, .16, 4200, .7, 'highpass', null, .1); for (let i = 0; i < 9; i++) N(rnd(400, 900), t + i * .15, .08, .04, 'sine', null, 1400); },
       // vilões
-      carga: () => { N(120, t, .85, .22, 'sawtooth', null, 900, .1); for (let i = 0; i < 7; i++) R(t + i * .11, .04, .2, 4500, 2); }, raio: () => { R(t, .4, .7, 2600, .4, 'bandpass', 300); N(1600, t, .25, .2, 'sawtooth', null, 90); N(50, t, .5, .4, 'sine'); }, falha: () => { for (let i = 0; i < 7; i++) N(rnd(200, 1800), t + i * .035, .035, .12, 'square'); }, sopra: () => { N(300, t, .35, .14, 'sine', null, 760, .06); R(t, .3, .1, 1500, 2); }, preso: () => { N(500, t, .4, .2, 'sine', null, 180); N(900, t + .05, .3, .08, 'sine', null, 1500); }, estoura: () => { R(t, .08, .5, 2400, .7); N(900, t, .1, .2, 'sine', null, 200); }, tapa: () => N(rnd(420, 560), t, .08, .16, 'sine', null, 760), tonto: () => seq([1175, 988, 1175, 880, 988], .1, .2, .05, 'sine'), escala: () => { for (let i = 0; i < 5; i++) R(t + i * .09, .05, .16, 900 + i * 120, 3); },
+      carga: () => { N(120, t, .85, .22, 'sawtooth', null, 900, .1); for (let i = 0; i < 7; i++) R(t + i * .11, .04, .2, 4500, 2); }, raio: () => { R(t, .4, .7, 2600, .4, 'bandpass', 300); N(1600, t, .25, .2, 'sawtooth', null, 90); N(50, t, .5, .4, 'sine'); }, falha: () => { for (let i = 0; i < 7; i++) N(rnd(200, 1800), t + i * .035, .035, .12, 'square'); }, sopra: () => { N(300, t, .35, .14, 'sine', null, 760, .06); R(t, .3, .1, 1500, 2); }, preso: () => { N(500, t, .4, .2, 'sine', null, 180); N(900, t + .05, .3, .08, 'sine', null, 1500); }, estoura: () => { R(t, .08, .5, 2400, .7); N(900, t, .1, .2, 'sine', null, 200); }, tapa: () => N(rnd(420, 560), t, .08, .16, 'sine', null, 760), fim2: () => { seq([392, 330, 262], .16, .5, .1, 'sine'); R(t, .8, .1, 700, .6, 'bandpass', 200); }, tonto: () => seq([1175, 988, 1175, 880, 988], .1, .2, .05, 'sine'), escala: () => { for (let i = 0; i < 5; i++) R(t + i * .09, .05, .16, 900 + i * 120, 3); },
       voz: () => { }
     };
     // cada vilão tem uma voz curta quando ronda por perto
@@ -57,7 +97,7 @@ const Som = {
   },
   // música em compasso de valsa; vira perseguição quando há perigo
   toca() {
-    const c = this.ctx; if (!c || this.mudo || c.state !== 'running') { if (c) this.prox = Math.max(this.prox || 0, c.currentTime + .1); return; } this.ambiente(); if (this.prox < c.currentTime - .5) this.prox = c.currentTime + .05;
+    const c = this.ctx; if (!c || this.mudo || c.state !== 'running') { if (c) this.prox = Math.max(this.prox || 0, c.currentTime + .1); return; } this.fundo(); if (!J.pausa && J.fase !== 'intro' && J.fase !== 'fim') this.ambiente(); if (this.musica()) { this.prox = c.currentTime + .1; return; } if (this.prox < c.currentTime - .5) this.prox = c.currentTime + .05;
     const T = J.fase === 'menu' || J.fase === 'inicio' ? 'praca' : J.tema, F = m => 440 * 2 ** ((m - 69) / 12), tom = { praca: 0, espelhos: 3, oficina: -5, circo: 2, fabrica: -2 }[T] || 0, onda = { praca: 'sine', espelhos: 'sine', oficina: 'triangle', circo: 'square', fabrica: 'triangle' }[T] || 'sine', vm = onda === 'square' ? .028 : .07;
     const M = [69, 0, 72, 76, 0, 74, 72, 0, 71, 69, 0, 0, 65, 0, 69, 72, 0, 71, 69, 0, 68, 64, 0, 0, 69, 0, 72, 76, 0, 79, 77, 0, 76, 74, 0, 0, 71, 0, 74, 72, 0, 68, 69, 0, 0, 0, 0, 0], H = [45, 45, 50, 45, 41, 41, 40, 40, 45, 45, 50, 50, 40, 40, 45, 45];
     while (this.prox < c.currentTime + .25) {
@@ -69,4 +109,6 @@ const Som = {
   },
   batida(t, forte) { if (forte) this.nota(110, t, .14, .32, 'sine', this.mus, 42); else { this.D = this.mus; this.chiado(t, .06, .1, 1900, .8); this.D = null; } }
 };
+// Celular e computador só liberam som depois de um toque: o primeiro, em qualquer lugar da tela, já acende a música
+for (const e of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(e, () => { if (Som.ctx?.state !== 'running') Som.liga(); }, { capture: true, passive: true });
 const rngF = () => 180 + Math.random() * 60;

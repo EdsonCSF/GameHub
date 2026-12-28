@@ -64,7 +64,7 @@ function prepararVitrine(){
  J.tema='praca';J.meia=false;J.rel=0;J.demo=0;J.M=new Mapa(cena,'praca',12,true);J.M.fechar([{x:0,z:0}]);J.M.zonas[0].value=1;sombraLocal(J.M);J.disco=null;
  const b=new Build();b.cyl('#6a4a44',1.7,1.85,.16,0,.08,0,{s:32});b.tor(OURO,1.72,.045,0,.16,0,{rx:Math.PI/2,s:40});for(let i=0;i<20;i++){const a=i/20*TAU;b.sph('#ffd27a',.05,.05,.05,Math.sin(a)*1.78,.1,Math.cos(a)*1.78,{luz:1,s:6});b.luz(Math.sin(a)*1.8,.12,Math.cos(a)*1.8,'#ffc060',.9)}
  const g=new THREE.Group();for(const m of b.malhas(J.M.mat,material({BRILHO:1}),{value:1}))g.add(m);g.position.set(0,0,PALCO);J.M.raiz.add(g);
- J.elenco=HEROIS.map((k,i)=>{const r=rig(HEROI[k]);r.k=k;r.x0=(i-4.5)*1.28;r.ph=i*1.7;return r});noite(0);
+ J.elenco=HEROIS.map((k,i)=>{const r=rig(() => new Boneco(k, { sombra: .5 }));r.k=k;r.x0=(i-4.5)*1.28;r.ph=i*1.7;return r});noite(0);
 }
 function demonstra(){
  if(J.fase!=='menu'||J.demo>0)return;const k=J.heroi,f=FICHA[k];J.demo=2.6;J.poseT=1.4;

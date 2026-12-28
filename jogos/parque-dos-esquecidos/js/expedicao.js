@@ -1,5 +1,5 @@
 'use strict';
-// Texturas importadas e oclusão de contato calculada uma vez por estação.
+// Oclusão de contato calculada uma vez por estação.
 function sombraLocal(m){
   const n=768,p=new Uint8Array(n*n).fill(255),s=n/130;
   for(const c of m.cols){
@@ -45,7 +45,7 @@ function decorarHeroi(b){
   }
 }
 function iconeMundo(c,i,y,tam){
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:arte[6+i],transparent:true,depthWrite:false}));
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:PIN.icone(i),transparent:true,depthWrite:false}));
  s.scale.setScalar(tam);s.position.y=y;c.g.add(s);return s
 }
 function criaFusiveis(){
@@ -72,9 +72,9 @@ function criaFusiveis(){
      b.cyl('#ffb520',.085,.085,.38,0,0,0,{luz:1});
      for(let k of [-1,1])b.cyl(OURO,.12,.12,.11,0,.22*k,0)
    },{t:'fus',r:1.55,b:1.8});
-   iconeMundo(c,5,1.48,.94);antigos.push(c);
+   iconeMundo(c,'fusivel',1.48,.94);antigos.push(c);
  }
- for(const o of J.coisas)if(o.t==='item')iconeMundo(o,Object.keys(ITEM).indexOf(o.k),1.33,.75);
+ for(const o of J.coisas)if(o.t==='item')iconeMundo(o,o.k,1.33,.75);
  // Pares de pegadas, alinhados à rota navegável.
  const b=new Build();
  for(const k of [-1,1]){
@@ -85,7 +85,7 @@ function criaFusiveis(){
  for(let i=0;i<10;i++){let o=new THREE.Mesh(geo,mat);m.raiz.add(o);J.trilha.push(o)}
  sombraLocal(m);resetInput();P.correT=false;J.relCamera=0;J.mira=0;J.semToque=0;
  const k=J.run.h;
- pintarRetrato($('#retrato'),k);
+ $('#retrato').style.backgroundImage=`url(img/poderes/${k}.webp?v=1)`;
  $('#t-poder').setAttribute('aria-label',P.f.nome+' • '+P.f.poder);
  $('#t-poder').classList.remove('esp','on');$('#t-poder em').textContent='';$('#t-poder').style.setProperty('--cd','0%');
  $('#t-poder').title=P.f.poder+' • Q';$('#rota').hidden=false;
@@ -162,7 +162,7 @@ function ajustarCamera(dt,corte){
 }
 function iniciarUX(){
  $('#rota').onclick=mira;
- $('#guia').onclick=()=>cartao(`<div class="cx"><h2>Diário do parque</h2><p>Memórias encontradas • ${dados.frag.length}/6</p><div class="livro">${MEMORIAS.map((x,i)=>'<p><b>0'+(i+1)+'</b> '+(dados.frag.includes(i)?x:'Fragmento perdido')+'</p>').join('')}</div><div class="linha"><button class="cta">Voltar</button></div></div>`,c=>c.querySelector('button').onclick=()=>c.hidden=true)
+ $('#guia').onclick=()=>cartao(`<div class="cx"><h2>Diário do parque</h2><p>Memórias encontradas • ${dados.frag.length}/6</p><div class="livro">${MEMORIAS.map((x,i)=>{const tem=dados.frag.includes(i),q=[0,2,1,3,4,5][i];return `<p class="${tem?'':'perdida'}"><i style="background-position:${q%3*50}% ${(q/3|0)*100}%"></i><span><b>0${i+1}</b> ${tem?x:'Fragmento perdido'}</span></p>`}).join('')}</div><div class="linha"><button class="cta">Voltar</button></div></div>`,c=>c.querySelector('button').onclick=()=>c.hidden=true)
  addEventListener('resize',()=>{if(innerHeight>innerWidth&&J.fase==='jogo')pausa(true)});
  tela.addEventListener('wheel',e=>{if(J.fase==='jogo'&&!J.pausa&&!Mini.ativo)dados.dist=clamp((dados.dist||4.15)+Math.sign(e.deltaY)*.32,3.2,6)});
 
