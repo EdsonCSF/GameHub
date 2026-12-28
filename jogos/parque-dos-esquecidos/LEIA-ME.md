@@ -56,6 +56,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.16
+
+O jogo pode ser instalado como aplicativo, com ícone próprio, tela cheia deitada e botão Instalar na tela inicial. O que já foi aberto continua disponível sem internet.
+
 ## Versão 0.9.15
 
 6 skins novas em 3D no Camarim. Lucky: Mestra das Mágicas, Trevo da Sorte e Aviadora do Parque (hélices que giram). Bolota de Neve: Confeiteira, Boneca de Retalhos e Exploradora da Neve.

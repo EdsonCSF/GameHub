@@ -259,3 +259,4 @@ body:has(#inicio:not([hidden])) #cartao{padding-bottom:70px}
 #cartao .grupo .quem img{width:100%;aspect-ratio:6/7;max-height:none;object-fit:cover;object-position:50% 15%;border-width:2px;border-radius:10px;transform:none;box-shadow:none}
 .grupo .quem b{font:800 italic clamp(18px,5vh,27px)/1 var(--t);color:#fff0d0}.grupo .quem p{margin:4px 0 0;font-size:clamp(13px,3.5vh,17px);line-height:1.2}
 @media(orientation:portrait){.grupo .quem{grid-auto-flow:row}}
+#i-instala:not([hidden]){display:flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:19px;border-color:#e9b45a;background:#0b2f3be6;font-size:17px;white-space:nowrap}#i-instala svg{width:17px;height:17px;flex:none;fill:currentColor}

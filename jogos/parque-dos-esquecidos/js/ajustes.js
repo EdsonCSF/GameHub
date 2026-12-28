@@ -3,7 +3,9 @@
 // pergunta ao abrir, porque o navegador só trava a rotação dentro dela.
 let querCheia=false;
 const emCheia=()=>!!document.fullscreenElement;
-const podeCheia=()=>!!document.fullscreenEnabled;
+// Instalado, o jogo já abre em tela cheia pelo manifesto e não precisa pedir.
+const appCheio=matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement;
+const podeCheia=()=>!!document.fullscreenEnabled&&!appCheio;
 const noToque=()=>!!(navigator.maxTouchPoints&&matchMedia('(pointer:coarse)').matches);
 // Um lado só. 'landscape' aceitaria os dois e o sensor ficaria trocando.
 async function travaTela(){

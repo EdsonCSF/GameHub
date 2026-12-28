@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.15"
+    "parque": "v0.9.16"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.15",
+      "version": "v0.9.16",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "6 skins novas no Camarim: 3 da Lucky e 3 da Bolota de Neve"
+      "summary": "Agora dá para instalar o jogo no celular, com ícone próprio"
     },
     {
       "game": "genesis",
