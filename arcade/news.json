@@ -4,7 +4,7 @@
     "refugio": "v0.41.0",
     "chopper": "v3.3.0",
     "totem": "v10.3.16",
-    "genesis": "v4.7.0",
+    "genesis": "v4.7.1",
     "combat": "v3.52.7",
     "elemental": "v0.15.5",
     "mundo": "v5.4",
@@ -19,6 +19,13 @@
     "parque": "v0.4.1"
   },
   "entries": [
+    {
+      "game": "genesis",
+      "version": "v4.7.1",
+      "kind": "update",
+      "title": "Genesis Colony",
+      "summary": "Áudio todo novo: músicas próprias para o menu, a partida, a administração orbital e as crises, e 12 efeitos gravados. Agora você ouve novas eras, guerras, vassalagens, empréstimos e ruínas. Seu progresso continua salvo."
+    },
     {
       "game": "parque",
       "version": "v0.4.1",
@@ -46,13 +53,6 @@
       "kind": "update",
       "title": "Stellar Runner Ascensão Galáctica",
       "summary": "Nova tela inicial animada: sua nave chega, o logo se monta com impacto e você decola direto para a sua fase."
-    },
-    {
-      "game": "dungeon",
-      "version": "v3.1.0",
-      "kind": "update",
-      "title": "The Kings Dungeon RPG",
-      "summary": "Técnicas, mana, domínio e projéteis por personagem."
     }
   ]
 }
