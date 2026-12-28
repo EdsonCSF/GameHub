@@ -55,6 +55,10 @@ Cada ficha tem 18 pontos em seis atributos (`at`, na ordem de `ATR`), com um ún
 
 O progresso fica no navegador, na chave `parque1`. Não troque o nome dessa chave.
 
+## Versão 0.9.10
+
+Bilheteria 13 de dentro da cabine: visitante do outro lado do vidro na chuva, ingresso e lista no monitor, botões de verdade, microfone, campainha, lanterna, mãos, carimbos e sons próprios.
+
 ## Versão 0.9.9
 
 Entradas temáticas dos cinco modos com corrente nos trancados; carroças, xícaras que giram, quiosque e carrinho de doces novos; 9 expressões a mais por herói e 4 da meia-noite, com troca lenta, piscada em três tempos, olhar para os lados, cansaço, sono e alívio.
