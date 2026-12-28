@@ -1,5 +1,7 @@
 // O cenário do lobby: uma praça aberta, sem muros, com um canto ambientado para cada modo, a loja e as estátuas dos vilões
 'use strict';
+// altura, frente e largura da placa; largura e frente do portal
+const FACHADA = { aventura: [4.83, .61, 2.9], impostor: [3.91, .68, 2.7], cacada: [5.145, .32, 2.6, 2.9, -.5], meia: [3.1, 1.06, 2.3, 2.3, -.25], esconde: [3.365, 1.04, 2.3, 2.6, -.75] }, LUZ_FACHADA = { cacada: '#ff9a50', meia: '#b07aff', esconde: '#ffc070', aventura: '#ffd890', impostor: '#d88aff' };
 Object.assign(Mapa.prototype, {
   letreiro(B, txt, y, z, w = 3.6, cor = VERM) {
     B.rb(cor, w + .55, .98, .14, .06, 0, y, z - .1); B.rb(OURO, w + .28, .8, .16, .05, 0, y, z - .09); for (let i = 0; i < 9; i++) { const x = (i - 4) * (w + .4) / 8.4; B.sph('#ffd27a', .055, .055, .055, x, y + .56, z, { luz: 1, s: 6 }); B.luz(x, y + .56, z + .05, i % 2 ? '#ffc060' : '#ff7a5a', 1.1); }
@@ -21,7 +23,8 @@ Object.assign(Mapa.prototype, {
     // objetos pintados só nas beiradas de cada canto, para o meio ficar livre
     const O = Pecas.o?.praca; if (O) [[-23, 3.6], [23.4, 3.8], [-39, 20, 1.57], [-37, 14, 1.57], [37, 2, -1.57], [32, 37, -1.57], [32, 25, -1.57], [-22, -17], [22, -17], [-6, -3], [6.4, -3], [-36, 33, 1.57], [-16, 46, 3.14], [16, 46, 3.14]].forEach(([x, z, ry = 0], i) => this.bloco(x, z, 0, B => { const o = O[i % O.length], R = Math.min(1.1, Math.max(.5, o.r)); B.objeto('praca', i % O.length, 0, 0, 0, ry); this.sol(0, 0, R * 1.5, R * 1.3, o.h); }));
     // enfeites da praça: avisos, chafariz, algodão-doce, setas, adivinhação, lixeira, flores e cabine de fotos
-    if (Pecas.l) for (const [i, x, z, ry] of [[0, -7.5, 40, 2.6], [3, 7.5, 40, -2.6], [2, 17, 27, -.9], [1, -18, 23, .5], [4, 27, 12.5, -.8], [7, -28, 13, .9], [5, 22, 25.5, -1.2], [5, -8, 4, .4], [6, 9, 4.5, -.3], [6, -23, 32, 1.6]]) this.bloco(x, z, 0, B => { const o = Pecas.l.o[i], R = Math.min(1.1, Math.max(.5, o.r)); B.enfeite(i, 0, 0, 0, ry); this.sol(0, 0, R * 1.5, R * 1.3, o.h); });
+    if (Pecas.l) this.bloco(17, 27, 0, B => { if (!Pecas.l.m['carrinho-doces']) return B.enfeite(2, 0, 0, 0, -.9); B.push(0, 0, 0, -.9); B.pronto('carrinho-doces'); B.pop(); B.luz(0, 2, .6, '#ffd090', 1.6); this.sol(0, 0, 1.7, 1.7, 2); });
+    for (const [i, x, z, ry] of [[0, -7.5, 40, 2.6], [3, 7.5, 40, -2.6], [1, -18, 23, .5], [4, 27, 12.5, -.8], [7, -28, 13, .9], [5, 22, 25.5, -1.2], [5, -8, 4, .4], [6, 9, 4.5, -.3], [6, -23, 32, 1.6]]) this.bloco(x, z, 0, B => { const o = Pecas.l.o[i], R = Math.min(1.1, Math.max(.5, o.r)); B.enfeite(i, 0, 0, 0, ry); this.sol(0, 0, R * 1.5, R * 1.3, o.h); });
     for (const k in POSTOS) { const o = lugar(k), [a, b] = POSTOS[k].p; this.bloco(o.x, o.z, o.ry, B => { if (o.d) { B.push(0, 0, o.d); this.lobCirculo(B, !o.breve); B.pop(); } this.sol(a, b, .7, .7, 1.7); }); }
     for (const k in ESTATUAS) this.bloco(ESTATUAS[k][0], ESTATUAS[k][1], 0, this.lobPedestal);
   },
@@ -68,6 +71,10 @@ Object.assign(Mapa.prototype, {
   },
   // porta de cada modo: com correntes e cadeado enquanto não abre, com as folhas abertas e um portal quando já dá para jogar
   lobBreve(B, k, o) {
+    if (Pecas.l?.m['e-' + k]) { // entrada temática: fachada própria, com corrente e cadeado enquanto não abre
+      const [y, z, w, fx, fz] = FACHADA[k]; B.pronto('e-' + k, null, undefined, o.breve ? 0 : -1.75); this.letra(o.nome, y, z, w, '#ffe9b4'); if (o.breve) B.pronto('e-corrente', null, [0, .35, .5]); else if (fx) this.portal(o.cor, fx, fz);
+      this.sol(0, -.2, 6.6, 1.9, 5); this.lamp(0, 2.4, 3, o.breve ? '#a8b8ff' : LUZ_FACHADA[k], 9, o.breve ? 1 : 1.5); return;
+    }
     if (Pecas.l) { B.lugar('porta', new THREE.Color(o.cor).lerp(new THREE.Color('#fff'), .45), n => /^Porta/.test(n), !o.breve); if (!o.breve) { this.portal(o.cor); this.lamp(0, 2, 2.2, o.cor, 9, 2); } this.letra(o.nome, 3.98, .72, 2.6); this.motivo(B, k, o.cor); this.sol(0, 0, 4.9, 1.3, 4); if (o.breve) this.lamp(0, 2.6, 2.4, '#a8b8ff', 6, .9); return; }
     const c = o.cor; B.rb('#4a4658', 5, .22, 2.4, .05, 0, .11, 0); for (const q of [-1, 1]) { B.rb('#5c586c', .7, 3.1, .8, .07, 2.05 * q, 1.7, 0); B.rb('#7d798a', .9, .22, 1, .05, 2.05 * q, 3.3, 0); B.sph(c, .3, .3, .3, 2.05 * q, 3.62, 0); } B.rb('#2a2436', 3.5, 2.9, .3, .05, 0, 1.6, -.15);
     for (let i = 0; i < 8; i++) B.box(i % 2 ? c : '#2c2838', .42, 2.7, .12, -1.5 + i * .43, 1.55, .04); this.letreiro(B, o.nome, 4.05, .4, 4.1, '#3a3450'); this.motivo(B, k, c);
@@ -75,10 +82,10 @@ Object.assign(Mapa.prototype, {
     B.rb('#d9a032', .74, .62, .24, .07, 0, 1.4, .48); B.tor('#b8bcc8', .22, .055, 0, 1.75, .48, { a: Math.PI }); B.cyl('#241808', .08, .08, .06, 0, 1.45, .61, { rx: 1.57 }); B.box('#241808', .06, .18, .06, 0, 1.32, .61);
     B.push(0, 2.62, .5, 0, 0, -.06); B.rb(CREM, 2.5, .58, .07, .03, 0, 0, 0); const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .45), new THREE.MeshBasicMaterial({ map: placaTex('Em breve'), toneMapped: false })); m.position.copy(this.mundo(0, 0, .05)); m.lookAt(this.mundo(0, 0, 5)); this.raiz.add(m); (this.placas ||= []).push(m); B.pop(); this.sol(0, 0, 4.9, 1.4, 4); this.lamp(0, 2.6, 2.4, '#a8b8ff', 6, .9);
   },
-  portal(cor) {
+  portal(cor, w = 3, z = -.05) {
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 256; const g = x.createRadialGradient(128, 128, 6, 128, 128, 180); g.addColorStop(0, '#fff'); g.addColorStop(.16, '#e6c8ff'); g.addColorStop(.42, cor); g.addColorStop(1, '#0c0618'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     x.lineCap = 'round'; for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 24 + i * 3; x.strokeStyle = `rgba(255,235,255,${.42 - i * .007})`; x.lineWidth = 2 + (i % 3); x.beginPath(); x.arc(128, 128, r, a, a + .7); x.stroke(); }
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); m.material.map.colorSpace = THREE.SRGBColorSpace; m.position.copy(this.mundo(0, 1.72, -.05)); m.lookAt(this.mundo(0, 1.72, 5)); this.raiz.add(m); (this.placas ||= []).push(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.15), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); m.material.map.colorSpace = THREE.SRGBColorSpace; m.position.copy(this.mundo(0, 1.72, z)); m.lookAt(this.mundo(0, 1.72, 5)); this.raiz.add(m); (this.placas ||= []).push(m);
   },
   // um objeto ao lado de cada porta já conta do que se trata
   motivo(B, k, c) {

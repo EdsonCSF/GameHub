@@ -52,11 +52,11 @@ const LOCAIS = {
   exp: { nome: 'Expedição', x: 0, z: 47.8, ry: Math.PI, d: 0, r: 2.1, desc: 'Embarque no trem, ligue os geradores e fuja antes da partida.', marca: () => dados.recorde ? 'Melhor: estação ' + dados.recorde : 'Comece por aqui' },
   noite: { nome: 'Sobreviva até o amanhecer', placa: 'Até o amanhecer', x: -19, z: 6, ry: 0, d: 3.8, r: 2.9, desc: 'Aguente da meia-noite às 6h com câmeras, portas e pouca energia.', marca: () => 'Noite ' + Noite.proxima() },
   porta: { nome: 'Porteiro da Bilheteria 13', placa: 'Bilheteria 13', x: 19, z: 6, ry: 0, d: 3.8, r: 2.9, desc: 'Confira cada visitante e barre quem estiver disfarçado.', marca: () => 'Turno ' + Porteiro.proximo() },
-  aventura: { nome: 'Aventura', breve: 1, x: -31, z: 27, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: PETR, desc: 'A história do parque em capítulos, com chefes e memórias perdidas.' },
-  impostor: { nome: 'Impostor', breve: 1, x: -34, z: 8, ry: Math.PI / 2, d: 2.2, r: 2.4, cor: '#6a2f8a', desc: 'Um dos jogadores está disfarçado. O grupo precisa descobrir quem é.' },
-  cacada: { nome: 'Caçada', marca: () => 'Rodada ' + Cacada.proxima(), x: 34, z: 8, ry: -Math.PI / 2, d: 2.2, r: 2.4, cor: VERM, desc: 'Você controla o vilão. Pegue os personagens antes que eles liguem os geradores e fujam.' },
-  meia: { nome: 'Depois da Meia-Noite', marca: () => 'Noite ' + Lua.proxima(), x: -16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#3a2470', desc: 'Jogue com a versão da meia-noite e acalme todos os vilões antes de a lua se pôr.' },
-  esconde: { nome: 'Esconde-esconde', marca: () => 'Rodada ' + Esconde.proxima(), x: 16, z: -16, ry: 0, d: 2.2, r: 2.4, cor: '#2a6a3a', desc: 'Ache os amigos escondidos pelo cenário. Depois é a sua vez de se esconder dos vilões.' }
+  aventura: { nome: 'Aventura', breve: 1, x: -31, z: 27, ry: Math.PI / 2, d: 3, r: 2.4, cor: PETR, desc: 'A história do parque em capítulos, com chefes e memórias perdidas.' },
+  impostor: { nome: 'Impostor', breve: 1, x: -34, z: 8, ry: Math.PI / 2, d: 3, r: 2.4, cor: '#6a2f8a', desc: 'Um dos jogadores está disfarçado. O grupo precisa descobrir quem é.' },
+  cacada: { nome: 'Caçada', marca: () => 'Rodada ' + Cacada.proxima(), x: 34, z: 8, ry: -Math.PI / 2, d: 3, r: 2.4, cor: VERM, desc: 'Você controla o vilão. Pegue os personagens antes que eles liguem os geradores e fujam.' },
+  meia: { nome: 'Depois da Meia-Noite', marca: () => 'Noite ' + Lua.proxima(), x: -16, z: -16, ry: 0, d: 3, r: 2.4, cor: '#3a2470', desc: 'Jogue com a versão da meia-noite e acalme todos os vilões antes de a lua se pôr.' },
+  esconde: { nome: 'Esconde-esconde', marca: () => 'Rodada ' + Esconde.proxima(), x: 16, z: -16, ry: 0, d: 3, r: 2.4, cor: '#2a6a3a', desc: 'Ache os amigos escondidos pelo cenário. Depois é a sua vez de se esconder dos vilões.' }
 };
 // as duas lojas também têm círculo e atendente: a do parque cobra ingressos e o Camarim, na tenda, cobra estrelas
 const EXTRAS = { loja: { x: 27, z: 30, ry: -Math.PI / 2, d: 2.9, r: 2.6 }, camarim: { x: 0, z: 1, ry: 0, d: 5.8, r: 3.2 } };
@@ -68,11 +68,11 @@ const POSTOS = {
   noite: { h: 'nox', p: [2.5, 3.5], f: ['Arrumei as câmeras. A energia é pouca, então não deixe tudo ligado.', 'Se a noite chegar às 6h, você venceu. Fique perto das portas.'] },
   porta: { h: 'iris', p: [3.2, 3.6], f: ['Observe bem cada visitante. Sempre há um detalhe que não combina.', 'Confira a prancheta antes de abrir. Tem gente disfarçada na fila.'] },
   loja: { h: 'lucky', p: [-2.1, 2.7], f: ['Oi, eu sou a Lucky! Amigo novo, item novo, mochila maior?', 'Também saio para brincar: me leve com você e ninguém nos alcança.', 'Aqui eu recebo ingressos. As roupas ficam no Camarim, na tenda.'] },
-  aventura: { h: 'luna', p: [-2, 2.3], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
-  impostor: { h: 'nevoa', p: [-2, 2.3], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
-  cacada: { h: 'zaza', p: [-2, 2.3], f: ['Aqui o vilão é você! Duvido que me pegue.', 'Chegue agachado e a gente demora mais para perceber.'] },
-  meia: { h: 'eco', p: [-2, 2.3], f: ['A porta abriu! Lá dentro, quem caça é você.', 'Cuidado com os enfurecidos, de brilho vermelho. Deixe tontos antes de encostar.'] },
-  esconde: { h: 'pingo', p: [-2, 2.3], f: ['Um, dois, três... Pode entrar, já estão todos escondidos!', 'Escute os risos. Quem se esconde nunca aguenta ficar sério.'] }
+  aventura: { h: 'luna', p: [-2.6, 3.1], f: ['Estou desenhando o mapa desta história. Volte em breve!'] },
+  impostor: { h: 'nevoa', p: [-2.6, 3.1], f: ['Um de nós não é quem parece... mas esta porta ainda não abriu.'] },
+  cacada: { h: 'zaza', p: [-2.6, 3.1], f: ['Aqui o vilão é você! Duvido que me pegue.', 'Chegue agachado e a gente demora mais para perceber.'] },
+  meia: { h: 'eco', p: [-2.6, 3.1], f: ['A porta abriu! Lá dentro, quem caça é você.', 'Cuidado com os enfurecidos, de brilho vermelho. Deixe tontos antes de encostar.'] },
+  esconde: { h: 'pingo', p: [-2.6, 3.1], f: ['Um, dois, três... Pode entrar, já estão todos escondidos!', 'Escute os risos. Quem se esconde nunca aguenta ficar sério.'] }
 };
 // os vilões em estátua, cada um perto de um lugar que combina com ele
 const ESTATUAS = { ziper: [-8.5, 13, .5], bambo: [9.5, 14, -.5], tufo: [30, 20, -1.2], pix: [-24, 18, .9], volt: [-27, 40, 1.9], bolha: [27, 41, -1.9], brasa: [25, -4, -.4], pita: [-26, -4, .4], luckyvila: [13, 33, -2.4] };

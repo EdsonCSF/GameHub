@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.8"
+    "parque": "v0.9.9"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.8",
+      "version": "v0.9.9",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Lucky chegou! Ela atende na loja, entra na turma por 140 ingressos, é a mais rápida e distrai os vilões com a cartola. A versão vilã aparece de vez em quando e arremessa o chapéu. Cada personagem ganhou uma voz na tela de seleção."
+      "summary": "Cada modo ganhou uma entrada temática na praça, com livro gigante, teatro de máscaras, boca de monstro, torre do relógio e barraca de esconderijos. Carroças, xícaras e quiosque novos, e muito mais expressões no rosto do personagem."
     },
     {
       "game": "genesis",
