@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.9.18"
+    "parque": "v0.19.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.9.18",
+      "version": "v0.19.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Lobby mais limpo e botão Instalar corrigido"
+      "summary": "Agora online! Crie sua conta, chame os amigos e joguem juntos. Tem Impostor, Esconde-esconde com esconderijos novos, Caçada, ranking e muito mais."
     },
     {
       "game": "genesis",

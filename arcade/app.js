@@ -164,7 +164,7 @@ for(const card of cards){
 }
 function renderGoals(){
  $('goals').replaceChildren();
- for(const [label,value,max] of [['Abra seu primeiro jogo',profile.played.length,1],['Marque três favoritos',profile.favs.length,3],['Explore cinco jogos diferentes',profile.played.length,5],['Abra todos os jogos',profile.played.length,cards.length]]){
+ for(const [label,value,max] of [['Abra seu primeiro jogo',profile.played.length,1],['Marque três favoritos',profile.favs.length,3],['Explore cinco jogos diferentes',profile.played.length,5],['Abra todos os jogos',profile.played.filter(id=>id!=='teste').length,cards.filter(c=>!c.dataset.cofre).length]]){
   const el=document.createElement('div');
   el.innerHTML=label+'<strong>'+(value>=max?'Concluído':value+' / '+max)+'</strong><progress max="'+max+'" value="'+Math.min(value,max)+'"></progress>';
   $('goals').append(el);
@@ -291,6 +291,7 @@ $('play').onclick=()=>{
   $('tracking').textContent='Conecte-se à internet para iniciar o jogo.';
   return;
  }
+ if(current.dataset.cofre)return pedeSenha();
  const id=current.dataset.game;
  // Abre fora do Meleka Games, para o jogo poder ser instalado como aplicativo próprio.
  if(current.dataset.abre==='navegador'&&window.open(current.href,'_blank')){
@@ -326,6 +327,35 @@ $('play').onclick=()=>{
  },{once:true});
  frame.src=current.href;
  $('session').append(frame);
+};
+
+// Laboratório: o endereço fica cifrado no cartão e só abre com a senha.
+// data-cofre = base64(sal de 16 bytes + iv de 12 bytes + AES-GCM do endereço), chave PBKDF2-SHA-256 com 600 mil voltas.
+async function abreCofre(cofre,senha){
+ const dados=Uint8Array.from(atob(cofre),c=>c.charCodeAt(0)),texto=new TextEncoder();
+ const base=await crypto.subtle.importKey('raw',texto.encode(senha),'PBKDF2',false,['deriveKey']);
+ const chave=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:dados.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:dados.slice(16,28)},chave,dados.slice(28)));
+}
+function pedeSenha(){
+ $('cofre-senha').value='';$('cofre-aviso').textContent='';
+ $('cofre').showModal();$('cofre-senha').focus();
+}
+$('cofre-fecha').onclick=()=>$('cofre').close();
+$('cofre-form').onsubmit=async e=>{
+ e.preventDefault();
+ const botao=e.submitter||$('cofre-form').querySelector('.action');
+ botao.disabled=true;$('cofre-aviso').textContent='Conferindo...';
+ try{
+  const endereco=await abreCofre(current.dataset.cofre,$('cofre-senha').value.trim());
+  const id=current.dataset.game;
+  statsFor(id).starts++;record(id);updateDetails();
+  $('cofre').close();
+  if(!window.open(endereco,'_blank'))location.assign(endereco);
+ }catch{
+  $('cofre-aviso').textContent='Senha errada. Tente de novo.';
+  $('cofre-senha').value='';$('cofre-senha').focus();
+ }finally{botao.disabled=false}
 };
 
 // Only accept menu events sent by the active, same-origin game.
