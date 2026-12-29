@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.22.0"
+    "parque": "v0.24.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.22.0",
+      "version": "v0.24.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Chegou o modo Aventura: uma história em 10 fases, com cinco mapas novos, um final para cada personagem e o modo Pesadelo para quem terminar. Quem já tinha conta continua com tudo liberado."
+      "summary": "24 visuais de prêmio: cada personagem ganha um ao terminar a Aventura e outro ao vencer o Pesadelo. Dez rastros novos na loja, a partir de 30 estrelas. Quem é pego agora vira fantasma e assiste à partida."
     },
     {
       "game": "genesis",
