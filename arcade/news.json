@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.19.2"
+    "parque": "v0.21.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.19.2",
+      "version": "v0.21.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "As duas primeiras noites do Amanhecer ficaram mais fáceis. Esconde-esconde, Caçada e Meia-Noite receberam ajustes após testes com 1, 2 e 3 jogadores."
+      "summary": "Expedição e Amanhecer agora comportam até seis jogadores. Esconde-esconde, Caçada, Impostor e Meia-Noite recebem seis jogadores mais o vilão."
     },
     {
       "game": "genesis",
