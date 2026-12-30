@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.24.0"
+    "parque": "v0.25.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.24.0",
+      "version": "v0.25.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "24 visuais de prêmio: cada personagem ganha um ao terminar a Aventura e outro ao vencer o Pesadelo. Dez rastros novos na loja, a partir de 30 estrelas. Quem é pego agora vira fantasma e assiste à partida."
+      "summary": "Os dez mapas do parque agora aparecem em todos os modos de jogo, sorteados e sem repetir até passarem todos. A câmera não entra mais nas folhas das árvores."
     },
     {
       "game": "genesis",
