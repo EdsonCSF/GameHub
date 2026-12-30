@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.25.0"
+    "parque": "v0.26.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.25.0",
+      "version": "v0.26.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "Os dez mapas do parque agora aparecem em todos os modos de jogo, sorteados e sem repetir até passarem todos. A câmera não entra mais nas folhas das árvores."
+      "summary": "É Natal no parque: o lobby ganhou neve, pinheiros enfeitados e luzes coloridas, e agora muda com a estação do ano. Os dez mapas aparecem em todos os modos."
     },
     {
       "game": "genesis",
