@@ -16,15 +16,15 @@
     "border": "v0.32.0",
     "enduro": "v3.5",
     "ascensao": "v2.9.0",
-    "parque": "v0.26.0"
+    "parque": "v0.28.0"
   },
   "entries": [
     {
       "game": "parque",
-      "version": "v0.26.0",
+      "version": "v0.28.0",
       "kind": "update",
       "title": "O Parque dos Esquecidos",
-      "summary": "É Natal no parque: o lobby ganhou neve, pinheiros enfeitados e luzes coloridas, e agora muda com a estação do ano. Os dez mapas aparecem em todos os modos."
+      "summary": "Lobby novo com caminhos, canteiros e Jardim das Estátuas. A Zazá ganhou rosto e cabelo novos, a loja tem 12 rastros novos e cada mapa ganhou suas partículas."
     },
     {
       "game": "genesis",
